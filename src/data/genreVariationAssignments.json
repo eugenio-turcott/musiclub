@@ -4774,6 +4774,13 @@
         "metronome"
       ]
     },
+    "foxtrot": {
+      "figure": "star",
+      "details": [
+        "binary",
+        "boombox"
+      ]
+    },
     "frapcore": {
       "figure": "boombox",
       "details": [
