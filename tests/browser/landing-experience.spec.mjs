@@ -224,14 +224,18 @@ test('genre links open the animated genre explorer and filters remain local',asy
  expect(queries).toHaveLength(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('the offscreen badge carousels defer their duplicated artwork until the section approaches',async({page})=>{
+test('the badge collection stays bounded and unique offscreen and filters without extra catalogue reads',async({page})=>{
  await openLanding(page);
- const rails=page.locator('[data-badge-ready]');
- await expect(rails).toHaveAttribute('data-badge-ready','false');
- await expect(rails.locator('.achievement-badge')).toHaveCount(9);
+ const gallery=page.getByRole('region',{name:'Cada escucha deja huella.',exact:true});
+ await expect(gallery).toHaveAttribute('data-in-view','false');
+ await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);
+ const unique=async()=>gallery.locator('[data-achievement-badge]').evaluateAll(nodes=>new Set(nodes.map(n=>n.dataset.achievementBadge)).size===nodes.length);
+ expect(await unique()).toBe(true);
  const reads=[];page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog/.test(r.url()))reads.push(r.url());});
- await rails.scrollIntoViewIfNeeded();await expect(rails).toHaveAttribute('data-badge-ready','true');
- expect(await rails.locator('.achievement-badge').count()).toBeGreaterThan(9);expect(reads).toHaveLength(0);
+ await gallery.scrollIntoViewIfNeeded();await expect(gallery).toHaveAttribute('data-in-view','true');
+ await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);
+ await gallery.getByRole('button',{name:'Pistas',exact:true}).click();await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(10);expect(await unique()).toBe(true);
+ await gallery.getByRole('button',{name:'Destacadas',exact:true}).click();await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);expect(await unique()).toBe(true);expect(reads).toHaveLength(0);
 });
 
 test('sharing formats crossfade stable layouts and smoothly reverse without stretching or extra reads',async({page},info)=>{

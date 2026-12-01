@@ -13,7 +13,8 @@ test('home uses distinct icon accents and keeps recommended genres at the upper 
  expect(new Set(await colors(stats.locator('[data-ui-icon]'))).size).toBe(4);
  const nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub',exact:true});
  expect(new Set(await colors(nav.locator('a > [data-ui-icon]:not([data-ui-icon="arrow"])'))).size).toBe(3);
- expect(new Set(await colors(page.locator('[class*="xpPath"] > div > [data-ui-icon]'))).size).toBe(3);
+ const xpIcons=page.locator('[aria-label="Cómo ganar XP en Musiclub"] > div > [data-ui-icon]');
+ await expect(xpIcons).toHaveCount(4);expect(new Set(await colors(xpIcons)).size).toBe(4);
  const cover=page.locator('[data-hourly-cover]');await expect(cover).toBeVisible();
  const geometry=await cover.evaluate(el=>{
   const box=el.getBoundingClientRect(),genres=el.querySelector('[data-release-genres]').getBoundingClientRect(),type=el.querySelector('[data-hourly-release-type]').getBoundingClientRect();
