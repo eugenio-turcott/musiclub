@@ -57,7 +57,9 @@
   },
   "overrides": {
     "glob": "^14.0.2",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.8",
+    "terser": "^5.51.3",
+    "ws": "^8.23.0"
   },
   "eslintConfig": {
     "extends": [

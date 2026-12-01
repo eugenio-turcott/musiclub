@@ -30,3 +30,11 @@ Las fichas públicas se calculan en el servidor. Las preferencias, predicciones 
 Consulta [versiones](releases.md), [géneros](release-genres.md), [la edición anual](annual-2026.md) y [reseñas relacionadas, discos y paletas](release-experience.md) para el mantenimiento específico.
 
 En V.12.3.7, React Router DOM y React Router quedan fijados en 7.18.5 y el lockfile incorpora glob 14.0.7. Se conserva OpenNext 1.20.14. Estas actualizaciones compatibles corrigen los avisos de [React Router](https://github.com/remix-run/react-router/releases/tag/react-router%407.18.5) y [glob](https://github.com/advisories/GHSA-qxr8-q827-836c) que detectó la integración continua el 1 de diciembre; la auditoría posterior reporta cero vulnerabilidades.
+
+## Dependencias de la publicación V.12.5.0
+
+La revisión del 1 de diciembre de 2026 detectó alertas en dependencias transitivas de las herramientas de compilación. Los `overrides` conservan las versiones principales de OpenNext y Wrangler y requieren las correcciones de `minimatch` (desde 11.0.8), `terser` (desde 5.51.3) y `ws` (desde 8.23.0). El lockfile fija las versiones verificadas; `npm ci` reproduce el mismo árbol en CI.
+
+Referencias: [minimatch](https://github.com/advisories/GHSA-c859-jr93-m5j4), [terser](https://github.com/advisories/GHSA-6jpm-p5cq-9q44), [ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
+Al actualizar estos paquetes, comprobar `npm audit --audit-level=moderate`, `npm run test:critical` y el despliegue de Cloudflare con las pruebas de navegación. Mantener la revisión de seguridad activa.

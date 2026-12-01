@@ -34,8 +34,8 @@
             "type": "improvement"
           },
           {
-            "title": "Logo sin línea inferior",
-            "description": "El relleno de exportación es transparente y conserva completo el símbolo de Musiclub.",
+            "title": "Mantenimiento comprobado",
+            "description": "Actualizamos dependencias auxiliares de compilación y verificamos el mantenimiento automático junto con la nueva colección de insignias.",
             "type": "fix"
           }
         ]
