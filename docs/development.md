@@ -28,3 +28,5 @@ El mantenimiento de discografías trabaja en lotes de hasta 120 artistas, cuatro
 Las fichas públicas se calculan en el servidor. Las preferencias, predicciones y datos propios conservan sus permisos privados. Los cambios de esquema se revisan por separado de la presentación de la web.
 
 Consulta [versiones](releases.md), [géneros](release-genres.md), [la edición anual](annual-2026.md) y [reseñas relacionadas, discos y paletas](release-experience.md) para el mantenimiento específico.
+
+En V.12.3.7, React Router DOM y React Router quedan fijados en 7.18.5 y el lockfile incorpora glob 14.0.7. Se conserva OpenNext 1.20.14. Estas actualizaciones compatibles corrigen los avisos de [React Router](https://github.com/remix-run/react-router/releases/tag/react-router%407.18.5) y [glob](https://github.com/advisories/GHSA-qxr8-q827-836c) que detectó la integración continua el 1 de diciembre; la auditoría posterior reporta cero vulnerabilidades.

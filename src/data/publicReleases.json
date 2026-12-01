@@ -24,6 +24,11 @@
             "type": "improvement"
           },
           {
+            "title": "Mantenimiento de bibliotecas",
+            "description": "Actualizaciones compatibles de las bibliotecas de navegación y publicación resuelven las alertas detectadas durante la verificación de esta versión.",
+            "type": "improvement"
+          },
+          {
             "title": "Continúa desde lo que ya calificaste",
             "description": "Las notificaciones encuentran cinco o más grabaciones compartidas entre tus reseñas y otro release. Los sencillos permiten comenzar con una canción; primero se propone el álbum normal y luego el Deluxe. Puedes reutilizar tus notas de canciones, conservando tus cambios y dejando los criterios por responder.",
             "type": "feature"
@@ -32,11 +37,6 @@
             "title": "Disco 1, Disco 2",
             "description": "Los releases con varios discos muestran sus divisiones en la ficha y durante la reseña, manteniendo el orden y las calificaciones de cada pista.",
             "type": "improvement"
-          },
-          {
-            "title": "Los criterios pendientes no tienen nota",
-            "description": "El formulario deja de asignar 3/5 y 5/10 automáticamente. Solo una selección tuya cuenta como calificación y el envío requiere completar los criterios y tracks.",
-            "type": "fix"
           }
         ]
       },
