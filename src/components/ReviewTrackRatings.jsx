@@ -2,7 +2,7 @@ import { getSortedTrackRatings, getReviewFavoriteTrack } from '../utils/ratingUt
 import { UiIcon } from './UiIcon';
 
 export default function ReviewTrackRatings({ review, tracks, summaryLabel }) {
-  const rows = getSortedTrackRatings(review.track_ratings, tracks, getReviewFavoriteTrack(review));
+  const rows = getSortedTrackRatings(review.track_ratings, tracks, getReviewFavoriteTrack(review,{tracks}));
   if (!rows.length) return null;
   return <details className="review-track-ratings group/tracks">
     <summary className="flex items-center gap-2 cursor-pointer list-none rounded-xl bg-white/5 px-3 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-pink-400">

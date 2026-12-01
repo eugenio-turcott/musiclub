@@ -1,5 +1,5 @@
 import releaseIdentity from './releaseIdentity.cjs';
-import {singleTrackScore} from './releaseScoring.cjs';
+import {singleTrackScore,isSingleTrackRelease} from './releaseScoring.cjs';
 // src/utils/ratingUtils.js
 
 /**
@@ -374,8 +374,11 @@ export function getTopRatedTrack(trackRatings, randomIfTie = false) {
  * Prioriza review.favorite_track o review.favoriteTrack; si no existe,
  * calcula la pista con calificación más alta de track_ratings.
  */
-export function getReviewFavoriteTrack(review) {
+export function getReviewFavoriteTrack(review,release=review?.albums) {
   if (!review) return null;
+  const context=release || review;
+  const declared=Number(context.total_tracks || context.totalTracks);
+  if (isSingleTrackRelease(context) || declared===1 && (!Array.isArray(context.tracks) || context.tracks.length===0)) return null;
   if (review.favorite_track) return review.favorite_track;
   if (review.favoriteTrack) return review.favoriteTrack;
 

@@ -104,7 +104,7 @@ export function ReviewSystem({
   const [userEmail, setUserEmail] = useState('');
   const [ratings, setRatings] = useState({});
   const [trackRatings, setTrackRatings] = useState({});
-  const [favoriteTrack, setFavoriteTrack] = useState(null);
+  const [storedFavoriteTrack, setFavoriteTrack] = useState(null);
   const [selectedFeeling, setSelectedFeeling] = useState(null);
   const [comment, setComment] = useState('');
   const [error, setError] = useState(null);
@@ -231,6 +231,7 @@ export function ReviewSystem({
   const effectiveTracks = trackDiscs.normalizeTrackDiscs(rawEffectiveTracks);
   const scoringRelease = {...album,tracks:effectiveTracks};
   const singleTrackRelease = isSingleTrackRelease(scoringRelease);
+  const favoriteTrack = singleTrackRelease ? null : storedFavoriteTrack;
   const shouldShowTracks = singleTrackRelease || isIndividual || showTrackReviews;
   const getTrackName = (t, idx) => {
     if (!t) return `Pista ${idx + 1}`;
@@ -545,7 +546,7 @@ export function ReviewSystem({
 
     // Determinar canción favorita: manual o por máxima nota (desempate aleatorio si hay empate)
     const finalFavoriteTrack =
-      (favoriteTrack || getTopRatedTrack(finalTrackRatings, false) || null);
+      singleTrackRelease ? null : (favoriteTrack || getTopRatedTrack(finalTrackRatings, false) || null);
 
     let assessment;
     try { assessment = reviewAssessment(ratings, finalTrackRatings,scoringRelease); } catch (error) { setError(error.message); setIsSubmitting(false); return; }
@@ -888,7 +889,7 @@ export function ReviewSystem({
 
               {/* Canción Favorita */}
               {(() => {
-                const favTrack = getReviewFavoriteTrack(existingUserReview);
+                const favTrack = getReviewFavoriteTrack(existingUserReview,scoringRelease);
                 if (!favTrack) return null;
                 const favName = getTrackDisplayName(
                   favTrack,
@@ -930,7 +931,7 @@ export function ReviewSystem({
                           );
                           const isFav = isFavoriteTrackMatch(
                             tId,
-                            getReviewFavoriteTrack(existingUserReview),
+                            getReviewFavoriteTrack(existingUserReview,scoringRelease),
                             effectiveTracks.length > 0
                               ? effectiveTracks
                               : album?.tracks,
@@ -1312,7 +1313,7 @@ export function ReviewSystem({
                           {/* Acciones y Calificación de la Pista */}
                           <div className="flex items-center justify-between md:justify-end gap-2.5 w-full md:w-auto flex-wrap pt-1 md:pt-0">
                             {/* Botón Favorita ⭐ */}
-                            {(() => {
+                            {!singleTrackRelease && (() => {
                               const trackKey = getTrackKey(
                                 currentTrack,
                                 currentTrackIndex
@@ -1815,7 +1816,7 @@ export function ReviewSystem({
                               const score = getTrackRating(t, idx);
                               const trackName = getTrackName(t, idx);
                               const effectiveFav =
-                                favoriteTrack ||
+                                singleTrackRelease ? null : favoriteTrack ||
                                 getTopRatedTrack(
                                   effectiveTracks.reduce((acc, curr, cIdx) => {
                                     const s = getTrackRating(curr, cIdx);

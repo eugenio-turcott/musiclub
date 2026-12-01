@@ -1658,6 +1658,7 @@ export function AlbumDetail({
                 imagen: album.image_url,
                 image_url: album.image_url,
                 tracks: album.tracks,
+                total_tracks: album.total_tracks,
                 spotify_link: album.spotify_link,
                 spotify_id: album.spotify_id,
                 release_date: album.release_date,
@@ -1900,7 +1901,7 @@ export function AlbumDetail({
               {album.reviews.map((rev, revIdx) => {
                 const reviewScore = getWeightedReviewScore(rev);
                 const emotion = getEmotionFromReview(rev);
-                const favTrack = getReviewFavoriteTrack(rev);
+                const favTrack = getReviewFavoriteTrack(rev,album);
                 const favTrackName = favTrack
                   ? getTrackDisplayName(favTrack, album.tracks)
                   : null;

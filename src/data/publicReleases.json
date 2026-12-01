@@ -2,14 +2,44 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.3.6",
+    "latestVersion": "V.12.3.7",
     "date": "2026-11-11",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-01",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "Sin favorita cuando sólo hay una canción",
+            "description": "Se retira el botón de favorita al calificar cualquier release de una sola pista. El resumen y el guardado tampoco la eligen automáticamente, incluso al recuperar un borrador o editar una reseña anterior.",
+            "type": "fix"
+          },
+          {
+            "title": "La misma regla al compartir",
+            "description": "Las reseñas, sus listas de canciones, el perfil y las tarjetas para compartir omiten las marcas de favorita de estos releases. Los álbumes de varias canciones conservan su selección.",
+            "type": "improvement"
+          },
+          {
+            "title": "Continúa desde lo que ya calificaste",
+            "description": "Las notificaciones encuentran cinco o más grabaciones compartidas entre tus reseñas y otro release. Los sencillos permiten comenzar con una canción; primero se propone el álbum normal y luego el Deluxe. Puedes reutilizar tus notas de canciones, conservando tus cambios y dejando los criterios por responder.",
+            "type": "feature"
+          },
+          {
+            "title": "Disco 1, Disco 2",
+            "description": "Los releases con varios discos muestran sus divisiones en la ficha y durante la reseña, manteniendo el orden y las calificaciones de cada pista.",
+            "type": "improvement"
+          },
+          {
+            "title": "Los criterios pendientes no tienen nota",
+            "description": "El formulario deja de asignar 3/5 y 5/10 automáticamente. Solo una selección tuya cuenta como calificación y el envío requiere completar los criterios y tracks.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Mejoras del club",
         "changes": [
@@ -126,36 +156,6 @@
           {
             "title": "Portadas y fichas consistentes",
             "description": "Las próximas ediciones de Kacey Musgraves y CHVRCHES muestran sus portadas digitales, sin montajes del producto. Las nuevas piezas del mural enlazan con fichas completas del catálogo.",
-            "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "Continúa desde lo que ya calificaste",
-            "description": "Las notificaciones encuentran cinco o más grabaciones compartidas entre tus reseñas y otro release. Los sencillos permiten comenzar con una canción; primero se propone el álbum normal y luego el Deluxe. Puedes reutilizar tus notas de canciones, conservando tus cambios y dejando los criterios por responder.",
-            "type": "feature"
-          },
-          {
-            "title": "Disco 1, Disco 2",
-            "description": "Los releases con varios discos muestran sus divisiones en la ficha y durante la reseña, manteniendo el orden y las calificaciones de cada pista.",
-            "type": "improvement"
-          },
-          {
-            "title": "Los criterios pendientes no tienen nota",
-            "description": "El formulario deja de asignar 3/5 y 5/10 automáticamente. Solo una selección tuya cuenta como calificación y el envío requiere completar los criterios y tracks.",
-            "type": "fix"
-          },
-          {
-            "title": "Vuelve al track o criterio donde te detuviste",
-            "description": "Se restaura la posición sin sobrescribir el borrador durante la carga ni los cambios de sesión. Cada cuenta conserva su propio borrador por release.",
-            "type": "fix"
-          },
-          {
-            "title": "Compatibilidad con borradores anteriores",
-            "description": "Se recuperan tus tracks, comentarios y posición. Las notas predeterminadas antiguas quedan pendientes de confirmar, conservando las puntuaciones distintas de esos valores.",
             "type": "fix"
           }
         ]

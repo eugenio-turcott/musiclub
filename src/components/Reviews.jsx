@@ -482,7 +482,7 @@ export function Reviews({ onClose, isPage = false, initialReviews = [] }) {
 
                       {/* Canción Favorita */}
                       {(() => {
-                        const favTrack = getReviewFavoriteTrack(review);
+                        const favTrack = getReviewFavoriteTrack(review,album);
                         if (!favTrack) return null;
                         const favName = getTrackDisplayName(
                           favTrack,

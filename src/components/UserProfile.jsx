@@ -593,7 +593,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
 
                     {/* Canción Favorita */}
                     {(() => {
-                      const favTrack = getReviewFavoriteTrack(item);
+                      const favTrack = getReviewFavoriteTrack(item,item.albums || albumMap.get(item.album_id));
                       if (!favTrack) return null;
                       const tracksSource = item.albums?.tracks || albumMap.get(item.album_id)?.tracks;
                       const favName = getTrackDisplayName(favTrack, tracksSource);

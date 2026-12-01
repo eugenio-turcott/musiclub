@@ -111,7 +111,7 @@ export async function renderSocialCard({kind='review',review={},album={},profile
     const textBottom=title(ctx,aName,tx,ty,tw,titleSize,t.ink,columns?3:2);
     const artistY=textBottom-titleSize*.60+W*.008;
     line(ctx,artist,tx,artistY,tw,W*(columns?.026:.032),t.muted,600);
-    const fav=getReviewFavoriteTrack(review),favorite=fav?getTrackDisplayName(fav,album.tracks||[]):null;
+    const fav=getReviewFavoriteTrack(review,album),favorite=fav?getTrackDisplayName(fav,album.tracks||[]):null;
     if(favorite){const fy=artistY+W*.055;drawUiIcon(ctx,'crown',tx,fy-W*.025,W*.030,t.accent);line(ctx,favorite,tx+W*.044,fy,tw-W*.046,W*.026,t.ink,700);}
     const score=getWeightedReviewScore({...review,albums:album})??review.rating_general;
     const sx=columns?tx:x+size*.70,sy=columns?H*(landscape?.565:.48):y+size*.72,sw=W*(columns?.24:.245),sh=landscape?H*.16:W*.145;

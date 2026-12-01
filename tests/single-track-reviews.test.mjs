@@ -4,11 +4,26 @@ import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {isSingleTrackRelease,singleTrackScore} from '../src/utils/releaseScoring.cjs';
 import {reviewAssessment} from '../src/utils/reviewAssessment.js';
-import {getWeightedReviewScore} from '../src/utils/ratingUtils.js';
+import {getWeightedReviewScore,getReviewFavoriteTrack} from '../src/utils/ratingUtils.js';
 import {reviewContinuations} from '../src/utils/reviewContinuations.mjs';
 import {discoverReviewContinuations} from '../src/services/reviewContinuationDiscovery.mjs';
 const song={id:'recording-a',id_aliases:['old-id'],name:'The Song',duration_ms:180000};
 const single={id:'single-test',album_name:'The Song',artist_name:'Artist',release_type:'SENCILLO',tracks:[song],total_tracks:1,release_date:'2025-01-01'};
+
+test('one-track releases have no favorite, including legacy manual and automatic selections',()=>{
+ const review={favorite_track:song.id,track_ratings:{[song.id]:9}};
+ for(const release_type of ['ALBUM','EP','SENCILLO','REMIX']){
+  const release={...single,release_type};
+  assert.equal(getReviewFavoriteTrack(review,release),null);
+  assert.equal(getReviewFavoriteTrack({...review,albums:release}),null);
+  assert.equal(getReviewFavoriteTrack({track_ratings:review.track_ratings},release),null);
+ }
+ const album={...single,total_tracks:2,tracks:[song,{...song,id:'second'}]};
+ assert.equal(getReviewFavoriteTrack({...review,albums:{total_tracks:1}}),null,'compact metadata can identify a one-track release before its tracklist loads');
+ assert.equal(getReviewFavoriteTrack(review,album),song.id);
+ assert.equal(getReviewFavoriteTrack({track_ratings:review.track_ratings},album),song.id,'one scored track in a multi-track album still supports a favorite');
+ assert.equal(getReviewFavoriteTrack(review,{...single,total_tracks:12}),song.id,'a partial preview does not turn an album into a one-track release');
+});
 test('one track in any format uses its own score and clears every criterion',()=>{
  for(const release_type of ['ALBUM','EP','SENCILLO','REMIX']){
   const release={...single,release_type},result=reviewAssessment({general:10,produccion:5},{'old-id':7},release);
