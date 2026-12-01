@@ -15,7 +15,20 @@ function ArtDetail({index,onClose,onSelect}){
 }
 export function AnnualArtOpening({next='adelanto',children}){
   const [selected,setSelected]=useState(null);
+  const [copies,setCopies]=useState([2,2,2]);
   const ref=useRef(null);
+  useEffect(()=>{
+    const scene=ref.current,bands=[...scene.querySelectorAll('[data-art-band]')];
+    // Each band keeps its own releases and a fixed gap, including the join.
+    // Extra hidden copies cover wide, short screens throughout the whole loop.
+    const measure=()=>{
+      const next=bands.map(band=>Math.max(2,Math.ceil(scene.clientWidth/band.querySelector('[data-art-run]').scrollWidth)+1));
+      setCopies(previous=>next.every((count,i)=>count===previous[i])?previous:next);
+    };
+    const resize=new ResizeObserver(measure);resize.observe(scene);
+    bands.forEach(band=>resize.observe(band.querySelector('[data-art-run]')));measure();
+    return()=>resize.disconnect();
+  },[]);
   useEffect(()=>{
     const scene=ref.current,scroller=scene?.closest('main');
     if(!children||!scroller)return;
@@ -47,7 +60,7 @@ export function AnnualArtOpening({next='adelanto',children}){
   return <section ref={ref} id="inicio" data-annual-scene data-annual-reveal data-opening-sequence={children?true:undefined} className={`${styles.artOpening} ${children?styles.artSequence:''}`} aria-label="Mural artístico de Musiclub 2026" data-gallery-open={selected!==null}>
     <h1 className={styles.artAccessibleTitle}>Musiclub 2026 · Nuestro año en música</h1>
     <div className={styles.artViewport}>
-      <div className={styles.artBackground} data-opening-bands><div className={styles.artBands}>{rows.map((row,c)=><div key={c} className={styles.artBand}><div className={styles.artBandTrack}>{[0,1].map(copy=><div key={copy} className={styles.artBandRun} aria-hidden={copy===1?true:undefined}>{row.map((i,k)=>{const piece=pieces[i];return <button key={piece.id} type="button" className={styles.releaseArtTile} data-release-id={piece.id} tabIndex={copy===1?-1:0} aria-label={`Ver ilustración: ${piece.title}`} onClick={()=>setSelected(i)}><img src={piece.src} alt="" width="640" height="640" loading={copy===0&&k<5?'eager':'lazy'} draggable="false"/></button>;})}</div>)}</div></div>)}</div></div>
+      <div className={styles.artBackground} data-opening-bands><div className={styles.artBands}>{rows.map((row,c)=><div key={c} className={styles.artBand} data-art-band><div className={styles.artBandTrack} style={{'--art-copies':copies[c]}}>{Array.from({length:copies[c]},(_,copy)=><div key={copy} className={styles.artBandRun} data-art-run aria-hidden={copy>0?true:undefined}>{row.map((i,k)=>{const piece=pieces[i];return <button key={piece.id} type="button" className={styles.releaseArtTile} data-release-id={piece.id} tabIndex={copy>0?-1:0} aria-label={`Ver ilustración: ${piece.title}`} onClick={()=>setSelected(i)}><img src={piece.src} alt="" width="640" height="640" loading={copy===0&&k<5?'eager':'lazy'} draggable="false"/></button>;})}</div>)}</div></div>)}</div></div>
       <a href={`#${next}`} data-opening-cue data-annual-icons="dark" className={styles.artContinue} aria-label={next==='adelanto'?'Continuar al adelanto':next==='bienvenida'?'Antes de comenzar':'Continuar a los releases'}><UiIcon name="arrowDown"/></a>
       {children&&<div className={styles.artReveal} data-opening-content inert aria-hidden="true">{children}</div>}
     </div>

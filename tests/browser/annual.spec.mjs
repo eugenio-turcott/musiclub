@@ -83,13 +83,25 @@ test('both public panels stay over the same mural and contain no foreground rele
 });
 
 test('the opening is an illustrated mural without visible copy, with an accessible original-art gallery',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
   await page.goto('/2026');
   const mural=page.getByRole('region',{name:'Mural artístico de Musiclub 2026'});
   await expect(mural.getByRole('heading',{level:1})).toHaveCSS('width','1px');
   await expect(mural.locator('[data-release-id] img').first()).toHaveAttribute('src','/annual/2026/cubist-grammys/raye.webp');
   expect(await mural.locator('[data-release-id] img').evaluateAll(images=>new Set(images.map(img=>img.getAttribute('src'))).size)).toBe(20);
-  expect(await mural.locator('[data-release-id]').evaluateAll(tiles=>tiles.length)).toBe(40);
+  await expect(mural.locator('[data-art-run]:not([aria-hidden]) [data-release-id]')).toHaveCount(20);
+  expect(await mural.locator('[data-release-id]').count()).toBeGreaterThanOrEqual(40);
+  const original=page.viewportSize();
+  for(const viewport of [{width:1920,height:945},{width:3840,height:600},{width:768,height:1000},{width:393,height:852}]){
+    await page.setViewportSize(viewport);
+    await expect.poll(()=>mural.locator('[data-art-band]').evaluateAll(bands=>bands.every(band=>{
+      const tiles=[...band.querySelectorAll('[data-release-id]')].map(tile=>tile.getBoundingClientRect()),run=band.querySelector('[data-art-run]'),gap=parseFloat(getComputedStyle(run).gap),viewport=band.closest('section').getBoundingClientRect();
+      return tiles.slice(1).every((tile,i)=>Math.abs(tile.left-tiles[i].right-gap)<1)&&tiles.at(-1).right>=viewport.right+run.scrollWidth-2;
+    }))).toBe(true);
+    if(viewport.width===1920)await page.screenshot({path:`outputs/v1252-mural-${info.project.name}.png`,animations:'disabled'});
+  }
+  await page.setViewportSize(original);
   expect(await mural.locator('[data-release-id] img').evaluateAll(images=>images.every(img=>Math.abs(img.getBoundingClientRect().width-img.getBoundingClientRect().height)<1))).toBe(true);
   await expect(page.getByRole('link',{name:/02\s*El adelanto/})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Abrir capítulos',exact:true})).toBeVisible();

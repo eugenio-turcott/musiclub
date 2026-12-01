@@ -53,7 +53,7 @@ export function LandingMotion({children}) {
     visibility();document.addEventListener('visibilitychange',visibility);
     const preference=matchMedia('(prefers-reduced-motion: reduce)'), change=()=>setReduced(preference.matches);
     change();preference.addEventListener('change',change);
-    const header=root.querySelector('header'), measure=()=>root.style.setProperty('--landing-header',`${Math.ceil(header?.getBoundingClientRect().height||80)}px`);
+    const header=document.querySelector('[data-site-navigation]'), measure=()=>root.style.setProperty('--landing-header',`${Math.ceil(header?.getBoundingClientRect().height||80)}px`);
     const resize=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
     if(header)resize?.observe(header);measure();
     return()=>{observer.disconnect();resize?.disconnect();document.removeEventListener('visibilitychange',visibility);preference.removeEventListener('change',change);};

@@ -49,6 +49,26 @@ test('landing presents real releases, native genre vinyls and working catalogue 
  await expect(page).toHaveURL(/\/catalogo\?q=Azul#explorador-catalogo/);
 });
 
+test('journey navigation clears the site navbar and all three chapter copies align at the start',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await openLanding(page);
+ const original=page.viewportSize(),nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub'}),header=page.locator('[data-site-navigation]'),root=page.locator('[data-landing-experience]');
+ for(const width of [1440,1024,768,393]){
+  await page.setViewportSize({width,height:1000});
+  await expect.poll(()=>root.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--landing-header')))).toBe(Math.ceil((await header.boundingBox()).height));
+  for(const id of ['resenar','descubrir','compartir']){
+   const chapter=page.locator('#demo-'+id);
+   const alignment=await chapter.evaluate(el=>({top:el.getBoundingClientRect().top+parseFloat(getComputedStyle(el).paddingTop),copy:el.firstElementChild.getBoundingClientRect().top}));
+   expect(Math.abs(alignment.copy-alignment.top)).toBeLessThan(2);
+  }
+  await page.locator('#demo-resenar').evaluate(el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top+80,behavior:'instant'}));
+  const navbar=await header.boundingBox(),menu=await nav.boundingBox(),gap=menu.y-navbar.y-navbar.height;
+  expect(gap).toBeGreaterThanOrEqual(-1);expect(gap).toBeLessThanOrEqual(18);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  if(width===1440)await page.screenshot({path:`outputs/v1252-journey-${info.project.name}.png`,animations:'disabled'});
+ }
+ await page.setViewportSize(original);
+});
+
 test('landing simulations are local, use all seven criteria and retain a sticky chapter navigator',async({page},info)=>{
  await openLanding(page);await expect(page.locator('[data-review-demo]')).toBeAttached();
  const writes=[],reads=[];page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog|\/api\/notifications/.test(r.url())){if(r.method()==='GET')reads.push(r.url());else writes.push(r.url());}});
