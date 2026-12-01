@@ -336,7 +336,7 @@ test('global search opens an existing release through its artist-qualified URL',
   // Wait for the actual search result, not Portadas' underlying album title.
   await page.locator('p.music-title').filter({hasText:/^Azul$/}).click();
   await expect(page).toHaveURL(/\/albumes\/artista-de-prueba-azul$/);
-  await expect(page.getByRole('heading',{name:'Azul',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Azul',level:1,exact:true})).toBeVisible();
 });
 
 

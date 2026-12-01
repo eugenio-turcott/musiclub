@@ -14,7 +14,12 @@ test('same-title album and single retain their own public page, canonical URL an
    const data=await page.evaluate(async prefix=>(await fetch(`/api/catalog?slug=artista-de-prueba-azul&prefix=${prefix}`)).json(),prefix);
    expect(data.id).toBe(id);
   }
- }finally{await request.post('http://127.0.0.1:54329/__fixture/homonymous-single',{data:{enabled:false}});}
+ }finally{
+  await request.post('http://127.0.0.1:54329/__fixture/homonymous-single',{data:{enabled:false}});
+  const reset=await request.post('/api/catalog',{headers:{authorization:'Bearer annual-fixture-admin'}});
+  expect(reset.ok()).toBe(true);
+  await expect.poll(async()=>(await (await request.get('/api/catalog?slug=artista-de-prueba-azul')).json()).id).toBe('00000000-0000-4000-8000-000000000001');
+ }
 });
 
 test('eight materials have different figures and official links wrap without colliding with administration',async({page},info)=>{
