@@ -189,7 +189,7 @@ test('profile displays legacy combined genres separately without requiring a set
 test('leaderboard and badge guide expose the same tiered badge artwork',async({page},testInfo)=>{
  await page.goto('/leaderboard');
  const member=page.locator('[data-leaderboard-member]').filter({has:page.getByText('Miembro de Prueba',{exact:true})});
- await member.getByRole('button',{name:/\+.*más/}).click();
+ const more=member.getByRole('button',{name:/\+.*más/});if(await more.isVisible())await more.click();
  await expect(member.locator('[data-badge-tier]').first()).toBeVisible();
  const rankBadge=member.locator('[data-badge-tier]').first();
  const label=await rankBadge.getAttribute('aria-label');

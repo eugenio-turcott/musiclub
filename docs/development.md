@@ -38,3 +38,5 @@ La revisión del 1 de diciembre de 2026 detectó alertas en dependencias transit
 Referencias: [minimatch](https://github.com/advisories/GHSA-c859-jr93-m5j4), [terser](https://github.com/advisories/GHSA-6jpm-p5cq-9q44), [ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
 
 Al actualizar estos paquetes, comprobar `npm audit --audit-level=moderate`, `npm run test:critical` y el despliegue de Cloudflare con las pruebas de navegación. Mantener la revisión de seguridad activa.
+
+Las insignias comparten dibujos y encuadres ópticos entre la interfaz y el canvas. Después de cambiar sus figuras, ejecutar `npm run badges:artwork` para regenerar `src/utils/badgeGlyphBounds.cjs`; las pruebas comprueban que todas tengan un encuadre medido.

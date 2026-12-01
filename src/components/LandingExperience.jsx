@@ -7,6 +7,7 @@ import {CoverImage} from './CoverImage';
 import {MusiclubVinyl} from './MusiclubVinyl';
 import MoodIcon from './MoodIcon';
 import {AchievementBadge} from './AchievementBadge';
+import {useBadgeMotion} from '../hooks/useBadgeMotion';
 import {ALL_BADGE_DESCRIPTORS} from '../utils/badgeIcons.mjs';
 import {LandingTurntable} from './LandingTurntable';
 import {GashaponReveal} from './GashaponReveal';
@@ -160,17 +161,15 @@ function ShareExamples({selection}) {
  return <div className={styles.exampleStage}><ShareDemo {...entry}/><ExamplePicker selection={selection} index={current} onChange={setIndex} label="Ejemplo para compartir"/></div>;
 }
 
-const BADGE_FILTERS=[['featured','Destacadas'],['tracks','Pistas'],['reviews','Reseñas'],['comments','Comentarios'],['tens','Dieces'],['personality','Estilo'],['records','Récords'],['grammys','Grammy']];
-const featuredBadges=['tracks_t1','tracks_t3','tracks_t6','tracks_t8','reviews_t2','reviews_t4','reviews_t7','reviews_t10','comments_t3','comments_t6','tens_t3','tens_t5',...ALL_BADGE_DESCRIPTORS.slice(0,2).map(b=>b.id),'grammy_2027_gold','grammy_2027_sapphire'];
+const BADGE_ROWS=[0,1,2].map(row=>ALL_BADGE_DESCRIPTORS.filter((_,i)=>i%3===row));
 function BadgeShowcase() {
- const [category,setCategory]=useState('featured');
- const badges=ALL_BADGE_DESCRIPTORS.filter(b=>category==='featured'?featuredBadges.includes(b.id):category==='records'?b.metricKey:category==='grammys'?b.type==='event':category==='personality'?['strict_critic','generous_critic'].includes(b.badgeKey):b.badgeKey===category);
+ const motion=useLandingMotion(),field=useBadgeMotion(motion.inactive);
  return <section className={styles.badgeStage} data-landing-scene="" aria-labelledby="landing-badges-title">
    <div className={styles.badgeGalleryHeading}><div className={styles.badgeIntro}><p className={styles.eyebrow}>{icon('award',24)} INSIGNIAS DEL CLUB</p><h3 id="landing-badges-title">Cada escucha deja huella.</h3><p>De tu primera reseña a conocer cada detalle de un disco. Una colección que crece contigo.</p></div><Link to="/leaderboard" className={styles.textLink}>Mi progreso y el leaderboard {icon('arrow')}</Link></div>
-   <div className={styles.badgeCabinet}>
-    <div className={styles.badgeFilters} role="group" aria-label="Explorar insignias">{BADGE_FILTERS.map(([key,label])=><button type="button" key={key} aria-pressed={category===key} onClick={()=>setCategory(key)}>{label}</button>)}</div>
-    <div className={styles.badgeCollectionGrid} key={category} aria-label={'Insignias: '+BADGE_FILTERS.find(([key])=>key===category)[1]}>{badges.map((badge,index)=><div className={styles.badgeMount} key={badge.id} style={{'--badge-delay':`${-(index%5)*1.4}s`,'--badge-angle':`${index%3===0?-4:index%3===1?3:0}deg`}}><AchievementBadge badge={badge}/></div>)}</div>
-    <div className={styles.badgeCabinetFooter}><span>{icon('search',18)} Pulsa una insignia y descubre cómo conseguirla.</span><span>{badges.length} piezas</span></div>
+   <div className={styles.badgeMotionField} ref={field} data-badge-motion="paused" aria-label="Insignias del club">
+    {BADGE_ROWS.map((badges,row)=><div className={styles.badgeMotionRow} data-badge-motion-row="" key={row} role="group" aria-label={`Colección de insignias: fila ${row+1}`}>
+     {badges.map((badge,index)=><div className={styles.badgeMotionMount} data-badge-mount="" key={badge.id}><div className={styles.badgeFloat} style={{'--badge-delay':`${-(index%5)*1.4}s`,'--badge-angle':`${index%3===0?-3:index%3===1?3:0}deg`}}><AchievementBadge badge={badge}/></div></div>)}
+    </div>)}
    </div>
    <div className={styles.xpRules} aria-label="Cómo ganar XP en Musiclub">{[['review','Publica una reseña',XP_CONFIG.REVIEW_BASE],['message','Añade tu comentario',XP_CONFIG.REVIEW_COMMENT_BONUS],['music','Califica una canción',XP_CONFIG.TRACK_RATED],['crown','Conserva un récord #1',XP_CONFIG.RECORD_CROWN_BONUS]].map(([figure,title,xp])=><div key={figure}>{icon(figure,29)}<strong>+{xp}<small> XP</small></strong><b>{title}</b></div>)}</div>
    <p className={styles.xpExample}>{icon('sparkles',22)}<span>Tu actividad suma XP. Cada nuevo nivel de insignia añade su bono y te acerca al siguiente de los <strong>{MELOMANO_LEVELS.length} niveles del club</strong>.</span></p>

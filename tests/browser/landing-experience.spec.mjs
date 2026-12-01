@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import badgeGlyphBounds from '../../src/utils/badgeGlyphBounds.cjs';
+const BADGE_COUNT=Object.keys(badgeGlyphBounds).length;
 
 test.beforeEach(async({page})=>{
  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
@@ -224,18 +226,17 @@ test('genre links open the animated genre explorer and filters remain local',asy
  expect(queries).toHaveLength(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('the badge collection stays bounded and unique offscreen and filters without extra catalogue reads',async({page})=>{
+test('the moving badge collection stays unique offscreen and scrolls without extra catalogue reads',async({page})=>{
  await openLanding(page);
  const gallery=page.getByRole('region',{name:'Cada escucha deja huella.',exact:true});
  await expect(gallery).toHaveAttribute('data-in-view','false');
- await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);
+ await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(BADGE_COUNT);
  const unique=async()=>gallery.locator('[data-achievement-badge]').evaluateAll(nodes=>new Set(nodes.map(n=>n.dataset.achievementBadge)).size===nodes.length);
  expect(await unique()).toBe(true);
  const reads=[];page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog/.test(r.url()))reads.push(r.url());});
  await gallery.scrollIntoViewIfNeeded();await expect(gallery).toHaveAttribute('data-in-view','true');
- await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);
- await gallery.getByRole('button',{name:'Pistas',exact:true}).click();await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(10);expect(await unique()).toBe(true);
- await gallery.getByRole('button',{name:'Destacadas',exact:true}).click();await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(16);expect(await unique()).toBe(true);expect(reads).toHaveLength(0);
+ await expect(gallery.locator('[data-achievement-badge]')).toHaveCount(BADGE_COUNT);
+ const row=gallery.locator('[data-badge-motion-row]').first();await row.locator('[data-achievement-badge]').last().focus();expect(await row.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);expect(await unique()).toBe(true);expect(reads).toHaveLength(0);
 });
 
 test('sharing formats crossfade stable layouts and smoothly reverse without stretching or extra reads',async({page},info)=>{

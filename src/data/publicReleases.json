@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.5.0",
+    "latestVersion": "V.12.5.1",
     "date": "2026-11-11",
     "updatedAt": "2026-12-01",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "Perfiles, diseño y comunidad",
         "changes": [
           {
+            "title": "Cada insignia, a la misma escala",
+            "description": "Reducimos ligeramente las piezas y normalizamos los márgenes de sus dibujos. Al pasar el cursor o enfocarlas aparece su nombre y nivel; al pulsarlas se mantienen los detalles completos.",
+            "type": "improvement"
+          },
+          {
+            "title": "Una colección en movimiento",
+            "description": "La Homepage recorre las insignias en filas animadas. La pieza más cercana al cursor crece y las demás ceden espacio. El movimiento se pausa al interactuar, fuera de pantalla y al activar movimiento reducido; puedes explorarlas con teclado o deslizando en móvil.",
+            "type": "improvement"
+          },
+          {
+            "title": "Un podio y una guía más claros",
+            "description": "Retiramos el vinilo y las insignias del Podio de Honor y oscurecemos sus símbolos. El listado muestra las insignias expandidas por defecto en escritorio y una en móvil. La guía permite recorrer cada colección en una sola fila con flechas.",
+            "type": "improvement"
+          },
+          {
             "title": "El ícono es el protagonista",
             "description": "Perfiles propios y de miembros, leaderboard, guía, recorrido y Grammy 2027 comparten insignias sin etiquetas visibles. Cada pieza conserva su figura, contraste y degradado, con un numeral de nivel o el #1 de los récords. Las de Grammy mantienen el gramófono y su distintivo pequeño.",
             "type": "improvement"
@@ -22,27 +37,17 @@
             "title": "Cada logro tiene su ficha",
             "description": "Al pulsar una insignia se muestran su nombre, nivel, requisito y XP; las activas también muestran el avance disponible. La ficha se puede recorrer con teclado y cerrar con Escape, volviendo al mismo punto incluso desde un perfil o una guía abiertos.",
             "type": "feature"
-          },
-          {
-            "title": "Explora la colección desde el inicio",
-            "description": "La Homepage estrena una vitrina con movimiento sutil y filtros por pistas, reseñas, comentarios, dieces, estilo, récords y Grammy. Las piezas se adaptan a cada pantalla y respetan la pausa de animaciones y la preferencia de movimiento reducido.",
-            "type": "improvement"
-          },
-          {
-            "title": "También en las tarjetas para compartir",
-            "description": "Los cinco formatos y tres temas del perfil exportan las nuevas piezas cuadradas con íconos grandes y niveles discretos, sin estirar el dibujo ni repetir nombres.",
-            "type": "improvement"
-          },
-          {
-            "title": "Mantenimiento comprobado",
-            "description": "Actualizamos dependencias auxiliares de compilación y verificamos el mantenimiento automático junto con la nueva colección de insignias.",
-            "type": "fix"
           }
         ]
       },
       {
         "title": "Grammy y actividades",
         "changes": [
+          {
+            "title": "El distintivo forma parte del Grammy",
+            "description": "Cada material integra su figura propia en la parte posterior de la bocina del trofeo, con un tamaño más visible. El mismo dibujo se utiliza al compartir.",
+            "type": "improvement"
+          },
           {
             "title": "Enlaces al álbum que corresponde",
             "description": "Las canciones enlazan al álbum que incluye la grabación nominada, con preferencia por su edición original. Los remixes conservan su versión y las portadas representan la obra nominada. Los álbumes y sencillos homónimos se guardan y abren por separado, conservando sus pistas y reseñas.",
@@ -61,11 +66,6 @@
           {
             "title": "Personas y controles bien presentados",
             "description": "Se revisan los retratos de los creadores y se reorganizan los enlaces oficiales y la administración para que se adapten a celular y escritorio.",
-            "type": "improvement"
-          },
-          {
-            "title": "Grammy dentro de Comunidad",
-            "description": "El anuncio superior se retira. Grammy 2027 queda debajo de Musiclub 2026 en Comunidad, tanto en escritorio como en móvil, y conserva su acceso desde la página principal.",
             "type": "improvement"
           }
         ]

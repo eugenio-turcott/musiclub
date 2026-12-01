@@ -12,7 +12,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña releases y canciones, gana XP e insignias y prepara tarjetas para tus redes. Explora la nueva colección de insignias: íconos grandes, degradados del club y detalles al pulsar. Tus tarjetas para compartir llevan el mismo diseño.
+**Participa.** Reseña releases y canciones, gana XP e insignias y prepara tarjetas para tus redes. Explora las insignias en movimiento: nombre y nivel al pasar el cursor, detalles al pulsar y dibujos a la misma escala. Tus tarjetas para compartir llevan el mismo diseño.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 

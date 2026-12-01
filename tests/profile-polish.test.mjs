@@ -4,6 +4,8 @@ import {classifyReviews,groupTierItems,defaultTierSelection,toggleTierSelection,
 import {ALL_BADGE_DESCRIPTORS,BADGE_ICONS,LEVEL_ICONS,badgeIcon,badgePresentation} from '../src/utils/badgeIcons.mjs';
 import {profileCardLayout,badgeTileLayout} from '../src/utils/shareCardLayout.mjs';
 import {BADGES_GUIDE_DATA} from '../src/utils/badgeSystem.js';
+import {badgeGlyph} from '../src/utils/badgeArtwork.mjs';
+import glyphBounds from '../src/utils/badgeGlyphBounds.cjs';
 import artwork from '../src/utils/interfaceArtwork.cjs';
 import {buildTourExamples} from '../src/utils/tourExamples.mjs';
 import {ownsReview} from '../src/utils/shareOwnership.mjs';
@@ -29,6 +31,10 @@ test('sparse badge metadata preserves tier, requirement, XP and Grammy family in
   const b=badgePresentation({id:raw.id,type:undefined,material:undefined,level:undefined});
   assert.equal(b.event,true);assert.equal(b.material,raw.material);assert.equal(b.numeral,['I','II','III','IV'][raw.level-1]);assert.equal(b.xp,0);assert.equal(b.icon,raw.icon);
  }
+});
+
+test('all badge drawings have measured square optical bounds and event ornaments belong to their trophy SVG',()=>{
+ for(const raw of ALL_BADGE_DESCRIPTORS){const b=badgePresentation(raw),g=badgeGlyph(b);assert.ok(Object.hasOwn(glyphBounds,(b.event?'event:':'')+b.icon),b.id);assert.equal(g.viewBox[2],g.viewBox[3]);assert.ok(g.viewBox.every(Number.isFinite));assert.ok(g.viewBox[2]>3);if(b.event){assert.match(g.body,/data-grammy-detail=/);assert.ok(g.body.includes(b.icon));assert.doesNotMatch(g.body,/background|#111321/);}}
 });
 
 test('shared badge tiles stay square, inside their region and aligned left in all five export formats',()=>{

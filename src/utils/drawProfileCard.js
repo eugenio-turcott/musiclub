@@ -1,6 +1,7 @@
-import {drawUiIcon} from './drawInterfaceText.js';
+import {drawUiIcon,drawBadgeGlyph} from './drawInterfaceText.js';
 import {getMelomanoLevel,MELOMANO_LEVELS} from './badgeSystem.js';
 import {badgePresentation,badgeText,LEVEL_ICONS} from './badgeIcons.mjs';
+import {badgeGlyph} from './badgeArtwork.mjs';
 import {profileCardLayout,badgeTileLayout} from './shareCardLayout.mjs';
 
 const palettes=new Map();
@@ -76,12 +77,7 @@ export function drawProfileCard({ctx,W,H,t,profile,avatar,logo,disc,genres,genre
       try{gradient.addColorStop(0,palette.from);gradient.addColorStop(1,palette.to);}catch{gradient.addColorStop(0,t.accent);gradient.addColorStop(1,t.other);}
       box(ctx,bx,by,size,size,size*.24,gradient);
       const iconSize=size*.65,left=bx+size*.175,iconY=by+size*.08;
-      drawUiIcon(ctx,badge.event?'gramophone':badge.icon,left,iconY,iconSize,palette.ink);
-      if(badge.event){
-        const mark=iconSize*.27,cx=left+iconSize*.88,cy=iconY+iconSize*.83;
-        ctx.save();ctx.beginPath();ctx.arc(cx,cy,mark*.68,0,Math.PI*2);ctx.fillStyle='#111321';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,size*.007);ctx.stroke();ctx.restore();
-        drawUiIcon(ctx,badge.icon,cx-mark/2,cy-mark/2,mark,'#ffffff');
-      }
+      drawBadgeGlyph(ctx,badgeGlyph(badge),left,iconY,iconSize,palette.ink);
       if(badge.numeral)type(ctx,badge.numeral,bx+size*.88,by+size*.9,size*.16,palette.ink,900,'right');
     });
   }

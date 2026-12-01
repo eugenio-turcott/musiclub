@@ -2,13 +2,15 @@ import artwork from './interfaceArtwork.cjs';
 import icons from './interfaceIcons.cjs';
 
 const drawings = new Map();
-function drawing(name) {
-  if (drawings.has(name)) return drawings.get(name);
-  const document = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${artwork.ICON_BODIES[name] || artwork.ICON_BODIES.music}</svg>`, 'image/svg+xml');
+function drawing(name,source) {
+  const key=source||name;
+  if (drawings.has(key)) return drawings.get(key);
+  const document = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${source || artwork.ICON_BODIES[name] || artwork.ICON_BODIES.music}</svg>`, 'image/svg+xml');
   const parts=[];
-  function walk(element,inherited=[]){
+  function walk(element,inherited=[],inheritedStroke=artwork.ICON_STROKE_WIDTH){
     const transforms=[...inherited,...(element.getAttribute('transform')?[element.getAttribute('transform')]:[])];
-    if(element.tagName==='g'){for(const child of element.children)walk(child,transforms);return;}
+    const strokeWidth=Number(element.getAttribute('stroke-width'))||inheritedStroke;
+    if(element.tagName==='g'){for(const child of element.children)walk(child,transforms,strokeWidth);return;}
 
     const path = new Path2D();
     const n = (key, fallback = 0) => Number(element.getAttribute(key) || fallback);
@@ -22,10 +24,10 @@ function drawing(name) {
       path.moveTo(points[0],points[1]); for(let i=2;i<points.length;i+=2) path.lineTo(points[i],points[i+1]);
       if(element.tagName==='polygon') path.closePath();
     }
-    parts.push({path,transforms});
+    parts.push({path,transforms,strokeWidth});
   }
   for(const element of document.documentElement.children)walk(element);
-  drawings.set(name,parts); return parts;
+  drawings.set(key,parts); return parts;
 }
 export function drawInterfaceText(ctx, text, x, y) {
   const parts = icons.iconParts(String(text));
@@ -70,4 +72,12 @@ function applyTransforms(ctx,transforms=[]){
   else if(name==='skewX')ctx.transform(1,0,Math.tan(n[0]*Math.PI/180),1,0,0);
   else if(name==='skewY')ctx.transform(1,Math.tan(n[0]*Math.PI/180),0,1,0,0);
  }
+}
+
+export function drawBadgeGlyph(ctx,glyph,x,y,size,color){
+ const [vx,vy,vw,vh]=glyph.viewBox;
+ ctx.save();ctx.translate(x,y);ctx.scale(size/vw,size/vh);ctx.translate(-vx,-vy);
+ ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+ for(const element of drawing('badge',glyph.body)){ctx.save();ctx.lineWidth=element.strokeWidth;applyTransforms(ctx,element.transforms);ctx.stroke(element.path);ctx.restore();}
+ ctx.restore();
 }

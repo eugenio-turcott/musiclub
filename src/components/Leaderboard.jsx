@@ -3,9 +3,9 @@ import {SectionHeader} from './SectionHeader';
 import {useLocation} from 'react-router-dom';
 import {DetailLoading} from './DetailLoading';
 import { AchievementBadge } from './AchievementBadge';
+import {BadgeRail} from './BadgeRail';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import { InterfaceText, UiIcon } from './UiIcon';
-import { MusiclubVinyl } from './MusiclubVinyl';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AppHeader } from './AppHeader';
 import {AdsterraAdvertising} from './AdsterraAdvertising';
@@ -93,6 +93,8 @@ export function Leaderboard({ isPage = false }) {
   const [isSendSongModalOpen, setIsSendSongModalOpen] = useState(false);
   const [sendSongRecipient, setSendSongRecipient] = useState(null);
   const [expandedBadgesUsers, setExpandedBadgesUsers] = useState({});
+  const [desktopBadges,setDesktopBadges]=useState(false);
+  useEffect(()=>{const query=matchMedia('(min-width: 1024px)'),sync=()=>setDesktopBadges(query.matches);sync();query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync);},[]);
 
   // Resetear paginación al cambiar búsqueda, orden o filtros
   useEffect(() => {
@@ -326,16 +328,9 @@ export function Leaderboard({ isPage = false }) {
         {/* Podium Top 3 */}
         {isPage&&!loading&&<AdsterraAdvertising variant="inline" slot="leaderboard-ranking"/>}
         {podiumUsers[1] && (
-          <div className="bg-linear-to-b from-[#181a27]/90 to-[#12131e]/90 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 backdrop-blur-md relative overflow-hidden">
+          <div data-honor-podium="" className="bg-linear-to-b from-[#181a27]/90 to-[#12131e]/90 border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 backdrop-blur-md relative overflow-hidden">
             <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
               <h2 className="text-base sm:text-xl font-bold flex items-center gap-2 text-white">
-                <span className="relative w-5 h-5 inline-flex items-center justify-center shrink-0">
-                  <MusiclubVinyl
-                    src="/musiclub_logo_2.png"
-                    alt="Musiclub Gold"
-                    className="w-full h-full object-contain animate-spin-slow drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
-                  />
-                </span>
                 <span><InterfaceText>{"👑 Podio de Honor"}</InterfaceText></span>
               </h2>
               <span className="text-[11px] sm:text-xs text-amber-300 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20 font-bold">
@@ -350,7 +345,7 @@ export function Leaderboard({ isPage = false }) {
                   onClick={() => setSelectedUserDetail(podiumUsers[0])}
                   className="bg-[#141622]/90 border border-slate-700/50 hover:border-slate-400/80 rounded-2xl p-4 sm:p-5 text-center flex flex-col items-center transition-all duration-300 hover:-translate-y-1 cursor-pointer shadow-lg relative group order-2 md:order-1"
                 >
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-300 text-slate-900 font-black text-xs px-3 py-0.5 rounded-full shadow-md"><InterfaceText>{" 🥈 #2 Puesto "}</InterfaceText></div>
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 podium-place podium-place-silver bg-slate-300 text-slate-900 font-black text-xs px-3 py-0.5 rounded-full shadow-md"><InterfaceText>{" 🥈 #2 Puesto "}</InterfaceText></div>
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-linear-to-tr from-slate-400 to-slate-200 mb-2.5 sm:mb-3 mt-1 sm:mt-2 flex items-center justify-center overflow-hidden">
                     <UserAvatar user={podiumUsers[0]} size="podium_silver" />
                   </div>
@@ -392,11 +387,7 @@ export function Leaderboard({ isPage = false }) {
                     <span className="text-slate-300">
                       Prom: {podiumUsers[0].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-1 max-w-full">
-                    {podiumUsers[0].badges?.slice(0, 3).map((b) => (
-                      <AchievementBadge key={b.id} badge={b} compact/>
-                    ))}
-                  </div>
+
                 </div>
               )}
 
@@ -406,7 +397,7 @@ export function Leaderboard({ isPage = false }) {
                   onClick={() => setSelectedUserDetail(podiumUsers[1])}
                   className="bg-linear-to-b from-[#221f14] via-[#1a1820] to-[#141522] border-2 border-amber-400/60 hover:border-amber-300 rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-center flex flex-col items-center transition-all duration-300 hover:-translate-y-2 cursor-pointer shadow-[0_0_30px_rgba(251,191,36,0.15)] relative group order-1 md:order-2 md:-mt-4"
                 >
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-linear-to-r from-amber-400 to-yellow-500 text-black font-black text-xs px-4 py-1 rounded-full shadow-lg flex items-center gap-1">
+                  <div className="podium-place podium-place-gold absolute -top-3.5 left-1/2 -translate-x-1/2 bg-linear-to-r from-amber-400 to-yellow-500 text-black font-black text-xs px-4 py-1 rounded-full shadow-lg flex items-center gap-1">
                     <span><InterfaceText>{"👑"}</InterfaceText></span>
                     <span>#1 Campeón del Club</span>
                   </div>
@@ -451,11 +442,7 @@ export function Leaderboard({ isPage = false }) {
                     <span className="text-white font-bold">
                       Prom: {podiumUsers[1].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-1 max-w-full">
-                    {podiumUsers[1].badges?.slice(0, 3).map((b) => (
-                      <AchievementBadge key={b.id} badge={b} compact/>
-                    ))}
-                  </div>
+
                 </div>
               )}
 
@@ -465,7 +452,7 @@ export function Leaderboard({ isPage = false }) {
                   onClick={() => setSelectedUserDetail(podiumUsers[2])}
                   className="bg-[#141622]/90 border border-amber-800/40 hover:border-amber-600/70 rounded-2xl p-4 sm:p-5 text-center flex flex-col items-center transition-all duration-300 hover:-translate-y-1 cursor-pointer shadow-lg relative group order-3"
                 >
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700 text-amber-100 font-black text-xs px-3 py-0.5 rounded-full shadow-md"><InterfaceText>{" 🥉 #3 Puesto "}</InterfaceText></div>
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 podium-place podium-place-bronze bg-amber-700 text-amber-100 font-black text-xs px-3 py-0.5 rounded-full shadow-md"><InterfaceText>{" 🥉 #3 Puesto "}</InterfaceText></div>
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-linear-to-tr from-amber-700 to-amber-500 mb-2.5 sm:mb-3 mt-1 sm:mt-2 flex items-center justify-center overflow-hidden">
                     <UserAvatar user={podiumUsers[2]} size="podium_bronze" />
                   </div>
@@ -507,11 +494,7 @@ export function Leaderboard({ isPage = false }) {
                     <span className="text-slate-300">
                       Prom: {podiumUsers[2].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-1 max-w-full">
-                    {podiumUsers[2].badges?.slice(0, 3).map((b) => (
-                      <AchievementBadge key={b.id} badge={b} compact/>
-                    ))}
-                  </div>
+
                 </div>
               )}
             </div>
@@ -582,7 +565,7 @@ export function Leaderboard({ isPage = false }) {
                 const userRank =
                   (safeCurrentPage - 1) * USERS_PER_PAGE + index + 1;
                 const userKey = itemUser.id || itemUser.email || String(index);
-                const isBadgesExpanded = Boolean(expandedBadgesUsers[userKey]);
+                const isBadgesExpanded = expandedBadgesUsers[userKey] ?? desktopBadges;
 
                 return (
                   <div
@@ -663,7 +646,7 @@ export function Leaderboard({ isPage = false }) {
                           {/* Badges Flow Tray */}
                           {itemUser.badges && itemUser.badges.length > 0 && (
                             <div
-                              className="flex flex-wrap items-center gap-1.5 pt-0.5"
+                              className="leaderboard-badge-tray flex flex-wrap items-center gap-1.5 pt-0.5"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {(isBadgesExpanded
@@ -680,7 +663,7 @@ export function Leaderboard({ isPage = false }) {
                                     e.stopPropagation();
                                     setExpandedBadgesUsers((prev) => ({
                                       ...prev,
-                                      [userKey]: !prev[userKey],
+                                      [userKey]: !(prev[userKey] ?? desktopBadges),
                                     }));
                                   }}
                                   className="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 border border-white/10 transition-colors"
@@ -1033,9 +1016,7 @@ export function Leaderboard({ isPage = false }) {
 
                   {/* Records rendering */}
                   {cat.items && (
-                    <div className="badge-tile-grid">
-                      {cat.items.map((b,i)=><AchievementBadge key={b.id||i} badge={{...b,isRecord:b.type!=='event'}}/>)}
-                    </div>
+                    <BadgeRail label={cat.category} badges={cat.items.map(b=>({...b,isRecord:b.type!=='event'}))}/>
                   )}
 
                   {/* Groups with Tiers rendering */}
@@ -1056,9 +1037,7 @@ export function Leaderboard({ isPage = false }) {
                             </p>
                           </div>
 
-                          <div className="badge-tile-grid">
-                            {grp.tiers.map((t,i)=><AchievementBadge key={i} badge={t}/>)}
-                          </div>
+                          <BadgeRail label={grp.name} badges={grp.tiers}/>
                         </div>
                       ))}
                     </div>

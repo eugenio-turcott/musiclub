@@ -29,7 +29,7 @@ test('eight materials have different figures and official links wrap without col
  await expect(rewards.getByRole('region',{name:'Aciertos de la noche',exact:true}).locator('[data-event-edition]')).toHaveCount(4);
  await expect(rewards.getByRole('region',{name:'Instinto de la Academia',exact:true}).locator('[data-event-edition]')).toHaveCount(4);
  await expect(rewards.locator('[data-badge-main="gramophone"]')).toHaveCount(8);
- await expect(rewards.locator('.achievement-badge-event-mark')).toHaveCount(8);
+ await expect(rewards.locator('[data-grammy-detail]')).toHaveCount(8);
  const icons=await rewards.locator('[data-badge-icon]').evaluateAll(nodes=>nodes.map(n=>n.dataset.badgeIcon));expect(new Set(icons).size).toBe(8);
  const preview=await rewards.evaluate(el=>({html:el.outerHTML,rootClass:document.documentElement.className,bodyClass:document.body.className,font:getComputedStyle(el).fontFamily,color:getComputedStyle(el).color,styles:[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('')}));
  const canvas=await page.context().newPage();
