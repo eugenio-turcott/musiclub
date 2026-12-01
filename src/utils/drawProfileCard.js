@@ -1,13 +1,10 @@
 import {drawUiIcon} from './drawInterfaceText.js';
-import {getMelomanoLevel,MELOMANO_LEVELS,TIER_STYLES} from './badgeSystem.js';
-import {badgeIcon,badgeText,LEVEL_ICONS} from './badgeIcons.mjs';
-import {profileCardLayout} from './shareCardLayout.mjs';
-import {GRAMMY_MATERIALS} from './grammyRewards.mjs';
+import {getMelomanoLevel,MELOMANO_LEVELS} from './badgeSystem.js';
+import {badgePresentation,badgeText,LEVEL_ICONS} from './badgeIcons.mjs';
+import {profileCardLayout,badgeTileLayout} from './shareCardLayout.mjs';
 
 const palettes=new Map();
 function badgePalette(badge,t){
-  const material=badge.type==='event'&&GRAMMY_MATERIALS[badge.material];
-  if(material)return {from:material.email,to:material.email,text:material.ink,ink:material.ink};
   const classes=badge.color||badge.badgeClass||'from-purple-600 to-indigo-600 text-white';
   if(palettes.has(classes))return palettes.get(classes);
   const sample=document.createElement('span');
@@ -73,23 +70,19 @@ export function drawProfileCard({ctx,W,H,t,profile,avatar,logo,disc,genres,genre
     line(ctx,'Tu próxima insignia empieza aquí',b.x+W*.022,top+(b.h-heading*1.8)*.48,b.w-W*.044,W*.022,t.ink,750);
     line(ctx,'Reseña y califica canciones.',b.x+W*.022,top+(b.h-heading*1.8)*.73,b.w-W*.044,W*.019,t.muted,550);
   }else{
-    const cols=badges.length===1?1:2,rows=Math.ceil(badges.length/cols),bg=gap*.55,bw=(b.w-bg*(cols-1))/cols,bh=(b.h-heading*1.8-bg*(rows-1))/rows;
-    badges.forEach((badge,index)=>{
-      const bx=b.x+(index%cols)*(bw+bg),by=top+Math.floor(index/cols)*(bh+bg),palette=badgePalette(badge,t),gradient=ctx.createLinearGradient(bx,by,bx+bw,by+bh);
+    const tiles=badgeTileLayout({x:b.x,y:top,w:b.w,h:b.h-heading*1.8},badges.length,gap*.55);
+    badges.forEach((raw,index)=>{
+      const badge=badgePresentation(raw),{x:bx,y:by,size}=tiles[index],palette=badgePalette(badge,t),gradient=ctx.createLinearGradient(bx,by,bx+size,by+size);
       try{gradient.addColorStop(0,palette.from);gradient.addColorStop(1,palette.to);}catch{gradient.addColorStop(0,t.accent);gradient.addColorStop(1,t.other);}
-      box(ctx,bx,by,bw,bh,W*.012,gradient);
-      const event=badge.type==='event',iconSize=Math.min(bh*(event ? .44 : .34),bw*(event ? .16 : .13)),left=bx+bw*.05,copyX=left+iconSize+bw*.045,copyWidth=bx+bw-copyX-bw*.05;
-      const iconY=by+(bh-iconSize)/2;
-      drawUiIcon(ctx,event?'gramophone':badgeIcon(badge),left,iconY,iconSize,palette.ink);
-      if(event){
-        const size=iconSize*.44,cx=left+iconSize*.86,cy=iconY+iconSize*.85;
-        ctx.save();ctx.beginPath();ctx.arc(cx,cy,size*.64,0,Math.PI*2);ctx.fillStyle='#111321';ctx.fill();
-        ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,W*.0008);ctx.stroke();ctx.restore();
-        drawUiIcon(ctx,badgeIcon(badge),cx-size/2,cy-size/2,size,'#ffffff');
+      box(ctx,bx,by,size,size,size*.24,gradient);
+      const iconSize=size*.65,left=bx+size*.175,iconY=by+size*.08;
+      drawUiIcon(ctx,badge.event?'gramophone':badge.icon,left,iconY,iconSize,palette.ink);
+      if(badge.event){
+        const mark=iconSize*.27,cx=left+iconSize*.88,cy=iconY+iconSize*.83;
+        ctx.save();ctx.beginPath();ctx.arc(cx,cy,mark*.68,0,Math.PI*2);ctx.fillStyle='#111321';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,size*.007);ctx.stroke();ctx.restore();
+        drawUiIcon(ctx,badge.icon,cx-mark/2,cy-mark/2,mark,'#ffffff');
       }
-      title(ctx,badgeText(badge.label||badge.name||badge.title),copyX,by+bh*.34,copyWidth,Math.min(W*.026,bh*.19),palette.text,2,800);
-      const tier=TIER_STYLES[`tier_${badge.tierNumber||badge.tier}`],rank=event?badge.edition:tier?`${tier.tierRoman} · ${tier.tierName}`:badge.isRecord||badge.type==='record'?'Récord #1':'Musiclub';
-      line(ctx,rank,copyX,by+bh*.82,copyWidth,Math.min(W*.020,bh*.15),palette.text,600);
+      if(badge.numeral)type(ctx,badge.numeral,bx+size*.88,by+size*.9,size*.16,palette.ink,900,'right');
     });
   }
 

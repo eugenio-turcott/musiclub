@@ -3,6 +3,7 @@ import {SectionHeader} from './SectionHeader';
 import {useLocation} from 'react-router-dom';
 import {DetailLoading} from './DetailLoading';
 import { AchievementBadge } from './AchievementBadge';
+import {useDialogFocus} from '../hooks/useDialogFocus';
 import { InterfaceText, UiIcon } from './UiIcon';
 import { MusiclubVinyl } from './MusiclubVinyl';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -88,25 +89,7 @@ export function Leaderboard({ isPage = false }) {
   const [selectedUserDetail, setSelectedUserDetail] = useState(null);
   const [showBadgesGuide, setShowBadgesGuide] = useState(false);
   useEffect(()=>{const id=new URLSearchParams(location.search).get('miembro');if(!id||openedFromLink.current===id)return;const member=users.find(item=>String(item.id)===id);if(member){openedFromLink.current=id;setSelectedUserDetail(member);}},[location.search,users]);
-  const badgesDialogRef = useRef(null);
-  useEffect(() => {
-    if (!showBadgesGuide) return;
-    const previousFocus=document.activeElement, previousOverflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';
-    const dialog=badgesDialogRef.current;
-    dialog?.querySelector('button')?.focus();
-    const keydown=event=>{
-      if(event.key==='Escape'){event.preventDefault();setShowBadgesGuide(false);}
-      if(event.key==='Tab'){
-        const controls=[...dialog.querySelectorAll('button,a[href],[tabindex="0"]')];
-        const first=controls[0],last=controls.at(-1);
-        if(event.shiftKey && document.activeElement===first){event.preventDefault();last?.focus();}
-        else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first?.focus();}
-      }
-    };
-    document.addEventListener('keydown',keydown);
-    return ()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',keydown);if(previousFocus?.isConnected)previousFocus.focus();};
-  },[showBadgesGuide]);
+  const badgesDialogRef=useDialogFocus(showBadgesGuide,()=>setShowBadgesGuide(false));
   const [isSendSongModalOpen, setIsSendSongModalOpen] = useState(false);
   const [sendSongRecipient, setSendSongRecipient] = useState(null);
   const [expandedBadgesUsers, setExpandedBadgesUsers] = useState({});
@@ -1050,23 +1033,8 @@ export function Leaderboard({ isPage = false }) {
 
                   {/* Records rendering */}
                   {cat.items && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                      {cat.items.map((b, bIdx) => (
-                        <div
-                          key={bIdx}
-                          className="bg-white/5 border border-white/5 hover:border-white/10 rounded-xl p-3 flex flex-col justify-between gap-2 transition-all"
-                        >
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <AchievementBadge badge={{...b, isRecord:true}}/>
-                            <span className="text-[10px] font-black text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-md">
-                              {b.xp}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-300 leading-snug">
-                            <InterfaceText>{b.desc}</InterfaceText>
-                          </p>
-                        </div>
-                      ))}
+                    <div className="badge-tile-grid">
+                      {cat.items.map((b,i)=><AchievementBadge key={b.id||i} badge={{...b,isRecord:b.type!=='event'}}/>)}
                     </div>
                   )}
 
@@ -1088,26 +1056,8 @@ export function Leaderboard({ isPage = false }) {
                             </p>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                            {grp.tiers.map((t, tIdx) => (
-                              <div
-                                key={tIdx}
-                                className="bg-white/5 border border-white/5 rounded-lg p-2 flex flex-col justify-between gap-1"
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <AchievementBadge badge={t} compact/>
-                                  <span className="text-[9px] font-black text-amber-300">
-                                    {t.xp}
-                                  </span>
-                                </div>
-                                <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
-                                  <span>Tier {t.tierRoman}</span>
-                                  <span className="font-semibold text-slate-300">
-                                    <InterfaceText>{t.req}</InterfaceText>
-                                  </span>
-                                </div>
-                              </div>
-                            ))}
+                          <div className="badge-tile-grid">
+                            {grp.tiers.map((t,i)=><AchievementBadge key={i} badge={t}/>)}
                           </div>
                         </div>
                       ))}

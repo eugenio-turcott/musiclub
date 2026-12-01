@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {classifyReviews,groupTierItems,defaultTierSelection,toggleTierSelection,getTierFromScore} from '../src/utils/tierList.mjs';
-import {ALL_BADGE_DESCRIPTORS,BADGE_ICONS,LEVEL_ICONS,badgeIcon} from '../src/utils/badgeIcons.mjs';
+import {ALL_BADGE_DESCRIPTORS,BADGE_ICONS,LEVEL_ICONS,badgeIcon,badgePresentation} from '../src/utils/badgeIcons.mjs';
+import {profileCardLayout,badgeTileLayout} from '../src/utils/shareCardLayout.mjs';
+import {BADGES_GUIDE_DATA} from '../src/utils/badgeSystem.js';
 import artwork from '../src/utils/interfaceArtwork.cjs';
 import {buildTourExamples} from '../src/utils/tourExamples.mjs';
 import {ownsReview} from '../src/utils/shareOwnership.mjs';
@@ -15,6 +17,30 @@ test('every badge and level has a distinct native drawing in the ranking and gui
  const badges=ALL_BADGE_DESCRIPTORS.map(b=>badgeIcon(b));assert.equal(new Set(badges).size,ALL_BADGE_DESCRIPTORS.length);
  const bodies=[...Object.values(BADGE_ICONS),...Object.values(LEVEL_ICONS)].map(icon=>{assert.ok(artwork.ICON_BODIES[icon],icon);return artwork.ICON_BODIES[icon].replace(/\s+/g,'');});assert.equal(new Set(bodies).size,bodies.length);
  for(const b of ALL_BADGE_DESCRIPTORS)assert.equal(badgeIcon({title:b.name}),BADGE_ICONS[b.id]);
+});
+
+test('sparse badge metadata preserves tier, requirement, XP and Grammy family in guides and sharing',()=>{
+ const planet=badgePresentation({id:'tracks_t6',tier:undefined});
+ assert.equal(planet.name,'Enciclopedia Sonora');assert.equal(planet.numeral,'VI');assert.equal(planet.xp,850);assert.match(planet.requirement,/1,000 pistas/);assert.equal(planet.ink,'#ffffff');
+ for(const cat of BADGES_GUIDE_DATA){for(const raw of [...(cat.items||[]),...(cat.groups||[]).flatMap(g=>g.tiers)]){
+  const b=badgePresentation(raw);assert.ok(b.id,b.name);assert.ok(b.numeral,b.name);assert.ok(b.requirement.length>10,b.name);assert.ok(Number.isFinite(b.xp));
+ }}
+ for(const raw of ALL_BADGE_DESCRIPTORS.filter(b=>b.type==='event')){
+  const b=badgePresentation({id:raw.id,type:undefined,material:undefined,level:undefined});
+  assert.equal(b.event,true);assert.equal(b.material,raw.material);assert.equal(b.numeral,['I','II','III','IV'][raw.level-1]);assert.equal(b.xp,0);assert.equal(b.icon,raw.icon);
+ }
+});
+
+test('shared badge tiles stay square, inside their region and aligned left in all five export formats',()=>{
+ for(const [W,H] of [[1080,1920],[1080,1350],[1080,1080],[1600,900],[720,960]]){
+  const L=profileCardLayout(W,H),b=L.badges,heading=Math.min(W*.021,b.h*.10),area={...b,y:b.y+heading*1.8,h:b.h-heading*1.8};
+  for(let count=1;count<=L.badgeLimit;count++){
+   const tiles=badgeTileLayout(area,count,L.gap*.55);assert.equal(tiles[0].x,area.x);assert.equal(tiles[0].y,area.y);
+   for(const tile of tiles){assert.ok(tile.size>40);assert.ok(tile.x+tile.size<=area.x+area.w+.01);assert.ok(tile.y+tile.size<=area.y+area.h+.01);}
+   for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){const a=tiles[i],b=tiles[j];assert.ok(a.x+a.size<=b.x||b.x+b.size<=a.x||a.y+a.size<=b.y||b.y+b.size<=a.y);}
+  }
+ }
+ assert.deepEqual(badgeTileLayout({x:0,y:0,w:100,h:100},0),[]);
 });
 test('public member tier lists use nested release metadata and cannot exceed ten selected releases',()=>{
  const reviews=Array.from({length:14},(_,i)=>({id:'review-'+i,album_id:'album-'+i,rating_general:10,albums:{id:'album-'+i,album_name:'Release '+i,artist_name:'Artista real',image_url:'/cover-'+i+'.png'}}));

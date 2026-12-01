@@ -137,18 +137,21 @@ html:has(.account-page), body:has(.account-page) { overflow-x: clip; }
 .account-access-state h1 { color: #fff; font-size: 30px; font-weight: 900; }
 .account-access-state p { color: #aaa0b7; max-width: 45ch; font-size: 14px; line-height: 1.7; }
 
-/* Badge icons sit directly on the shared gradient, with monochrome contrast. */
-.achievement-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; padding: 6px 10px 6px 6px; border: 1px solid #ffffff35; border-radius: 14px; box-shadow: inset 0 1px #ffffff30, 0 3px 12px #0003; text-align: left; vertical-align: middle; transition: transform .2s, box-shadow .2s; }
-.achievement-badge:hover { transform: translateY(-1px); box-shadow: inset 0 1px #ffffff40, 0 5px 16px #0004; }
-.achievement-badge-emblem { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; background: transparent; border: 0; box-shadow: none; }
-.achievement-badge .achievement-badge-emblem .ui-icon { width: 22px; height: 22px; color: inherit; --ui-icon-color: currentColor; }
-.achievement-badge-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 11px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
-.achievement-badge-copy small { font-size: 9px; font-weight: 700; letter-spacing: .04em; opacity: .85; }
-.achievement-badge-compact { gap: 6px; padding: 4px 8px 4px 4px; border-radius: 11px; }
-.achievement-badge-compact .achievement-badge-emblem { flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; }
-.achievement-badge-compact .achievement-badge-emblem .ui-icon { width: 19px; height: 19px; }
-.achievement-badge-compact .achievement-badge-copy { font-size: 10px; }
-.achievement-badge-compact .achievement-badge-copy small { font-size: 8px; }
+/* Square badge artwork stays identical across the club. */
+.achievement-badge{--badge-size:96px;position:relative;display:inline-block;flex:0 0 auto;width:var(--badge-size);height:var(--badge-size);max-width:100%;padding:0;border:1px solid #ffffff40;border-radius:24%;box-shadow:inset 0 1px 1px #ffffff55,0 5px 16px #0003;text-align:center;vertical-align:middle;cursor:pointer;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease}
+.achievement-badge:hover{transform:translateY(-4px) rotate(-2deg);box-shadow:inset 0 1px #ffffff70,0 12px 26px #0005}
+.achievement-badge:active{transform:scale(.96)}
+.achievement-badge:focus-visible{outline:3px solid #f5a1d3;outline-offset:5px}
+.achievement-badge-artwork{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.achievement-badge-emblem{position:absolute;left:17.5%;top:8%;display:grid;place-items:center;width:65%;height:65%;background:transparent}
+.achievement-badge .achievement-badge-emblem>.ui-icon{width:100%;height:100%;color:inherit;--ui-icon-color:currentColor}
+.achievement-badge-numeral{position:absolute;right:12%;bottom:8%;font-size:calc(var(--badge-size)*.16);line-height:1;font-weight:900;letter-spacing:.01em;color:inherit}
+.achievement-badge-compact{--badge-size:56px}
+.profile-featured-badges .achievement-badge{--badge-size:72px}
+.badge-tile-grid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:flex-start;padding:5px}
+.achievement-badge-event-mark{position:absolute;right:-7%;bottom:-2%;display:grid;place-items:center;border-radius:50%;width:38%;height:38%;background:#111321;border:1px solid #ffffffa0;box-shadow:0 2px 6px #0005;color:#fff}
+.achievement-badge .achievement-badge-event-mark .ui-icon{width:70%;height:70%;color:#fff;--ui-icon-color:#fff}
+@media(prefers-reduced-motion:reduce){.achievement-badge{transition:none}.achievement-badge:hover,.achievement-badge:active{transform:none}}
 .review-written-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 .review-written-comment[data-review-comment="empty"] { font-style: normal; color: #94a3b8; }
 .badges-guide .ui-icon { --ui-icon-color: currentColor; --ui-icon-size: 21px; }
@@ -188,5 +191,3 @@ html:has(.account-page), body:has(.account-page) { overflow-x: clip; }
  .settings-preview { order: 0; position: sticky; top: var(--account-sticky-top,104px); max-height: calc(100dvh - var(--account-sticky-top,104px) - var(--account-sticky-bottom,110px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d8b4fe50 transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .account-primary-action:hover, .account-secondary-action:hover { transform: none; } }
-.achievement-badge[data-event-edition] .achievement-badge-emblem{position:relative;width:44px;height:44px;flex-basis:44px}.achievement-badge[data-event-edition] .achievement-badge-emblem>.ui-icon{width:31px;height:31px;margin-right:9px}.achievement-badge-event-mark{position:absolute;right:0;bottom:1px;display:grid;place-items:center;border-radius:50%;width:19px;height:19px;background:#111321;border:1px solid #ffffff88;box-shadow:0 1px 4px #0005}.achievement-badge .achievement-badge-event-mark .ui-icon{width:13px;height:13px;color:#fff;--ui-icon-color:#fff}.achievement-badge-compact[data-event-edition] .achievement-badge-emblem{width:36px;height:36px;flex-basis:36px}.achievement-badge-compact[data-event-edition] .achievement-badge-emblem>.ui-icon{width:27px;height:27px}.achievement-badge-compact .achievement-badge-event-mark{width:16px;height:16px}.achievement-badge-compact .achievement-badge-event-mark .ui-icon{width:11px;height:11px}
-.achievement-badge-event-mark{color:#fff}

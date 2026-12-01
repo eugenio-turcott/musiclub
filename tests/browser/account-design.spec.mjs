@@ -195,7 +195,7 @@ test('leaderboard and badge guide expose the same tiered badge artwork',async({p
  const label=await rankBadge.getAttribute('aria-label');
  await page.getByRole('button',{name:/Cómo funciona el Score XP/}).click();
  const guide=page.getByRole('dialog',{name:'Guía Oficial de Insignias y Puntos'});
- const match=guide.locator('[data-badge-tier]').filter({hasText:await rankBadge.locator('.achievement-badge-copy > span').innerText()});
+ const match=guide.locator(`[data-achievement-badge="${await rankBadge.getAttribute('data-achievement-badge')}"]`);
  await expect(match).toHaveCount(1);
  await expect(match).toHaveAttribute('aria-label',label);
  const emblems=await guide.locator('.achievement-badge-emblem').evaluateAll(items=>items.map(el=>{

@@ -1,0 +1,15 @@
+.backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#070911c9;backdrop-filter:blur(12px);overscroll-behavior:contain}
+.dialog{position:relative;width:min(100%,420px);max-height:calc(100dvh - 40px);overflow:auto;padding:36px 28px 28px;border:1px solid #ffffff24;border-radius:28px;background:radial-gradient(ellipse at 50% 0,#36305a75,transparent 60%),#111222;color:#f6f4ff;text-align:center;box-shadow:0 24px 100px #0009;animation:badgeDetailIn .22s ease-out}
+.close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:#d6d2e3;cursor:pointer;transition:background .2s}
+.close:hover{background:#ffffff18}.close:focus-visible{outline:3px solid #f48cc6;outline-offset:3px}
+.preview:global(.achievement-badge){--badge-size:152px;margin:0 auto 26px;cursor:default;pointer-events:none;box-shadow:inset 0 1px 1px #ffffff65,0 15px 45px #0005}
+.eyebrow{margin:0 0 10px;font-size:10px;letter-spacing:.17em;font-weight:850;color:#c3b5e0}
+.dialog h2{margin:0;font-size:28px;font-weight:900;line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+.rank{margin:10px 0;color:#f4b7d8;font-size:13px;font-weight:750}
+.requirement{margin:20px 0;font-size:14px;line-height:1.7;color:#d2cee1;text-wrap:pretty}
+.xp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;color:#ffdb66;font-size:20px;font-weight:900}
+.xp span{flex-basis:100%;color:#a9a4bc;font-size:11px;font-weight:500}
+.note{color:#b2adc4;font-size:12px;line-height:1.7}
+.progress{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff16;text-align:left}.progress strong{font-size:22px}.progress strong span{font-size:12px;font-weight:500;color:#c6bfd8}.progress>div{height:6px;border-radius:9px;background:#ffffff15;margin:12px 0;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#f877ae,#bb8dff);border-radius:inherit}.progress p{font-size:12px;color:#c6bfd8}
+@keyframes badgeDetailIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dialog{animation:none}}

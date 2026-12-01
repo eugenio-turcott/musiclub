@@ -53,3 +53,14 @@ export function tierBoardLayout(W,H,groups={}){
   for(let i=0;i<28;i++){const middle=(lo+hi)/2;if(geometry(middle))lo=middle;else hi=middle;}
   return {tiers:geometry(Math.floor(lo),true),side:Math.floor(lo),p,top,bottom};
 }
+// Pack square emblems without stretching or centering sparse collections.
+export function badgeTileLayout({x,y,w,h},count,gap=12){
+ if(!count)return [];
+ let best={size:0,cols:1};
+ for(let cols=1;cols<=count;cols++){
+  const rows=Math.ceil(count/cols),size=Math.min((w-gap*(cols-1))/cols,(h-gap*(rows-1))/rows);
+  if(size>best.size)best={size,cols};
+ }
+ const size=Math.max(0,best.size);
+ return Array.from({length:count},(_,i)=>({x:x+(i%best.cols)*(size+gap),y:y+Math.floor(i/best.cols)*(size+gap),size}));
+}
