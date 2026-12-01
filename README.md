@@ -14,7 +14,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 **Participa.** Reseña releases y canciones, gana XP e insignias y prepara tarjetas para tus redes. Cada formato conserva su ficha; encuentra ediciones, sencillos y remixes en Releases Sugeridos.
 
-**Tu año.** Grammy 2027 conecta cada nominado con su música y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
+**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
 
 ---
 
@@ -27,4 +27,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 3871fb5e43a0ffb7 -->
+<!-- Musiclub documentation revision: 6cc87715dd9062af -->

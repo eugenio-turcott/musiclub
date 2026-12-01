@@ -66,3 +66,40 @@ Releases Sugeridos aparece debajo de las reseñas, agrupa ediciones y relaciona 
 - [Spotify: Joybeth Taylor](https://open.spotify.com/artist/5Hws5OqB0gupVazTLo81ib).
 
 Las demás pruebas de correspondencia se conservan junto a cada UUID en el archivo de correcciones. No confundir una página homónima antigua de la Academia con evidencia de una grabación actual.
+
+## Corrección de la revisión de imágenes · 1 de diciembre
+
+La comprobación inicial no detectó todas las imágenes incorrectas. La segunda revisión incluye las **526 nominaciones y sus 478 combinaciones distintas de título e imagen**, también las que ya tenían imagen. No basta una URL que cargue o una ficha de la Academia que use la foto del artista.
+
+El registro `scripts/data/grammy-2027-artwork-20261201.json` conserva la imagen anterior, la imagen revisada y la fuente por nominado. Se descargaron y revisaron visualmente las 478 imágenes; todas respondieron y pudieron decodificarse. Se renovaron 423 respuestas de metadatos de Spotify. Al recibir su límite de consultas se detuvo la consulta: las demás correspondencias usan la evidencia de plataformas ya guardada ese mismo día y la comprobación de artistas, sellos y distribuidores. No se presenta ese límite como una verificación nueva que no ocurrió.
+
+Se corrigen **19 imágenes de nominaciones**: 17 que usaban imágenes de perfil (en ocasiones el perfil mostraba otro disco), además de Bring Your Love y Danceteria, que mostraban arte de paquetes de remezclas pese a nominar la grabación original. Se corrigen también 15 portadas de fichas que conservaban esas imágenes. Las 17 imágenes de fuentes editoriales quedan guardadas en `public/grammys/2027/artwork/`, con procedencia, dimensiones y huella del archivo en el registro. Las portadas se conservan completas; las imágenes horizontales llevan espacio alrededor para evitar recortar el arte dentro de la tarjeta cuadrada.
+
+**Berghain conserva LUX**, por confirmación del usuario y porque coincide con la portada del sencillo oficial de ROSALÍA, Björk y Yves Tumor en Spotify y Cover Art Archive. Se corrigen sus tres enlaces de YouTube: la búsqueda antigua mencionaba a enesti rosalia y Lil Barberi, otros artistas con una obra homónima. Ahora apuntan al videoclip de RosaliaVEVO. Esto no cambia su álbum de escucha ni la identidad de los nominados.
+
+Fuentes de las sustituciones:
+
+- [25x25, Sō Percussion](https://sopercussion.bandcamp.com/album/25x25).
+- [Mosaic Records, Classic V-Disc #284](https://www.mosaicrecords.com/product/classic-v-disc-big-band-jazz-sessions-limited-edition-box-set-284-10-cds/).
+- [Anna Clyne, Abstractions / Color Field](https://www.annaclyne.com/abstractions).
+- [Albany Records, Renewal / Orbital](https://www.albanyrecords.com/catalog/troy2018/).
+- [Nonesuch, Limina / Violin Concerto](https://www.nonesuch.com/albums/limina).
+- [Haydn, edición Decca 4871270](https://www.horizonsmusic.co.uk/products/antal-dorati-haydn-the-complete-decca-recordings-41cd-box-set).
+- [The Crossing y Ted Hearne, Farming](https://www.farming.crossingchoir.org/).
+- [Gustavo Dudamel, Life Is a Dream / My Fatherland](https://www.gustavodudamel.com/album/life-is-a-dream).
+- [Paper Pianos / Support Refugees](https://www.paperpianos.com/album).
+- [Black Swan, Ma Rainey BSCD-44](https://blackswanrecords.org/).
+- [Polskie Radio, caja de seis discos de Tomasz Stańko](https://sklep.polskieradio.pl/pl/p/Tomasz-Stanko-Polish-Radio-Sessions-1970-1991-BOX-6-CD/1437).
+- [John Lennon, Power To The People](https://www.johnlennon.com/music/albums/power-to-the-people/).
+- [Bob Dylan, Bootleg Series Vol.18](https://www.bobdylan.com/news/the-bootleg-series-vol-18-bob-dylans-bootleg-series-volume-18-through-the-open-window-1956-1963-to-be-released-october-31/).
+- [Reference Recordings, To Awaken the Sleeper / breathe-burn](https://referencerecordings.com/recording/to-awaken-the-sleeper/).
+- Netflix: [Trevor Noah](https://www.netflix.com/title/82079393), [Dave Chappelle](https://www.netflix.com/title/82662593).
+- [HBO Max, documental de Earth, Wind & Fire](https://www.hbomax.com/us/es/movie/6c778069-cfd5-402e-b8a1-01b423a5971f).
+
+Preparación sin conexión de escritura a la base:
+
+```sh
+node scripts/prepare-grammy-artwork-corrections.mjs scripts/data/grammy-2027-artwork-20261201.json tmp/grammy-artwork-corrections.sql
+```
+
+El comando comprueba cobertura, fuentes, archivos, dimensiones y huellas. La transacción sólo modifica imágenes, sus paletas y los tres enlaces de video indicados. Se detiene si una imagen o crédito cambió desde la revisión. Publicar y comprobar los archivos antes de aplicarla. Los UUID, álbumes asociados, pistas, reseñas, predicciones y resultados permanecen intactos. No volver a ejecutar la transacción inicial de V.12.4.0 para aplicar estas correcciones.
