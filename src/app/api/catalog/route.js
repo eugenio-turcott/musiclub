@@ -9,7 +9,7 @@ export async function GET(request) {
     const params = new URL(request.url).searchParams;
     if (params.get('view') === 'collection') return NextResponse.json({albums:await getPublicCollection()}, {headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=60'}});
     const slug = params.get('slug');
-    const data = slug ? await getPublicAlbum(slug) : await getPublicCatalog();
+    const data = slug ? await getPublicAlbum(slug,params.get('prefix')||'') : await getPublicCatalog();
     if (!data) return NextResponse.json({ error: 'Lanzamiento no encontrado' }, { status: 404 });
     const {rawAlbums,...response}=data;
     return NextResponse.json(!slug&&params.get('view')==='compact'?compactCatalogTransport(response):slug?data:response);

@@ -224,6 +224,7 @@ export async function migrateAlbums() {
                     {
                         album_name: album.album_name,
                         artist_name: album.artist_name,
+                        release_type: album.release_type || 'ALBUM',
                         image_url: album.image_url,
                         status: album.status || 'ACTIVO',
                         added_by: album.added_by,
@@ -233,7 +234,7 @@ export async function migrateAlbums() {
                         youtube_link: album.link?.includes('youtube') ? album.link : null,
                         apple_music_link: album.link?.includes('apple') ? album.link : null
                     },
-                    { onConflict: 'album_name, artist_name' }
+                    { onConflict: 'album_name,artist_name,release_type' }
                 );
 
             if (error) {

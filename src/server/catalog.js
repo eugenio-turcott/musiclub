@@ -100,12 +100,12 @@ export const getPublicRelatedReleases=unstable_cache(async id=>{
  return album?suggestedReleases(album,rows).map(a=>({...cards.catalogCard(a),relationship:a.relationship})):[];
 },['related-releases-v1240',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 
-export const getPublicAlbum = cache(async slug => {
+export const getPublicAlbum = cache(async (slug,typePrefix='') => {
   let index=await getReleaseIndex();
   const found=await releaseLookup.resolvePublicRelease(slug,[...editions.groupReleaseEditions(index),...index],async()=>{
     index=await allRows(client(),'albums',INDEX_FIELDS,false);
     return [...editions.groupReleaseEditions(index),...index];
-  });
+  },typePrefix);
   if(found?.album) {
     const ids=editions.groupReleaseEditions(index).find(a=>(a.edition_member_ids || [a.id]).includes(found.album.id))?.edition_member_ids || [found.album.id];
     return (await getReleaseDetails(ids.sort()))[0] || null;

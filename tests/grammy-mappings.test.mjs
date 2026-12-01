@@ -8,6 +8,8 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFile} from 'node:fs/promises';
 import {grammyViewingLink} from '../src/data/grammyViewingLinks.mjs';
 import {grammyListeningProgress} from '../src/utils/grammyListening.mjs';
+import identity from '../src/utils/catalogReleaseIdentity.cjs';
+import lookup from '../src/utils/publicReleaseLookup.cjs';
 const track={id:'recording',name:'Mi canción',isrc:'TEST123',duration_ms:180000};
 const single={id:'single',album_name:'Mi canción',artist_name:'Artista',release_type:'SENCILLO',total_tracks:1,tracks:[track]};
 const album={id:'album',album_name:'El álbum',artist_name:'Artista',release_type:'ALBUM',release_date:'2026-01-01',tracks:[track,{id:'other',name:'Otra'}]};
@@ -98,4 +100,29 @@ test('the reviewed correction manifest has complete unique releases and an evide
 
 test('an explicit tracklist completion cannot drop an existing rated recording',()=>{
  assert.throws(()=>grammyCorrectionSql({eventId:'grammys-2027',nominees:[],albums:[],extensions:[{id:'00000000-0000-4000-8000-000000000001',before_tracks:[track],tracks:[{...track,id:'replacement'}],total_tracks:1}]}),/conservar todas las grabaciones/);
+});
+
+test('same-title albums and singles resolve by format, including a stale index and old UUID links',async()=>{
+ const one={...single,id:'single-id',album_name:'Homónimo',spotify_link:'https://open.spotify.com/album/single'},many={...album,id:'album-id',album_name:'Homónimo',spotify_link:'https://open.spotify.com/album/album'};
+ assert.equal(identity.selectExactRelease([one,many],{release_type:'ALBUM'}).id,many.id);
+ assert.equal(identity.selectExactRelease([many,one],{release_type:'SENCILLO'}).id,one.id);
+ assert.equal(identity.selectExactRelease([one,many],{}),null);
+ assert.equal(identity.selectExactRelease([one],{release_type:'ALBUM'}),null);
+ assert.equal(identity.selectExactRelease([one],{release_type:'ALBUM',spotify_link:one.spotify_link}).id,one.id);
+ const slug='artista-homonimo',fresh=async()=>[one,many];
+ assert.equal((await lookup.resolvePublicRelease(slug,[one,many],fresh,'albumes')).album.id,many.id);
+ assert.equal((await lookup.resolvePublicRelease(slug,[many,one],fresh,'sencillos')).album.id,one.id);
+ assert.equal((await lookup.resolvePublicRelease(slug,[one],fresh,'albumes')).album.id,many.id);
+ assert.equal((await lookup.resolvePublicRelease(one.id,[one,many],fresh,'albumes')).album.id,one.id);
+});
+
+test('the catalog constraint separates release formats without moving existing reviews',async()=>{
+ const db=new PGlite();try{
+  await db.exec("create table albums(id int primary key,album_name text,artist_name text,release_type text,unique(album_name,artist_name));alter table albums rename constraint albums_album_name_artist_name_key to unique_album_artist;create table reviews(album_id int references albums(id));insert into albums values(1,'Homónimo','Artista','SENCILLO');insert into reviews values(1);");
+  await db.exec(await readFile(new URL('../supabase/migrations/20261201170912_release_format_identity.sql',import.meta.url),'utf8'));
+  await db.exec("insert into albums values(2,'Homónimo','Artista','ALBUM');");
+  assert.equal((await db.query('select album_id from reviews')).rows[0].album_id,1);
+  await assert.rejects(db.exec("insert into albums values(3,'Homónimo','Artista','ALBUM')"),/unique_album_artist/);
+  await db.exec("insert into albums values(4,'Sin formato','Artista',null)");await assert.rejects(db.exec("insert into albums values(5,'Sin formato','Artista',null)"),/unique_album_artist/);
+ }finally{await db.close();}
 });

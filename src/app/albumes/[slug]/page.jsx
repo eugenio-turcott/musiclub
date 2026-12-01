@@ -15,7 +15,8 @@ export const revalidate = 3600; // Incremental Static Regeneration (1 hora)
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const album = await getPublicAlbum(slug);
+  const prefix=((await headers()).get('x-musiclub-pathname')||'').split('/')[1];
+  const album = await getPublicAlbum(slug,prefix);
 
   if (!album) notFound();
 
@@ -86,7 +87,8 @@ export async function generateMetadata({ params }) {
 
 export default async function AlbumPage({ params }) {
   const { slug } = await params;
-  const album = await getPublicAlbum(slug);
+  const prefix=((await headers()).get('x-musiclub-pathname')||'').split('/')[1];
+  const album = await getPublicAlbum(slug,prefix);
   if (!album) notFound();
   const canonicalPath = getReleaseUrl(album);
   const currentPath = (await headers()).get('x-musiclub-pathname') || `/albumes/${slug}`;

@@ -542,10 +542,11 @@ export const supabaseService = {
       .select('*')
       .eq('album_name', albumName)
       .eq('artist_name', artistName)
-      .maybeSingle();
+      .limit(20);
 
     if (error) throw new Error(error.message);
-    return data?catalogIdentity.canonicalAlbum(supabase,data):catalogIdentity.findCompilation(supabase,{...evidence,album_name:albumName,artist_name:artistName});
+    const matched=catalogIdentity.selectExactRelease(data||[],evidence);
+    return matched?catalogIdentity.canonicalAlbum(supabase,matched):catalogIdentity.findCompilation(supabase,{...evidence,album_name:albumName,artist_name:artistName});
   },
 
   getAlbumByNameAndArtist: async (albumName, artistName, mbid = null, evidence = {}) => {

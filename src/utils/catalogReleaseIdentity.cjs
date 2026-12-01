@@ -3,6 +3,13 @@ const {sameReleaseTitle,isPlaceholderTrack}=require('./releaseTracks.cjs');
 const genericArtist=value=>/^(various artists?|varios artistas|artistes divers|various|v\.?\s*a\.?)$/i.test(String(value||'').trim());
 const trackKey=value=>slugify(String(value||'').replace(/\s*[([]\s*(?:feat(?:uring)?\.?|ft\.?|with)\s+.*?[)\]]\s*$/i,'').replace(/\s+(?:feat(?:uring)?\.?|ft\.?)\s+.+$/i,''),true);
 const kind=album=>String(album.release_type||album.releaseType||'ALBUM').toUpperCase().replace(/^SINGLE$/,'SENCILLO');
+function selectExactRelease(rows=[],evidence={}){
+  const direct=rows.filter(row=>['spotify_link','apple_music_link','other_link','mbid'].some(key=>evidence[key]&&!/\/search(?:\?|\/)/.test(evidence[key])&&row[key]===evidence[key]));
+  if(direct.length===1)return direct[0];
+  let candidates=rows;
+  if(evidence.release_type||evidence.releaseType)candidates=candidates.filter(row=>kind(row)===kind(evidence));
+  return candidates.length===1?candidates[0]:null;
+}
 function sameCompilationEdition(left,right){
  if(!left||!right||(!genericArtist(left.artist_name)&&!genericArtist(right.artist_name)))return false;
  if(kind(left)!==kind(right)||!sameReleaseTitle(left.album_name,right.album_name))return false;
@@ -29,4 +36,4 @@ async function findCompilation(db,candidate){
  const found=(data||[]).find(album=>sameCompilationEdition(candidate,album));
  return found?canonicalAlbum(db,found):null;
 }
-module.exports={genericArtist,trackKey,sameCompilationEdition,canonicalAlbum,findCompilation};
+module.exports={genericArtist,trackKey,sameCompilationEdition,canonicalAlbum,findCompilation,selectExactRelease};

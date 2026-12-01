@@ -15,7 +15,7 @@
         "changes": [
           {
             "title": "Enlaces al álbum que corresponde",
-            "description": "Las canciones enlazan al álbum que incluye la grabación nominada, con preferencia por su edición original. Los remixes conservan su versión y las portadas representan la obra nominada.",
+            "description": "Las canciones enlazan al álbum que incluye la grabación nominada, con preferencia por su edición original. Los remixes conservan su versión y las portadas representan la obra nominada. Los álbumes y sencillos homónimos se guardan y abren por separado, conservando sus pistas y reseñas.",
             "type": "fix"
           },
           {

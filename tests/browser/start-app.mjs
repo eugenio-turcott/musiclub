@@ -11,6 +11,13 @@ const server=http.createServer(async(request,response)=>{
   response.setHeader('Access-Control-Allow-Headers','*');
   response.setHeader('Access-Control-Expose-Headers','Content-Range');
   response.setHeader('Content-Type','application/json');
+  if(request.method==='POST'&&request.url==='/__fixture/homonymous-single'){
+    let body='';for await(const chunk of request)body+=chunk;
+    const id='00000000-0000-4000-8000-000000000094';
+    tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));
+    if(JSON.parse(body).enabled){const source=tables.albums[0];tables.albums.push({...source,id,release_type:'SENCILLO',total_tracks:1,tracks:source.tracks.slice(0,1)});}
+    response.end('{"success":true}');return;
+  }
   if(request.method==='POST'&&request.url==='/__fixture/reset-imported-releases'){
     tables.albums.splice(0,tables.albums.length,...tables.albums.filter(album=>!['00000000-0000-4000-8000-000000000095','00000000-0000-4000-8000-000000000097','00000000-0000-4000-8000-000000000098','00000000-0000-4000-8000-000000000099'].includes(album.id)));
     response.end('{"success":true}');return;

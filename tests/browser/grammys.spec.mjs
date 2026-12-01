@@ -2,6 +2,21 @@ import {test,expect} from '@playwright/test';
 import {communityAccount} from './community-session.mjs';
 import {grammyReviewSummary} from '../../src/utils/grammyListening.mjs';
 
+test('same-title album and single retain their own public page, canonical URL and catalogue identity',async({page,request})=>{
+ await request.post('http://127.0.0.1:54329/__fixture/homonymous-single',{data:{enabled:true}});
+ try{
+  await communityAccount(page);
+  for(const [prefix,id]of [['sencillos','00000000-0000-4000-8000-000000000094'],['albumes','00000000-0000-4000-8000-000000000001']]){
+   const path=`/${prefix}/artista-de-prueba-azul`;
+   await page.goto(path);await expect(page.getByRole('heading',{name:'Azul',level:1,exact:true})).toBeVisible();
+   expect(new URL(page.url()).pathname).toBe(path);
+   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://www.musiclub.org'+path);
+   const data=await page.evaluate(async prefix=>(await fetch(`/api/catalog?slug=artista-de-prueba-azul&prefix=${prefix}`)).json(),prefix);
+   expect(data.id).toBe(id);
+  }
+ }finally{await request.post('http://127.0.0.1:54329/__fixture/homonymous-single',{data:{enabled:false}});}
+});
+
 test('eight materials have different figures and official links wrap without colliding with administration',async({page},info)=>{
  await communityAccount(page,{admin:true});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/grammys');
  const rewards=page.getByRole('region',{name:'Predice. Acierta. Gana XP.',exact:true});

@@ -32,6 +32,8 @@ Casos que requieren distinguir la grabación:
 
 ## Aplicación y comprobación
 
+Antes de aplicar los datos, la migración `20261201170912_release_format_identity.sql` amplía la identidad única a título, artista y formato. La restricción anterior impedía registrar los álbumes Your Favorite Toy, Masks Off y Returning To Myself porque ya existían sus sencillos homónimos. La migración conserva los UUID, las pistas y las reseñas; no renombra ni fusiona las fichas. Las búsquedas, los importadores y las rutas públicas también distinguen el formato.
+
 Preparar la transacción sin conectarse a la base:
 
 ```sh
@@ -42,7 +44,7 @@ La transacción valida las asociaciones previas, las identidades de los releases
 
 Una simulación local con los metadatos públicos conservó los 526 candidatos y 526 referencias de votos de prueba, sin asociaciones rotas ni destinos sin género. Las pruebas de regresión comprueban ISRC, remixes, colaboraciones, multiplicidad de pistas, integridad de la transacción y requisitos de las insignias. Las comprobaciones de navegador cubren escritorio, celular, predicciones, perfil, compartir, enlaces del pie y Releases Sugeridos.
 
-Tras autorizar publicación: desplegar el commit aprobado y comprobar que sus imágenes nuevas estén disponibles. Después, aplicar la transacción revisada una sola vez y verificar los mismos conteos. No crear un GitHub Release para esta versión menor; las novedades públicas se consolidan en V.12.0.0.
+Tras autorizar publicación: aplicar la migración revisada junto con la actualización de los importadores y desplegar el commit aprobado y comprobar que sus imágenes nuevas estén disponibles. Después, aplicar la transacción revisada una sola vez y verificar los mismos conteos. No crear un GitHub Release para esta versión menor; las novedades públicas se consolidan en V.12.0.0.
 
 ## Insignias y presentación
 

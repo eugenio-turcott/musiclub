@@ -468,7 +468,8 @@ export async function findAlbumInDatabase(albumName, artistName, mbid = null, ev
 
     const { data: exactMatches } = await query.limit(5);
     if (exactMatches && exactMatches.length > 0) {
-      return catalogIdentity.canonicalAlbum(db,exactMatches[0]);
+      const found=catalogIdentity.selectExactRelease(exactMatches,evidence);
+      if(found)return catalogIdentity.canonicalAlbum(db,found);
     }
 
     // 3. Coincidencia sin signos de puntuación
@@ -482,12 +483,13 @@ export async function findAlbumInDatabase(albumName, artistName, mbid = null, ev
       const normAlb = cleanAlbum.toLowerCase().replace(/[^a-z0-9]/g, '');
       const normArt = cleanArtist.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-      const found = allAlbums.find((a) => {
+      const candidates = allAlbums.filter((a) => {
         const aNormAlb = (a.album_name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const aNormArt = (a.artist_name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         return aNormAlb === normAlb && (!normArt || aNormArt.includes(normArt) || normArt.includes(aNormArt));
       });
 
+      const found=catalogIdentity.selectExactRelease(candidates,evidence);
       if (found) return catalogIdentity.canonicalAlbum(db,found);
     }
 

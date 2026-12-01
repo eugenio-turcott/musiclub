@@ -639,7 +639,7 @@ export async function runSmartSeed(options = {}) {
     try {
       const { data, error } = await supabase
         .from('albums')
-        .upsert(chunk, { onConflict: 'album_name,artist_name', ignoreDuplicates: true })
+        .upsert(chunk, { onConflict: 'album_name,artist_name,release_type', ignoreDuplicates: true })
         .select('id');
 
       if (error) {
