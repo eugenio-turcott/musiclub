@@ -1,4 +1,5 @@
 'use client';
+import {SuggestedReleases} from './SuggestedReleases';
 import {isSingleTrackRelease} from '../utils/releaseScoring.cjs';
 import {ArtworkLightbox} from './ArtworkLightbox';
 import {TrackDiscs} from './TrackDiscs';
@@ -2044,6 +2045,8 @@ export function AlbumDetail({
               </p>
             </div>
           )}
+
+          <SuggestedReleases album={album}/>
 
           {/* Footer */}
           <Footer />

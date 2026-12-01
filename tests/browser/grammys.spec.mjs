@@ -2,12 +2,44 @@ import {test,expect} from '@playwright/test';
 import {communityAccount} from './community-session.mjs';
 import {grammyReviewSummary} from '../../src/utils/grammyListening.mjs';
 
+test('eight materials have different figures and official links wrap without colliding with administration',async({page},info)=>{
+ await communityAccount(page,{admin:true});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/grammys');
+ const rewards=page.getByRole('region',{name:'Predice. Acierta. Gana XP.',exact:true});
+ await expect(rewards.locator('[data-event-edition]')).toHaveCount(8);
+ await expect(rewards.getByRole('region',{name:'Aciertos de la noche',exact:true}).locator('[data-event-edition]')).toHaveCount(4);
+ await expect(rewards.getByRole('region',{name:'Instinto de la Academia',exact:true}).locator('[data-event-edition]')).toHaveCount(4);
+ await expect(rewards.locator('[data-badge-main="gramophone"]')).toHaveCount(8);
+ await expect(rewards.locator('.achievement-badge-event-mark')).toHaveCount(8);
+ const icons=await rewards.locator('[data-badge-icon]').evaluateAll(nodes=>nodes.map(n=>n.dataset.badgeIcon));expect(new Set(icons).size).toBe(8);
+ const preview=await rewards.evaluate(el=>({html:el.outerHTML,rootClass:document.documentElement.className,bodyClass:document.body.className,font:getComputedStyle(el).fontFamily,color:getComputedStyle(el).color,styles:[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('')}));
+ const canvas=await page.context().newPage();
+ await canvas.setContent(`<base href="http://127.0.0.1:3101/">${preview.styles}<style>body{margin:0;padding:24px;background:#101020;font-family:${preview.font};color:${preview.color}}section{margin:0!important}</style>${preview.html}`);
+ await canvas.evaluate(({rootClass,bodyClass})=>{document.documentElement.className=rootClass;document.body.className=bodyClass;},preview);
+ await canvas.evaluate(()=>document.fonts.ready);
+ await canvas.locator('section').first().screenshot({path:`outputs/v1240-badges-${info.project.name}.png`,animations:'disabled'});await canvas.close();
+ const links=page.getByRole('navigation',{name:'Información de los Grammy'});await expect(links.getByRole('link',{name:'Administrar Grammys'})).toBeVisible();await links.scrollIntoViewIfNeeded();
+ const rectangles=await links.locator('a').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
+ for(let i=0;i<rectangles.length;i++)for(let j=i+1;j<rectangles.length;j++)expect(rectangles[i].right<=rectangles[j].left||rectangles[j].right<=rectangles[i].left||rectangles[i].bottom<=rectangles[j].top||rectangles[j].bottom<=rectangles[i].top).toBeTruthy();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await links.screenshot({path:`outputs/v1240-links-${info.project.name}.png`,animations:'disabled'});
+});
+
+test('related editions are displayed after community reviews with direct release links',async({page},info)=>{
+ await page.route('**/api/catalog/related?*',route=>route.fulfill({json:{albums:[{id:'00000000-0000-4000-8000-000000000091',album_name:'Azul (Deluxe)',artist_name:'Artista de Prueba',release_type:'ALBUM',release_year:2026,image_url:'/musiclub_logo.png',relationship:'Edición ampliada'},{id:'00000000-0000-4000-8000-000000000092',album_name:'Canción de prueba',artist_name:'Artista de Prueba',release_type:'SENCILLO',release_year:2026,image_url:'/musiclub_logo.png',relationship:'Sencillo del release'}]}}));
+ await page.goto('/albumes/artista-de-prueba-azul');
+ const heading=page.getByRole('heading',{name:'Releases Sugeridos',exact:true});await expect(heading).toBeVisible();
+ const section=page.getByRole('region',{name:'Releases Sugeridos',exact:true});await expect(section.getByRole('article')).toHaveCount(2);
+ await expect(section.getByRole('link',{name:'Azul (Deluxe)',exact:true})).toHaveAttribute('href','/albumes/artista-de-prueba-azul-deluxe');
+ expect(await heading.evaluate(el=>Boolean(document.querySelector('.community-review-grid')?.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+ await section.screenshot({path:`outputs/v1240-related-${info.project.name}.png`,animations:'disabled'});
+});
+
 test('Grammy preparation exposes all categories, uses real genre art, and subscribes only after a deliberate click',async({page},info)=>{
  await communityAccount(page);await page.clock.install({time:new Date('2026-11-11T18:00:00Z')});let reads=0,writes=[];
  await page.route('**/api/grammys/me',route=>{if(route.request().method()==='GET'){reads++;return route.fulfill({json:{subscribed:false,predictions:[]}});}writes.push(route.request().postDataJSON());return route.fulfill({json:{success:true,confirmationStatus:'sent'}});});
  await page.goto('/grammys');await expect(page.getByRole('heading',{level:1})).toContainText('¿Quién va a ganar?');await expect(page.getByRole('complementary',{name:'Grammy 2027 en Musiclub'})).toHaveCount(0);
  const heading=page.getByRole('heading',{level:1});await expect(heading.locator('span').first()).toHaveCSS('color','rgb(248, 213, 138)');expect(await heading.locator('span').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(await heading.locator('span').last().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)));
- await expect(page.locator('[data-event-edition="gold"]')).toHaveCount(4);await expect(page.getByRole('region',{name:'Álbum del año',exact:true})).toContainText('+500 XP');
+ await expect(page.locator('[data-event-edition]')).toHaveCount(8);await expect(page.getByRole('region',{name:'Álbum del año',exact:true})).toContainText('+500 XP');
  await expect(page.locator('[data-grammy-category]')).toHaveCount(6);await expect(page.getByRole('button',{name:'Notificarme',exact:true})).toBeEnabled();expect(writes).toEqual([]);
  await page.getByRole('button',{name:'Notificarme',exact:true}).click();await expect(page.getByRole('button',{name:'Cancelar recordatorios',exact:true})).toBeVisible();expect(writes).toEqual([{action:'subscribe',enabled:true}]);await expect(page.getByRole('status')).toContainText('confirmación fue aceptada');
  const album=page.getByRole('region',{name:'Álbum del año',exact:true});await expect(album).toContainText('Nominados por anunciar');await expect(album.getByRole('radio')).toHaveCount(0);await expect(page.getByRole('dialog')).toHaveCount(0);await page.getByRole('button',{name:'Nuevas categorías',exact:true}).click();await expect(page.getByRole('region',{name:'Mejor canción latina',exact:true})).toContainText('+200 XP');
@@ -30,9 +62,9 @@ test('gold luster spans the hero without panel edges, pauses accessibly, and kee
 
 test('confirmed Grammy awards add exact XP and golden badges to both profile views and sharing',async({page},info)=>{
  const {profile}=await communityAccount(page);await page.route('**/rest/v1/public_grammy_progress*',route=>route.fulfill({json:[{user_id:profile.id,correct_count:20,normal_correct:9,new_correct:5,general_correct:6,total_xp:4900}]}));
- await page.goto('/profile?tab=badges');const source=page.locator('.xp-source-grid article').filter({has:page.getByRole('heading',{name:'Grammy 2027',exact:true})});await expect(source).toContainText('+4,900 XP');await source.locator('summary').click();await expect(source).toContainText('9 aciertos × 100 XP');await expect(source).toContainText('5 aciertos × 200 XP');await expect(source).toContainText('6 aciertos × 500 XP');await expect(page.locator('.active-achievement-grid [data-event-edition="gold"]')).toHaveCount(4);
+ await page.goto('/profile?tab=badges');const source=page.locator('.xp-source-grid article').filter({has:page.getByRole('heading',{name:'Grammy 2027',exact:true})});await expect(source).toContainText('+4,900 XP');await source.locator('summary').click();await expect(source).toContainText('9 aciertos × 100 XP');await expect(source).toContainText('5 aciertos × 200 XP');await expect(source).toContainText('6 aciertos × 500 XP');await expect(page.locator('.active-achievement-grid [data-event-edition]')).toHaveCount(2);
  await page.getByRole('button',{name:'Compartir perfil',exact:true}).click();const studio=page.getByRole('dialog',{name:'Compartir mi perfil musical',exact:true});await expect(studio.getByRole('button',{name:'Descargar PNG',exact:true})).toBeEnabled();await studio.screenshot({path:`outputs/v12-0-1-grammy-share-${info.project.name}.png`,animations:'disabled'});await studio.getByRole('button',{name:'Cerrar compartir',exact:true}).click();
- await page.goto('/leaderboard?miembro='+profile.id);const member=page.getByRole('dialog',{name:'Perfil de '+profile.name,exact:true});await member.getByRole('button',{name:/^Insignias & Niveles/}).click();await expect(member.locator('.active-achievement-grid [data-event-edition="gold"]')).toHaveCount(4);await expect(member.locator('.xp-source-grid')).toContainText('+4,900 XP');
+ await page.goto('/leaderboard?miembro='+profile.id);const member=page.getByRole('dialog',{name:'Perfil de '+profile.name,exact:true});await member.getByRole('button',{name:/^Insignias & Niveles/}).click();await expect(member.locator('.active-achievement-grid [data-event-edition]')).toHaveCount(2);await expect(member.locator('.xp-source-grid')).toContainText('+4,900 XP');
 });
 
 test('published nominees support a private, editable prediction and music links after the announcement',async({page},info)=>{

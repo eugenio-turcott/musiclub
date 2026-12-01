@@ -12,9 +12,9 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña releases y canciones, gana XP e insignias y prepara tarjetas para tus redes. Una sola canción se califica directamente, sin elegir favorita.
+**Participa.** Reseña releases y canciones, gana XP e insignias y prepara tarjetas para tus redes. Encuentra también sus ediciones, sencillos y remixes en Releases Sugeridos.
 
-**Tu año.** Grammy 2027 reconoce con un borde dorado a los artistas de los que ya reseñaste música. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
+**Tu año.** Grammy 2027 conecta cada nominado con su música y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
 
 ---
 

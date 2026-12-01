@@ -3,17 +3,36 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {GRAMMY_CATEGORIES} from '../src/data/grammys2027.mjs';
-import {GRAMMY_BADGES,grammyGamification,grammyRewardFor} from '../src/utils/grammyRewards.mjs';
-import {calculateUserGamification} from '../src/utils/badgeSystem.js';
+import {GRAMMY_BADGES,GRAMMY_MATERIALS,grammyGamification,grammyRewardFor} from '../src/utils/grammyRewards.mjs';
+import {calculateUserGamification,TIER_STYLES} from '../src/utils/badgeSystem.js';
 import {badgeIcon} from '../src/utils/badgeIcons.mjs';
 import artwork from '../src/utils/interfaceArtwork.cjs';
 
 test('Grammy awards use 100/200/500 XP and golden badges never add a second bonus',()=>{
  const rates=GRAMMY_CATEGORIES.map(grammyRewardFor);assert.equal(rates.filter(x=>x===100).length,89);assert.equal(rates.filter(x=>x===200).length,5);assert.equal(rates.filter(x=>x===500).length,6);
- const progress={correct_count:100,normal_correct:89,new_correct:5,general_correct:6};const earned=grammyGamification(progress);assert.equal(earned.xp,12900);assert.equal(earned.badges.length,4);
+ const progress={correct_count:100,normal_correct:89,new_correct:5,general_correct:6};const earned=grammyGamification(progress);assert.equal(earned.xp,12900);assert.deepEqual(earned.badges.map(b=>b.material),['Oro','Diamante']);
  const base=calculateUserGamification({reviews:[]}),winner=calculateUserGamification({reviews:[],grammy_progress:progress});assert.equal(winner.totalXp-base.totalXp,12900);assert.equal(winner.badgesXp,base.badgesXp);assert.equal(winner.grammyXp,12900);
  assert.equal(grammyGamification({correct_count:1,normal_correct:1}).badges.length,1);assert.equal(grammyGamification({}).badges.length,0);
- assert.equal(new Set(GRAMMY_BADGES.map(b=>badgeIcon(b))).size,4);for(const badge of GRAMMY_BADGES){assert.match(badge.color,/amber/);assert.ok(artwork.ICON_BODIES[badgeIcon(badge)].includes(artwork.ICON_BODIES.gramophone));}
+ assert.equal(new Set(GRAMMY_BADGES.map(b=>badgeIcon(b))).size,8);for(const badge of GRAMMY_BADGES){assert.ok(artwork.ICON_BODIES[badgeIcon(badge)]);assert.match(badge.edition,new RegExp(badge.material));}
+});
+
+test('only the highest earned level of each of the two event families is active',()=>{
+ const cases=[
+  [{correct_count:9,normal_correct:9},['Madera']],
+  [{correct_count:10,normal_correct:9,new_correct:1},['Bronce','Zafiro']],
+  [{correct_count:25,normal_correct:23,general_correct:2},['Plata','Esmeralda']],
+  [{correct_count:50,normal_correct:47,new_correct:1,general_correct:2},['Oro','Rubí']],
+  [{correct_count:11,new_correct:5,general_correct:6},['Bronce','Diamante']],
+ ];
+ for(const [progress,materials]of cases){const result=grammyGamification(progress);assert.deepEqual(result.badges.map(b=>b.material),materials);assert.equal(new Set(result.badges.map(b=>b.family)).size,result.badges.length);}
+ for(let total=0;total<=100;total++)for(let newer=0;newer<=5;newer++)for(let general=0;general<=6;general++){
+  const {badges}=grammyGamification({correct_count:total,new_correct:newer,general_correct:general});assert.ok(badges.length<=2);
+  for(const badge of badges)assert.ok(!GRAMMY_BADGES.some(b=>b.family===badge.family&&b.level>badge.level&&Object.entries(b.goals).every(([metric,required])=>({correct_count:total,new_correct:newer,general_correct:general})[metric]>=required)));
+ }
+});
+
+test('metal badges use the same gradients as the existing club tiers',()=>{
+ for(const [material,tier]of [['Bronce',1],['Plata',2],['Oro',3]])assert.equal(GRAMMY_MATERIALS[material].color,TIER_STYLES[`tier_${tier}`].badgeClass);
 });
 
 test('settlement verifies winners, awards only correct forecasts once, and keeps forecasts and award rows private',async()=>{

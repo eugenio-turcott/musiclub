@@ -2,9 +2,12 @@ import {drawUiIcon} from './drawInterfaceText.js';
 import {getMelomanoLevel,MELOMANO_LEVELS,TIER_STYLES} from './badgeSystem.js';
 import {badgeIcon,badgeText,LEVEL_ICONS} from './badgeIcons.mjs';
 import {profileCardLayout} from './shareCardLayout.mjs';
+import {GRAMMY_MATERIALS} from './grammyRewards.mjs';
 
 const palettes=new Map();
 function badgePalette(badge,t){
+  const material=badge.type==='event'&&GRAMMY_MATERIALS[badge.material];
+  if(material)return {from:material.email,to:material.email,text:material.ink,ink:material.ink};
   const classes=badge.color||badge.badgeClass||'from-purple-600 to-indigo-600 text-white';
   if(palettes.has(classes))return palettes.get(classes);
   const sample=document.createElement('span');
@@ -75,10 +78,17 @@ export function drawProfileCard({ctx,W,H,t,profile,avatar,logo,disc,genres,genre
       const bx=b.x+(index%cols)*(bw+bg),by=top+Math.floor(index/cols)*(bh+bg),palette=badgePalette(badge,t),gradient=ctx.createLinearGradient(bx,by,bx+bw,by+bh);
       try{gradient.addColorStop(0,palette.from);gradient.addColorStop(1,palette.to);}catch{gradient.addColorStop(0,t.accent);gradient.addColorStop(1,t.other);}
       box(ctx,bx,by,bw,bh,W*.012,gradient);
-      const iconSize=Math.min(bh*.34,bw*.13),left=bx+bw*.05,copyX=left+iconSize+bw*.045,copyWidth=bx+bw-copyX-bw*.05;
-      drawUiIcon(ctx,badgeIcon(badge),left,by+(bh-iconSize)/2,iconSize,palette.ink);
+      const event=badge.type==='event',iconSize=Math.min(bh*(event ? .44 : .34),bw*(event ? .16 : .13)),left=bx+bw*.05,copyX=left+iconSize+bw*.045,copyWidth=bx+bw-copyX-bw*.05;
+      const iconY=by+(bh-iconSize)/2;
+      drawUiIcon(ctx,event?'gramophone':badgeIcon(badge),left,iconY,iconSize,palette.ink);
+      if(event){
+        const size=iconSize*.44,cx=left+iconSize*.86,cy=iconY+iconSize*.85;
+        ctx.save();ctx.beginPath();ctx.arc(cx,cy,size*.64,0,Math.PI*2);ctx.fillStyle='#111321';ctx.fill();
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,W*.0008);ctx.stroke();ctx.restore();
+        drawUiIcon(ctx,badgeIcon(badge),cx-size/2,cy-size/2,size,'#ffffff');
+      }
       title(ctx,badgeText(badge.label||badge.name||badge.title),copyX,by+bh*.34,copyWidth,Math.min(W*.026,bh*.19),palette.text,2,800);
-      const tier=TIER_STYLES[`tier_${badge.tierNumber||badge.tier}`],rank=badge.type==='event'?'Grammy 2027 · Oro':tier?`${tier.tierRoman} · ${tier.tierName}`:badge.isRecord||badge.type==='record'?'Récord #1':'Musiclub';
+      const tier=TIER_STYLES[`tier_${badge.tierNumber||badge.tier}`],rank=event?badge.edition:tier?`${tier.tierRoman} · ${tier.tierName}`:badge.isRecord||badge.type==='record'?'Récord #1':'Musiclub';
       line(ctx,rank,copyX,by+bh*.82,copyWidth,Math.min(W*.020,bh*.15),palette.text,600);
     });
   }

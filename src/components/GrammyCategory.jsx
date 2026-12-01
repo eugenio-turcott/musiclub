@@ -8,6 +8,8 @@ import {SpotifyLogo,AppleMusicLogo,YouTubeMusicLogo,DeezerLogo} from './common/P
 import {getReleaseUrl} from '../utils/ratingUtils';
 import {GRAMMY_FIELDS} from '../data/grammys2027.mjs';
 import {grammyRewardFor} from '../utils/grammyRewards.mjs';
+import {grammyPortrait,grammyPortraitPosition} from '../data/grammyPortraits.mjs';
+import {grammyViewingLink} from '../data/grammyViewingLinks.mjs';
 import {grammyNomineeReviewed,grammyListeningFallback} from '../utils/grammyListening.mjs';
 import styles from './GrammyCategory.module.css';
 
@@ -43,17 +45,17 @@ export function GrammyCategory({category,nominees,choice,selected,onChoose,onSav
       <fieldset className={styles.nominees} disabled={busy||!open}>
         <legend className={styles.srOnly}>Tu predicción para {category.name}</legend>
         {nominees.map(n=>{
-          const reviewed=grammyNomineeReviewed(n,category,reviews),picked=choice===n.id;
+          const reviewed=grammyNomineeReviewed(n,category,reviews),picked=choice===n.id,viewing=grammyViewingLink(n,category);
           return <article key={n.id} className={styles.card} data-selected={picked} data-reviewed={reviewed}>
             <label className={styles.nomineeLabel}>
               <input type="radio" name={`grammy-${category.id}`} checked={picked} onChange={()=>{onChoose(n.id);setFeedback('');setFailed(false);}}/>
-              <span className={styles.cover}>{n.image_url?<CoverImage src={n.image_url} alt="" sizes="(max-width: 620px) 44vw, (max-width: 1100px) 28vw, 260px"/>:<GrammyCategoryArt category={category}/>}</span>
+              <span className={styles.cover}>{grammyPortrait(n,category)?<CoverImage src={grammyPortrait(n,category)} alt={category.kind==='person'?`Retrato de ${n.title}`:`Portada de ${n.title}`} style={category.kind==='person'?{objectPosition:grammyPortraitPosition(n.title)}:undefined} sizes="(max-width: 620px) 44vw, (max-width: 1100px) 28vw, 260px"/>:<GrammyCategoryArt category={category}/>}</span>
               <strong>{n.title}</strong>{category.kind!=='person'&&n.artist&&<span className={styles.artist}>{n.artist}</span>}
             </label>
             <div className={styles.cardBottom}>
               <div className={styles.cardStatus}>{reviewed&&<span className={styles.reviewed}><UiIcon name="check"/>{category.kind==='person'?'Ya reseñaste música de este artista':'Ya reseñaste este release'}</span>}{picked&&<span className={styles.chosen}><UiIcon name={n.id===selected?'check':'star'}/>{n.id===selected?'Tu predicción':'Tu selección'}</span>}</div>
-              <div className={styles.platforms}>{platforms.filter(([key])=>n[key]).map(([key,Logo,name,platform])=><a key={key} data-platform={platform} href={n[key]} target="_blank" rel="noopener noreferrer" aria-label={`Escuchar ${n.title} en ${name}`} title={name}><Logo/></a>)}</div>
-              {category.kind!=='person'&&<Link className={styles.releaseLink} href={n.albums?getReleaseUrl(n.albums):grammyListeningFallback(n,category)} prefetch={false}>Escuchar y calificar <UiIcon name="arrow"/></Link>}
+              {!viewing&&<div className={styles.platforms}>{platforms.filter(([key])=>n[key]).map(([key,Logo,name,platform])=><a key={key} data-platform={platform} href={n[key]} target="_blank" rel="noopener noreferrer" aria-label={`Escuchar ${n.title} en ${name}`} title={name}><Logo/></a>)}</div>}
+              {viewing?<a className={styles.releaseLink} href={viewing.url} target="_blank" rel="noopener noreferrer">{viewing.label} <UiIcon name="arrow"/></a>:category.kind!=='person'&&<Link className={styles.releaseLink} href={n.albums?getReleaseUrl(n.albums):grammyListeningFallback(n,category)} prefetch={false}>Escuchar y calificar <UiIcon name="arrow"/></Link>}
             </div>
           </article>;
         })}

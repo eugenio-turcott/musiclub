@@ -18,6 +18,7 @@ import { fetchRecordClubTracks } from '../services/albumEnrichmentService';
 import tracklists from '../utils/releaseTracks.cjs';
 import {readRelatedRows} from './readRelatedRows.mjs';
 import {packCatalogSnapshot,unpackCatalogSnapshot} from './catalogSnapshot.mjs';
+import {suggestedReleases,sharesReleaseArtist} from '../utils/relatedReleases.mjs';
 
 const publicDatabaseURL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
 const ALBUM_FIELDS = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,tracks,genres,spotify_link,youtube_link,apple_music_link,other_link,reviews_enabled,created_at,total_tracks,label,country,barcode,mbid,public_content_updated_at,canonical_album_id,dominant_colors,palette_image_url';
@@ -88,6 +89,16 @@ const getReleaseDetails=unstable_cache(async ids=>{
 },['release-details-v1223',publicDatabaseURL],{revalidate:60,tags:['catalog']});
 
 export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1223', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
+
+// Musical metadata only: suggestions do not read reviews or user preferences.
+export const getPublicRelatedReleases=unstable_cache(async id=>{
+ const db=client(),index=await getReleaseIndex(),source=index.find(a=>a.id===id);
+ if(!source)return [];
+ const ids=index.filter(a=>a.id===id||sharesReleaseArtist(source,a)).map(a=>a.id);
+ const rows=await readRelatedRows(db,'albums',ALBUM_FIELDS,'id',ids);
+ const album=rows.find(a=>a.id===id);
+ return album?suggestedReleases(album,rows).map(a=>({...cards.catalogCard(a),relationship:a.relationship})):[];
+},['related-releases-v1240',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 
 export const getPublicAlbum = cache(async slug => {
   let index=await getReleaseIndex();

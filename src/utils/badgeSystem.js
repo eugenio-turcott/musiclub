@@ -697,7 +697,7 @@ export function calculateUserGamification(u, communityMaxes = {}) {
  * DATOS ESTRUCTURADOS PARA RENDERIZAR LA GUÍA COMPLETA DE INSIGNIAS Y PUNTOS
  */
 export const BADGES_GUIDE_DATA = [
-  {category:'Grammy 2027 · Edición dorada',icon:'🏆',iconName:'gramophone',description:'Cada acierto confirmado suma 100 XP; las categorías nuevas, 200 XP; Campo General, 500 XP. Las insignias doradas no añaden XP adicional.',items:GRAMMY_BADGES.map(b=>({...b,title:b.name,badgeClass:b.color,req:b.requirement,xp:'Edición dorada',desc:b.requirement}))},
+  {category:'Grammy 2027 · Insignias de la Academia',icon:'🏆',iconName:'gramophone',description:'Cada acierto confirmado suma 100 XP; las categorías nuevas, 200 XP; Campo General, 500 XP. Dos familias con cuatro niveles: conservas sólo el más alto de cada familia. Las insignias no añaden XP adicional.',items:GRAMMY_BADGES.map(b=>({...b,title:b.name,badgeClass:b.color,req:b.requirement,xp:b.material,desc:b.requirement}))},
   {
     category: 'Récords #1 Dinámicos (Coronas)',
     icon: '👑',

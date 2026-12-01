@@ -838,4 +838,14 @@ Object.assign(ICON_BODIES,{
  'gramophone-crown':ICON_BODIES.gramophone+'<path d="m2 1 2 2 2-2 2 2 2-2-.7 4H2.7Z"/>'
 });
 Object.assign(ICON_COLORS,{'gramophone-star':'#facc15','gramophone-spark':'#ffd88b','gramophone-crown':'#e9b959'});
+Object.assign(ICON_BODIES,{
+ 'grammy-wood':'<path d="M7 21V6l5-3 5 3v15ZM7 10l5-3 5 3M7 16l5-3 5 3M12 3v18"/>',
+ 'grammy-bronze':'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7M9 9l2 2 4-4"/>',
+ 'grammy-silver':'<path d="M6 4v16M12 2v20M18 4v16M3 8h6M9 15h6M15 9h6"/>',
+ 'grammy-gold':'<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4M12 15v4M7 21h10"/>',
+ 'grammy-sapphire':'<path d="m12 2 8 6-3 12H7L4 8ZM4 8h16M12 2 8 8l4 12 4-12Z"/>',
+ 'grammy-emerald':'<path d="m7 2-4 5v10l4 5h10l4-5V7l-4-5ZM7 2v20M17 2v20M3 7h18M3 17h18"/>',
+ 'grammy-ruby':'<path d="m12 22-9-12 4-7h10l4 7ZM3 10h18M7 3l5 19 5-19M7 3l5 7 5-7"/>',
+ 'grammy-diamond':'<path d="m2 8 5-6h10l5 6-10 14ZM2 8h20M7 2l5 6 5-6M7 2 6 8l6 14 6-14-1-6"/><path d="M1 17h3M2.5 15.5v3M21 14v4M19 16h4"/>'
+});
 module.exports = { ICON_BODIES, ICON_COLORS, ICON_FILLS, ICON_STROKE_WIDTH };

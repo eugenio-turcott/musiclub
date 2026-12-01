@@ -1,5 +1,6 @@
 import releaseEditions from './releaseEditions.cjs';
 import {splitArtists,slugifyArtist} from './ratingUtils.js';
+import {grammyViewingLink} from '../data/grammyViewingLinks.mjs';
 
 const artistKeys=credit=>splitArtists(credit).map(artist=>slugifyArtist(artist.name)).filter(Boolean);
 
@@ -28,6 +29,7 @@ export function grammyListeningProgress(nominees=[],categories=[],reviews={}){
  const kinds=new Map(categories.map(c=>[c.id,c])),releases=new Map(),artists=new Set(),heard=new Set();
  for(const n of nominees){
   const category=kinds.get(n.category_id);if(!category)continue;
+  if(grammyViewingLink(n,category))continue;
   if(category.kind==='person'){
    const artist=slugifyArtist(n.title);if(artist){artists.add(artist);if(grammyNomineeReviewed(n,category,reviews))heard.add(artist);}
    continue;

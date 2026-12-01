@@ -5,6 +5,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import {chromium} from '@playwright/test';
 import artwork from '../src/utils/interfaceArtwork.cjs';
+import {GRAMMY_BADGES,GRAMMY_MATERIALS} from '../src/utils/grammyRewards.mjs';
 import genreFiles from '../src/utils/genreAssetFiles.cjs';
 import discArt from '../src/utils/vinylDisc.cjs';
 import editions from '../src/utils/vinylEditions.cjs';
@@ -12,8 +13,12 @@ const directory=path.resolve('public/email/grammys-2027');
 await fs.mkdir(directory,{recursive:true});
 await fs.copyFile('src/fonts/Gabarito-Variable.woff2',path.join(directory,'gabarito.woff2'));
 const uri=async(file,mime)=>`data:${mime};base64,${(await fs.readFile(file)).toString('base64')}`;
-const svg=(name,color)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${artwork.ICON_BODIES[name]}</svg>`;
-for(const [name,color] of [['headphones','#6fe4d4'],['review','#ff8dbd'],['check','#efc56c'],['calendar','#eac372'],['arrow','#33230d'],['gramophone','#42300c'],['gramophone-star','#42300c'],['gramophone-spark','#42300c'],['gramophone-crown','#42300c']]){
+const svg=(name,color)=>{
+ const badge=GRAMMY_BADGES.find(b=>b.icon===name);
+ const body=badge?`<g transform="translate(0 1) scale(.85)">${artwork.ICON_BODIES.gramophone}</g><circle cx="19" cy="19" r="4.8" fill="#111321" stroke="#ffffff" stroke-width=".4"/><g transform="translate(15.7 15.7) scale(.28)" stroke="#ffffff" stroke-width="2.5">${artwork.ICON_BODIES[name]}</g>`:artwork.ICON_BODIES[name];
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${badge?GRAMMY_MATERIALS[badge.material].ink:color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+};
+for(const [name,color] of [['headphones','#6fe4d4'],['review','#ff8dbd'],['check','#efc56c'],['calendar','#eac372'],['arrow','#33230d'],['gramophone','#42300c'],['gramophone-star','#42300c'],['gramophone-spark','#42300c'],['gramophone-crown','#42300c'],...GRAMMY_BADGES.map(b=>[b.icon,'#241b2e'])]){
  await sharp(Buffer.from(svg(name,color))).resize(96,96).png().toFile(path.join(directory,`${name}.png`));
 }
 const vinyl=async genre=>uri(path.join('public',genreFiles.genreAssetPath(genre)),'image/png');
