@@ -1,5 +1,6 @@
 import { collectOfficialArtist, mergeOfficialReleases, storedOfficialArtistName } from './officialArtistCatalog.mjs';
-export const ARTIST_FIELDS='slug,name,profile,providers,checked_at,refresh_after,updated_at,dominant_colors,palette_image_url';
+import {classificationVerificationDue} from '../utils/releaseClassification.mjs';
+export const ARTIST_FIELDS='slug,name,profile,providers,checked_at,refresh_after,updated_at,lease_until,dominant_colors,palette_image_url';
 export async function repairStoredArtistName(db, slug) {
   const stored = await readStoredArtist(db, slug);
   if (!stored) return;
@@ -16,7 +17,14 @@ export async function readStoredArtist(db,slug) {
   if(error) return null; // Missing migration must not take the public pages down.
   return data;
 }
-export async function refreshStoredArtist(db,slug,name,{collect=collectOfficialArtist}={}) {
+export async function refreshStoredArtist(db,slug,name,{collect=collectOfficialArtist,verifyClassification=false}={}) {
+  if(verifyClassification){
+    const stored=await readStoredArtist(db,slug);
+    if(stored?.updated_at&&classificationVerificationDue(stored.profile)&&Date.parse(stored.refresh_after)>Date.now()&&(!stored.lease_until||Date.parse(stored.lease_until)<=Date.now())){
+      const due=await db.from('artist_discographies').update({refresh_after:new Date().toISOString()}).eq('slug',slug).eq('updated_at',stored.updated_at);
+      if(due.error)throw Error('No se pudo programar la comprobación del tipo de release');
+    }
+  }
   const claim=await db.rpc('musiclub_claim_artist_refresh',{p_slug:slug,p_name:name});
   if(claim.error) throw new Error('No se pudo reservar la actualización del artista');
   if(!claim.data) return {skipped:true};
@@ -30,7 +38,7 @@ export async function refreshStoredArtist(db,slug,name,{collect=collectOfficialA
   try {profile=await collect(name,{knownReleases,knownDiscography:previous?.profile?.discography || [],knownIds:Object.fromEntries(Object.entries(previous?.providers||{}).map(([key,value])=>[key.toLowerCase(),value.artistId]))});}
   catch {profile={success:false};}
   const now=new Date();
-  const patch={lease_until:null,refresh_after:new Date(now.getTime()+(profile.success?86400000:3600000)).toISOString(),updated_at:now.toISOString()};
+  const patch={lease_until:null,refresh_after:new Date(now.getTime()+(profile.success&&!profile.classificationVerification?.unavailable?86400000:3600000)).toISOString(),updated_at:now.toISOString()};
   if(profile.success) {
     patch.name=profile.artist?.name || previous?.name || name;
     patch.profile={...profile,discography:mergeOfficialReleases(previous?.profile?.discography || [],profile.discography,{artistName:patch.name})};
@@ -55,7 +63,7 @@ export async function loadStoredArtist(db,slug,{hasLocal=false,canDiscover=false
       if (canDiscover && repairName) schedule(repairName);
     }
   }
-  const needsRefresh=!stored || Date.parse(stored.refresh_after)<=Date.now();
+  const needsRefresh=!stored || Date.parse(stored.refresh_after)<=Date.now() || classificationVerificationDue(profile);
   if(profile || hasLocal) {
     if(canDiscover && needsRefresh) schedule(refresh);
     return profile;

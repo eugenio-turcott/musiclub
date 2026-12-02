@@ -2,14 +2,104 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.5.2",
+    "latestVersion": "V.12.5.3",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-01",
+    "updatedAt": "2026-12-02",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "El tipo no crea otra edición",
+            "description": "Una diferencia entre Álbum, EP o Sencillo se resuelve sólo al verificar la lista completa, el orden y la identidad de sus grabaciones. Se separan los cambios de pistas, duración, disco, fecha y las ediciones Deluxe, remasterizadas o regionales que sí son distintas.",
+            "type": "fix"
+          },
+          {
+            "title": "Clasificación contrastada",
+            "description": "Spotify mantiene su prioridad en la identidad, portada y pistas. Sus contenedores generales de álbum y sencillo se contrastan con las etiquetas específicas del resto de fuentes; cada plataforma cuenta una sola vez y la evidencia se conserva.",
+            "type": "improvement"
+          },
+          {
+            "title": "La fecha pertenece al aviso",
+            "description": "Las invitaciones a completar reseñas y los avisos de estreno dejan de usar la fecha de la reseña, del release o de su incorporación. Cada cuenta conserva una fecha de entrega independiente, sin renovarla al recargar.",
+            "type": "fix"
+          },
+          {
+            "title": "Un ganador, un mismo aviso",
+            "description": "Actualizar la ficha del álbum ganador no genera una notificación nueva. La identidad del aviso corresponde a la entrada ganadora del Pool.",
+            "type": "fix"
+          },
+          {
+            "title": "Colores desde el primer momento",
+            "description": "La primera visita a una nueva ficha calcula y guarda hasta cinco colores de la portada o la foto del artista, sin esperar al siguiente proceso programado. Los fondos animados tienen mayor presencia y respetan la preferencia de reducir movimiento.",
+            "type": "fix"
+          }
+        ]
+      },
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "Tus reseñas conservan su lugar",
+            "description": "Las coincidencias se enlazan al registro existente de Musiclub, manteniendo sus identificadores, canciones y reseñas. Los casos incompletos se conservan por separado hasta poder verificarlos.",
+            "type": "fix"
+          },
+          {
+            "title": "Sin favorita cuando sólo hay una canción",
+            "description": "Se retira el botón de favorita al calificar cualquier release de una sola pista. El resumen y el guardado tampoco la eligen automáticamente, incluso al recuperar un borrador o editar una reseña anterior.",
+            "type": "fix"
+          },
+          {
+            "title": "La misma regla al compartir",
+            "description": "Las reseñas, sus listas de canciones, el perfil y las tarjetas para compartir omiten las marcas de favorita de estos releases. Los álbumes de varias canciones conservan su selección.",
+            "type": "improvement"
+          },
+          {
+            "title": "Mantenimiento de bibliotecas",
+            "description": "Actualizaciones compatibles de las bibliotecas de navegación y publicación resuelven las alertas detectadas durante la verificación de esta versión.",
+            "type": "improvement"
+          },
+          {
+            "title": "Continúa desde lo que ya calificaste",
+            "description": "Las notificaciones encuentran cinco o más grabaciones compartidas entre tus reseñas y otro release. Los sencillos permiten comenzar con una canción; primero se propone el álbum normal y luego el Deluxe. Puedes reutilizar tus notas de canciones, conservando tus cambios y dejando los criterios por responder.",
+            "type": "feature"
+          }
+        ]
+      },
+      {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "Validación al guardar y actualizar artistas",
+            "description": "Los artistas nuevos verifican las diferencias antes de guardarse. Las discografías existentes se revisan al visitarlas y mediante lotes de mantenimiento, conservando la última información si una fuente falla.",
+            "type": "improvement"
+          },
+          {
+            "title": "Discografías sin fichas repetidas",
+            "description": "El club y las fuentes usan la misma identidad al agrupar ediciones. Spotify conserva prioridad en portada, fecha y pistas; se incluyen sus colaboraciones y los sencillos que faltaban de Tinashe. Al abrirlos se mantienen los créditos reales y una edición completa de Spotify no se sustituye por otra de MusicBrainz. Si la API falla, las páginas oficiales permiten verificar una copia parcial sin reemplazar el historial completo.",
+            "type": "fix"
+          },
+          {
+            "title": "Una canción, una calificación",
+            "description": "Todo release con exactamente una pista usa su nota del 1 al 10 como calificación general. El formulario, resumen, ficha y tarjeta para compartir dejan de pedir o mostrar criterios para esos releases. El guardado también valida esta regla.",
+            "type": "feature"
+          },
+          {
+            "title": "Del álbum a sus sencillos",
+            "description": "Tus canciones calificadas permiten descubrir e invitarte a reseñar sus releases individuales, incluso fuera del club, después de comprobar que contienen una sola pista y la misma grabación. Las búsquedas avanzan por lotes para cubrir todo el álbum.",
+            "type": "feature"
+          },
+          {
+            "title": "Artistas y portadas más cerca",
+            "description": "Retratos cuadrados y un fondo más definido en los banners. Las portadas de las fichas se pueden ampliar con una lupa, cerrar con Escape y explorar sin salir de la página.",
+            "type": "design"
+          }
+        ]
+      },
       {
         "title": "Perfiles, diseño y comunidad",
         "changes": [
@@ -67,96 +157,6 @@
             "title": "Personas y controles bien presentados",
             "description": "Se revisan los retratos de los creadores y se reorganizan los enlaces oficiales y la administración para que se adapten a celular y escritorio.",
             "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "Sin favorita cuando sólo hay una canción",
-            "description": "Se retira el botón de favorita al calificar cualquier release de una sola pista. El resumen y el guardado tampoco la eligen automáticamente, incluso al recuperar un borrador o editar una reseña anterior.",
-            "type": "fix"
-          },
-          {
-            "title": "La misma regla al compartir",
-            "description": "Las reseñas, sus listas de canciones, el perfil y las tarjetas para compartir omiten las marcas de favorita de estos releases. Los álbumes de varias canciones conservan su selección.",
-            "type": "improvement"
-          },
-          {
-            "title": "Mantenimiento de bibliotecas",
-            "description": "Actualizaciones compatibles de las bibliotecas de navegación y publicación resuelven las alertas detectadas durante la verificación de esta versión.",
-            "type": "improvement"
-          },
-          {
-            "title": "Continúa desde lo que ya calificaste",
-            "description": "Las notificaciones encuentran cinco o más grabaciones compartidas entre tus reseñas y otro release. Los sencillos permiten comenzar con una canción; primero se propone el álbum normal y luego el Deluxe. Puedes reutilizar tus notas de canciones, conservando tus cambios y dejando los criterios por responder.",
-            "type": "feature"
-          },
-          {
-            "title": "Disco 1, Disco 2",
-            "description": "Los releases con varios discos muestran sus divisiones en la ficha y durante la reseña, manteniendo el orden y las calificaciones de cada pista.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "La fecha pertenece al aviso",
-            "description": "Las invitaciones a completar reseñas y los avisos de estreno dejan de usar la fecha de la reseña, del release o de su incorporación. Cada cuenta conserva una fecha de entrega independiente, sin renovarla al recargar.",
-            "type": "fix"
-          },
-          {
-            "title": "Un ganador, un mismo aviso",
-            "description": "Actualizar la ficha del álbum ganador no genera una notificación nueva. La identidad del aviso corresponde a la entrada ganadora del Pool.",
-            "type": "fix"
-          },
-          {
-            "title": "Colores desde el primer momento",
-            "description": "La primera visita a una nueva ficha calcula y guarda hasta cinco colores de la portada o la foto del artista, sin esperar al siguiente proceso programado. Los fondos animados tienen mayor presencia y respetan la preferencia de reducir movimiento.",
-            "type": "fix"
-          },
-          {
-            "title": "Discografías con relevancia 70/30",
-            "description": "Spotify aporta el 70% del orden y las demás plataformas comparten el 30% restante. Se contrastan las fuentes disponibles y los enlaces de cada release; una sola fuente ya no oculta su ficha. La información técnica desaparece de la vista pública.",
-            "type": "improvement"
-          },
-          {
-            "title": "Más música, menos espacio ocupado",
-            "description": "Reviews de Miembros, Leaderboard y Portadas comparten encabezados compactos. La galería da mayor espacio al arte y conserva sus herramientas de calificación.",
-            "type": "design"
-          }
-        ]
-      },
-      {
-        "title": "Catálogo y descubrimiento",
-        "changes": [
-          {
-            "title": "Discografías sin fichas repetidas",
-            "description": "El club y las fuentes usan la misma identidad al agrupar ediciones. Spotify conserva prioridad en portada, fecha y pistas; se incluyen sus colaboraciones y los sencillos que faltaban de Tinashe. Al abrirlos se mantienen los créditos reales y una edición completa de Spotify no se sustituye por otra de MusicBrainz. Si la API falla, las páginas oficiales permiten verificar una copia parcial sin reemplazar el historial completo.",
-            "type": "fix"
-          },
-          {
-            "title": "Una canción, una calificación",
-            "description": "Todo release con exactamente una pista usa su nota del 1 al 10 como calificación general. El formulario, resumen, ficha y tarjeta para compartir dejan de pedir o mostrar criterios para esos releases. El guardado también valida esta regla.",
-            "type": "feature"
-          },
-          {
-            "title": "Del álbum a sus sencillos",
-            "description": "Tus canciones calificadas permiten descubrir e invitarte a reseñar sus releases individuales, incluso fuera del club, después de comprobar que contienen una sola pista y la misma grabación. Las búsquedas avanzan por lotes para cubrir todo el álbum.",
-            "type": "feature"
-          },
-          {
-            "title": "Artistas y portadas más cerca",
-            "description": "Retratos cuadrados y un fondo más definido en los banners. Las portadas de las fichas se pueden ampliar con una lupa, cerrar con Escape y explorar sin salir de la página.",
-            "type": "design"
-          },
-          {
-            "title": "Un banner para cada artista",
-            "description": "La fotografía, los vinilos de Musiclub, los géneros y las estadísticas del club dan forma a una nueva cabecera adaptable.",
-            "type": "design"
           }
         ]
       },

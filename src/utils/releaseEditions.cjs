@@ -29,7 +29,7 @@ function groupReleaseEditions(releases=[],artist='',{artistContext=false}={}) {
  const root=release=>{const seen=new Set();while(release.canonical_album_id&&byId.has(release.canonical_album_id)&&!seen.has(release.id)){seen.add(release.id);release=byId.get(release.canonical_album_id);}return release;};
  for(const release of releases) {
   const record=root(release);
-  const key=editionKey(artistContext?{...record,artist_name:artist}:record,artist);
+  const key=record.discography_identity || editionKey(artistContext?{...record,artist_name:artist}:record,artist);
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(release);
  }

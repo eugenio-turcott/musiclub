@@ -54,6 +54,15 @@ tables.artist_discographies.push({slug:'tinashe-de-prueba',name:'Tinashe de Prue
  {id:'itunes_quantum_test',name:'QUANTUM BABY',artists:['Tinashe de Prueba'],release_type:'ALBUM',releaseDate:'2024-08-16',totalTracks:10,image:'/musiclub_logo_3.png',sources:[{provider:'APPLE',id:'123'},{provider:'DEEZER',id:'456'}]}
 ]}});
 
+// Same recordings with different provider format labels; true editions stay distinct.
+const formatTracks=Array.from({length:7},(_,i)=>({id:'format-track-'+i,name:'Grabación '+i,duration_ms:120000+i*1000,disc_number:1,track_number:i+1}));
+tables.artist_discographies.push({slug:'formatos-verificados',name:'Formatos Verificados',refresh_after:'2099-01-01',profile:{source:'OFFICIAL',classificationVerification:{version:1,unavailable:0},artist:{name:'Formatos Verificados',image:'/musiclub_logo.png',genres:['Pop']},discography:[
+ {id:'format-spotify',name:'Una misma obra',artists:['Formatos Verificados'],source:'SPOTIFY',release_type:'ALBUM',releaseDate:'2025-01-01',totalTracks:7,tracks:formatTracks,image:'/musiclub_logo.png',sources:[{provider:'SPOTIFY',id:'f'.repeat(22)}]},
+ {id:'format-apple',name:'Una misma obra - EP',artists:['Formatos Verificados'],source:'APPLE',release_type:'EP',releaseDate:'2025-01-01',totalTracks:7,tracks:formatTracks,image:'/musiclub_logo.png',sources:[{provider:'APPLE',id:'777'}]},
+ {id:'format-single',name:'Una misma obra',artists:['Formatos Verificados'],source:'SPOTIFY',release_type:'SENCILLO',releaseDate:'2025-01-01',totalTracks:1,tracks:formatTracks.slice(0,1),image:'/musiclub_logo.png',sources:[{provider:'SPOTIFY',id:'g'.repeat(22)}]},
+ {id:'format-remaster',name:'Una misma obra (2026 Remaster)',artists:['Formatos Verificados'],source:'SPOTIFY',release_type:'ALBUM',releaseDate:'2026-01-01',totalTracks:7,tracks:formatTracks,image:'/musiclub_logo.png',sources:[{provider:'SPOTIFY',id:'h'.repeat(22)}]},
+]}});
+
 // Single-provider editions remain visible with lower weighted relevance.
 tables.artist_discographies[0].profile.discography.push({id:'itunes_only_fixture',name:'Sólo Apple sin verificar',artists:['Artista de Prueba'],release_type:'ALBUM',releaseDate:'2025-03-01',image:'/musiclub_logo.png',sources:[{provider:'APPLE',id:'only-fixture'}]});
 

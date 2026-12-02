@@ -1,6 +1,19 @@
 import {test,expect} from '@playwright/test';
 import {communityAccount} from './community-session.mjs';
 
+test('artist cards reconcile a type-only duplicate while preserving a real single and remaster',async({page,request},info)=>{
+ const response=await request.get('/api/artists/formatos-verificados');expect(response.ok()).toBe(true);
+ const {profile}=await response.json();expect(profile.discography).toHaveLength(3);
+ const ep=profile.discography.find(r=>r.release_type==='EP');expect(ep.totalTracks).toBe(7);expect(ep.sources.map(s=>s.provider).sort()).toEqual(['APPLE','SPOTIFY']);
+ expect(profile.discography.find(r=>r.release_type==='SENCILLO').totalTracks).toBe(1);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/artista/formatos-verificados');
+ await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(2);
+ await expect(page.getByRole('heading',{name:'Una misma obra (2026 Remaster)',exact:true})).toHaveCount(1);
+ await page.getByRole('button',{name:/^EPs\s*1$/}).click();await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:`outputs/v1253-artist-formats-${info.project.name}.png`,animations:'disabled'});
+});
+
 test('an artist shows one Spotify edition and imports its real credits and eight tracks',async({page})=>{
  await communityAccount(page);let writes=[],musicbrainzReads=0;
  await page.route('**/api/musicbrainz*',route=>{musicbrainzReads++;return route.abort();});

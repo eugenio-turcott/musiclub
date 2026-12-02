@@ -4,6 +4,8 @@ import genreCatalog from '../utils/genreCatalog.cjs';
 import {artistPlatformConcordance} from './artistPlatformConcordance.mjs';
 import {spotifyPublicArtist} from './spotifyPublicCatalog.mjs';
 import {spotifyRequest} from '../utils/spotifyBackoff.cjs';
+import {reconcileReleaseClassifications,releaseTypeEvidence,providerReleaseKind as releaseType} from '../utils/releaseClassification.mjs';
+import {hydrateArtistReleaseConflicts} from './artistReleaseVerification.mjs';
 const { slugify } = identity;
 const artistKey = value => slugify(value);
 export function storedOfficialArtistName(profile, fallback = '') {
@@ -30,26 +32,22 @@ export function mergeOfficialReleases(previous = [], incoming = [], {artistName=
       const existing=[...variants.entries()].find(([,old])=>old.sources.some(a=>release.sources.some(b=>a.provider===b.provider && String(a.id)===String(b.id))));
       const old=existing?.[1] || {};
       const filled=Object.fromEntries(Object.entries(release).filter(([,value])=>value!==null && value!==undefined && value!=='' && (!Array.isArray(value)||value.length)));
-      const {editionVariants,edition_member_ids,edition_names,...row}={...release,...old,...filled};
+      const {editionVariants,edition_member_ids,edition_names,discography_identity,...row}={...release,...old,...filled};
       variants.set(existing?.[0] || key,{...row,sources:[...new Map([...(old.sources||[]),...release.sources].map(source=>[`${source.provider}:${source.id}`,source])).values()]});
     }
   }
-  const rows=[...variants.values()];
+  const originals=[...variants.values()];
+  const sourceKey=row=>(row.sources||[]).map(s=>`${s.provider}:${s.id}`).sort().join('|');
+  const originalBySources=new Map(originals.map(row=>[sourceKey(row),row]));
+  const rows=reconcileReleaseClassifications(originals,{artistName});
   // Every row here belongs to one independently verified artist catalogue.
   // Primary and featured credits differ between providers; retain Spotify's
   // actual credit while grouping the same work inside that catalogue only.
-  const key=r=>editions.editionKey(artistName?{...r,artist_name:artistName}:r);
+  const key=r=>r.discography_identity || editions.editionKey(artistName?{...r,artist_name:artistName}:r);
   return editions.groupReleaseEditions(rows,artistName,{artistContext:!!artistName}).map(group=>({...group,
-    editionVariants:rows.filter(row=>key(row)===key(group))
+    typeEvidence:[...new Map(rows.filter(row=>key(row)===key(group)).flatMap(releaseTypeEvidence).map(e=>[`${e.provider}:${e.kind}:${!!e.generic}`,e])).values()],
+    editionVariants:rows.filter(row=>key(row)===key(group)).map(row=>originalBySources.get(sourceKey(row)) || row)
   })).sort((a,b)=>(b.releaseDate || '').localeCompare(a.releaseDate || ''));
-}
-function releaseType(name, type, count) {
-  if (/remix/i.test(name)) return 'REMIX';
-  if (/\b(live|en vivo)\b/i.test(name)) return 'EN VIVO';
-  if (/soundtrack/i.test(name)) return 'SOUNDTRACK';
-  if (['compilation','compile'].includes(type)) return 'COMPILACION';
-  if (type === 'ep' || /(?:^|[\s(])EP(?:[)\s]|$)/i.test(name)) return 'EP';
-  return type === 'single' ? 'SENCILLO' : 'ALBUM';
 }
 // A matching name alone cannot disambiguate namesakes. Confirm against releases
 // already attributed to this artist in Musiclub, or reuse a verified provider ID.
@@ -92,6 +90,7 @@ export async function collectOfficialArtist(name, { fetcher = fetch, env = proce
   };
   const exact = artists => artists.filter(a=>artistKey(a.name)===artistKey(name));
   const providers={};
+  let spotifyHeaders;
   // Resolve identity from a known official album URL before comparing namesakes.
   // Only provider hosts and album IDs are accepted; never fetch a stored arbitrary URL.
   async function anchorArtist(provider,headers={}) {
@@ -164,7 +163,7 @@ export async function collectOfficialArtist(name, { fetcher = fetch, env = proce
     if(!id || !secret) throw new Error('Spotify not configured');
     const response=await fetcher('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:`Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`},body:'grant_type=client_credentials',signal:controller.signal});
     if(!response.ok) throw new Error('Spotify authorization unavailable');
-    const token=await response.json(),headers={Authorization:`Bearer ${token.access_token}`};
+    const token=await response.json(),headers={Authorization:`Bearer ${token.access_token}`};spotifyHeaders=headers;
     const found=knownIds.spotify ? {artists:{items:[await json(`https://api.spotify.com/v1/artists/${knownIds.spotify}`,headers)]}} : await json(`https://api.spotify.com/v1/search?q=${encodeURIComponent(name)}&type=artist&limit=10`,headers);
     const matches=knownIds.spotify ? found.artists.items : exact(found.artists?.items || []);
     const anchor=!knownIds.spotify ? await anchorArtist('SPOTIFY',headers) : null;
@@ -182,20 +181,22 @@ export async function collectOfficialArtist(name, { fetcher = fetch, env = proce
     const spotifyWithPublicFallback=async()=>{try{return await spotify();}catch{return spotifyPublicArtist(name,{artistId:knownIds.spotify,knownReleases,fetcher,signal:controller.signal});}};
     const results=await Promise.allSettled([spotifyWithPublicFallback(),deezer(),apple()]);
     const accepted=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+    for(const provider of accepted)for(const release of provider.releases)release.typeEvidence=releaseTypeEvidence(release);
     ['SPOTIFY','DEEZER','APPLE'].forEach((provider,i)=>{providers[provider]=results[i].status==='fulfilled' ? {status:results[i].value.complete?'ok':'partial',count:results[i].value.releases.length,artistId:results[i].value.artistId} : {status:'unavailable'};});
     let concordance=[];
     try {
       const extra=await artistPlatformConcordance(name,[...accepted.flatMap(a=>a.releases),...knownDiscography],{fetcher,knownId:knownIds.musicbrainz,signal:controller.signal});
       concordance=extra.releases;Object.assign(providers,extra.providers);
     }catch{for(const provider of ['MUSICBRAINZ','YOUTUBE_MUSIC','TIDAL'])providers[provider]={status:'unavailable'};}
+    const verification=await hydrateArtistReleaseConflicts([...accepted.flatMap(a=>a.releases),...concordance],{artistName:name,fetcher,signal:controller.signal,spotifyHeaders});
     return {success:accepted.some(a=>a.releases.length),source:'OFFICIAL',artist:{name:accepted.find(a=>a.releases.length && a.artist.name)?.artist.name || name,image:accepted.find(a=>a.artist.image)?.artist.image || '',genres:[...new Set(accepted.flatMap(a=>a.artist.genres))]},
-      discography:mergeOfficialReleases([], [...accepted.flatMap(a=>a.releases),...concordance],{artistName:name}),providers,checkedAt:new Date().toISOString()};
+      discography:mergeOfficialReleases([],verification.releases,{artistName:name}),classificationVerification:{version:1,checkedAt:new Date().toISOString(),verified:verification.verified,unavailable:verification.unavailable},providers,checkedAt:new Date().toISOString()};
   } finally {clearTimeout(timer);}
 }
 
 // Repair only incomplete records; never invent counts or replace a verified value with an empty response.
 let nextMetadataRequest=0;
-export async function repairOfficialMetadata(profile,{fetcher=fetch,requestIntervalMs=150}={}) {
+export async function repairOfficialMetadata(profile,{fetcher=fetch,requestIntervalMs=150,verifyTypes=true}={}) {
   const releases=(profile.discography || []).flatMap(release=>release.editionVariants || [release]).map(release=>({...release}));
   let index=0,repaired=0,unavailable=0;
   await Promise.all(Array.from({length:Math.min(4,releases.length)},async()=>{
@@ -225,5 +226,7 @@ export async function repairOfficialMetadata(profile,{fetcher=fetch,requestInter
       } catch {unavailable++;}
     }
   }));
-  return {profile:{...profile,discography:mergeOfficialReleases([],releases,{artistName:profile.artist?.name})},repaired,unavailable};
+  const verification=verifyTypes?await hydrateArtistReleaseConflicts(releases,{artistName:profile.artist?.name,fetcher,signal:AbortSignal.timeout(30000)}):{releases,verified:0,unavailable:0};
+  const classificationVerification=verifyTypes?{version:1,checkedAt:new Date().toISOString(),verified:verification.verified,unavailable:verification.unavailable}:profile.classificationVerification;
+  return {profile:{...profile,discography:mergeOfficialReleases([],verification.releases,{artistName:profile.artist?.name}),...(classificationVerification?{classificationVerification}:{})},repaired,unavailable:unavailable+verification.unavailable};
 }

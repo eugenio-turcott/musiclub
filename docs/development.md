@@ -40,3 +40,7 @@ Referencias: [minimatch](https://github.com/advisories/GHSA-c859-jr93-m5j4), [te
 Al actualizar estos paquetes, comprobar `npm audit --audit-level=moderate`, `npm run test:critical` y el despliegue de Cloudflare con las pruebas de navegación. Mantener la revisión de seguridad activa.
 
 Las insignias comparten dibujos y encuadres ópticos entre la interfaz y el canvas. Después de cambiar sus figuras, ejecutar `npm run badges:artwork` para regenerar `src/utils/badgeGlyphBounds.cjs`; las pruebas comprueban que todas tengan un encuadre medido.
+
+### Concordancia del tipo de release
+
+La discografía conserva las variantes originales por proveedor. Una clasificación distinta requiere coincidencia completa de pistas, orden, discos, fecha compatible y duraciones dentro de 2.5 segundos (o identificadores de grabación verificados). Las pistas parciales, diferencias de edición y conflictos de ISRC no autorizan una unión. La evidencia de tipo cuenta una vez por plataforma, con peso 70 para Spotify y 6 para cada fuente restante. El contenedor genérico de Spotify no invalida la etiqueta EP confirmada por las fuentes específicas. La ficha del club mantiene sus IDs y reseñas; no se borran ni reasignan filas. El mantenimiento revisa hasta 40 perfiles pendientes por ejecución, con prioridad a los aún no comprobados y guardado condicionado a updated_at.

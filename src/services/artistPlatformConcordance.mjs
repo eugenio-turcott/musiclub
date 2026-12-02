@@ -1,5 +1,6 @@
 import identity from '../utils/releaseIdentity.cjs';
 import {platformFromReleaseURL} from '../utils/verifiedDiscography.mjs';
+import {releaseTypeEvidence,releaseKind} from '../utils/releaseClassification.mjs';
 const key=value=>identity.slugify(value||'',true);
 let nextRequest=0;
 
@@ -36,7 +37,9 @@ export async function artistPlatformConcordance(name,releases,{fetcher=fetch,kno
   if(!match)continue;
   if(group['artist-credit']?.length&&!group['artist-credit'].some(c=>c.artist?.id===artist.id))continue;
   const links=(group.relations||[]).map(r=>platformFromReleaseURL(r.url?.resource)).filter(Boolean);
-  rows.push({...match,sources:[...(match.sources||[]),{provider:'MUSICBRAINZ',id:group.id,url:`https://musicbrainz.org/release-group/${group.id}`},...links]});
+  const primary=group['primary-type'],secondary=group['secondary-types']||[];
+  const mbType=secondary.includes('Soundtrack')?'SOUNDTRACK':secondary.includes('Remix')?'REMIX':secondary.includes('Live')?'EN VIVO':secondary.includes('Compilation')?'COMPILACION':primary&&releaseKind(primary);
+  rows.push({...match,typeEvidence:[...releaseTypeEvidence(match),...(['EP','ALBUM','SENCILLO','COMPILACION','SOUNDTRACK','REMIX','EN VIVO'].includes(mbType)?[{provider:'MUSICBRAINZ',kind:mbType,generic:false}]:[])],sources:[...(match.sources||[]),{provider:'MUSICBRAINZ',id:group.id,url:`https://musicbrainz.org/release-group/${group.id}`},...links]});
  }
  const providers={MUSICBRAINZ:{status:complete?'ok':'partial',artistId:artist.id,count:rows.length}};
  for(const provider of ['YOUTUBE_MUSIC','TIDAL'])providers[provider]={status:rows.some(r=>r.sources.some(s=>s.provider===provider))?'linked':'unavailable',count:rows.filter(r=>r.sources.some(s=>s.provider===provider)).length};

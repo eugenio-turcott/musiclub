@@ -15,7 +15,7 @@ export async function getStoredArtistProfile(db,slug,name,hasLocal=false) {
     try {
       const admin=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL,key,
         {auth:{persistSession:false,autoRefreshToken:false}});
-      await refreshStoredArtist(admin,slug,name);
+      await refreshStoredArtist(admin,slug,name,{verifyClassification:true});
     } catch {console.warn('La discografía se conserva; se reintentará su actualización.');}
   };
   return loadStoredArtist(db,slug,{hasLocal,canDiscover:!!key && valid && !!name,refresh,
