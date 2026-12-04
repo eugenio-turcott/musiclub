@@ -33,7 +33,7 @@ test('leaving during tracks restores that track and never pre-fills criteria',as
   await expect(form.getByRole('button',{name:/Siguiente/})).toBeDisabled();
   await form.screenshot({path:`outputs/v12-0-9-criterios-pendientes-${testInfo.project.name}.png`});
   await form.getByRole('button',{name:'3. Resumen',exact:true}).click();
-  await expect(form.getByRole('button',{name:/Enviar Review Definitiva/})).toBeDisabled();
+  await expect(form.getByRole('button',{name:/Publicar reseña/})).toBeDisabled();
 });
 
 test('editing a published review resumes the draft instead of replacing it with the published ratings',async({page})=>{

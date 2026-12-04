@@ -78,16 +78,38 @@ test('all answers and the favorite reach the original submission unchanged', asy
     await form.getByRole('button',{name:i===6?'Ver Resumen':'Siguiente',exact:true}).click();
   }
   await form.getByRole('textbox').fill('Una reseña completa desde el nuevo formulario.');
+  await form.getByRole('button',{name:'Favorita: Tercera canción',exact:true}).click();
   await form.getByRole('button',{name:'Inspirado / Feliz',exact:true}).click();
   await expect(form).toContainText('8.40 / 10');
   await captureEditor(page,form,`outputs/v1254/summary-${info.project.name}.png`);
-  await form.getByRole('button',{name:/Enviar Review Definitiva/}).click();
+  await form.getByRole('button',{name:/Publicar reseña/}).click();
   await expect.poll(()=>writes.length).toBe(1);
   expect(writes[0].track_ratings).toEqual({'track-0':8,'qa-second':9,'qa-third':7});
-  expect(writes[0].favorite_track).toBe('qa-second');
+  expect(writes[0].favorite_track).toBe('qa-third');
   expect(writes[0].rating_general).toBe(9);
   for(let i=0;i<6;i++) expect(writes[0][`rating_${['produccion','composicion','letras','originalidad','cohesion','replay'][i]}`]).toBe(scores[i]);
   expect(writes[0].comment).toBe('Una reseña completa desde el nuevo formulario.');
   expect(writes[0].feeling).toBe('Inspirado / Feliz');
   await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),`musiclub_draft_${albums[0].id}_${profile.id}`)).toBeNull();
+});
+
+test('summary points to missing answers and edits the exact criterion without filling other notes',async({page})=>{
+  const {form,profile}=await openComposer(page);
+  await form.getByRole('button',{name:'3. Resumen',exact:true}).click();
+  const summary=form.getByRole('region',{name:'Resumen de tu reseña',exact:true});
+  await expect(summary.getByRole('button',{name:'Publicar reseña',exact:true})).toBeDisabled();
+  await expect(summary.getByRole('status')).toContainText('3 canciones');
+  await summary.getByRole('button',{name:/^3 canciones/}).click();
+  await expect(form.getByRole('heading',{name:'Canción de prueba',exact:true})).toBeVisible();
+  await form.getByRole('button',{name:'8',exact:true}).click();
+  await form.getByRole('button',{name:'3. Resumen',exact:true}).click();
+  await expect(summary).toContainText('Nota provisional');
+  await summary.getByRole('button',{name:'Editar Composición: sin calificar de 5',exact:true}).click();
+  await expect(form.getByRole('heading',{name:'Composición',exact:true})).toBeVisible();
+  await form.getByRole('button',{name:'Composición: 4 de 5',exact:true}).click();
+  await form.getByRole('button',{name:'3. Resumen',exact:true}).click();
+  await expect(summary.getByRole('button',{name:'Editar Composición: 4 de 5',exact:true})).toBeVisible();
+  await expect(summary.getByRole('status')).toContainText('6 criterios');
+  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.ratings,`musiclub_draft_${albums[0].id}_${profile.id}`)).toEqual({composicion:4});
+  await expect(summary.getByRole('button',{name:'Publicar reseña',exact:true})).toBeDisabled();
 });

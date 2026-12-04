@@ -36,13 +36,20 @@ test('an open review panel loads once and reuses its release/account snapshot on
  await page.goto('/albumes/artista-de-prueba-azul');
  const reads=[];page.on('request',r=>{if(/\/rest\/v1\/(?:public_reviews|reviews)\?/.test(r.url()))reads.push(r.url());});
  await page.getByRole('button',{name:'Editar reseña',exact:true}).click();
- await expect(page.locator('.compact-review-grid')).toBeVisible();
+ const editor=page.getByRole('region',{name:'Editor de reseña',exact:true});
+ await expect(editor.getByText('Tu Review Registrada',{exact:true})).toBeVisible();
+ await expect(editor.locator('.compact-review-grid')).toHaveCount(0);
  await page.waitForLoadState('networkidle');const count=reads.length;expect(count).toBeGreaterThan(0);
  for(let i=0;i<4;i++){await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});}
  await page.waitForLoadState('networkidle');expect(reads.length).toBe(count);
  await expect(page.getByText('Cargando reviews…',{exact:true})).toHaveCount(0);
- await expect(page.locator('.compact-review-card')).toHaveCount(2);
- expect((await page.locator('.compact-review-card header>img').first().boundingBox()).width).toBeLessThanOrEqual(54);
+ await expect(page.locator('.community-review-grid')).toHaveCount(1);
+ await expect(page.locator('.community-review-grid .community-review-card').first()).toBeVisible();
+ await editor.getByRole('button',{name:/^Cerrar/}).click();
+ await expect(editor).toHaveCount(0);
+ await page.getByRole('button',{name:'Editar reseña',exact:true}).click();
+ await expect(editor.getByText('Tu Review Registrada',{exact:true})).toBeVisible();
+ await page.waitForLoadState('networkidle');expect(reads.length).toBe(count);
 });
 
 test('review sharing exports five aspect ratios, bounds long titles and never draws a private email',async({page},info)=>{

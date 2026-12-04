@@ -12,7 +12,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña releases y canciones con un formulario compacto: pasos en una fila, navegación por canciones y notas siempre por confirmar. Tu borrador guarda exactamente dónde te quedaste. Gana XP e insignias y prepara tarjetas para tus redes.
+**Participa.** Reseña releases y canciones con pasos claros y un borrador que recuerda dónde te quedaste. Revisa tu nota, favorita, vibra y comentario en un resumen visual antes de publicar. Gana XP e insignias y prepara tarjetas para tus redes.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 638f56de3d0d9d65 -->
+<!-- Musiclub documentation revision: b244addedfd0abce -->

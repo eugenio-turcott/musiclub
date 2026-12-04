@@ -1,5 +1,6 @@
 import {ReviewContinuation} from './ReviewContinuation';
 import {ReviewRatingStep, ReviewTrackNavigator, ReviewCriteriaNavigator} from './ReviewComposer';
+import {ReviewSummary} from './ReviewSummary';
 import composer from './ReviewComposer.module.css';
 import trackDiscs from '../utils/trackDiscs.cjs';
 import {CompactReviewCard} from './CompactReviewCard';
@@ -17,7 +18,6 @@ import {
   getWeightedReviewScore,
   getAlbumWeightedAverage,
   getTrackDisplayName,
-  EMOTIONS,
   getEmotionForScore,
   getEmotionFromReview,
   getReviewFavoriteTrack,
@@ -1072,460 +1072,38 @@ export function ReviewSystem({
                 {/* ======================================================== */}
                 {/* STEP 4: RESUMEN Y ENVÍO */}
                 {/* ======================================================== */}
-                {wizardStep === 'summary' && (
-                  <div className={`${composer.summary} space-y-4 sm:space-y-5 animate-fadeIn`} data-single-track={singleTrackRelease}>
-                    <div className="bg-white/5 rounded-2xl p-4 sm:p-6 border border-white/10 space-y-4 sm:space-y-5">
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-white/10 pb-4">
-                        <h6 className="text-white text-base sm:text-lg font-bold flex items-center gap-2">
-                          <span><InterfaceText>{"📝"}</InterfaceText></span> Resumen de tu Review
-                        </h6>
-                        {(() => {
-                          const currentReviewScore = getWeightedReviewScore({
-                            albums:scoringRelease,
-                            track_ratings: trackRatings,
-                            rating_produccion: ratings.produccion,
-                            rating_composicion: ratings.composicion,
-                            rating_letras: ratings.letras,
-                            rating_originalidad: ratings.originalidad,
-                            rating_cohesion: ratings.cohesion,
-                            rating_replay: ratings.replay,
-                            rating_general: ratings.general,
-                          });
-                          const hasScore =
-                            currentReviewScore !== null &&
-                            currentReviewScore !== undefined &&
-                            !isNaN(Number(currentReviewScore));
-                          return hasScore ? (
-                            <div className="bg-linear-to-r from-emerald-500/20 to-teal-500/20 px-3.5 py-1.5 rounded-full border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-bold"><InterfaceText>{singleTrackRelease?' ★ Calificación:':' ★ Promedio Ponderado Final:'}</InterfaceText>{' '}
-                              {Number(currentReviewScore).toFixed(2)} / 10
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
+                {wizardStep === 'summary' && (() => {
+                  const previewScore = getWeightedReviewScore({
+                    albums: scoringRelease, track_ratings: trackRatings,
+                    rating_produccion: ratings.produccion, rating_composicion: ratings.composicion,
+                    rating_letras: ratings.letras, rating_originalidad: ratings.originalidad,
+                    rating_cohesion: ratings.cohesion, rating_replay: ratings.replay, rating_general: ratings.general,
+                  });
+                  const previewFavorite = singleTrackRelease ? null : favoriteTrack || getTopRatedTrack(
+                    effectiveTracks.reduce((notes, track, index) => {
+                      const note = getTrackRating(track, index);
+                      if (note !== undefined) notes[getTrackKey(track, index)] = Number(note);
+                      return notes;
+                    }, {}), false
+                  );
+                  return <ReviewSummary
+                    album={scoringRelease} singleTrack={singleTrackRelease} showTracks={shouldShowTracks}
+                    tracks={effectiveTracks} ratings={ratings} criteria={CRITERIOS} score={previewScore}
+                    favorite={previewFavorite} getKey={getTrackKey} getName={getTrackName} getRating={getTrackRating}
+                    onFavorite={setFavoriteTrack} selectedFeeling={selectedFeeling} onFeeling={setSelectedFeeling}
+                    comment={comment} onComment={setComment}
+                    onEditTrack={index=>{setCurrentTrackIndex(index);setWizardStep('tracks');}}
+                    onEditCriterion={index=>{setCurrentCriterionIndex(index);setWizardStep('criteria');}}
+                    onBack={()=>setWizardStep(singleTrackRelease?'tracks':'criteria')}
+                    onSubmit={handleSubmitReview}
+                    submitDisabled={isSubmitting || !areAllCriteriaRated || (shouldShowTracks && effectiveTracks.length>0 && !areAllTracksRated)}
+                    submitting={isSubmitting} editing={isEditing}
+                    onCancel={isEditing ? handleCancelEditing : !isIndividual ? ()=>{setShowReviewForm(false);onToggleTrackReviews?.();} : undefined}
+                    onReset={()=>{if(window.confirm('¿Estás seguro de que quieres borrar las respuestas y reiniciar la calificación?'))handleResetDraft();}}
+                    error={error} success={success} onShare={()=>setShowShareModal(true)}
+                  />;
+                })()}
 
-                      {/* Resumen de Canciones */}
-                      {shouldShowTracks && effectiveTracks.length > 0 && (
-                        <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-2.5">
-                          <div className="flex justify-between items-center text-xs">
-                            <span className="text-white/70 font-semibold flex items-center gap-1.5">
-                              <span><InterfaceText>{"🎵"}</InterfaceText></span> Calificaciones de Canciones (
-                              {trackProgress}/{effectiveTracks.length})
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setWizardStep('tracks')}
-                              className="text-xs text-[#f093fb] hover:underline font-semibold"
-                            ><InterfaceText>{" ✏️ Editar "}</InterfaceText></button>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto custom-scrollbar pt-1">
-                            {effectiveTracks.map((t, idx) => {
-                              const score = getTrackRating(t, idx);
-                              const trackName = getTrackName(t, idx);
-                              const effectiveFav =
-                                singleTrackRelease ? null : favoriteTrack ||
-                                getTopRatedTrack(
-                                  effectiveTracks.reduce((acc, curr, cIdx) => {
-                                    const s = getTrackRating(curr, cIdx);
-                                    if (s !== undefined)
-                                      acc[getTrackKey(curr, cIdx)] = Number(s);
-                                    return acc;
-                                  }, {}),
-                                  false
-                                );
-                              const isFav =
-                                isFavoriteTrackMatch(
-                                  t,
-                                  effectiveFav,
-                                  effectiveTracks,
-                                  idx
-                                ) || effectiveFav === getTrackKey(t, idx);
-                              return (
-                                <span
-                                  key={getTrackKey(t, idx)}
-                                  className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1.5 border font-mono ${
-                                    isFav
-                                      ? 'bg-amber-500/20 text-amber-200 border-amber-400/40 font-bold shadow-sm'
-                                      : score !== undefined
-                                        ? 'bg-white/5 text-white/80 border-white/10'
-                                        : 'bg-red-500/10 text-red-400 border-red-500/20'
-                                  }`}
-                                >
-                                  <span>
-                                    <InterfaceText>{isFav
-                                      ? '⭐'
-                                      : `#${t.track_number || idx + 1}`}</InterfaceText>
-                                  </span>
-                                  <span className="truncate max-w-[120px]">
-                                    {trackName}
-                                  </span>
-                                  :
-                                  <span
-                                    className={`font-bold ${isFav ? 'text-amber-300' : 'text-[#f5576c]'}`}
-                                  >
-                                    {score !== undefined
-                                      ? score
-                                      : 'Sin calificar'}
-                                  </span>
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Resumen de Criterios */}
-                      {!singleTrackRelease && <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-2.5">
-                        <div className="flex justify-between items-center text-xs">
-                          <span className="text-white/70 font-semibold flex items-center gap-1.5">
-                            <span><InterfaceText>{"📊"}</InterfaceText></span> Criterios del Álbum
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setWizardStep('criteria')}
-                            className="text-xs text-[#f093fb] hover:underline font-semibold"
-                          ><InterfaceText>{" ✏️ Editar "}</InterfaceText></button>
-                        </div>
-
-                        <div className={composer.summaryCriteria}>
-                          {CRITERIOS.map((c) => (
-                            <div
-                              key={c.id}
-                              className="bg-white/5 p-3 rounded-xl border border-white/5 flex flex-col justify-between gap-1"
-                            >
-                              <span className="text-white/50 text-xs truncate">
-                                <InterfaceText>{c.label}</InterfaceText>
-                              </span>
-                              <span className="font-bold text-white text-base font-mono">
-                                {ratings[c.id] ?? 'Sin calificar'} / {c.max}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>}
-
-                      {/* Selección de Canción Favorita (⭐ Track Destacado del Álbum) */}
-                      {shouldShowTracks && effectiveTracks.length > 1 && (
-                        <div className="bg-linear-to-r from-amber-500/10 via-yellow-500/10 to-amber-500/10 p-4 sm:p-5 rounded-2xl border border-amber-400/30 space-y-3.5 shadow-[0_0_25px_rgba(251,191,36,0.08)]">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div>
-                              <h6 className="text-amber-300 text-sm sm:text-base font-bold flex items-center gap-2">
-                                <span><InterfaceText>{"⭐"}</InterfaceText></span> ¿Cuál fue tu canción favorita
-                                del álbum?
-                              </h6>
-                              <p className="text-white/60 text-xs mt-0.5">
-                                Toca una canción para marcarla con la estrella
-                                dorada como tu favorita del disco.
-                              </p>
-                            </div>
-                            {(() => {
-                              const effectiveFav =
-                                favoriteTrack ||
-                                getTopRatedTrack(
-                                  effectiveTracks.reduce((acc, t, idx) => {
-                                    const s = getTrackRating(t, idx);
-                                    if (s !== undefined)
-                                      acc[getTrackKey(t, idx)] = Number(s);
-                                    return acc;
-                                  }, {}),
-                                  false
-                                );
-                              if (!effectiveFav) return null;
-                              const favName = getTrackDisplayName(
-                                effectiveFav,
-                                effectiveTracks
-                              );
-                              return (
-                                <div className="bg-amber-400/20 text-amber-200 border border-amber-400/40 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 self-start sm:self-auto shadow-sm shrink-0">
-                                  <span><InterfaceText>{"⭐ Favorita:"}</InterfaceText></span>
-                                  <span
-                                    translate="no"
-                                    className="notranslate track-name truncate max-w-[160px]"
-                                  >
-                                    {favName}
-                                  </span>
-                                </div>
-                              );
-                            })()}
-                          </div>
-
-                          {/* Grid de Canciones para Seleccionar la Favorita */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 max-h-56 overflow-y-auto custom-scrollbar pr-1 pt-1">
-                            {effectiveTracks.map((t, idx) => {
-                              const tKey = getTrackKey(t, idx);
-                              const tName = getTrackName(t, idx);
-                              const score = getTrackRating(t, idx);
-                              const effectiveFav =
-                                favoriteTrack ||
-                                getTopRatedTrack(
-                                  effectiveTracks.reduce((acc, curr, cIdx) => {
-                                    const s = getTrackRating(curr, cIdx);
-                                    if (s !== undefined)
-                                      acc[getTrackKey(curr, cIdx)] = Number(s);
-                                    return acc;
-                                  }, {}),
-                                  false
-                                );
-                              const isFav =
-                                isFavoriteTrackMatch(
-                                  t,
-                                  effectiveFav,
-                                  effectiveTracks,
-                                  idx
-                                ) || effectiveFav === tKey;
-
-                              return (
-                                <button
-                                  key={tKey}
-                                  type="button"
-                                  onClick={() => setFavoriteTrack(tKey)}
-                                  className={`p-3 rounded-xl border text-left transition-all duration-200 flex items-center justify-between gap-2.5 group ${
-                                    isFav
-                                      ? 'bg-linear-to-r from-amber-500/25 to-yellow-500/20 border-amber-400 text-white shadow-md shadow-amber-500/20 ring-1 ring-amber-400/60 scale-[1.01]'
-                                      : 'bg-black/30 border-white/5 hover:bg-white/10 hover:border-amber-400/30 text-white/70'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <span
-                                      className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
-                                        isFav
-                                          ? 'bg-amber-400 text-black shadow-sm'
-                                          : 'bg-white/10 text-white/50'
-                                      }`}
-                                    >
-                                      {new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`D${t.disc_number} · `:''}#{t.track_number || idx + 1}
-                                    </span>
-                                    <span
-                                      translate="no"
-                                      className="notranslate track-name text-xs sm:text-sm font-medium truncate"
-                                      title={tName}
-                                    >
-                                      {tName}
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    {score !== undefined && (
-                                      <span className="text-xs font-mono text-white/50 bg-black/40 px-2 py-0.5 rounded border border-white/5"><InterfaceText>{" ★ "}</InterfaceText>{score}
-                                      </span>
-                                    )}
-                                    <span
-                                      className={`text-lg transition-transform group-hover:scale-125 ${
-                                        isFav
-                                          ? 'text-amber-300 filter drop-shadow'
-                                          : 'text-white/20 hover:text-amber-300/80'
-                                      }`}
-                                    ><InterfaceText>{" ⭐ "}</InterfaceText></span>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Pregunta: ¿Cómo te hizo sentir el álbum? (7 Emojis) */}
-                      <div className="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/5 space-y-3.5">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div>
-                            <h6 className="text-white text-sm sm:text-base font-bold flex items-center gap-2">
-                              <span><InterfaceText>{"🎭"}</InterfaceText></span> {singleTrackRelease?'¿Cómo te hizo sentir la canción?':'¿Cómo te hizo sentir el álbum?'}
-                            </h6>
-                            <p className="text-white/40 text-xs mt-0.5">
-                              Selecciona el sentimiento o vibra principal que te
-                              provocó al escucharlo.
-                            </p>
-                          </div>
-                          {(() => {
-                            const currentScore = getWeightedReviewScore({
-                              albums:scoringRelease,
-                              track_ratings: trackRatings,
-                              rating_produccion: ratings.produccion,
-                              rating_composicion: ratings.composicion,
-                              rating_letras: ratings.letras,
-                              rating_originalidad: ratings.originalidad,
-                              rating_cohesion: ratings.cohesion,
-                              rating_replay: ratings.replay,
-                              rating_general: ratings.general,
-                            });
-                            const suggested = getEmotionForScore(currentScore);
-                            return (
-                              <span className="text-xs text-pink-300/90 bg-pink-500/10 px-3 py-1 rounded-xl border border-pink-500/20 self-start sm:self-auto font-mono flex items-center gap-1.5 shrink-0">
-                                <span><InterfaceText>{"💡 Sugerido:"}</InterfaceText></span> <MoodIcon mood={suggested.id} size={32}/>{' '}
-                                <InterfaceText>{suggested.label}</InterfaceText>
-                              </span>
-                            );
-                          })()}
-                        </div>
-
-                        {/* Grid de los 7 Emojis */}
-                        <div className={composer.moods}>
-                          {EMOTIONS.map((emo) => {
-                            const currentScore = getWeightedReviewScore({
-                              albums:scoringRelease,
-                              track_ratings: trackRatings,
-                              rating_produccion: ratings.produccion,
-                              rating_composicion: ratings.composicion,
-                              rating_letras: ratings.letras,
-                              rating_originalidad: ratings.originalidad,
-                              rating_cohesion: ratings.cohesion,
-                              rating_replay: ratings.replay,
-                              rating_general: ratings.general,
-                            });
-                            const suggested = getEmotionForScore(currentScore);
-                            const isSelected = selectedFeeling
-                              ? selectedFeeling.toLowerCase() ===
-                                  emo.text.toLowerCase() ||
-                                selectedFeeling.toLowerCase() ===
-                                  emo.label.toLowerCase()
-                              : suggested.id === emo.id;
-
-                            return (
-                              <button
-                                key={emo.id}
-                                type="button"
-                                aria-label={emo.label}
-                                aria-pressed={isSelected}
-                                onClick={() => setSelectedFeeling(emo.text)}
-                                className={`p-3 sm:p-3.5 rounded-xl border flex flex-col items-center justify-center text-center transition-all duration-200 group relative ${
-                                  isSelected
-                                    ? `${emo.badgeClass} ring-2 ring-white/50 scale-[1.04] shadow-lg`
-                                    : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20 text-white/70'
-                                }`}
-                                title={emo.description}
-                              >
-                                <span className="text-2xl sm:text-3xl transition-transform group-hover:scale-110">
-                                  <MoodIcon mood={emo.id} size={44}/>
-                                </span>
-                                <span className="text-xs font-bold mt-2 leading-tight line-clamp-2">
-                                  <InterfaceText>{emo.label}</InterfaceText>
-                                </span>
-                                <span className="text-[10px] opacity-60 mt-1 line-clamp-2 hidden sm:block">
-                                  {emo.description}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Campo de Comentario Adicional */}
-                      <div>
-                        <label className="text-white/70 text-xs sm:text-sm block mb-1.5 font-semibold">
-                          ¿Quieres agregar un comentario u opinión general?
-                          (Opcional)
-                        </label>
-                        <textarea
-                          value={comment}
-                          onChange={(e) => setComment(e.target.value)}
-                          placeholder={singleTrackRelease?'Escribe tus impresiones de la canción...':'Escribe tus impresiones del álbum...'}
-                          rows="3"
-                          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/30 focus:outline-none focus:border-[#f5576c]/60 resize-none transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Advertencias / Errores */}
-                    {error && (
-                      <div className="text-[#f5576c] text-xs sm:text-sm bg-[#f5576c]/10 p-3.5 rounded-xl border border-[#f5576c]/20 flex items-center gap-2">
-                        <span><InterfaceText>{"⚠️"}</InterfaceText></span> {error}
-                      </div>
-                    )}
-                    {success && (
-                      <div className="bg-emerald-500/15 p-3.5 rounded-xl border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fadeIn">
-                        <div className="flex items-center gap-2 text-emerald-300 text-xs sm:text-sm font-semibold">
-                          <span><InterfaceText>{"✅"}</InterfaceText></span> ¡Review enviada con éxito! Muchas gracias.
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setShowShareModal(true)}
-                          className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-pink-500 to-purple-600 text-white font-bold text-xs shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                          title="Compartir en formato celular / story a redes sociales"
-                        >
-                          <span><InterfaceText>{"📱"}</InterfaceText></span> Compartir Story
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Botón Final de Envío */}
-                    <div className="flex flex-col sm:flex-row gap-3 pt-3">
-                      <button
-                        type="button"
-                        onClick={handleSubmitReview}
-                        disabled={
-                          isSubmitting || !areAllCriteriaRated ||
-                          (shouldShowTracks &&
-                            effectiveTracks.length > 0 &&
-                            !areAllTracksRated)
-                        }
-                        className={`w-full sm:flex-1 py-3.5 sm:py-4 px-6 bg-linear-to-r ${
-                          isEditing
-                            ? 'from-amber-500 via-orange-500 to-amber-500 shadow-amber-500/20'
-                            : isIndividual
-                              ? 'from-blue-600 to-cyan-500 shadow-blue-500/20'
-                              : 'from-[#f5576c] to-[#f093fb] shadow-[#f5576c]/20'
-                        } text-white rounded-2xl text-sm sm:text-base font-bold shadow-xl transition-all flex items-center justify-center gap-2 ${
-                          isSubmitting || !areAllCriteriaRated ||
-                          (shouldShowTracks &&
-                            effectiveTracks.length > 0 &&
-                            !areAllTracksRated)
-                            ? 'opacity-50 cursor-not-allowed'
-                            : 'hover:scale-[1.02] active:scale-95'
-                        }`}
-                      >
-                        <InterfaceText>{isSubmitting
-                          ? isEditing
-                            ? '🔄 Actualizando Review...'
-                            : '🔄 Enviando Review...'
-                          : isEditing
-                            ? '💾 Guardar Cambios de Review'
-                            : '📤 Enviar Review Definitiva'}</InterfaceText>
-                      </button>
-
-                      {isEditing ? (
-                        <button
-                          type="button"
-                          onClick={handleCancelEditing}
-                          className="w-full sm:w-auto py-3.5 sm:py-4 px-6 bg-white/5 border border-white/10 text-white/70 hover:text-white rounded-2xl text-sm hover:bg-white/10 transition-all font-semibold active:scale-95 text-center"
-                        >
-                          Cancelar Edición
-                        </button>
-                      ) : !isIndividual ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowReviewForm(false);
-                            if (onToggleTrackReviews) {
-                              onToggleTrackReviews();
-                            }
-                          }}
-                          className="w-full sm:w-auto py-3.5 sm:py-4 px-6 bg-white/5 border border-white/10 text-white/50 hover:text-white rounded-2xl text-sm hover:bg-white/10 transition-all font-semibold active:scale-95 text-center"
-                        >
-                          Cancelar
-                        </button>
-                      ) : null}
-                    </div>
-
-                    {/* Opción de reiniciar borrador */}
-                    <div className="text-center pt-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              '¿Estás seguro de que quieres borrar las respuestas y reiniciar la calificación?'
-                            )
-                          ) {
-                            handleResetDraft();
-                          }
-                        }}
-                        className="text-xs text-white/30 hover:text-rose-300 hover:underline transition-colors font-medium inline-flex items-center gap-1.5 py-1"
-                      >
-                        <span><InterfaceText>{"🗑️"}</InterfaceText></span> Reiniciar todas las respuestas
-                      </button>
-                    </div>
-                  </div>
-                )}
               </>
             )}
           </div>

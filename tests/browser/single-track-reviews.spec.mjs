@@ -23,10 +23,10 @@ test('one-track releases restore their own score, skip criteria and submit only 
  await form.getByRole('button',{name:/Continuar al resumen/}).click();
  await expect(form).not.toContainText('Criterios del Álbum');await expect(form).not.toContainText('Promedio Ponderado Final');
  await expect(form).not.toContainText('Favorita');
- await expect(form.getByRole('button',{name:/Enviar Review Definitiva/})).toBeEnabled();
+ await expect(form.getByRole('button',{name:/Publicar reseña/})).toBeEnabled();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await form.screenshot({path:`outputs/v1235/single-review-${info.project.name}.png`});
- await form.getByRole('button',{name:/Enviar Review Definitiva/}).click();
+ await form.getByRole('button',{name:/Publicar reseña/}).click();
  await expect.poll(()=>writes.length).toBe(1);
  expect(writes[0].rating_general).toBe(9);expect(writes[0].track_ratings).toEqual({'track-1':9});
  expect(writes[0].favorite_track).toBeNull();
@@ -51,7 +51,7 @@ test('editing a one-track review hides its old favorite and clears the saved sel
  await form.getByRole('button',{name:'9',exact:true}).click();
  await form.getByRole('button',{name:/Continuar al resumen/}).click();
  await expect(form).not.toContainText('Favorita');
- await form.getByRole('button',{name:/Guardar Cambios/}).click();
+ await form.getByRole('button',{name:/Guardar cambios/}).click();
  await expect.poll(()=>writes.length).toBe(1);expect(writes[0].favorite_track).toBeNull();expect(writes[0].track_ratings).toEqual({'track-1':9});
 });
 
