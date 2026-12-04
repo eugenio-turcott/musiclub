@@ -1,3 +1,5 @@
+
+import {displayScore} from '../../utils/displayScore.mjs';
 import { InterfaceText } from '../UiIcon';
 import { ListenLaterButton } from '../ListenLaterButton';
 import { CoverImage } from '../CoverImage';
@@ -295,7 +297,7 @@ export function TrendingMonthlySection({
                       <div className="absolute top-2 right-2 z-10">
                         <span className="bg-[#12131F]/90 text-amber-300 font-black text-xs px-2 py-0.5 rounded-lg border border-amber-400/50 shadow-xl flex items-center gap-1 backdrop-blur-md">
                           <span><InterfaceText>{"⭐"}</InterfaceText></span>
-                          <span>{Number(finalScore).toFixed(1)}</span>
+                          <span>{displayScore(Number(finalScore).toFixed(1))}</span>
                         </span>
                       </div>
                     ) : item.is_new ? (

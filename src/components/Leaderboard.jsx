@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {SectionHeader} from './SectionHeader';
 import {useLocation} from 'react-router-dom';
 import {DetailLoading} from './DetailLoading';
@@ -166,7 +168,7 @@ export function Leaderboard({ isPage = false }) {
     );
     const avgClubRating =
       activeReviewers.length > 0
-        ? (avgSum / activeReviewers.length).toFixed(1)
+        ? displayScore((avgSum / activeReviewers.length).toFixed(1))
         : '0.0';
 
     return {
@@ -385,7 +387,7 @@ export function Leaderboard({ isPage = false }) {
                     </span>
                     <span className="text-slate-500">•</span>
                     <span className="text-slate-300">
-                      Prom: {podiumUsers[0].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
+                      Prom: {displayScore(podiumUsers[0].avg_score.toFixed(1))}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
 
                 </div>
@@ -440,7 +442,7 @@ export function Leaderboard({ isPage = false }) {
                     </span>
                     <span className="text-amber-400/40">•</span>
                     <span className="text-white font-bold">
-                      Prom: {podiumUsers[1].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
+                      Prom: {displayScore(podiumUsers[1].avg_score.toFixed(1))}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
 
                 </div>
@@ -492,7 +494,7 @@ export function Leaderboard({ isPage = false }) {
                     </span>
                     <span className="text-slate-500">•</span>
                     <span className="text-slate-300">
-                      Prom: {podiumUsers[2].avg_score.toFixed(1)}<InterfaceText>{" ⭐ "}</InterfaceText></span>
+                      Prom: {displayScore(podiumUsers[2].avg_score.toFixed(1))}<InterfaceText>{" ⭐ "}</InterfaceText></span>
                   </div>
 
                 </div>
@@ -728,7 +730,7 @@ export function Leaderboard({ isPage = false }) {
                             </p>
                             <p className="text-xs sm:text-sm font-black text-emerald-400">
                               <InterfaceText>{itemUser.avg_score > 0
-                                ? `${itemUser.avg_score.toFixed(1)} ⭐`
+                                ? `${displayScore(itemUser.avg_score.toFixed(1))} ⭐`
                                 : '—'}</InterfaceText>
                             </p>
                           </div>
@@ -766,7 +768,7 @@ export function Leaderboard({ isPage = false }) {
                             <span className="text-amber-400 font-bold whitespace-nowrap">
                               (
                               {typeof itemUser.highest_review.score === 'number'
-                                ? itemUser.highest_review.score.toFixed(1)
+                                ? displayScore(itemUser.highest_review.score.toFixed(1))
                                 : itemUser.highest_review.score}{' '}<InterfaceText>{" ⭐) "}</InterfaceText></span>
                           </div>
                         )}
@@ -785,7 +787,7 @@ export function Leaderboard({ isPage = false }) {
                             <span className="text-red-400 font-bold whitespace-nowrap">
                               (
                               {typeof itemUser.lowest_review.score === 'number'
-                                ? itemUser.lowest_review.score.toFixed(1)
+                                ? displayScore(itemUser.lowest_review.score.toFixed(1))
                                 : itemUser.lowest_review.score}{' '}<InterfaceText>{" ⭐) "}</InterfaceText></span>
                           </div>
                         )}

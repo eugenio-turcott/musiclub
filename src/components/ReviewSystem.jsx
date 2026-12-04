@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import {ReviewContinuation} from './ReviewContinuation';
 import {ReviewRatingStep, ReviewTrackNavigator, ReviewCriteriaNavigator} from './ReviewComposer';
 import {ReviewSummary} from './ReviewSummary';
@@ -946,7 +948,7 @@ export function ReviewSystem({
                     ? 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
                     : 'text-[#f5576c] bg-[#f5576c]/10 border-[#f5576c]/20'
                 }`}
-              ><InterfaceText>{" ★ "}</InterfaceText>{Number(average).toFixed(1)}/10 Promedio General
+              ><InterfaceText>{" ★ "}</InterfaceText>{displayScore(Number(average).toFixed(1))}/10 Promedio General
               </span>
             )}
           </div>

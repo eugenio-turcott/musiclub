@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import {useId, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import MoodIcon from './MoodIcon';
@@ -33,7 +35,7 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
       </div>
       <div className={styles.finalScore} aria-label={singleTrack?'Calificación de tu reseña':'Promedio ponderado de tu reseña'}>
         <span>{complete?'Tu nota final':'Nota provisional'}</span>
-        <div><strong>{hasScore?Number(score).toFixed(2):'—'}</strong><small> / 10</small></div>
+        <div><strong>{hasScore?displayScore(Number(score).toFixed(2)):'—'}</strong><small> / 10</small></div>
         <p>{singleTrack?'La nota de tu canción.':'Promedio ponderado'}</p>
       </div>
     </header>

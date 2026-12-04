@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {ProfileAchievements} from './ProfileAchievements';
 import {LEVEL_ICONS,badgeText} from '../utils/badgeIcons.mjs';
 import {NavigationLoading} from './NavigationLoading';
@@ -548,7 +550,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                           >
                             {item.album.album}
                           </h3>
-                          <span className="text-emerald-400 font-black text-xs sm:text-sm px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 shrink-0"><InterfaceText>{" ★ "}</InterfaceText>{item.weightedScore.toFixed(1)}
+                          <span className="text-emerald-400 font-black text-xs sm:text-sm px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 shrink-0"><InterfaceText>{" ★ "}</InterfaceText>{displayScore(item.weightedScore.toFixed(1))}
                           </span>
                         </div>
                         <p
@@ -873,7 +875,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                           <UiIcon name={crit.iconName} tone="inherit" style={{color:crit.iconColor}}/> <InterfaceText>{crit.label}</InterfaceText>
                         </span>
                         <span className="text-white font-bold text-[11px] sm:text-xs">
-                          {avg.toFixed(2)} / {crit.max}
+                          {displayScore(avg.toFixed(2))} / {crit.max}
                         </span>
                       </div>
                       <div className="w-full bg-black/40 rounded-full h-1.5 sm:h-2 overflow-hidden border border-white/5">
@@ -921,7 +923,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                         <p className="text-white/60 text-[11px] sm:text-xs truncate">
                           {artistTitle}
                         </p>
-                        <span className="inline-block mt-1 text-emerald-400 font-extrabold text-xs sm:text-sm"><InterfaceText>{" ★ "}</InterfaceText>{(getWeightedReviewScore(stats.highestRatedAlbum) ?? stats.highestRatedAlbum.rating_general)?.toFixed(1)} / 10
+                        <span className="inline-block mt-1 text-emerald-400 font-extrabold text-xs sm:text-sm"><InterfaceText>{" ★ "}</InterfaceText>{displayScore((getWeightedReviewScore(stats.highestRatedAlbum) ?? stats.highestRatedAlbum.rating_general)?.toFixed(1))} / 10
                         </span>
                       </div>
                     </div>
@@ -968,7 +970,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                         >
                           {artistTitle}
                         </p>
-                        <span className="inline-block mt-1 text-rose-400 font-extrabold text-xs sm:text-sm"><InterfaceText>{" ★ "}</InterfaceText>{(getWeightedReviewScore(stats.lowestRatedAlbum) ?? stats.lowestRatedAlbum.rating_general)?.toFixed(1)} / 10
+                        <span className="inline-block mt-1 text-rose-400 font-extrabold text-xs sm:text-sm"><InterfaceText>{" ★ "}</InterfaceText>{displayScore((getWeightedReviewScore(stats.lowestRatedAlbum) ?? stats.lowestRatedAlbum.rating_general)?.toFixed(1))} / 10
                         </span>
                       </div>
                     </div>

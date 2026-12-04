@@ -1,3 +1,5 @@
+
+import {displayScore} from './displayScore.mjs';
 // src/utils/recommendationEngine.js
 import { getWeightedReviewScore } from './ratingUtils';
 
@@ -503,7 +505,7 @@ export function calculateAlbumCompatibility(album, tasteProfile, tasteTwins = []
           color: 'from-emerald-400 to-teal-500',
         });
         reasons.push(
-          `Recomendado por ${twin.name} (${twin.similarity}% afinidad contigo), quien le dio ${endorsed.weightedScore.toFixed(1)}★.`
+          `Recomendado por ${twin.name} (${twin.similarity}% afinidad contigo), quien le dio ${displayScore(endorsed.weightedScore.toFixed(1))}★.`
         );
       }
     }
@@ -521,7 +523,7 @@ export function calculateAlbumCompatibility(album, tasteProfile, tasteTwins = []
       if (matchBadges.length < 3) {
         matchBadges.push({ emoji: '💎', label: 'Aclamado del Club', color: 'from-cyan-400 to-blue-500' });
       }
-      reasons.push(`Tiene una destacada calificación comunitaria de ${Number(finalRating).toFixed(1)}★.`);
+      reasons.push(`Tiene una destacada calificación comunitaria de ${displayScore(Number(finalRating).toFixed(1))}★.`);
     } else if (finalRating >= 7.8) {
       compatibility += 12;
     } else if (finalRating >= 7.0) {
@@ -547,7 +549,7 @@ export function calculateAlbumCompatibility(album, tasteProfile, tasteTwins = []
   // Si tiene pocos o ningún reason específico, agregar un reason basado en sus mejores calificaciones
   if (reasons.length === 0 && tasteProfile.topRatedAlbums?.length > 0) {
     const topAlb = tasteProfile.topRatedAlbums[0];
-    reasons.push(`Recomendado para expandir tu biblioteca tras tu ${topAlb.weightedScore.toFixed(1)}★ a ${topAlb.albumName}.`);
+    reasons.push(`Recomendado para expandir tu biblioteca tras tu ${displayScore(topAlb.weightedScore.toFixed(1))}★ a ${topAlb.albumName}.`);
   }
 
   // Normalizar entre 50% y 99%

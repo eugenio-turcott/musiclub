@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {SuggestedReleases} from './SuggestedReleases';
 import {isSingleTrackRelease} from '../utils/releaseScoring.cjs';
 import {ArtworkLightbox} from './ArtworkLightbox';
@@ -873,7 +875,7 @@ export function AlbumDetail({
             : `Reseña y calificación para ${album.album_name} de ${album.artist_name} en Musiclub.`,
         reviewRating: {
           '@type': 'Rating',
-          ratingValue: Number(r.rating || r.rating_general || 0).toFixed(1),
+          ratingValue: displayScore(Number(r.rating || r.rating_general || 0).toFixed(1)),
           bestRating: '10',
           worstRating: '1',
         },
@@ -917,7 +919,7 @@ export function AlbumDetail({
     ) {
       schema.aggregateRating = {
         '@type': 'AggregateRating',
-        ratingValue: Number(album.final_rating).toFixed(2),
+        ratingValue: displayScore(Number(album.final_rating).toFixed(2)),
         ratingCount: reviewCount,
         reviewCount: reviewCount,
         bestRating: '10',
@@ -970,7 +972,7 @@ export function AlbumDetail({
 
   const metaDescription = album
     ? score !== null
-      ? `Reviews, opiniones y calificaciones de "${album.album_name}" de ${album.artist_name} en Musiclub. Puntuación promedio de ${score.toFixed(1)}/10 basada en ${reviewCountNum} ${reviewCountNum === 1 ? 'reseña' : 'reseñas'}. Descubre canciones destacadas, opiniones y desglose pista por pista.`
+      ? `Reviews, opiniones y calificaciones de "${album.album_name}" de ${album.artist_name} en Musiclub. Puntuación promedio de ${displayScore(score.toFixed(1))}/10 basada en ${reviewCountNum} ${reviewCountNum === 1 ? 'reseña' : 'reseñas'}. Descubre canciones destacadas, opiniones y desglose pista por pista.`
       : `Reviews, opiniones y calificaciones de la comunidad para "${album.album_name}" de ${album.artist_name} en Musiclub. Analiza sus pistas, canciones destacadas y comparte tu reseña.`
     : `Reviews, opiniones, calificaciones y desglose pista por pista de "${formattedSlug || 'este lanzamiento'}" en Musiclub.`;
 
@@ -1858,7 +1860,7 @@ export function AlbumDetail({
                                   }`}
                                 >
                                   <InterfaceText>{hasTrackRating
-                                    ? `${numRating.toFixed(1)} ⭐`
+                                    ? `${displayScore(numRating.toFixed(1))} ⭐`
                                     : '—'}</InterfaceText>
                                 </span>
                               );

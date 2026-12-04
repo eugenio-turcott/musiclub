@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {annualClubMonths} from '../utils/annualPresentation.mjs';
@@ -15,7 +17,7 @@ export function AnnualActivity({stats,personal=false}){
     <div className={styles.metrics}>
       <Metric icon="music" value={number(stats.trackCount)} label="tracks calificados" detail={details.tracks}/>
       <Metric icon="chat" value={number(stats.commentCount)} label="reseñas con comentario" detail={details.comments}/>
-      <Metric icon="star" value={stats.meanScore?.toFixed(2)} label="nota media ponderada" detail={details.score}/>
+      <Metric icon="star" value={displayScore(stats.meanScore?.toFixed(2))} label="nota media ponderada" detail={details.score}/>
       <Metric icon="headphones" value={number(stats.genreCount)} label="géneros explorados" detail={details.genres}/>
       <Metric icon="calendar" value={number(stats.activeDays)} label="días con reseñas" detail={details.days}/>
       <Metric icon="sparkles" value={number(stats.perfectCount)} label="notas ponderadas de 10" detail={details.perfect}/>
@@ -23,7 +25,7 @@ export function AnnualActivity({stats,personal=false}){
     {milestones.length>0&&<div className={styles.milestones} aria-label="Lo que construiste este año">{milestones.map(item=><article key={item.title}><UiIcon name={item.icon} size={32}/><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div>}
     <div className={styles.panels}>
       <section className={styles.panel} aria-label={personal?'Mi actividad por mes':'Actividad del club por mes'}><h3><UiIcon name="chart"/>El año, mes a mes.</h3><p>{peakMonth?.count?<><strong>{months[peakMonth.month-1]}</strong> fue el mes con más reseñas: {number(peakMonth.count)}.</>:'Las reseñas de cada mes aparecerán aquí.'}</p><div className={styles.months} data-activity-months role="img" aria-label={displayMonths.map(m=>`${months[m.month-1]}: ${m.count} reseñas`).join(', ')}>{displayMonths.map(m=><div key={m.month}><b>{m.count||''}</b><i style={{'--bar':`${m.count/peak*100}%`}}/><span>{months[m.month-1]}</span></div>)}</div></section>
-      <section className={styles.panel} aria-label={personal?'Distribución de mis notas':'Distribución de notas del club'}><h3><UiIcon name="sliders"/>Las notas del año.</h3><p>Promedios ponderados de las reseñas.</p><div className={styles.distribution}>{(stats.scoreDistribution||[]).map(b=><div key={b.label}><strong>{b.label}</strong><span><i style={{width:`${total?b.count/total*100:0}%`}}/></span><b>{number(b.count)}</b></div>)}</div><div className={styles.caption}><UiIcon name="star"/>Mediana <strong>{stats.medianScore?.toFixed(2)||'—'}</strong><span>·</span>Tracks <strong>{stats.trackMean?.toFixed(2)||'—'}/10</strong></div></section>
+      <section className={styles.panel} aria-label={personal?'Distribución de mis notas':'Distribución de notas del club'}><h3><UiIcon name="sliders"/>Las notas del año.</h3><p>Promedios ponderados de las reseñas.</p><div className={styles.distribution}>{(stats.scoreDistribution||[]).map(b=><div key={b.label}><strong>{b.label}</strong><span><i style={{width:`${total?b.count/total*100:0}%`}}/></span><b>{number(b.count)}</b></div>)}</div><div className={styles.caption}><UiIcon name="star"/>Mediana <strong>{displayScore(stats.medianScore?.toFixed(2))||'—'}</strong><span>·</span>Tracks <strong>{displayScore(stats.trackMean?.toFixed(2))||'—'}/10</strong></div></section>
       {personal?<section className={styles.panel} aria-label="Mi XP de actividad"><h3><UiIcon name="bolt"/>Cómo sumaste XP.</h3><p>Tu actividad en reseñas, sin sumar insignias.</p><div className={styles.xp}>{[['review','Reviews','reviews'],['chat','Comentarios','comments'],['music','Tracks','tracks']].map(([icon,label,key])=><div key={key}><UiIcon name={icon}/><span>{label}</span><strong>{number(stats.xpBreakdown?.[key])} XP</strong></div>)}</div><div className={styles.caption}><UiIcon name="flame"/><strong>{stats.longestStreak}</strong> días de mejor racha</div></section>:<section className={styles.panel} aria-label="Géneros del club"><h3><UiIcon name="disc"/>Los géneros del club.</h3><p>Releases distintos reseñados en 2026.</p><div className={styles.genres}>{(stats.genres||[]).slice(0,4).map(g=><div key={g.name}><GenreArtwork genre={g.name} size={48}/><strong>{g.name}</strong><span>{number(g.count)}</span></div>)}</div><p className={styles.caption}>Un release puede pertenecer a varios géneros.</p></section>}
     </div>
     {personal&&<div className={styles.foot}><span><UiIcon name="review"/><strong>{number(stats.wordCount)}</strong> palabras en tus reseñas</span><span><UiIcon name="mic"/><strong>{number(stats.artistCount)}</strong> artistas</span><span><UiIcon name="heart"/>Primera reseña: <strong>{stats.firstDay||'—'}</strong></span></div>}

@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import { InterfaceText, UiIcon } from './UiIcon';
 import editions from '../utils/releaseEditions.cjs';
 import { MusiclubVinyl } from './MusiclubVinyl';
@@ -883,7 +885,7 @@ export function HeaderAlbumSearch({ isMobileMode = false, onAlbumReviewed, user,
                         item.rating !== undefined ? (
                           <div className="flex items-center gap-1 bg-amber-500/15 border border-amber-500/30 px-2 py-1 rounded-lg text-amber-300 text-xs font-black">
                             <span><InterfaceText>{"⭐"}</InterfaceText></span>
-                            <span>{Number(item.rating).toFixed(1)}</span>
+                            <span>{displayScore(Number(item.rating).toFixed(1))}</span>
                           </div>
                         ) : (
                           <span

@@ -155,7 +155,7 @@ test('the complete guide offers local simulations, chapters, reduced-motion supp
  await review.getByRole('slider',{name:'Producción de ejemplo',exact:true}).press('Home');expect(await review.locator('output').first().innerText()).not.toBe(score);
  await page.locator('#biblioteca').getByRole('button',{name:'Guardar Azul en la cola de ejemplo',exact:true}).click();await expect(page.locator('#biblioteca')).toContainText('1 releases en tu cola de ejemplo');
  await page.locator('#niveles').getByRole('slider').press('End');await expect(page.locator('#niveles')).toContainText('320,000');
- await page.locator('#tierlists').getByRole('slider').press('End');await expect(page.locator('#tierlists [class*="tierDisc"]')).toContainText('10.0');
+ await page.locator('#tierlists').getByRole('slider').press('End');await expect(page.locator('#tierlists [class*="tierDisc"]')).toContainText('10');await expect(page.locator('#tierlists [class*="tierDisc"]')).not.toContainText('10.0');
  await page.locator('#estrenos').getByRole('button',{name:'Simular Avisarme',exact:true}).click();await expect(page.locator('#estrenos')).toContainText('No se enviará ningún mensaje');
  await expect(page.locator('#playlists')).toContainText('playlists');
  await page.locator('#maquina').getByRole('button',{name:'Tirar palanca',exact:true}).click();await expect(page.locator('#maquina [data-draw-confirmed]')).toBeVisible();

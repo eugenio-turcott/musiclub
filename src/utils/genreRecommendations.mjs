@@ -1,3 +1,5 @@
+
+import {displayScore} from './displayScore.mjs';
 import genres from './genreCatalog.cjs';
 import { getWeightedReviewScore } from './ratingUtils.js';
 
@@ -60,7 +62,7 @@ export function buildGenreRecommendations(albums = [], reviews = [], { authentic
     const matchingGenres = matches.map(key => genreProfile.find(genre => genre.id === key));
     const reason = personalized && matchingGenres.length
       ? `Por tu afinidad con ${matchingGenres.slice(0,2).map(genre => genre.name).join(' y ')}.`
-      : count ? `${count} ${count === 1 ? 'reseña' : 'reseñas'} de la comunidad${average !== null ? ` · ${average.toFixed(1)}/10` : ''}.`
+      : count ? `${count} ${count === 1 ? 'reseña' : 'reseñas'} de la comunidad${average !== null ? ` · ${displayScore(average.toFixed(1))}/10` : ''}.`
         : 'Para ampliar tus escuchas en los géneros del club.';
     return { ...album, recommendationScore: personalized ? 0.8 * affinity + 0.2 * communityScore : communityScore,
       genreAffinity: affinity, communityScore, adjustedCommunityScore: adjusted, communityAverage: average,

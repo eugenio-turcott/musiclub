@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import { InterfaceText } from './UiIcon';
 import { MusiclubVinyl } from './MusiclubVinyl';
 // src/components/GashaponMachine.jsx
@@ -1282,13 +1284,13 @@ export function GashaponMachine({
                     {userReviewMap.has(currentCapsule.album.id) ? (
                       <span className="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
                         <span>✓</span><InterfaceText>{" Ya Calificado (★"}</InterfaceText>{' '}
-                        {(
+                        {displayScore((
                           getWeightedReviewScore(
                             userReviewMap.get(currentCapsule.album.id)
                           ) ??
                           userReviewMap.get(currentCapsule.album.id)
                             .rating_general
-                        )?.toFixed(1)}
+                        )?.toFixed(1))}
                         )
                       </span>
                     ) : (
@@ -1609,13 +1611,13 @@ export function GashaponMachine({
                         {userReviewMap.has(currentCapsule.album.id) ? (
                           <span className="inline-flex items-center gap-1 text-xs font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                             <span>✓</span><InterfaceText>{" Ya Calificado (★"}</InterfaceText>{' '}
-                            {(
+                            {displayScore((
                               getWeightedReviewScore(
                                 userReviewMap.get(currentCapsule.album.id)
                               ) ??
                               userReviewMap.get(currentCapsule.album.id)
                                 .rating_general
-                            )?.toFixed(1)}
+                            )?.toFixed(1))}
                             )
                           </span>
                         ) : (

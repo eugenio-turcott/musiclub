@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import { InterfaceText } from './UiIcon';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -558,11 +560,11 @@ export function Recommendations({ isPage = false, user: propUser = null, initial
                             className="notranslate text-amber-300 font-bold text-xs flex items-center gap-1"
                             data-stat="score"
                           ><InterfaceText>{" ⭐"}</InterfaceText>{' '}
-                            {(
+                            {displayScore((
                               album.final_rating ||
                               album.avg_rating ||
                               0
-                            ).toFixed(1)}
+                            ).toFixed(1))}
                           </span>
                           <span className="text-white/30 text-[11px]">•</span>
                           <span
@@ -657,7 +659,7 @@ export function Recommendations({ isPage = false, user: propUser = null, initial
                 {(showAllGenres ? genreData.genreProfile : genreData.genreProfile.slice(0,6)).map((genre, index) => <div key={genre.id} className={`rounded-2xl p-4 border transition-all ${index < 3 ? 'bg-linear-to-br from-white/10 to-white/5 border-amber-400/40 shadow-lg shadow-amber-400/10' : 'bg-black/30 border-white/5'}`}>
                   <div className="flex items-center gap-3">
                     <GenreArtwork genre={genre.id} size={48} className="h-12 w-12 shrink-0" />
-                    <div className="min-w-0"><h4 className="text-sm font-bold text-white" translate="no"><Link to={genreRoutes.genrePath(genre.id)} className="hover:text-cyan-300">{genre.name}</Link></h4><p className="text-white/50 text-xs">{genre.count} {genre.count === 1 ? 'lanzamiento' : 'lanzamientos'} · {genre.average.toFixed(1)}/10</p></div>
+                    <div className="min-w-0"><h4 className="text-sm font-bold text-white" translate="no"><Link to={genreRoutes.genrePath(genre.id)} className="hover:text-cyan-300">{genre.name}</Link></h4><p className="text-white/50 text-xs">{genre.count} {genre.count === 1 ? 'lanzamiento' : 'lanzamientos'} · {displayScore(genre.average.toFixed(1))}/10</p></div>
                   </div>
                 </div>)}
               </div>
@@ -699,7 +701,7 @@ export function Recommendations({ isPage = false, user: propUser = null, initial
                         translate="no"
                         className="notranslate text-amber-300 font-bold text-xs"
                         data-stat="score"
-                      ><InterfaceText>{" ★ "}</InterfaceText>{art.avgScore.toFixed(1)} prom.
+                      ><InterfaceText>{" ★ "}</InterfaceText>{displayScore(art.avgScore.toFixed(1))} prom.
                       </span>
                     </div>
                   ))}
@@ -1041,11 +1043,11 @@ export function Recommendations({ isPage = false, user: propUser = null, initial
                       className="notranslate text-amber-300 font-bold text-xs bg-amber-400/10 border border-amber-400/30 px-3 py-1 rounded-full"
                       data-stat="score"
                     ><InterfaceText>{" ⭐"}</InterfaceText>{' '}
-                      {(
+                      {displayScore((
                         selectedAlbumForDetail.final_rating ||
                         selectedAlbumForDetail.avg_rating ||
                         0
-                      ).toFixed(1)}{' '}
+                      ).toFixed(1))}{' '}
                       Promedio
                     </span>
                     <span

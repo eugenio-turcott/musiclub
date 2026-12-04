@@ -4,7 +4,7 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas.
 
-**V.12.5.4** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.5.5** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
@@ -12,7 +12,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña con los colores del club, criterios claros y estados de ánimo más expresivos. Tu borrador recuerda dónde te quedaste; revisa y ajusta tu nota antes de publicar. Gana XP e insignias y comparte tu escucha.
+**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Tu borrador recuerda dónde te quedaste.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: ea54b952c65f5524 -->
+<!-- Musiclub documentation revision: cfc822863ee9ab1c -->

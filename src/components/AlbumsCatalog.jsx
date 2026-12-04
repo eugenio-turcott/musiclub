@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import {DetailLoading} from './DetailLoading';
 import catalogStyles from './CatalogPresentation.module.css';
 import { InterfaceText, UiIcon } from './UiIcon';
@@ -651,7 +653,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
     );
     const avgClubScore =
       albumsWithRatings.length > 0
-        ? (scoreSum / albumsWithRatings.length).toFixed(1)
+        ? displayScore((scoreSum / albumsWithRatings.length).toFixed(1))
         : '0.0';
 
     return {
@@ -828,7 +830,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
         <AppHeader showTitle={false} />
 
         {/* Header Title & Musiclub Aesthetics */}
-        <section data-catalog-hero className={catalogStyles.hero}><div className={catalogStyles.heading}><span className={catalogStyles.vinyl}><MusiclubVinyl alt=""/></span><div><h1>Catálogo Musical</h1><p>Elige una escucha. Explora lo que llega y lo que ya suena en el club.</p></div></div><div className={catalogStyles.statCluster}><dl><div><dt>releases</dt><dd>{globalStats.totalClub.toLocaleString('es-MX')}</dd></div><div><dt>artistas</dt><dd>{new Set(albums.map(a=>a.artist_name)).size.toLocaleString('es-MX')}</dd></div><div><dt>reseñas</dt><dd>{globalStats.totalReviews}</dd></div></dl>{globalStats.topRatedAlbum&&<Link data-catalog-top className={catalogStyles.topPick} to={getReleaseUrl(globalStats.topRatedAlbum)}><UiIcon name="star" size={18}/><small>Top del club</small><strong>{globalStats.topRatedAlbum.album_name}</strong><span>{Number(globalStats.topRatedAlbum.final_rating).toFixed(2)}</span></Link>}</div></section>
+        <section data-catalog-hero className={catalogStyles.hero}><div className={catalogStyles.heading}><span className={catalogStyles.vinyl}><MusiclubVinyl alt=""/></span><div><h1>Catálogo Musical</h1><p>Elige una escucha. Explora lo que llega y lo que ya suena en el club.</p></div></div><div className={catalogStyles.statCluster}><dl><div><dt>releases</dt><dd>{globalStats.totalClub.toLocaleString('es-MX')}</dd></div><div><dt>artistas</dt><dd>{new Set(albums.map(a=>a.artist_name)).size.toLocaleString('es-MX')}</dd></div><div><dt>reseñas</dt><dd>{globalStats.totalReviews}</dd></div></dl>{globalStats.topRatedAlbum&&<Link data-catalog-top className={catalogStyles.topPick} to={getReleaseUrl(globalStats.topRatedAlbum)}><UiIcon name="star" size={18}/><small>Top del club</small><strong>{globalStats.topRatedAlbum.album_name}</strong><span>{displayScore(Number(globalStats.topRatedAlbum.final_rating).toFixed(2))}</span></Link>}</div></section>
 
         {/* Barra superior de carga no invasiva al abrir o procesar un álbum */}
         {proposingId && (
@@ -1549,7 +1551,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
                             {score !== null && (
                               <div className="flex items-center gap-1 bg-black/80 backdrop-blur-md border border-amber-500/40 px-2 py-0.5 rounded-lg shadow-sm">
                                 <span className="text-amber-400 text-xs font-black">
-                                  {score.toFixed(2)}
+                                  {displayScore(score.toFixed(2))}
                                 </span>
                                 <span className="text-[10px]"><InterfaceText>{"⭐"}</InterfaceText></span>
                               </div>

@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import { InterfaceText, UiIcon } from './UiIcon';
 import dynamic from 'next/dynamic';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -1678,9 +1680,9 @@ export function AdminPanel({ onClose, isPage = true, initialTab = 'pool' }) {
                           <td className="p-3.5">
                             {album.avg_rating || album.final_rating ? (
                               <span className="font-bold text-amber-300"><InterfaceText>{" ⭐"}</InterfaceText>{' '}
-                                {Number(
+                                {displayScore(Number(
                                   album.avg_rating || album.final_rating
-                                ).toFixed(1)}
+                                ).toFixed(1))}
                               </span>
                             ) : (
                               <span className="text-slate-500">—</span>

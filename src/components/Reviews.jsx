@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {SectionHeader} from './SectionHeader';
 import MoodIcon from './MoodIcon';
 import ReviewCriteria from './ReviewCriteria';
@@ -408,7 +410,7 @@ export function Reviews({ onClose, isPage = false, initialReviews = [] }) {
                           )}`}
                         >
                           <span><InterfaceText>{"★"}</InterfaceText></span>
-                          <span>{rating ? rating.toFixed(2) : 'N/A'}</span>
+                          <span>{rating ? displayScore(rating.toFixed(2)) : 'N/A'}</span>
                           <span className="text-[10px] opacity-70 font-normal">
                             / 10
                           </span>

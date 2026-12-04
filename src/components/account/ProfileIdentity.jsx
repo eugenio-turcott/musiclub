@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../../utils/displayScore.mjs';
+
 import { AchievementBadge } from '../AchievementBadge';
 import { Link } from 'react-router-dom';
 import { InterfaceText, UiIcon } from '../UiIcon';
@@ -20,7 +22,7 @@ export function ProfileIdentity({ user, isAdmin, gamification, stats, readOnly=f
   const progress=next?Math.min(100,Math.max(0,(xp-level.minXp)/(next.minXp-level.minXp)*100)):100;
   const metrics=[
     ['review','Reseñas',stats.totalReviews,'pink'],
-    ['star','Promedio dado',stats.totalReviews?stats.averageScore.toFixed(1):'—','amber'],
+    ['star','Promedio dado',stats.totalReviews?displayScore(stats.averageScore.toFixed(1)):'—','amber'],
     ['notes','Pistas calificadas',stats.totalTracksRated,'cyan'],
     ['award','Insignias',gamification.badges?.length || 0,'purple'],
   ];

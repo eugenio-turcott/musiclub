@@ -1,3 +1,5 @@
+
+import {displayScore} from './displayScore.mjs';
 import {isSingleTrackRelease} from './releaseScoring.cjs';
 import {drawUiIcon} from './drawInterfaceText.js';
 import {REVIEW_CRITERIA} from './reviewCriteria.mjs';
@@ -116,7 +118,7 @@ export async function renderSocialCard({kind='review',review={},album={},profile
     const score=getWeightedReviewScore({...review,albums:album})??review.rating_general;
     const sx=columns?tx:x+size*.70,sy=columns?H*(landscape?.565:.48):y+size*.72,sw=W*(columns?.24:.245),sh=landscape?H*.16:W*.145;
     box(ctx,sx,sy,sw,sh,sh*.26,t.accent);
-    type(ctx,score==null?'—':Number(score).toFixed(1).replace(/\.0$/,''),sx+sw*.44,sy+sh*.73,landscape?H*.105:W*.092,t.bg,900,'center');type(ctx,'/10',sx+sw*.81,sy+sh*.7,W*.023,t.bg,700,'center');
+    type(ctx,score==null?'—':displayScore(Number(score).toFixed(1)).replace(/\.0$/,''),sx+sw*.44,sy+sh*.73,landscape?H*.105:W*.092,t.bg,900,'center');type(ctx,'/10',sx+sw*.81,sy+sh*.7,W*.023,t.bg,700,'center');
     const criteriaY=H*(landscape?.78:square?.72:format==='story'?.78:format==='portrait'?.755:.775);
     const criteriaW=landscape?W*.40:available;
     if(includeQuote&&review.comment)title(ctx,'“'+String(review.comment).slice(0,140)+'”',landscape?W*.53:p,criteriaY+W*.032,criteriaW,W*.026,t.ink,2);

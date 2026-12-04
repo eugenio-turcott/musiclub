@@ -20,7 +20,7 @@ test('the score gauge distinguishes missing scores from zero and bounds imported
   const zero = renderToStaticMarkup(React.createElement(Gauge,{value:0}));
   assert.match(missing,/sin calificar/); assert.match(zero,/0\.00 de 10/);
   const high = renderToStaticMarkup(React.createElement(Gauge,{value:12}));
-  assert.match(high,/10\.00 de 10/); assert.match(high,/stroke-dasharray="100 100"/);
+  assert.match(high,/10 de 10/); assert.doesNotMatch(high,/10\.00/); assert.match(high,/stroke-dasharray="100 100"/);
   assert.match(high,/hsl\(120 72% 52%\)/);
   assert.match(zero,/hsl\(0 72% 52%\)/);
 });

@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {CoverImage} from './CoverImage';
@@ -15,7 +17,7 @@ export function LandingTurntable({selection,paused=false,children}) {
   const scene=useRef(null), sound=useRef(null), drag=useRef(null), ignoreClick=useRef(false),currentIndex=useRef(0),fadeTimer=useRef(null);
   const selected=selection[index%Math.max(1,selection.length)], album=selected?.album, release=displayRelease(album);
   const mood=getEmotionFromReview(selected?.review), art=visuals.genreRevealArtwork(release.genres[0]||'Pop');
-  const score=album?.final_rating==null?'—':Number(album.final_rating).toFixed(1);
+  const score=album?.final_rating==null?'—':displayScore(Number(album.final_rating).toFixed(1));
   const old=previous===null?null:selection[previous%Math.max(1,selection.length)];
   const oldRelease=old?displayRelease(old.album):null,oldArt=oldRelease?visuals.genreRevealArtwork(oldRelease.genres[0]||'Pop'):null,oldMood=old?getEmotionFromReview(old.review):null;
   const fade=previous===null?undefined:'incoming';
@@ -96,7 +98,7 @@ export function LandingTurntable({selection,paused=false,children}) {
         <button type="button" className={styles.motor} aria-label={down?'Detener vinilo':'Girar vinilo'} aria-pressed={down} disabled={!album} onClick={()=>needle(!down)}><UiIcon name={down?'pause':'play'} size={23} tone="inherit"/><i/></button>
         <div className={styles.readout}>
           <div className={styles.scoreStack}>
-            {old&&<div className={styles.score} data-crossfade="outgoing" aria-hidden="true"><UiIcon name="star" tone="inherit"/><strong>{old.album?.final_rating==null?'—':Number(old.album.final_rating).toFixed(1)}<small>/10</small></strong><span>{old.album?.review_count||0} {old.album?.review_count===1?'RESEÑA':'RESEÑAS'}</span></div>}
+            {old&&<div className={styles.score} data-crossfade="outgoing" aria-hidden="true"><UiIcon name="star" tone="inherit"/><strong>{old.album?.final_rating==null?'—':displayScore(Number(old.album.final_rating).toFixed(1))}<small>/10</small></strong><span>{old.album?.review_count||0} {old.album?.review_count===1?'RESEÑA':'RESEÑAS'}</span></div>}
             <div key={album?.id||'empty'} className={styles.score} data-crossfade={fade} aria-label={`Calificación del club: ${score} de 10`}><UiIcon name="star" tone="inherit"/><strong>{score}<small>/10</small></strong><span>{album?.review_count||0} {album?.review_count===1?'RESEÑA':'RESEÑAS'}</span></div>
           </div>
           <span className={styles.moodStack}>{oldMood&&<span className={styles.mood} data-crossfade="outgoing" aria-hidden="true"><MoodIcon mood={oldMood.id} size={42}/></span>}<span key={album?.id||'empty'} className={styles.mood} data-crossfade={fade} role="img" aria-label={`Estado de ánimo: ${mood.label}`} title={mood.label}><MoodIcon mood={mood.id} size={42}/></span></span>

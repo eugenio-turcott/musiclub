@@ -1,3 +1,5 @@
+
+import {displayScore} from './displayScore.mjs';
 // src/utils/badgeSystem.js
 import {GRAMMY_BADGES,grammyGamification} from './grammyRewards.mjs';
 import {XP_CONFIG} from './xpConfig.mjs';
@@ -594,8 +596,8 @@ export function calculateUserGamification(u, communityMaxes = {}) {
         (t) => t.tier === unlockedStrict.tier + 1
       );
       const strictTooltip = nextStrictTier
-        ? `${unlockedStrict.name} (Promedio: ${avgScore.toFixed(1)} ⭐) • Siguiente meta: ${nextStrictTier.name} (Promedio ≤ ${nextStrictTier.maxAvg} ⭐)`
-        : `${unlockedStrict.name} (Promedio: ${avgScore.toFixed(1)} ⭐) • ¡Nivel Máximo de Exigencia Alcanzado!`;
+        ? `${unlockedStrict.name} (Promedio: ${displayScore(avgScore.toFixed(1))} ⭐) • Siguiente meta: ${nextStrictTier.name} (Promedio ≤ ${nextStrictTier.maxAvg} ⭐)`
+        : `${unlockedStrict.name} (Promedio: ${displayScore(avgScore.toFixed(1))} ⭐) • ¡Nivel Máximo de Exigencia Alcanzado!`;
 
       activeBadges.push({
         id: `strict_t${unlockedStrict.tier}`,
@@ -635,8 +637,8 @@ export function calculateUserGamification(u, communityMaxes = {}) {
         (t) => t.tier === unlockedGen.tier + 1
       );
       const genTooltip = nextGenTier
-        ? `${unlockedGen.name} (Promedio: ${avgScore.toFixed(1)} ⭐) • Siguiente meta: ${nextGenTier.name} (Promedio ≥ ${nextGenTier.minAvg} ⭐)`
-        : `${unlockedGen.name} (Promedio: ${avgScore.toFixed(1)} ⭐) • ¡Nivel Máximo de Generosidad Alcanzado!`;
+        ? `${unlockedGen.name} (Promedio: ${displayScore(avgScore.toFixed(1))} ⭐) • Siguiente meta: ${nextGenTier.name} (Promedio ≥ ${nextGenTier.minAvg} ⭐)`
+        : `${unlockedGen.name} (Promedio: ${displayScore(avgScore.toFixed(1))} ⭐) • ¡Nivel Máximo de Generosidad Alcanzado!`;
 
       activeBadges.push({
         id: `generous_t${unlockedGen.tier}`,

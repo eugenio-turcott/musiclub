@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import { InterfaceText } from './UiIcon';
 import { ListenLaterButton } from './ListenLaterButton';
 import { GenreIconStrip } from './GenreIconStrip';
@@ -269,7 +271,7 @@ export function HourlyRecommendedRelease({
   // Promedio actual de las reseñas existentes (si hay más de 1)
   const currentAverageScore =
     candidateReviews.length > 0
-      ? (
+      ? displayScore((
           candidateReviews.reduce(
             (acc, r) =>
               acc +
@@ -278,7 +280,7 @@ export function HourlyRecommendedRelease({
               ),
             0
           ) / candidateReviews.length
-        ).toFixed(1)
+        ).toFixed(1))
       : null;
 
   // Verificar si el usuario actual ya reseñó este álbum
@@ -469,7 +471,7 @@ export function HourlyRecommendedRelease({
                 {firstReviewScore !== null && (
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-sm shadow-sm shrink-0">
                     <span><InterfaceText>{"⭐"}</InterfaceText></span>
-                    <span>{Number(firstReviewScore).toFixed(1)}</span>
+                    <span>{displayScore(Number(firstReviewScore).toFixed(1))}</span>
                     <span className="text-[10px] text-amber-200/60 font-normal">
                       / 10
                     </span>

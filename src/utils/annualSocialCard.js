@@ -1,3 +1,5 @@
+
+import {displayScore} from './displayScore.mjs';
 import {loadCardImage,SHARE_FORMATS,clippedText} from './socialCards.js';
 import {drawUiIcon} from './drawInterfaceText.js';
 import genreArtwork from './genreArtworkSources.cjs';
@@ -22,12 +24,12 @@ export async function renderAnnualCard(personal,{format='story',theme='night'}={
   const yearY=wide?H*.38:compact?H*.29:H*.23;
   text('2026.',p,yearY,wide?W*.13:W*.19,t.accent,900);
   text(personal.name,p,yearY+W*.065,wide?W*.032:W*.048,t.ink,900,wide?W*.43:W-p*2);
-  const stats=[['review',personal.reviewCount,'releases reseñados'],['music',personal.trackCount,'tracks calificados'],['mic',personal.artistCount,'artistas'],['star',personal.meanScore?.toFixed(1)||'—','nota media']];
+  const stats=[['review',personal.reviewCount,'releases reseñados'],['music',personal.trackCount,'tracks calificados'],['mic',personal.artistCount,'artistas'],['star',displayScore(personal.meanScore?.toFixed(1))||'—','nota media']];
   const statsX=p,statsY=wide?H*.58:compact?H*.43:H*.36,statsWidth=wide?W*.43:W-p*2,cell=statsWidth/4;
   stats.forEach(([icon,value,label],i)=>{const x=statsX+i*cell,y=statsY;drawUiIcon(ctx,icon,x,y-W*.032,W*.034,t.accent);text(String(value),x,y+W*.045,wide?W*.039:W*.057);text(wide?['releases','tracks','artistas','nota media'][i]:label,x,y+W*.073,W*(wide?.015:.022),t.muted,600,cell-W*.015);});
   const gridX=wide?W*.55:p,gridY=wide?H*.21:compact?H*.58:H*.49,gridWidth=wide?W*.39:W-p*2;
   const gap=W*.017,cols=wide?3:compact?6:3,size=(gridWidth-gap*(cols-1))/cols;
-  releases.forEach((release,i)=>{const x=gridX+(i%cols)*(size+gap),y=gridY+Math.floor(i/cols)*(size*.88+gap+W*.032),cover=size*.84;record(ctx,x+size*.22,y+size*.05,size*.78,logo);image(ctx,photos[i],x,y,cover);drawUiIcon(ctx,'star',x,y+cover+W*.008,W*.023,t.accent);text(release.score.toFixed(1),x+W*.031,y+cover+W*.028,W*.025,t.accent,900,size);});
+  releases.forEach((release,i)=>{const x=gridX+(i%cols)*(size+gap),y=gridY+Math.floor(i/cols)*(size*.88+gap+W*.032),cover=size*.84;record(ctx,x+size*.22,y+size*.05,size*.78,logo);image(ctx,photos[i],x,y,cover);drawUiIcon(ctx,'star',x,y+cover+W*.008,W*.023,t.accent);text(displayScore(release.score.toFixed(1)),x+W*.031,y+cover+W*.028,W*.025,t.accent,900,size);});
   {const gy=wide?H*.81:compact?H*.79:H*.85,gap=W*.025,unit=(wide?W*.39:W-p*2)/3;genres.forEach((genre,i)=>{const x=(wide?W*.55:p)+i*unit,disc=vinyls[i],d=wide?W*.035:compact?W*.07:W*.09;if(disc[0])ctx.drawImage(disc[0],x,gy,d,d);if(disc[1])ctx.drawImage(disc[1],x+d*.256,gy+d*.256,d*.488,d*.488);text(genre.name,x+d+gap*.5,gy+d*.45,W*(wide?.012:.018),t.ink,800,unit-d-gap*.5);});}
   const xpY=wide?H*.9:compact?H*.93:H*.945;
   if(theme==='mint'){ctx.fillStyle='#203135';ctx.beginPath();ctx.roundRect(p-W*.01,xpY-W*.049,W*.44,W*.068,8);ctx.fill();}

@@ -1,3 +1,5 @@
+
+import {displayScore} from '../utils/displayScore.mjs';
 import { InterfaceText } from './UiIcon';
 // src/components/Rankings.jsx
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -151,8 +153,8 @@ export function Rankings({ albums, isAdmin = false }) {
       return '0.0';
     }
     const num = Number(rating);
-    if (Number.isInteger(num)) return num.toFixed(1);
-    return (num * 10) % 1 !== 0 ? num.toFixed(2) : num.toFixed(1);
+    if (Number.isInteger(num)) return displayScore(num.toFixed(1));
+    return (num * 10) % 1 !== 0 ? displayScore(num.toFixed(2)) : displayScore(num.toFixed(1));
   };
 
   const getMaxForCategory = (categoryId) => {
@@ -310,7 +312,7 @@ export function Rankings({ albums, isAdmin = false }) {
                 >
                   <div className="text-2xl text-center"><InterfaceText>{cat.emoji}</InterfaceText></div>
                   <div className="text-white text-2xl font-bold text-center mt-1">
-                    {avg.toFixed(1)}
+                    {displayScore(avg.toFixed(1))}
                   </div>
                   <div className="text-white/20 text-[10px] uppercase tracking-wider text-center">
                     <InterfaceText>{cat.label}</InterfaceText>

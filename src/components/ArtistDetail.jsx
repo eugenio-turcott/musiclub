@@ -1,4 +1,6 @@
 'use client';
+import {displayScore} from '../utils/displayScore.mjs';
+
 import {ArtistHero} from './ArtistHero';
 import {ArtworkAtmosphere,artworkPageClass} from './ArtworkAtmosphere';
 import {verifiedArtistProfile} from '../utils/verifiedDiscography.mjs';
@@ -120,7 +122,7 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
       total: clubAlbums.length,
       ratedCount,
       avgRating:
-        ratedCount > 0 ? (totalScoreSum / ratedCount).toFixed(2) : null,
+        ratedCount > 0 ? displayScore((totalScoreSum / ratedCount).toFixed(2)) : null,
       totalReviews,
     };
   }, [clubAlbums]);
@@ -533,9 +535,9 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
                               <div className="absolute top-2 right-2 z-10">
                                 {existingInClub.final_rating ? (
                                   <span className="bg-amber-300/80 text-amber-800 font-black text-[10px] px-2 py-0.5 rounded-full shadow-lg border border-amber-700/50 flex items-center gap-0.5"><InterfaceText>{" 🎶"}</InterfaceText>{' '}
-                                    {Number(
+                                    {displayScore(Number(
                                       existingInClub.final_rating
-                                    ).toFixed(1)}
+                                    ).toFixed(1))}
                                   </span>
                                 ) : (
                                   <span className="bg-cyan-300/80 text-cyan-800 font-black text-[9px] px-2 py-0.5 rounded-full shadow-lg border border-cyan-700/50">
