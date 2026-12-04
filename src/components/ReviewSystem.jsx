@@ -1,12 +1,13 @@
 import {ReviewContinuation} from './ReviewContinuation';
-import {TrackDiscs} from './TrackDiscs';
+import {ReviewRatingStep, ReviewTrackNavigator, ReviewCriteriaNavigator} from './ReviewComposer';
+import composer from './ReviewComposer.module.css';
 import trackDiscs from '../utils/trackDiscs.cjs';
 import {CompactReviewCard} from './CompactReviewCard';
 import ReviewCriteria from './ReviewCriteria';
 import {DetailLoading} from './DetailLoading';
 import {createRequestCache} from '../services/requestCache.mjs';
 import MoodIcon from './MoodIcon';
-import { InterfaceText } from './UiIcon';
+import { InterfaceText, UiIcon } from './UiIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useReviewAccess } from '../hooks/useReviewAccess';
 import { supabaseService,supabase } from '../services/supabaseClient';
@@ -90,6 +91,7 @@ export function ReviewSystem({
   initialReview = null,
   hideOtherReviews = false,
   isModal = false,
+  embedded = false,
   onCancelEdit = null,
 }) {
   const auth = useAuth();
@@ -975,95 +977,15 @@ export function ReviewSystem({
           <div
             role="group"
             aria-label="Formulario de reseña"
-            className={
-              isModal
-                ? 'relative overflow-hidden'
-                : `rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 md:p-7 border shadow-2xl relative overflow-hidden transition-all duration-500 ${
-                    isEditing
-                      ? 'bg-linear-to-br from-[#16120b] via-[#1a150e] to-[#0d0a07] border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.18)]'
-                      : isIndividual
-                        ? 'bg-linear-to-br from-[#0b1324] via-[#0e1a30] to-[#070d1a] border-blue-500/40 shadow-[0_0_50px_rgba(59,130,246,0.18)]'
-                        : 'bg-linear-to-br from-[#121225] to-[#0a0a14] border-[#f5576c]/30 shadow-2xl'
-                  }`
-            }
+            className={`${composer.composer} ${isModal || embedded ? composer.embedded : ''}`}
           >
-            {/* Luces traseras decorativas para Individual o Edición si no es modal */}
-            {!isModal && (isIndividual || isEditing) && (
-              <>
-                <div
-                  className={`absolute -top-24 -right-24 w-60 h-60 ${isEditing ? 'bg-amber-500/15' : 'bg-blue-500/15'} rounded-full blur-3xl pointer-events-none`}
-                ></div>
-                <div
-                  className={`absolute -bottom-24 -left-24 w-60 h-60 ${isEditing ? 'bg-orange-500/10' : 'bg-cyan-500/10'} rounded-full blur-3xl pointer-events-none`}
-                ></div>
-              </>
-            )}
-
-            {/* Header del Formulario (oculto en modal ya que el modal provee su propio header) */}
-            {!isModal && (
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 pb-4 border-b border-white/10 relative z-10 gap-3">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h5 className="text-white font-bold text-base sm:text-lg flex items-center gap-2">
-                    <span
-                      className={
-                        isEditing
-                          ? 'text-amber-400'
-                          : isIndividual
-                            ? 'text-blue-400'
-                            : 'text-[#f5576c]'
-                      }
-                    >
-                      <InterfaceText>{isEditing ? '✏️' : isIndividual ? '📌' : '✍️'}</InterfaceText>
-                    </span>
-                    {isEditing ? (
-                      <span className="bg-linear-to-r from-amber-300 via-orange-200 to-white bg-clip-text text-transparent font-bold">
-                        Editar Mi Review
-                      </span>
-                    ) : isIndividual ? (
-                      <span className="bg-linear-to-r from-blue-300 via-cyan-200 to-white bg-clip-text text-transparent font-bold">
-                        {singleTrackRelease?'Reseña de una canción':'Review de Álbum Individual'}
-                      </span>
-                    ) : isFromSpotify ? (
-                      <>Nueva Review · Álbum</>
-                    ) : (
-                      <>Nueva Review · Álbum del Club</>
-                    )}
-                  </h5>
-                  {isEditing ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-mono">
-                      <span><InterfaceText>{"✏️"}</InterfaceText></span> Modo Edición
-                    </span>
-                  ) : (
-                    <span className="hidden xs:inline-flex items-center gap-1 text-[10px] text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-mono">
-                      <span><InterfaceText>{"💾"}</InterfaceText></span> Autoguardado
-                    </span>
-                  )}
-                </div>
-                {isEditing ? (
-                  <button
-                    type="button"
-                    onClick={handleCancelEditing}
-                    className="text-white/60 hover:text-white text-xs sm:text-sm bg-white/5 hover:bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/10 transition-all font-medium shrink-0"
-                  >
-                    Cancelar Edición
-                  </button>
-                ) : !isIndividual ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowReviewForm(false);
-                      if (onToggleTrackReviews) {
-                        onToggleTrackReviews();
-                      }
-                    }}
-                    className="text-white/40 hover:text-white text-sm bg-white/5 hover:bg-white/10 w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0"
-                    title="Cerrar"
-                  >
-                    ✕
-                  </button>
-                ) : null}
-              </div>
-            )}
+            {!isModal && <header className={composer.context}>
+              <img className={composer.cover} src={album.image_url || album.imagen || '/musiclub_logo_corchea.png'} alt="" onError={event => {event.currentTarget.onerror=null;event.currentTarget.src='/musiclub_logo_corchea.png';}}/>
+              <div className={composer.releaseContext}><strong translate="no">{album.album_name || album.album || 'Tu reseña'}</strong><p translate="no">{album.artist_name || album.artista}</p></div>
+              {user && <div className={composer.identity}>{user.avatar && <img src={user.avatar} alt=""/>}<span>{user.name || user.email?.split('@')[0]}</span></div>}
+              <p className={composer.draftStatus}><UiIcon name="check" size={14}/>{isEditing ? 'Editando reseña' : 'Borrador automático'}</p>
+              {isEditing ? <button type="button" onClick={handleCancelEditing} className="text-xs text-slate-300 hover:text-white px-2 py-2">Cancelar Edición</button> : !isIndividual ? <button type="button" aria-label="Cerrar reseña" className="p-2 text-slate-400 hover:text-white" onClick={()=>{setShowReviewForm(false);onToggleTrackReviews?.();}}><UiIcon name="close" size={18}/></button> : null}
+            </header>}
 
             {!user ? (
               <div className="py-8 sm:py-10 px-4 text-center space-y-4 sm:space-y-5 relative z-10">
@@ -1108,634 +1030,50 @@ export function ReviewSystem({
               </div>
             ) : (
               <>
-                {/* Banner de Usuario Autenticado con Google (oculto si es modal) */}
-                {!isModal && (
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white/5 border border-white/10 rounded-2xl p-3 sm:px-4 sm:py-3.5 mb-5 text-xs relative z-10 gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1 w-full sm:w-auto">
-                      {user.avatar ? (
-                        <img
-                          src={user.avatar}
-                          alt={user.name || 'Usuario'}
-                          className="w-9 h-9 rounded-full object-cover border border-[#f5576c]/40 shrink-0"
-                          onError={(e) => {
-                            e.target.src =
-                              '/musiclub_logo_corchea.png';
-                          }}
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-linear-to-tr from-[#f5576c] to-[#f093fb] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                          {(
-                            (user.name || user.email || 'U')[0] || 'U'
-                          ).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className="text-white font-bold truncate text-xs sm:text-sm"
-                          title={user.name || user.email?.split('@')[0]}
-                        >
-                          {user.name || user.email?.split('@')[0]}
-                        </div>
-                        <div
-                          className="text-white/40 text-[10px] sm:text-[11px] truncate"
-                          title={user.email}
-                        >
-                          {user.email}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {restoredDraft && <p role="status" className="mb-4 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-4 py-3 text-xs sm:text-sm text-cyan-100">
-                  {restoredDraft.migrated
-                    ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.'
-                    : 'Retomaste tu borrador en el paso donde lo dejaste. Solo se conservan las notas que seleccionaste.'}
+                {restoredDraft && <p role="status" className={composer.draftNotice}>
+                  {restoredDraft.migrated ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.' : 'Retomaste tu borrador en el paso donde lo dejaste. Solo se conservan las notas que seleccionaste.'}
                 </p>}
-
-                {/* Nav Tab Bar del Wizard */}
-                <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-1.5 sm:gap-2 mb-5 sm:mb-6 bg-black/50 p-1.5 sm:p-2 rounded-2xl border border-white/10 relative z-10">
-                  {shouldShowTracks && effectiveTracks.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setWizardStep('tracks')}
-                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-center ${
-                        wizardStep === 'tracks'
-                          ? isIndividual
-                            ? 'bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/30'
-                            : 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white shadow-md'
-                          : 'text-white/40 hover:text-white/80 hover:bg-white/5'
-                      }`}
-                    >
-                      <span><InterfaceText>{"🎵"}</InterfaceText></span>
-                      <span>
-                        {singleTrackRelease?'1. Calificación':`1. Canciones (${trackProgress}/${effectiveTracks.length})`}
-                      </span>
-                    </button>
-                  )}
-
-                  {!singleTrackRelease && (
-                  <button
-                    type="button"
-                    onClick={() => setWizardStep('criteria')}
-                    className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-center ${
-                      wizardStep === 'criteria'
-                        ? isIndividual
-                          ? 'bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/30'
-                          : 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white shadow-md'
-                        : 'text-white/40 hover:text-white/80 hover:bg-white/5'
-                    }`}
-                  >
-                    <span><InterfaceText>{"📊"}</InterfaceText></span>
-                    <span>
-                      {shouldShowTracks && effectiveTracks.length > 0
-                        ? '2. Criterios'
-                        : '1. Criterios'}
-                    </span>
-                  </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setWizardStep('summary')}
-                    className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-center ${
-                      wizardStep === 'summary'
-                        ? isIndividual
-                          ? 'bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/30'
-                          : 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white shadow-md'
-                        : 'text-white/40 hover:text-white/80 hover:bg-white/5'
-                    }`}
-                  >
-                    <span><InterfaceText>{"📝"}</InterfaceText></span>
-                    <span>
-                      {shouldShowTracks && effectiveTracks.length > 0
-                        ? (singleTrackRelease?'2. Resumen':'3. Resumen')
-                        : '2. Resumen'}
-                    </span>
-                  </button>
-                </div>
-
-                {/* ======================================================== */}
-                {/* STEP 2: CANCIONES (STRATEGY BACK / NEXT) */}
-                {/* ======================================================== */}
-                {wizardStep === 'tracks' &&
-                  shouldShowTracks &&
-                  effectiveTracks.length > 0 &&
-                  currentTrack && (
-                    <div className="space-y-4 animate-fadeIn">
-                      <ReviewContinuation albumId={album.id} enabled={!!user?.id && !existingUserReview && !loading} onApply={incoming=>setTrackRatings(old=>({...incoming,...old}))}/>
-                      {/* Progress Bar de Canciones */}
-                      <div>
-                        <div className="flex flex-col xs:flex-row justify-between items-start xs:items-center gap-1 text-xs text-white/60 mb-2 font-medium">
-                          <span className="flex items-center gap-1.5 text-white font-semibold">
-                            <span className="text-[#f5576c]"><InterfaceText>{"🎵"}</InterfaceText></span> Canción{' '}
-                            {currentTrackIndex + 1} de {effectiveTracks.length}
-                          </span>
-                          <span className="text-[#f093fb] font-mono">
-                            {trackProgress} / {effectiveTracks.length}{' '}
-                            calificadas
-                          </span>
-                        </div>
-                        <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden">
-                          <div
-                            className="bg-linear-to-r from-[#f5576c] to-[#f093fb] h-full transition-all duration-300"
-                            style={{
-                              width: `${((currentTrackIndex + 1) / effectiveTracks.length) * 100}%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-
-                      {/* Strip selector de canciones (Pills/Drawer rápido) */}
-                      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1.5 px-0.5 custom-scrollbar">
-                        <TrackDiscs tracks={effectiveTracks} compact>{(t, idx) => {
-                          const isRated = getTrackRating(t, idx) !== undefined;
-                          const isActive = idx === currentTrackIndex;
-                          const isFav =
-                            isFavoriteTrackMatch(
-                              t,
-                              favoriteTrack,
-                              effectiveTracks,
-                              idx
-                            ) || favoriteTrack === getTrackKey(t, idx);
-                          return (
-                            <button
-                              key={getTrackKey(t, idx)}
-                              type="button"
-                              onClick={() => setCurrentTrackIndex(idx)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all flex items-center gap-1 shrink-0 border ${
-                                isActive
-                                  ? 'bg-[#f5576c] text-white border-[#f5576c] shadow-lg shadow-[#f5576c]/30 ring-2 ring-[#f5576c]/50 font-bold'
-                                  : isFav
-                                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/40 font-semibold'
-                                    : isRated
-                                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                                      : 'bg-black/30 text-white/40 border-white/10 hover:bg-white/10'
-                              }`}
-                              title={getTrackName(t, idx)}
-                            >
-                              <span>{new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`D${t.disc_number} · `:''}#{t.track_number || idx + 1}</span>
-                              {isFav ? (
-                                <span className="text-[10px]"><InterfaceText>{"⭐"}</InterfaceText></span>
-                              ) : (
-                                isRated && (
-                                  <span className="text-[10px]">✓</span>
-                                )
-                              )}
-                            </button>
-                          );
-                        }}</TrackDiscs>
-                      </div>
-
-                      {/* CARD DE CANCIÓN ACTUAL */}
-                      <div className="bg-linear-to-b from-white/10 to-black/40 rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl relative space-y-4">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3.5 pb-3.5 border-b border-white/10 w-full min-w-0">
-                          <div className="flex-1 min-w-0 w-full">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-white/40 text-xs font-mono bg-white/10 px-2.5 py-0.5 rounded-md">
-                                {new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`Disco ${currentTrack.disc_number} · `:''}Pista #
-                                {currentTrack.track_number ||
-                                  currentTrackIndex + 1}
-                              </span>
-                              {formatDuration(currentTrack.duration_ms) && (
-                                <span className="text-white/30 text-xs font-mono"><InterfaceText>{" ⏱️ "}</InterfaceText>{formatDuration(currentTrack.duration_ms)}
-                                </span>
-                              )}
-                            </div>
-                            <h4
-                              translate="no"
-                              className="notranslate track-name text-white text-base sm:text-xl font-bold tracking-tight mt-1.5 break-words whitespace-normal leading-snug w-full"
-                            >
-                              {getTrackName(currentTrack, currentTrackIndex)}
-                            </h4>
-                          </div>
-
-                          {/* Acciones y Calificación de la Pista */}
-                          <div className="flex items-center justify-between md:justify-end gap-2.5 w-full md:w-auto flex-wrap pt-1 md:pt-0">
-                            {/* Botón Favorita ⭐ */}
-                            {!singleTrackRelease && (() => {
-                              const trackKey = getTrackKey(
-                                currentTrack,
-                                currentTrackIndex
-                              );
-                              const isFav =
-                                isFavoriteTrackMatch(
-                                  currentTrack,
-                                  favoriteTrack,
-                                  effectiveTracks,
-                                  currentTrackIndex
-                                ) || favoriteTrack === trackKey;
-                              return (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setFavoriteTrack(isFav ? null : trackKey);
-                                  }}
-                                  className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 transition-all active:scale-95 ${
-                                    isFav
-                                      ? 'bg-amber-500/30 text-amber-300 border-amber-400 shadow-md shadow-amber-500/20 ring-1 ring-amber-400/50'
-                                      : 'bg-black/40 text-white/60 border-white/10 hover:text-amber-300 hover:border-amber-400/30'
-                                  }`}
-                                  title={
-                                    isFav
-                                      ? 'Marcada como tu canción favorita'
-                                      : 'Marcar como tu canción favorita'
-                                  }
-                                >
-                                  <span><InterfaceText>{"⭐"}</InterfaceText></span>
-                                  <span>
-                                    {isFav ? 'Canción Favorita' : 'Favorita'}
-                                  </span>
-                                </button>
-                              );
-                            })()}
-
-                            {/* Valor de la Calificación con Badge Dinámico */}
-                            <div
-                              className={`px-3.5 py-2 rounded-xl border text-sm font-bold flex items-center gap-1.5 ${getRatingBadgeColor(
-                                getTrackRating(
-                                  currentTrack,
-                                  currentTrackIndex
-                                ) !== undefined
-                                  ? getTrackRating(
-                                      currentTrack,
-                                      currentTrackIndex
-                                    )
-                                  : 5,
-                                10
-                              )}`}
-                            >
-                              <span className="text-xs"><InterfaceText>{"★"}</InterfaceText></span>
-                              <span className="text-base font-mono">
-                                {getTrackRating(
-                                  currentTrack,
-                                  currentTrackIndex
-                                ) !== undefined
-                                  ? getTrackRating(
-                                      currentTrack,
-                                      currentTrackIndex
-                                    )
-                                  : 5}
-                              </span>
-                              <span className="text-[10px] opacity-60">
-                                / 10
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Selección Rápida de Puntajes (Pills 1-10) */}
-                        <div>
-                          <label className="text-white/50 text-xs uppercase tracking-wider block mb-2.5 font-semibold">
-                            Elige una calificación (haz clic en un número):
-                          </label>
-                          <div className="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-1.5 sm:gap-2">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => {
-                              const isSelected =
-                                getTrackRating(
-                                  currentTrack,
-                                  currentTrackIndex
-                                ) === score;
-                              const trackKey = getTrackKey(
-                                currentTrack,
-                                currentTrackIndex
-                              );
-                              return (
-                                <button
-                                  key={score}
-                                  type="button"
-                                  onClick={() =>
-                                    handleTrackRatingChange(trackKey, score)
-                                  }
-                                  className={`py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all border ${
-                                    isSelected
-                                      ? 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white border-transparent scale-105 shadow-md shadow-[#f5576c]/40'
-                                      : 'bg-black/30 text-white/70 border-white/10 hover:bg-white/10 hover:text-white'
-                                  }`}
-                                >
-                                  {score}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Slider Ajuste Fino */}
-                        {(() => {
-                          const currentScore =
-                            getTrackRating(currentTrack, currentTrackIndex) !==
-                            undefined
-                              ? getTrackRating(currentTrack, currentTrackIndex)
-                              : 5;
-                          const trackKey = getTrackKey(
-                            currentTrack,
-                            currentTrackIndex
-                          );
-                          return (
-                            <div className="space-y-1.5 pt-2">
-                              <div className="hidden sm:flex justify-between items-center text-xs text-white/40 font-mono">
-                                <span>1 (Mala)</span>
-                                <span>Ajuste con deslizador</span>
-                                <span>10 (Obra de arte)</span>
-                              </div>
-                              <input
-                                type="range"
-                                min="1"
-                                max="10"
-                                step="1"
-                                value={currentScore}
-                                onChange={(e) =>
-                                  handleTrackRatingChange(
-                                    trackKey,
-                                    e.target.value
-                                  )
-                                }
-                                className="w-full accent-[#f5576c] h-2.5 bg-white/10 rounded-lg cursor-pointer"
-                                style={{
-                                  background: `linear-gradient(to right, #f5576c 0%, #f5576c ${
-                                    ((currentScore - 1) / 9) * 100
-                                  }%, rgba(255,255,255,0.1) ${
-                                    ((currentScore - 1) / 9) * 100
-                                  }%, rgba(255,255,255,0.1) 100%)`,
-                                }}
-                              />
-                            </div>
-                          );
-                        })()}
-                      </div>
-
-                      {/* Botones de Navegación BACK / NEXT para CANCIONES */}
-                      <div className="flex flex-col-reverse xs:flex-row justify-between items-stretch xs:items-center gap-3 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (currentTrackIndex > 0) {
-                              setCurrentTrackIndex((prev) => prev - 1);
-                            }
-                          }}
-                          disabled={currentTrackIndex === 0}
-                          className={`w-full xs:w-auto px-5 py-3 bg-white/10 border border-white/10 text-white/80 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                            currentTrackIndex === 0
-                              ? 'opacity-30 cursor-not-allowed'
-                              : 'hover:bg-white/20 active:scale-95'
-                          }`}
-                        ><InterfaceText>{" ⬅️ Anterior "}</InterfaceText></button>
-
-                        <div className="text-white/40 text-xs font-mono text-center">
-                          {currentTrackIndex + 1} de {effectiveTracks.length}
-                        </div>
-
-                        {currentTrackIndex < effectiveTracks.length - 1 ? (
-                          <button
-                            type="button"
-                            disabled={getTrackRating(currentTrack, currentTrackIndex) === undefined}
-                            onClick={() => setCurrentTrackIndex(prev => prev + 1)}
-                            className="w-full xs:w-auto px-6 py-3 bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white rounded-xl text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                          ><InterfaceText>{" Siguiente ➡️ "}</InterfaceText></button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={getTrackRating(currentTrack, currentTrackIndex) === undefined}
-                            onClick={() => setWizardStep(singleTrackRelease?'summary':'criteria')}
-                            className="w-full xs:w-auto px-6 py-3 bg-linear-to-r from-emerald-500 to-teal-400 text-white rounded-xl text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                          ><InterfaceText>{singleTrackRelease?'Continuar al resumen ➔':' Ir a Criterios 📊 ➔ '}</InterfaceText></button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                {/* ======================================================== */}
-                {/* STEP 3: CRITERIOS (1 POR 1) */}
-                {/* ======================================================== */}
-                {!singleTrackRelease && wizardStep === 'criteria' && (
-                  <div className="space-y-4 animate-fadeIn">
-                    {/* Progress Bar de Criterios */}
-                    <div>
-                      <div className="flex flex-col xs:flex-row justify-between items-start xs:items-center gap-1 text-xs text-white/60 mb-2 font-medium">
-                        <span className="flex items-center gap-1.5 text-white font-semibold">
-                          <span className="text-[#f5576c]"><InterfaceText>{"📊"}</InterfaceText></span> Criterio{' '}
-                          {currentCriterionIndex + 1} de {CRITERIOS.length}
-                        </span>
-                        <span className="text-[#f093fb] font-mono">
-                          {currentCriterionIndex + 1} / {CRITERIOS.length}
-                        </span>
-                      </div>
-                      <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-linear-to-r from-[#f5576c] to-[#f093fb] h-full transition-all duration-300"
-                          style={{
-                            width: `${((currentCriterionIndex + 1) / CRITERIOS.length) * 100}%`,
-                          }}
-                        ></div>
-                      </div>
-                    </div>
-
-                    {/* Strip selector de criterios */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1.5 px-0.5 custom-scrollbar">
-                      {CRITERIOS.map((c, idx) => {
-                        const isActive = idx === currentCriterionIndex;
-                        return (
-                          <button
-                            key={c.id}
-                            type="button"
-                            aria-label={`Ir a ${c.label.substring(c.label.indexOf(' ') + 1)}: ${ratings[c.id] ?? 'sin calificar'}${ratings[c.id] ? ` de ${c.max}` : ''}`}
-                            aria-pressed={isActive}
-                            onClick={() => setCurrentCriterionIndex(idx)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all flex items-center gap-1.5 shrink-0 border ${
-                              isActive
-                                ? 'bg-[#f5576c] text-white border-[#f5576c] shadow-lg shadow-[#f5576c]/30 ring-2 ring-[#f5576c]/50 font-bold'
-                                : ratings[c.id] ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-white/5 text-white/50 border-white/10'
-                            }`}
-                          >
-                            <span>{c.label.split(' ')[0]}</span>
-                            <span className="text-[10px] opacity-70">
-                              ({ratings[c.id] ?? '—'}/{c.max}
-                              )
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* CARD DEL CRITERIO ACTUAL */}
-                    <div className="bg-linear-to-b from-white/10 to-black/40 rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl relative space-y-4">
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3.5 border-b border-white/10">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-white/40 text-xs font-mono bg-white/10 px-2.5 py-0.5 rounded-md">
-                              Criterio {currentCriterionIndex + 1} /{' '}
-                              {CRITERIOS.length}
-                            </span>
-                            <span className="text-white/30 text-xs font-mono">
-                              Escala 1 a {currentCriterion.max}
-                            </span>
-                          </div>
-                          <h4 className="text-white text-base sm:text-xl font-bold tracking-tight mt-1.5">
-                            <InterfaceText>{currentCriterion.label}</InterfaceText>
-                          </h4>
-                          <p className="text-white/60 text-xs sm:text-sm mt-1 leading-relaxed">
-                            {currentCriterion.desc}
-                          </p>
-                        </div>
-
-                        {/* Valor del Criterio con Badge Dinámico */}
-                        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
-                          <div
-                            className={`px-3.5 py-2 rounded-xl border text-sm font-bold flex items-center gap-1.5 ${ratings[currentCriterion.id] ? getRatingBadgeColor(
-                              ratings[currentCriterion.id],
-                              currentCriterion.max
-                            ) : 'bg-white/5 text-white/50 border-white/10'}`}
-                          >
-                            <span className="text-xs"><InterfaceText>{"⭐"}</InterfaceText></span>
-                            <span className="text-base font-mono">
-                              {ratings[currentCriterion.id] ?? 'Sin calificar'}
-                            </span>
-                            <span className="text-[10px] opacity-60">
-                              / {currentCriterion.max}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Selección Rápida de Puntajes del Criterio */}
-                      <div>
-                        <label className="text-white/50 text-xs uppercase tracking-wider block mb-2.5 font-semibold">
-                          Selecciona tu puntaje (1 - {currentCriterion.max}):
-                        </label>
-                        <div
-                          className={`grid gap-2 ${
-                            currentCriterion.max === 10
-                              ? 'grid-cols-5 sm:grid-cols-10'
-                              : 'grid-cols-5'
-                          }`}
-                        >
-                          {Array.from(
-                            { length: currentCriterion.max },
-                            (_, i) => i + 1
-                          ).map((score) => {
-                            const isSelected =
-                              ratings[currentCriterion.id] === score;
-                            return (
-                              <button
-                                key={score}
-                                type="button"
-                                aria-label={`${currentCriterion.label.substring(currentCriterion.label.indexOf(' ') + 1)}: ${score} de ${currentCriterion.max}`}
-                                aria-pressed={isSelected}
-                                onClick={() =>
-                                  handleRatingChange(currentCriterion.id, score)
-                                }
-                                className={`py-2.5 sm:py-3.5 rounded-xl text-xs sm:text-base font-bold font-mono transition-all border ${
-                                  isSelected
-                                    ? 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white border-transparent scale-105 shadow-md shadow-[#f5576c]/40'
-                                    : 'bg-black/30 text-white/70 border-white/10 hover:bg-white/10 hover:text-white'
-                                }`}
-                              >
-                                {score}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Slider Ajuste Fino para Criterio */}
-                      <div className="space-y-1.5 pt-2">
-                        <div className="flex justify-between items-center text-xs text-white/40 font-mono">
-                          <span>1</span>
-                          <span>Ajuste con deslizador</span>
-                          <span>{currentCriterion.max}</span>
-                        </div>
-                        <input
-                          type="range"
-                          aria-label={`Puntaje de ${currentCriterion.label.substring(currentCriterion.label.indexOf(' ') + 1)}`}
-                          aria-valuetext={ratings[currentCriterion.id] ? `${ratings[currentCriterion.id]} de ${currentCriterion.max}` : 'Sin calificar'}
-                          min="1"
-                          max={currentCriterion.max}
-                          step="1"
-                          value={
-                            ratings[currentCriterion.id] ?? 1
-                          }
-                          onChange={(e) =>
-                            handleRatingChange(
-                              currentCriterion.id,
-                              e.target.value
-                            )
-                          }
-                          className="w-full accent-[#f5576c] h-2.5 bg-white/10 rounded-lg cursor-pointer"
-                          style={{
-                            background: `linear-gradient(to right, #f5576c 0%, #f5576c ${
-                              (((ratings[currentCriterion.id] ?? 1) -
-                                1) /
-                                (currentCriterion.max - 1)) *
-                              100
-                            }%, rgba(255,255,255,0.1) ${
-                              (((ratings[currentCriterion.id] ?? 1) -
-                                1) /
-                                (currentCriterion.max - 1)) *
-                              100
-                            }%, rgba(255,255,255,0.1) 100%)`,
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Botones de Navegación BACK / NEXT para CRITERIOS */}
-                    <div className="flex flex-col-reverse xs:flex-row justify-between items-stretch xs:items-center gap-3 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (currentCriterionIndex > 0) {
-                            setCurrentCriterionIndex((prev) => prev - 1);
-                          } else if (
-                            shouldShowTracks &&
-                            effectiveTracks.length > 0
-                          ) {
-                            setWizardStep('tracks');
-                            setCurrentTrackIndex(effectiveTracks.length - 1);
-                          }
-                        }}
-                        disabled={
-                          currentCriterionIndex === 0 &&
-                          (!shouldShowTracks || effectiveTracks.length === 0)
-                        }
-                        className={`w-full xs:w-auto px-5 py-3 bg-white/10 border border-white/10 text-white/80 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                          currentCriterionIndex === 0 &&
-                          (!shouldShowTracks || effectiveTracks.length === 0)
-                            ? 'opacity-30 cursor-not-allowed'
-                            : 'hover:bg-white/20 active:scale-95'
-                        }`}
-                      ><InterfaceText>{" ⬅️ Anterior "}</InterfaceText></button>
-
-                      <div className="text-white/40 text-xs font-mono text-center">
-                        Criterio {currentCriterionIndex + 1} de{' '}
-                        {CRITERIOS.length}
-                      </div>
-
-                      {currentCriterionIndex < CRITERIOS.length - 1 ? (
-                        <button
-                          type="button"
-                          disabled={!ratings[currentCriterion.id]}
-                          onClick={() =>
-                            setCurrentCriterionIndex((prev) => prev + 1)
-                          }
-                          className="w-full xs:w-auto px-6 py-3 bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white rounded-xl text-sm font-bold shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                        ><InterfaceText>{" Siguiente ➡️ "}</InterfaceText></button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!ratings[currentCriterion.id]}
-                          onClick={() => setWizardStep('summary')}
-                          className="w-full xs:w-auto px-6 py-3 bg-linear-to-r from-emerald-500 to-teal-400 text-white rounded-xl text-sm font-bold shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
-                        ><InterfaceText>{" Ver Resumen 📝 ➔ "}</InterfaceText></button>
-                      )}
-                    </div>
-                  </div>
-                )}
+                <nav className={composer.steps} aria-label="Pasos de tu reseña">
+                  {shouldShowTracks && effectiveTracks.length > 0 && <button type="button" onClick={()=>setWizardStep('tracks')} aria-current={wizardStep==='tracks'?'step':undefined} aria-label={singleTrackRelease?'1. Calificación':`1. Canciones (${trackProgress}/${effectiveTracks.length})`}>
+                    <UiIcon name="music" size={18}/><span>{singleTrackRelease?'1. Calificación':'1. Canciones'}{!singleTrackRelease && <small> ({trackProgress}/{effectiveTracks.length})</small>}</span>
+                  </button>}
+                  {!singleTrackRelease && <button type="button" onClick={()=>setWizardStep('criteria')} aria-current={wizardStep==='criteria'?'step':undefined}><UiIcon name="sliders" size={18}/><span>{shouldShowTracks&&effectiveTracks.length>0?'2. Criterios':'1. Criterios'}</span></button>}
+                  <button type="button" onClick={()=>setWizardStep('summary')} aria-current={wizardStep==='summary'?'step':undefined}><UiIcon name="edit" size={18}/><span>{shouldShowTracks&&effectiveTracks.length>0?(singleTrackRelease?'2. Resumen':'3. Resumen'):'2. Resumen'}</span></button>
+                </nav>
+                {wizardStep==='tracks' && shouldShowTracks && effectiveTracks.length>0 && currentTrack && <>
+                  <ReviewContinuation albumId={album.id} enabled={!!user?.id && !existingUserReview && !loading} onApply={incoming=>setTrackRatings(old=>({...incoming,...old}))}/>
+                  <div className={composer.progress}><span>{trackProgress} / {effectiveTracks.length} {effectiveTracks.length===1?'calificada':'calificadas'}</span><div className={composer.progressBar} role="progressbar" aria-label="Canciones calificadas" aria-valuemin={0} aria-valuemax={effectiveTracks.length} aria-valuenow={trackProgress}><i style={{width:`${trackProgress/effectiveTracks.length*100}%`}}/></div></div>
+                  <ReviewRatingStep
+                    title={getTrackName(currentTrack,safeTrackIndex)}
+                    eyebrow={`${new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`Disco ${currentTrack.disc_number} · `:''}Pista #${currentTrack.track_number||safeTrackIndex+1}${formatDuration(currentTrack.duration_ms)?` · ${formatDuration(currentTrack.duration_ms)}`:''}`}
+                    icon="music" score={getTrackRating(currentTrack,safeTrackIndex)} max={10}
+                    onChange={score=>handleTrackRatingChange(getTrackKey(currentTrack,safeTrackIndex),score)}
+                    navigation={!singleTrackRelease && <ReviewTrackNavigator tracks={effectiveTracks} index={safeTrackIndex} onSelect={setCurrentTrackIndex} getName={getTrackName} getKey={getTrackKey} getRating={getTrackRating} isFavorite={(track,index)=>isFavoriteTrackMatch(track,favoriteTrack,effectiveTracks,index)||favoriteTrack===getTrackKey(track,index)}/>}
+                    favorite={isFavoriteTrackMatch(currentTrack,favoriteTrack,effectiveTracks,safeTrackIndex)||favoriteTrack===getTrackKey(currentTrack,safeTrackIndex)}
+                    onToggleFavorite={singleTrackRelease?undefined:()=>{const key=getTrackKey(currentTrack,safeTrackIndex);const selected=isFavoriteTrackMatch(currentTrack,favoriteTrack,effectiveTracks,safeTrackIndex)||favoriteTrack===key;setFavoriteTrack(selected?null:key);}}
+                    onPrevious={()=>{if(currentTrackIndex>0)setCurrentTrackIndex(prev=>prev-1);}} previousDisabled={currentTrackIndex===0}
+                    onNext={()=>{if(currentTrackIndex<effectiveTracks.length-1)setCurrentTrackIndex(prev=>prev+1);else setWizardStep(singleTrackRelease?'summary':'criteria');}}
+                    nextDisabled={getTrackRating(currentTrack,safeTrackIndex)===undefined}
+                    nextLabel={currentTrackIndex<effectiveTracks.length-1?'Siguiente':singleTrackRelease?'Continuar al resumen':'Ir a Criterios'} position={`${safeTrackIndex+1} / ${effectiveTracks.length}`}
+                  />
+                </>}
+                {!singleTrackRelease && wizardStep==='criteria' && <>
+                  <div className={composer.progress}><span>{CRITERIOS.filter(c=>ratings[c.id]!==undefined).length} / {CRITERIOS.length} criterios</span><div className={composer.progressBar} role="progressbar" aria-label="Criterios calificados" aria-valuemin={0} aria-valuemax={CRITERIOS.length} aria-valuenow={CRITERIOS.filter(c=>ratings[c.id]!==undefined).length}><i style={{width:`${CRITERIOS.filter(c=>ratings[c.id]!==undefined).length/CRITERIOS.length*100}%`}}/></div></div>
+                  <ReviewRatingStep title={currentCriterion.label.substring(currentCriterion.label.indexOf(' ')+1)} eyebrow={`Criterio ${safeCriterionIndex+1} de ${CRITERIOS.length} · Escala 1 a ${currentCriterion.max}`}
+                    description={currentCriterion.desc} icon={['sliders','music','edit','bulb','link','repeat','star'][safeCriterionIndex]}
+                    score={ratings[currentCriterion.id]} max={currentCriterion.max} scoreLabel={currentCriterion.label.substring(currentCriterion.label.indexOf(' ')+1)} onChange={score=>handleRatingChange(currentCriterion.id,score)}
+                    navigation={<ReviewCriteriaNavigator criteria={CRITERIOS} index={safeCriterionIndex} ratings={ratings} onSelect={setCurrentCriterionIndex}/>}
+                    onPrevious={()=>{if(currentCriterionIndex>0)setCurrentCriterionIndex(prev=>prev-1);else if(shouldShowTracks&&effectiveTracks.length>0){setWizardStep('tracks');setCurrentTrackIndex(effectiveTracks.length-1);}}}
+                    previousDisabled={currentCriterionIndex===0&&(!shouldShowTracks||effectiveTracks.length===0)} onNext={()=>{if(currentCriterionIndex<CRITERIOS.length-1)setCurrentCriterionIndex(prev=>prev+1);else setWizardStep('summary');}}
+                    nextDisabled={!ratings[currentCriterion.id]} nextLabel={currentCriterionIndex<CRITERIOS.length-1?'Siguiente':'Ver Resumen'} position={`${safeCriterionIndex+1} / ${CRITERIOS.length}`}
+                  />
+                </>}
 
                 {/* ======================================================== */}
                 {/* STEP 4: RESUMEN Y ENVÍO */}
                 {/* ======================================================== */}
                 {wizardStep === 'summary' && (
-                  <div className="space-y-4 sm:space-y-5 animate-fadeIn">
+                  <div className={`${composer.summary} space-y-4 sm:space-y-5 animate-fadeIn`} data-single-track={singleTrackRelease}>
                     <div className="bg-white/5 rounded-2xl p-4 sm:p-6 border border-white/10 space-y-4 sm:space-y-5">
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-white/10 pb-4">
                         <h6 className="text-white text-base sm:text-lg font-bold flex items-center gap-2">
@@ -1763,37 +1101,6 @@ export function ReviewSystem({
                             </div>
                           ) : null;
                         })()}
-                      </div>
-
-                      {/* Resumen de Usuario */}
-                      <div className="text-xs sm:text-sm text-white/70 bg-black/40 p-3.5 sm:p-4 rounded-xl border border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {user?.avatar ? (
-                            <img
-                              src={user.avatar}
-                              alt={user.name || 'Usuario'}
-                              className="w-8 h-8 rounded-full object-cover border border-[#f5576c]/30 shrink-0"
-                              onError={(e) => {
-                                e.target.src =
-                                  '/musiclub_logo_corchea.png';
-                              }}
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-linear-to-tr from-[#f5576c] to-[#f093fb] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                              {(
-                                (user?.name || user?.email || 'U')[0] || 'U'
-                              ).toUpperCase()}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <span className="text-white font-bold block truncate">
-                              {user?.name || user?.email?.split('@')[0]}
-                            </span>
-                            <span className="text-white/40 text-[10px] sm:text-xs block truncate">
-                              {user?.email}
-                            </span>
-                          </div>
-                        </div>
                       </div>
 
                       {/* Resumen de Canciones */}
@@ -1880,7 +1187,7 @@ export function ReviewSystem({
                           ><InterfaceText>{" ✏️ Editar "}</InterfaceText></button>
                         </div>
 
-                        <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5 pt-1">
+                        <div className={composer.summaryCriteria}>
                           {CRITERIOS.map((c) => (
                             <div
                               key={c.id}
@@ -2052,7 +1359,7 @@ export function ReviewSystem({
                         </div>
 
                         {/* Grid de los 7 Emojis */}
-                        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-2.5 pt-1">
+                        <div className={composer.moods}>
                           {EMOTIONS.map((emo) => {
                             const currentScore = getWeightedReviewScore({
                               albums:scoringRelease,
@@ -2077,6 +1384,8 @@ export function ReviewSystem({
                               <button
                                 key={emo.id}
                                 type="button"
+                                aria-label={emo.label}
+                                aria-pressed={isSelected}
                                 onClick={() => setSelectedFeeling(emo.text)}
                                 className={`p-3 sm:p-3.5 rounded-xl border flex flex-col items-center justify-center text-center transition-all duration-200 group relative ${
                                   isSelected

@@ -1632,11 +1632,11 @@ export function AlbumDetail({
         {confirmationKey === gateKey && <EarlyPoolReviewDialog pools={reviewGate.pools || []} onClose={()=>setConfirmationKey(null)} onConfirm={async()=>{await reviewGate.confirm(); setConfirmationKey(null); setShowReviewSystem(true);}}/>}
         {/* REVIEW SYSTEM MODAL / SECTION (Interactive Rating Form) */}
         {showReviewSystem && !isAnticipated && reviewAccess === true && (
-          <div className="rounded-3xl bg-[#0e101d] border border-cyan-500/30 p-3 sm:p-5 md:p-7 shadow-2xl animate-fadeIn space-y-3 sm:space-y-4">
-            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10">
+          <section aria-label="Editor de reseña" className="rounded-3xl bg-linear-to-br from-[#1b182b] via-[#101321] to-[#101820] border border-white/10 p-4 sm:p-5 shadow-xl animate-fadeIn space-y-4">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <span className="text-xl sm:text-2xl"><InterfaceText>{"⭐"}</InterfaceText></span>
-                <h3 className="text-base sm:text-xl font-black text-white truncate">
+                <h3 className="text-sm sm:text-base font-black text-white truncate">
                   {userReview ? 'Actualizar tu Reseña' : 'Escribir Reseña'}
                 </h3>
               </div>
@@ -1672,12 +1672,14 @@ export function AlbumDetail({
               user={user}
               isAdmin={isAdmin}
               isIndividual={true}
+              embedded={true}
+              hideOtherReviews={true}
               onReviewSubmitted={() => {
                 setShowReviewSystem(false);
                 loadData();
               }}
             />
-          </div>
+          </section>
         )}
 
         {/* CRITERIA BREAKDOWN SECTION */}

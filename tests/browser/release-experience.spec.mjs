@@ -20,7 +20,7 @@ test('disc boundaries and the stored palette reach the release without client im
  await page.screenshot({path:`outputs/v1230/release-${info.project.name}.png`,fullPage:false});
 });
 
-test('reusing matched track scores preserves a new edit and leaves all criteria unanswered',async({page},info)=>{
+test('reusing matched track scores preserves a new edit and leaves all criteria unanswered',async({page,isMobile},info)=>{
  await communityAccount(page);
  await page.route('**/rest/v1/reviews*',route=>route.fulfill({json:null}));
  await page.route('**/rest/v1/public_reviews*',route=>route.fulfill({json:[]}));
@@ -28,7 +28,9 @@ test('reusing matched track scores preserves a new edit and leaves all criteria 
  await page.goto('/albumes/artista-de-prueba-azul');
  await page.getByRole('button',{name:'Reseñar',exact:true}).click();
  const form=page.getByRole('group',{name:'Formulario de reseña',exact:true});
- await expect(form.getByRole('heading',{name:/Disco 2/})).toBeVisible();
+ const picker=form.getByRole('combobox',{name:'Elegir canción',exact:true});
+ if(isMobile) {await expect(picker).toBeVisible();await expect(picker.locator('optgroup[label="Disco 2"]')).toContainText('Tercera canción');}
+ else await expect(form.getByRole('heading',{name:/Disco 2/})).toBeVisible();
  await form.getByRole('button',{name:'6',exact:true}).click();
  await form.getByRole('button',{name:/Usar mis calificaciones/}).click();
  const draftKey=`musiclub_draft_${albums[0].id}_00000000-0000-4000-8000-000000000081`;
