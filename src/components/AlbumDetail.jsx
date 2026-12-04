@@ -1632,7 +1632,7 @@ export function AlbumDetail({
         {confirmationKey === gateKey && <EarlyPoolReviewDialog pools={reviewGate.pools || []} onClose={()=>setConfirmationKey(null)} onConfirm={async()=>{await reviewGate.confirm(); setConfirmationKey(null); setShowReviewSystem(true);}}/>}
         {/* REVIEW SYSTEM MODAL / SECTION (Interactive Rating Form) */}
         {showReviewSystem && !isAnticipated && reviewAccess === true && (
-          <section aria-label="Editor de reseña" className="rounded-3xl bg-linear-to-br from-[#1b182b] via-[#101321] to-[#101820] border border-white/10 p-4 sm:p-5 shadow-xl animate-fadeIn space-y-4">
+          <section aria-label="Editor de reseña" className="rounded-3xl bg-linear-to-br from-[#0b172a] via-[#0d1d36] to-[#081120] border border-cyan-400/25 p-4 sm:p-5 shadow-xl animate-fadeIn space-y-4">
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <span className="text-xl sm:text-2xl"><InterfaceText>{"⭐"}</InterfaceText></span>

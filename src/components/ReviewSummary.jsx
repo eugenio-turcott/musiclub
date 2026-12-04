@@ -3,6 +3,7 @@ import {UiIcon} from './UiIcon';
 import MoodIcon from './MoodIcon';
 import {EMOTIONS, getEmotionForScore, isFavoriteTrackMatch} from '../utils/ratingUtils';
 import styles from './ReviewSummary.module.css';
+import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
 
 export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, criteria, score, favorite, getKey, getName, getRating, onFavorite, selectedFeeling, onFeeling, comment, onComment, onEditTrack, onEditCriterion, onBack, onSubmit, submitDisabled, submitting, editing, onCancel, onReset, error, success, onShare}) {
   const [showAllTracks, setShowAllTracks] = useState(false);
@@ -15,16 +16,16 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
   const mood = EMOTIONS.find(emotion=>selectedFeeling && [emotion.text,emotion.label].some(text=>text.toLowerCase()===selectedFeeling.toLowerCase())) || suggested;
   const favoriteIndex = singleTrack ? -1 : tracks.findIndex((track,index)=>isFavoriteTrackMatch(track,favorite,tracks,index)||favorite===getKey(track,index));
   const previewTracks = showAllTracks ? tracks : tracks.slice(0,3);
-  const criterionIcons = ['sliders','music','edit','bulb','link','repeat','star'];
+  const moodColors={euforico:'#fbbf24',inspirado:'#34d399',relajado:'#22d3ee',intrigado:'#c084fc',melancolico:'#a5b4fc',indiferente:'#cbd5e1',asco:'#a3e635'};
   const moodNames = ['Eufórico','Feliz','Relajado','Reflexivo','Nostálgico','Indiferente','Desagrado'];
 
   return <section className={styles.summary} aria-label="Resumen de tu reseña">
     <header className={styles.overview}>
       <div className={styles.artwork} aria-hidden="true"><div className={styles.vinyl}><UiIcon name="star" size={22} tone="inherit"/></div><img src={album.image_url||album.imagen||'/musiclub_logo_corchea.png'} alt="" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src='/musiclub_logo_corchea.png';}}/></div>
       <div className={styles.overviewText}>
-        <p className={styles.eyebrow}>EL ÚLTIMO REPASO</p>
-        <h4>{complete?'Tu reseña está lista.':'Dale el último toque.'}</h4>
-        <p>Tu escucha, con tu propia firma.</p>
+        <p className={styles.eyebrow}>{singleTrack?'2 / TU RESEÑA':'3 / TU RESEÑA'}</p>
+        <h4>{complete?'Revisa tu reseña.':'Completa tu reseña.'}</h4>
+        <p>Tus notas, tu favorita y cómo te hizo sentir.</p>
         <div className={styles.completion}>
           {showTracks && <span data-complete={!missingTracks.length}><UiIcon name={!missingTracks.length?'check':'music'} size={15}/>{tracks.length-missingTracks.length}/{tracks.length} {tracks.length===1?'canción':'canciones'}</span>}
           {!singleTrack && <span data-complete={!missingCriteria.length}><UiIcon name={!missingCriteria.length?'check':'sliders'} size={15}/>{criteria.length-missingCriteria.length}/{criteria.length} criterios</span>}
@@ -42,12 +43,32 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
       {missingCriteria.length>0 && <button type="button" onClick={()=>onEditCriterion(missingCriteria[0])}>{missingCriteria.length} {missingCriteria.length===1?'criterio':'criterios'}<UiIcon name="arrow" size={14}/></button>}
     </div>}
 
+        {!singleTrack && <section className={`${styles.card} ${styles.criteriaCard}`} aria-label="Criterios del Álbum">
+          <div className={styles.sectionHeading}><h5><UiIcon name="sliders" size={28}/>Tus criterios</h5><button type="button" onClick={()=>onEditCriterion(missingCriteria[0]??0)}>Revisar<UiIcon name="edit" size={15}/></button></div>
+          <div className={styles.criteria}>
+            {criteria.map((criterion,index)=>{
+              const label=criterion.label.substring(criterion.label.indexOf(' ')+1);
+              return <button key={criterion.id} type="button" onClick={()=>onEditCriterion(index)} className={styles.criterion} style={{'--criterion-color':REVIEW_CRITERIA[index][4]}} data-pending={ratings[criterion.id]===undefined} aria-label={`Editar ${label}: ${ratings[criterion.id]??'sin calificar'} de ${criterion.max}`}><UiIcon name={REVIEW_CRITERIA[index][2]} size={32} tone="inherit" style={{color:REVIEW_CRITERIA[index][4]}}/><span>{criterion.id==='general'?'General':label}</span><strong>{ratings[criterion.id]??'—'}<small>/{criterion.max}</small></strong></button>;
+            })}
+          </div>
+          <p className={styles.help}>Toca un criterio para ajustarlo.</p>
+        </section>}
+
+      <section className={`${styles.card} ${styles.moodCard}`} aria-label="Tu opinión y estado de ánimo">
+        <div className={styles.sectionHeading}><h5><UiIcon name="heart" size={28}/>¿Cómo te hizo sentir?</h5></div>
+        <p className={styles.help}>Elige la vibra que mejor describe esta escucha.</p>
+        <div className={styles.moods} role="group" aria-label="Estado de ánimo">
+          {EMOTIONS.map((emotion,index)=><button key={emotion.id} type="button" aria-label={emotion.label} aria-pressed={mood.id===emotion.id} onClick={()=>onFeeling(emotion.text)} title={emotion.description} style={{'--mood-color':moodColors[emotion.id]}}><MoodIcon mood={emotion.id} size={64}/><span>{moodNames[index]}</span></button>)}
+        </div>
+        <p className={styles.moodCaption}><MoodIcon mood={mood.id} size={36}/><strong>{mood.label}</strong><span>{selectedFeeling?'Tu elección':'Sugerido por tu nota'}</span></p>
+      </section>
+
     <div className={styles.columns}>
       <div className={styles.listening}>
         {showTracks && tracks.length>0 && <section className={styles.card} aria-label="Tus canciones calificadas">
-          <div className={styles.sectionHeading}><h5><UiIcon name="music" size={20}/>{singleTrack?'Tu canción':'Tus canciones'}</h5><button type="button" onClick={()=>onEditTrack(missingTracks[0]??0)}>Editar notas<UiIcon name="edit" size={15}/></button></div>
+          <div className={styles.sectionHeading}><h5><UiIcon name="music" size={28}/>{singleTrack?'Tu canción':'Tus canciones'}</h5><button type="button" onClick={()=>onEditTrack(missingTracks[0]??0)}>Editar notas<UiIcon name="edit" size={15}/></button></div>
           {!singleTrack && <p className={styles.help}>Pulsa la estrella de tu favorita. Toca una nota para cambiarla.</p>}
-          {!singleTrack && favoriteIndex!==-1 && <div className={styles.favorite}><UiIcon name="star" size={17}/><span>Tu favorita</span><strong translate="no">{getName(tracks[favoriteIndex],favoriteIndex)}</strong></div>}
+          {!singleTrack && favoriteIndex!==-1 && <div className={styles.favorite}><UiIcon name="star" size={24} tone="inherit"/><span>Tu favorita</span><strong translate="no">{getName(tracks[favoriteIndex],favoriteIndex)}</strong></div>}
           <div className={styles.trackList}>
             {previewTracks.map((track,index)=>{
               const note=getRating(track,index),isFavorite=index===favoriteIndex;
@@ -62,25 +83,10 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
           {tracks.length>3 && <button type="button" className={styles.showTracks} aria-expanded={showAllTracks} onClick={()=>setShowAllTracks(previous=>!previous)}>{showAllTracks?'Ver menos':`Ver las ${tracks.length} canciones`}<UiIcon name={showAllTracks?'arrowUp':'arrowDown'} size={16}/></button>}
         </section>}
 
-        {!singleTrack && <section className={styles.card} aria-label="Criterios del Álbum">
-          <div className={styles.sectionHeading}><h5><UiIcon name="sliders" size={20}/>Tus criterios</h5><button type="button" onClick={()=>onEditCriterion(missingCriteria[0]??0)}>Revisar<UiIcon name="edit" size={15}/></button></div>
-          <div className={styles.criteria}>
-            {criteria.map((criterion,index)=>{
-              const label=criterion.label.substring(criterion.label.indexOf(' ')+1);
-              return <button key={criterion.id} type="button" onClick={()=>onEditCriterion(index)} className={styles.criterion} data-pending={ratings[criterion.id]===undefined} aria-label={`Editar ${label}: ${ratings[criterion.id]??'sin calificar'} de ${criterion.max}`}><UiIcon name={criterionIcons[index]} size={20}/><span>{criterion.id==='general'?'General':label}</span><strong>{ratings[criterion.id]??'—'}<small>/{criterion.max}</small></strong></button>;
-            })}
-          </div>
-          <p className={styles.help}>Toca un criterio para ajustarlo.</p>
-        </section>}
+
       </div>
 
-      <section className={styles.card} aria-label="Tu opinión y estado de ánimo">
-        <div className={styles.sectionHeading}><h5><UiIcon name="heart" size={20}/>Así te hizo sentir</h5></div>
-        <p className={styles.help}>La nota cuenta una parte. Tu vibra cuenta el resto.</p>
-        <div className={styles.moods} role="group" aria-label="Estado de ánimo">
-          {EMOTIONS.map((emotion,index)=><button key={emotion.id} type="button" aria-label={emotion.label} aria-pressed={mood.id===emotion.id} onClick={()=>onFeeling(emotion.text)} title={emotion.description}><MoodIcon mood={emotion.id} size={36}/><span>{moodNames[index]}</span></button>)}
-        </div>
-        <p className={styles.moodCaption}><MoodIcon mood={mood.id} size={24}/><strong>{mood.label}</strong><span>{selectedFeeling?'Tu elección':'Sugerido por tu nota'}</span></p>
+      <section className={styles.card} aria-label="Tu comentario">
         <div className={styles.comment}>
           <label htmlFor={commentId}>Ponlo en palabras.<span>Opcional</span></label>
           <p>¿Qué destacarías de esta escucha?</p>

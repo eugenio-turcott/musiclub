@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {communityAccount} from './community-session.mjs';
 import {albums} from './fixtures.mjs';
+import {REVIEW_CRITERIA} from '../../src/utils/reviewCriteria.mjs';
 
 async function captureEditor(page, target, path) {
   // A fixed site navbar must not be stitched into a screenshot of the editor below it.
@@ -81,6 +82,13 @@ test('all answers and the favorite reach the original submission unchanged', asy
   await form.getByRole('button',{name:'Favorita: Tercera canción',exact:true}).click();
   await form.getByRole('button',{name:'Inspirado / Feliz',exact:true}).click();
   await expect(form).toContainText('8.40 / 10');
+  const summary=form.getByRole('region',{name:'Resumen de tu reseña',exact:true});
+  const criterionIcons=summary.getByRole('region',{name:'Criterios del Álbum',exact:true}).getByRole('button',{name:/^Editar /}).locator('svg');
+  const rgb=hex=>`rgb(${hex.slice(1).match(/../g).map(value=>parseInt(value,16)).join(', ')})`;
+  expect(await criterionIcons.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color))).toEqual(REVIEW_CRITERIA.map(criterion=>rgb(criterion[4])));
+  const moodIcons=summary.getByRole('group',{name:'Estado de ánimo',exact:true}).locator('.mood-icon');
+  expect(await moodIcons.evaluateAll(nodes=>nodes.every(node=>{const r=node.getBoundingClientRect();return r.width>=56&&r.height>=56;}))).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await captureEditor(page,form,`outputs/v1254/summary-${info.project.name}.png`);
   await form.getByRole('button',{name:/Publicar reseña/}).click();
   await expect.poll(()=>writes.length).toBe(1);
@@ -91,6 +99,31 @@ test('all answers and the favorite reach the original submission unchanged', asy
   expect(writes[0].comment).toBe('Una reseña completa desde el nuevo formulario.');
   expect(writes[0].feeling).toBe('Inspirado / Feliz');
   await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),`musiclub_draft_${albums[0].id}_${profile.id}`)).toBeNull();
+});
+
+test('registered review keeps the blue panel and colored criteria, with larger mood and expandable track notes',async({page},info)=>{
+  await communityAccount(page);
+  await page.goto('/albumes/artista-de-prueba-azul');
+  await page.getByRole('button',{name:'Editar reseña',exact:true}).click();
+  const receipt=page.getByRole('region',{name:'Tu reseña registrada',exact:true});
+  await expect(receipt.getByText('Tu Review Registrada',{exact:true})).toBeVisible();
+  await expect(receipt.getByRole('button',{name:'Editar Review',exact:true})).toBeVisible();
+  const mood=receipt.locator('.mood-icon');
+  await expect.poll(async()=>(await mood.boundingBox())?.width).toBeGreaterThanOrEqual(64);
+  const criteria=receipt.getByLabel('Criterios de la reseña',{exact:true});
+  await expect(criteria.locator('svg')).toHaveCount(7);
+  const rgb=hex=>`rgb(${hex.slice(1).match(/../g).map(value=>parseInt(value,16)).join(', ')})`;
+  expect(await criteria.locator('svg').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color))).toEqual(REVIEW_CRITERIA.map(criterion=>rgb(criterion[4])));
+  const notes=receipt.locator('details');
+  await expect(notes).not.toHaveAttribute('open','');
+  await notes.locator('summary').click();
+  await expect(notes).toHaveAttribute('open','');
+  await expect(notes).toContainText('Segunda canción');
+  await notes.locator('summary').click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await captureEditor(page,page.getByRole('region',{name:'Editor de reseña',exact:true}),`outputs/v1254/registered-${info.project.name}.png`);
+  await receipt.getByRole('button',{name:'Compartir Story',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Compartir mi reseña',exact:true})).toBeVisible();
 });
 
 test('summary points to missing answers and edits the exact criterion without filling other notes',async({page})=>{

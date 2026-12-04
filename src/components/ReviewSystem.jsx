@@ -1,13 +1,13 @@
 import {ReviewContinuation} from './ReviewContinuation';
 import {ReviewRatingStep, ReviewTrackNavigator, ReviewCriteriaNavigator} from './ReviewComposer';
 import {ReviewSummary} from './ReviewSummary';
+import {ReviewReceipt} from './ReviewReceipt';
 import composer from './ReviewComposer.module.css';
 import trackDiscs from '../utils/trackDiscs.cjs';
 import {CompactReviewCard} from './CompactReviewCard';
-import ReviewCriteria from './ReviewCriteria';
+import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
 import {DetailLoading} from './DetailLoading';
 import {createRequestCache} from '../services/requestCache.mjs';
-import MoodIcon from './MoodIcon';
 import { InterfaceText, UiIcon } from './UiIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useReviewAccess } from '../hooks/useReviewAccess';
@@ -761,218 +761,7 @@ export function ReviewSystem({
       {/* ======================================================== */}
       <div>
         {hasAlreadyReviewed && !isEditing ? (
-          /* TU REVIEW REGISTRADA (Con botón Editar) */
-          <div
-            className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-7 border shadow-2xl relative overflow-hidden transition-all duration-500 ${
-              isIndividual
-                ? 'bg-linear-to-br from-[#0b172a] via-[#0d1d36] to-[#081120] border-emerald-500/40 shadow-[0_0_40px_rgba(16,185,129,0.15)]'
-                : 'bg-linear-to-br from-[#0e1b2b] to-[#09111c] border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.12)]'
-            }`}
-          >
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3.5 mb-5 pb-4 border-b border-white/10">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(16,185,129,0.3)] shrink-0">
-                  ✓
-                </div>
-                <div>
-                  <h5 className="text-white font-bold text-sm sm:text-base flex items-center gap-2">
-                    <span>Tu Review Registrada</span>
-                  </h5>
-                  <p className="text-emerald-400/80 text-xs mt-2">
-                    Ya calificaste este álbum. Puedes editar tu review en
-                    cualquier momento.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setShowShareModal(true)}
-                  className="w-full sm:w-auto px-4 py-2.5 bg-linear-to-r from-pink-500/25 via-purple-500/25 to-indigo-500/25 hover:from-pink-500/35 hover:to-indigo-500/35 text-pink-300 hover:text-white border border-pink-400/40 hover:border-pink-400/70 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(245,87,108,0.2)] active:scale-95 shrink-0 cursor-pointer"
-                  title="Compartir review en redes sociales en formato celular / story"
-                >
-                  <span><InterfaceText>{"📱"}</InterfaceText></span> Compartir Story
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleStartEditing}
-                  className="w-full sm:w-auto px-4 py-2.5 bg-linear-to-r from-cyan-500/20 via-blue-500/20 to-cyan-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 text-cyan-300 hover:text-white border border-cyan-400/30 hover:border-cyan-400/60 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.15)] active:scale-95 shrink-0 cursor-pointer"
-                >
-                  <span><InterfaceText>{"✏️"}</InterfaceText></span> Editar Review
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-4 sm:space-y-5">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-black/40 p-4 sm:p-5 rounded-2xl border border-white/10">
-                <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-3.5 min-w-0 text-center sm:text-left w-full sm:w-auto">
-                  {existingUserReview?.reviewer_avatar ||
-                  user?.user_metadata?.avatar_url ||
-                  user?.avatar_url ? (
-                    <img
-                      src={
-                        existingUserReview?.reviewer_avatar ||
-                        user?.user_metadata?.avatar_url ||
-                        user?.avatar_url
-                      }
-                      alt={
-                        existingUserReview?.reviewer_name ||
-                        user?.name ||
-                        'Reviewer'
-                      }
-                      className="w-16 h-16 sm:w-11 sm:h-11 rounded-full object-cover border border-emerald-500/40 shrink-0 shadow-md"
-                    />
-                  ) : (
-                    <div className="w-16 h-16 sm:w-11 sm:h-11 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold text-sm sm:text-xs text-center shrink-0 px-1 shadow-md">
-                      {(existingUserReview?.reviewer_name ||
-                        user?.name ||
-                        'U')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0 flex flex-col items-center sm:items-start">
-                    <div className="text-white font-bold text-sm sm:text-base truncate max-w-full">
-                      {existingUserReview?.reviewer_name ||
-                        user?.name ||
-                        'Tu Usuario'}
-                    </div>
-                    <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap mt-0.5">
-                      <span className="text-white/40 text-xs">
-                        {existingUserReview?.created_at
-                          ? new Date(
-                              existingUserReview.created_at
-                            ).toLocaleDateString('es-ES', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })
-                          : 'Evaluado'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center sm:justify-end gap-3 self-stretch sm:self-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-white/10">
-                  {(() => {
-                    const emotionObj = getEmotionFromReview(existingUserReview);
-                    return emotionObj ? (
-                      <span
-                        className={`text-[11px] px-2.5 py-1 rounded-full border font-bold flex items-center gap-1.5 shadow-sm ${emotionObj.badgeClass}`}
-                        title={emotionObj.description}
-                      >
-                        <span className="text-xl"><MoodIcon mood={emotionObj.id} size={32}/></span>
-                        <span className="hidden sm:inline">
-                          <InterfaceText>{emotionObj.label}</InterfaceText>
-                        </span>
-                      </span>
-                    ) : null;
-                  })()}
-                  <div aria-label="Promedio ponderado de tu reseña" className="text-2xl sm:text-3xl font-black text-emerald-300 flex items-center gap-1.5"><InterfaceText>{" ★"}</InterfaceText>{' '}
-                    {getWeightedReviewScore(existingUserReview)?.toFixed(2) ??
-                      existingUserReview.rating_general ??
-                      '10'}
-                  </div>
-                </div>
-              </div>
-
-              {existingUserReview.comment && (
-                <div className="bg-black/30 p-4 rounded-xl border border-white/5">
-                  <div className="text-white/40 text-xs mb-1.5 font-semibold uppercase tracking-wider">
-                    Tu Comentario:
-                  </div>
-                  <p className="text-white/90 text-sm italic leading-relaxed">
-                    "{existingUserReview.comment}"
-                  </p>
-                </div>
-              )}
-
-              <ReviewCriteria review={existingUserReview}/>
-
-              {/* Canción Favorita */}
-              {(() => {
-                const favTrack = getReviewFavoriteTrack(existingUserReview,scoringRelease);
-                if (!favTrack) return null;
-                const favName = getTrackDisplayName(
-                  favTrack,
-                  effectiveTracks.length > 0 ? effectiveTracks : album?.tracks
-                );
-                return (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs bg-linear-to-r from-amber-500/20 via-yellow-500/10 to-transparent border border-amber-400/40 p-3 rounded-xl text-amber-200 font-medium">
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-base"><InterfaceText>{"⭐"}</InterfaceText></span>
-                      <span className="text-amber-400 font-bold uppercase tracking-wider text-[11px]">
-                        Canción Favorita:
-                      </span>
-                    </div>
-                    <span
-                      className="font-bold text-amber-200 text-sm pl-6 sm:pl-0 truncate"
-                      title={favName}
-                    >
-                      {favName}
-                    </span>
-                  </div>
-                );
-              })()}
-
-              {/* Canciones Calificadas */}
-              {existingUserReview.track_ratings &&
-                Object.keys(existingUserReview.track_ratings).length > 0 && (
-                  <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-2.5">
-                    <div className="text-white/40 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                      <span><InterfaceText>{"🎵"}</InterfaceText></span> Canciones Calificadas:
-                    </div>
-                    <div className="flex flex-wrap gap-2 max-h-44 overflow-y-auto custom-scrollbar pr-1">
-                      {Object.entries(existingUserReview.track_ratings).map(
-                        ([tId, rating], idx) => {
-                          const trackName = getTrackDisplayName(
-                            tId,
-                            effectiveTracks.length > 0
-                              ? effectiveTracks
-                              : album?.tracks
-                          );
-                          const isFav = isFavoriteTrackMatch(
-                            tId,
-                            getReviewFavoriteTrack(existingUserReview,scoringRelease),
-                            effectiveTracks.length > 0
-                              ? effectiveTracks
-                              : album?.tracks,
-                            idx
-                          );
-                          return (
-                            <span
-                              key={tId}
-                              className={`text-xs px-3 py-1.5 rounded-xl border flex items-center gap-2 transition-all ${
-                                isFav
-                                  ? 'bg-amber-500/20 border-amber-400/40 text-amber-200 font-bold shadow-[0_0_12px_rgba(251,191,36,0.2)]'
-                                  : 'bg-black/50 border-white/10 text-white/80'
-                              }`}
-                            >
-                              <span><InterfaceText>{isFav ? '⭐' : '🎵'}</InterfaceText></span>
-                              <span
-                                className="max-w-[160px] truncate"
-                                title={trackName}
-                              >
-                                {trackName}
-                              </span>
-                              <span
-                                className={`font-bold font-mono ml-1 ${isFav ? 'text-amber-300' : 'text-emerald-300'}`}
-                              ><InterfaceText>{" ★ "}</InterfaceText>{rating}
-                              </span>
-                              {isFav && (
-                                <span className="text-[9px] bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded font-black uppercase tracking-wider">
-                                  Fav
-                                </span>
-                              )}
-                            </span>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                )}
-            </div>
-          </div>
+          <ReviewReceipt album={scoringRelease} review={existingUserReview} user={user} tracks={effectiveTracks.length>0?effectiveTracks:album?.tracks||[]} onEdit={handleStartEditing} onShare={()=>setShowShareModal(true)}/>
         ) : showReviewForm || isIndividual || isEditing ? (
           <div
             role="group"
@@ -1060,7 +849,7 @@ export function ReviewSystem({
                 {!singleTrackRelease && wizardStep==='criteria' && <>
                   <div className={composer.progress}><span>{CRITERIOS.filter(c=>ratings[c.id]!==undefined).length} / {CRITERIOS.length} criterios</span><div className={composer.progressBar} role="progressbar" aria-label="Criterios calificados" aria-valuemin={0} aria-valuemax={CRITERIOS.length} aria-valuenow={CRITERIOS.filter(c=>ratings[c.id]!==undefined).length}><i style={{width:`${CRITERIOS.filter(c=>ratings[c.id]!==undefined).length/CRITERIOS.length*100}%`}}/></div></div>
                   <ReviewRatingStep title={currentCriterion.label.substring(currentCriterion.label.indexOf(' ')+1)} eyebrow={`Criterio ${safeCriterionIndex+1} de ${CRITERIOS.length} · Escala 1 a ${currentCriterion.max}`}
-                    description={currentCriterion.desc} icon={['sliders','music','edit','bulb','link','repeat','star'][safeCriterionIndex]}
+                    description={currentCriterion.desc} icon={REVIEW_CRITERIA[safeCriterionIndex][2]} accent={REVIEW_CRITERIA[safeCriterionIndex][4]}
                     score={ratings[currentCriterion.id]} max={currentCriterion.max} scoreLabel={currentCriterion.label.substring(currentCriterion.label.indexOf(' ')+1)} onChange={score=>handleRatingChange(currentCriterion.id,score)}
                     navigation={<ReviewCriteriaNavigator criteria={CRITERIOS} index={safeCriterionIndex} ratings={ratings} onSelect={setCurrentCriterionIndex}/>}
                     onPrevious={()=>{if(currentCriterionIndex>0)setCurrentCriterionIndex(prev=>prev-1);else if(shouldShowTracks&&effectiveTracks.length>0){setWizardStep('tracks');setCurrentTrackIndex(effectiveTracks.length-1);}}}

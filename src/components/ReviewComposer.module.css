@@ -1,4 +1,4 @@
-.composer{position:relative;min-width:0;border:1px solid #ffffff16;border-radius:24px;padding:20px;background:linear-gradient(130deg,#1b182b,#101321 65%,#101820);color:#f8f5fc;overflow:hidden}
+.composer{position:relative;min-width:0;border:1px solid #19c8d84d;border-radius:24px;padding:20px;background:linear-gradient(135deg,#0b172a,#0d1d36 60%,#081120);color:#f8f5fc;overflow:hidden}
 .embedded{border:0;border-radius:0;padding:0;background:transparent}
 .context{display:flex;align-items:center;gap:12px;margin-bottom:18px;min-width:0}
 .cover{width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid #ffffff20;flex-shrink:0}
@@ -10,7 +10,7 @@
 .draftStatus{display:flex;align-items:center;gap:5px;color:#8ae0d2;font-size:11px;margin:0}
 .steps{display:flex;gap:6px;padding:4px;background:#080b1680;border:1px solid #ffffff12;border-radius:14px;margin-bottom:18px}
 .steps button{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#bdb7cc;transition:background .2s,color .2s;min-width:0}
-.steps button[aria-current=step]{background:#edafd2;color:#21152b;box-shadow:0 2px 10px #0002}
+.steps button[aria-current=step]{background:linear-gradient(110deg,#ff70b0,#ec8cf2);color:#21152b;box-shadow:0 2px 10px #0002}
 .steps button:hover:not([aria-current=step]){background:#ffffff0c;color:#fff}
 .steps small{font-size:10px;opacity:.8}
 .draftNotice{padding:8px 12px;margin:0 0 14px;border-left:2px solid #79d4da;background:#79d4da08;color:#afdce4;font-size:12px;line-height:1.5}
@@ -34,7 +34,7 @@
 .trackNote small{font-size:9px;font-weight:400;color:#9c94af;margin-left:2px}
 .favoriteStar{color:#ffce67!important;flex-shrink:0}
 .mobilePicker{display:none}
-.ratingPanel{container-type:inline-size;min-width:0;display:flex;flex-direction:column;align-self:start}
+.ratingPanel{container-type:inline-size;min-width:0;display:flex;flex-direction:column;align-self:start;padding:18px;border:1px solid color-mix(in srgb,var(--criterion-color) 35%,transparent);border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--criterion-color) 8%,#0b1b31),#081424)}
 .ratingHeading{display:flex;gap:14px;align-items:start;justify-content:space-between;min-width:0}
 .ratingTitle{min-width:0;flex:1}
 .eyebrow{font-size:10px;letter-spacing:.06em;color:#c6a0c4;margin:0 0 8px;font-weight:600}
@@ -64,15 +64,15 @@
 .previous,.next{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;transition:background .2s,transform .2s}
 .previous{color:#c6bdd5;background:#ffffff05;border:1px solid #ffffff12}
 .previous:hover{background:#ffffff0e}
-.next{color:#26192c;background:#edafd2}
+.next{color:#26192c;background:linear-gradient(110deg,#ff70b0,#ec8cf2)}
 .next:hover{background:#f5c3df;transform:translateX(1px)}
 .previous:disabled,.next:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .position{font-size:10px;text-align:center;color:#b8aec9;font-variant-numeric:tabular-nums}
 .criteriaList{display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid #ffffff10;padding-right:16px}
-.criterionItem{display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:9px;min-height:42px;padding:8px;text-align:left;font-size:12px;color:#ada4bd;transition:background .2s}
+.criterionItem{display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:9px;min-height:42px;padding:8px;text-align:left;font-size:12px;color:#b5cbe1;transition:background .2s}
 .criterionItem:hover{background:#ffffff08}
-.criterionItem[aria-pressed=true]{color:#f4d5e8;background:#edafd213;border-color:#edafd230}
-.criterionIcon{display:flex;flex-shrink:0;font-size:18px}
+.criterionItem[aria-pressed=true]{color:#eff9ff;background:color-mix(in srgb,var(--criterion-color) 16%,#0c1a30);border-color:color-mix(in srgb,var(--criterion-color) 65%,transparent)}
+.criterionIcon{display:flex;flex-shrink:0;font-size:26px}
 .criterionName{flex:1;min-width:0;font-size:11px}
 .composer :is(button,select,summary,textarea,input):focus-visible{outline:2px solid #83d9d1;outline-offset:3px}
 @container (min-width:480px){.scoreGrid[data-scale='10']{grid-template-columns:repeat(10,minmax(0,1fr))}}

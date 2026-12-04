@@ -1,7 +1,8 @@
 import {useEffect, useId, useRef} from 'react';
-import {UiIcon, InterfaceText} from './UiIcon';
+import {UiIcon} from './UiIcon';
 import discs from '../utils/trackDiscs.cjs';
 import styles from './ReviewComposer.module.css';
+import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
 
 export function ReviewTrackNavigator({tracks, index, onSelect, getName, getKey, getRating, isFavorite}) {
   const listRef = useRef(null);
@@ -53,8 +54,8 @@ export function ReviewCriteriaNavigator({criteria, index, ratings, onSelect}) {
   return <nav className={styles.criteriaList} aria-label="Criterios de la reseña" ref={listRef}>
     {criteria.map((criterion, i) => {
       const name = criterion.label.substring(criterion.label.indexOf(' ') + 1);
-      return <button key={criterion.id} type="button" aria-label={`Ir a ${name}: ${ratings[criterion.id] ?? 'sin calificar'}${ratings[criterion.id] ? ` de ${criterion.max}` : ''}`} aria-pressed={index === i} className={styles.criterionItem} data-rated={ratings[criterion.id] !== undefined} onClick={() => onSelect(i)}>
-        <span className={styles.criterionIcon}><InterfaceText>{criterion.label.split(' ')[0]}</InterfaceText></span>
+      return <button key={criterion.id} type="button" aria-label={`Ir a ${name}: ${ratings[criterion.id] ?? 'sin calificar'}${ratings[criterion.id] ? ` de ${criterion.max}` : ''}`} aria-pressed={index === i} className={styles.criterionItem} style={{'--criterion-color':REVIEW_CRITERIA[i][4]}} data-rated={ratings[criterion.id] !== undefined} onClick={() => onSelect(i)}>
+        <span className={styles.criterionIcon}><UiIcon name={REVIEW_CRITERIA[i][2]} size={28} tone="inherit" style={{color:REVIEW_CRITERIA[i][4]}}/></span>
         <span className={styles.criterionName}>{name}</span>
         <span className={styles.trackNote}>{ratings[criterion.id] ?? '—'}<small>/{criterion.max}</small></span>
       </button>;
@@ -63,15 +64,15 @@ export function ReviewCriteriaNavigator({criteria, index, ratings, onSelect}) {
 }
 
 // Presentation only: all answers, validation, navigation and persistence stay in ReviewSystem.
-export function ReviewRatingStep({title, eyebrow, description, icon, score, max, onChange, scoreLabel, navigation, favorite, onToggleFavorite, onPrevious, previousDisabled, onNext, nextDisabled, nextLabel, position}) {
+export function ReviewRatingStep({title, eyebrow, description, icon, accent='#f472b6', score, max, onChange, scoreLabel, navigation, favorite, onToggleFavorite, onPrevious, previousDisabled, onNext, nextDisabled, nextLabel, position}) {
   const titleId = useId();
   return <div className={styles.workspace} data-has-navigation={Boolean(navigation)}>
     {navigation}
-    <section className={styles.ratingPanel} aria-labelledby={titleId}>
+    <section className={styles.ratingPanel} aria-labelledby={titleId} style={{'--criterion-color':accent}}>
       <header className={styles.ratingHeading}>
         <div className={styles.ratingTitle}>
           <p className={styles.eyebrow}>{eyebrow}</p>
-          <h4 id={titleId} translate="no"><UiIcon name={icon} size={24}/><span>{title}</span></h4>
+          <h4 id={titleId} translate="no"><UiIcon name={icon} size={34} tone="inherit" style={{color:accent}}/><span>{title}</span></h4>
           {description && <p className={styles.description}>{description}</p>}
         </div>
         <div className={styles.scoreReadout} data-rated={score !== undefined} aria-label={score === undefined ? 'Sin calificar' : `${score} de ${max}`}><strong>{score ?? '—'}</strong><span>/ {max}</span></div>

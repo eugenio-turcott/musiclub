@@ -25,7 +25,7 @@
           },
           {
             "title": "Una nota clara, sin respuestas automáticas",
-            "description": "Las notas pendientes muestran un guion hasta que eliges tu calificación. Los criterios mantienen sus escalas y el deslizador se abre sólo cuando lo necesitas. El resumen destaca tu nota junto a la portada y un vinilo, integra la favorita en la lista de canciones y permite corregir cada criterio directamente. La vibra y el comentario tienen un espacio propio; las respuestas pendientes enlazan con lo que falta antes de publicar.",
+            "description": "Las notas pendientes muestran un guion hasta que eliges tu calificación. Los criterios mantienen sus escalas y el deslizador se abre sólo cuando lo necesitas. El resumen y la reseña guardada conservan el fondo azul del club y los siete colores de los criterios. Los íconos crecen y el ánimo se elige con rostros de mayor tamaño. Criterios y vibra tienen una fila propia, con accesos directos a notas pendientes. La reseña registrada reúne portada, nota ponderada y comentario; las calificaciones de canciones se despliegan al consultarlas.",
             "type": "design"
           },
           {
