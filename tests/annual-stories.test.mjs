@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildPersonalAnnual} from '../src/utils/annualRecap.mjs';
+import {annualChapterMoment} from '../src/utils/annualStories.mjs';
+const now=Date.parse('2026-12-07T15:00:00Z');
+const albums=Array.from({length:8},(_,i)=>({id:'a'+i,album_name:'Disco '+i,artist_name:i<3?'Artista favorito':'Artista '+i,image_url:'/cover-'+i+'.webp',release_type:'ALBUM',release_year:i%2?1995:2026,genres:['Pop','Rock'],tracks:[{id:'t',name:'Pista'}]}));
+const reviews=albums.map((a,i)=>({id:'r'+i,album_id:a.id,created_at:`2026-11-${String(i+1).padStart(2,'0')}T12:00:00Z`,rating_general:8+i/10,track_ratings:{t:8},comment:'Una reseña.',feeling:i%2?'relajado':'inspirado'}));
+test('annual stories describe the actual first review, artist, decades, chosen moods and streak',()=>{
+ const p=buildPersonalAnnual(reviews,albums,{now,name:'Ana'}),stories=new Map(p.narrative.map(s=>[s.id,s]));
+ assert.equal(stories.size,6);assert.equal(stories.get('intro').title,'Disco 0');assert.equal(stories.get('intro').cover,'/cover-0.webp');
+ assert.match(stories.get('identity').title,/favoritos/);assert.equal(stories.get('artist').title,'Artista favorito');assert.equal(stories.get('artist').metrics[0].value,'3');
+ assert.deepEqual(stories.get('eras').details,[{label:'1990',value:4},{label:'2020',value:4}]);
+ assert.match(stories.get('mood').body,/compartieron el primer lugar/);assert.match(stories.get('streak').title,/8 días/);
+ assert.ok(p.narrative.every(s=>s.metrics.length===2&&!JSON.stringify(s).includes('minutos escuchados')));
+ for(let page=1;page<=4;page++)assert.ok(annualChapterMoment(p,page));assert.equal(annualChapterMoment(p,0),null);
+});
+test('a single review has a modest identity, and missing metadata does not invent stories',()=>{
+ const a={...albums[0],release_year:null,release_date:null,artist_name:'',genres:[]};
+ const p=buildPersonalAnnual([{...reviews[0],feeling:'not-a-feeling'}],[a],{now});
+ assert.deepEqual(p.narrative.map(s=>s.id),['intro','identity']);assert.match(p.narrative[1].title,/punto de partida/);
+ assert.deepEqual(buildPersonalAnnual([],[],{now}).narrative,[]);
+});
+test('the first review stays chronological when a later review replaces the same edition, with future data excluded',()=>{
+ const first={...reviews[0],id:'original',created_at:'2026-07-07T23:00:00Z'},later={...first,id:'later',created_at:'2026-12-01T00:00:00Z'},future={...reviews[1],created_at:'2027-01-01T12:00:00Z'};
+ const p=buildPersonalAnnual([later,future,first],albums,{now});assert.equal(p.reviewCount,1);assert.equal(p.narrative[0].metrics[0].value,'7 de julio');
+});

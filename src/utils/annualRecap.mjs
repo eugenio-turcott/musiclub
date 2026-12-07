@@ -2,6 +2,7 @@ import {getWeightedReviewScore,getTrackDisplayName,getReviewFavoriteTrack,splitA
 import {XP_CONFIG} from './xpConfig.mjs';
 import genreCatalog from './genreCatalog.cjs';
 import editions from './releaseEditions.cjs';
+import {buildAnnualNarrative} from './annualStories.mjs';
 
 export const ANNUAL_YEAR=2026;
 export const isAnnualAlbum=(album,year=ANNUAL_YEAR)=>String(album?.release_type||'').trim().toUpperCase()==='ALBUM'&&Number(album.release_year||String(album.release_date||'').slice(0,4))===year;
@@ -69,7 +70,8 @@ export function buildPersonalAnnual(reviews,albums=[],{year=ANNUAL_YEAR,now=Date
   }).filter(r=>r.stats.meanScore!==null).sort((a,b)=>b.stats.meanScore-a.stats.meanScore||a.title.localeCompare(b.title,'es')||String(a.id).localeCompare(String(b.id)));
   const albumRanking={total:rankedAlbums.length,releases:rankedAlbums.slice(0,20).map((r,i)=>({...r,rank:i+1}))};
   const ranked=map=>[...map].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
-  return {...annualActivityStats(rows,albums),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:rows.length*XP_CONFIG.REVIEW_BASE+comments*XP_CONFIG.REVIEW_COMMENT_BONUS+tracks*XP_CONFIG.TRACK_RATED,genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,albumRanking,favorites:favorites.slice(0,5)};
+  const personal={...annualActivityStats(rows,albums),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:rows.length*XP_CONFIG.REVIEW_BASE+comments*XP_CONFIG.REVIEW_COMMENT_BONUS+tracks*XP_CONFIG.TRACK_RATED,genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,albumRanking,favorites:favorites.slice(0,5)};
+  return {...personal,narrative:buildAnnualNarrative(rows,albums,personal,{firstReview:[...all].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)))[0]})};
 }
 export function buildClubAnnual(catalog,{year=ANNUAL_YEAR,now=Date.now(),minimumReviews=1}={}){
   const rows=reviewsInYear(catalog.reviews||[],year,now),albums=catalog.albums||[],byId=new Map(albums.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a]))),groups=new Map(),members=new Set();

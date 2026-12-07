@@ -7,12 +7,13 @@ import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {CoverImage} from './CoverImage';
 import {AnnualCollection} from './AnnualCollection';
+import {AnnualKineticText} from './AnnualMoments';
 import {getReleaseUrl} from '../utils/ratingUtils';
 import styles from './AnnualWorld.module.css';
 const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const number=n=>Number(n||0).toLocaleString('es-MX');
 const pathFor=r=>r.catalogPath|| (r.catalogId?getReleaseUrl({id:r.catalogId,album_name:r.title,artist_name:r.artist,release_type:r.release_type}):r.catalogPath||`/catalogo?${new URLSearchParams({q:`${r.title} ${r.artist}`,tab:'releases'})}`);
-function Heading({icon,title,note,children}){return <header className={styles.heading}><div><span><UiIcon name={icon} size={40}/>{children}</span><h2>{title}</h2></div>{note&&<p>{note}</p>}</header>;}
+function Heading({icon,title,note,children}){return <header className={styles.heading}><div><span><UiIcon name={icon} size={40}/>{children}</span><h2><AnnualKineticText>{title}</AnnualKineticText></h2></div>{note&&<p>{note}</p>}</header>;}
 function Release({release,rank,upcoming=false}){
  const r=release,global=r.global?.user,club=r.stats,clubOnly=r.scope==='club';
  return <article className={styles.release} data-annual-icons="light" data-global-release={r.id}>
@@ -29,14 +30,14 @@ function Reviews({voices}){
   <div className={styles.reviewGrid}>{voices.cards.map(card=><article key={card.id} data-voice-release={card.id} className={styles.review}><Link href={getReleaseUrl({id:card.id,album_name:card.title,artist_name:card.artist,release_type:card.release_type})} className={styles.reviewRelease}>{card.image?<CoverImage src={card.image} alt={`Portada de ${card.title}`} sizes="90px"/>:<GenreArtwork genre={card.genres[0]||'Pop'} size={86}/>}<span><strong>{card.title}</strong><small>{card.artist}</small></span><UiIcon name="arrow"/></Link>{card.reviews.map(review=><div key={review.id} data-voice-author={review.name} className={styles.opinion}><div className={styles.author}>{review.avatar?<img src={review.avatar} alt="" width="42" height="42" loading="lazy"/>:<span>{review.name.slice(0,1)}</span>}<strong>{review.name}</strong><b><UiIcon name="star"/>{displayScore(review.score?.toFixed(2))||'—'}</b></div>{review.comment?<ReviewText text={review.comment}/>:<p className={styles.noComment}>Calificó este release sin comentario escrito.</p>}{review.favorite&&<p className={styles.favorite}><UiIcon name="heart"/><span>{review.favorite}</span></p>}</div>)}</article>)}</div>
  </section>;
 }
-export function AnnualWorld({yearbook,playlists=[]}){
+export function AnnualWorld({yearbook,playlists=[],onShare}){
  const [genre,setGenre]=useState(0),[category,setCategory]=useState(0);
  if(!yearbook)return null;
  const date=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(yearbook.asOf+'T12:00:00Z'));
  const genres=yearbook.genres||[],categories=yearbook.categories||[];
  return <>
   <section data-annual-scene data-chapter="panorama" className={`${styles.section} ${styles.intro}`} data-annual-icons="light"><Heading icon="globe" title="El año fuera de Musiclub." note="El panorama global y nuestras reseñas, reunidos en cada release. Las notas conservan la escala de cada comunidad.">MUSICLUB + EL MUNDO</Heading><nav className={styles.jump} aria-label="Explorar el panorama global">{[['panorama','Álbumes'],['eps','EPs'],['sencillos','Sencillos'],['meses','Meses'],['voces','Reseñas'],['listas','Listas'],['generos','Géneros'],['categorias','Categorías'],['proximo-2027','2027']].map(([id,label])=><a key={id} href={`#${id}`}>{label}<UiIcon name="arrowDown" size={20}/></a>)}</nav><p className={styles.cutoff}><UiIcon name="calendar"/>Corte global · {date} <span>Valoraciones de comunidades externas a Musiclub. No son reproducciones ni una votación mundial.</span></p></section>
-  <AnnualCollection id="panorama" selection={yearbook.albums} scope="global" title="Álbumes del panorama global" subtitle={`Fuera de Musiclub · ranking de usuarios · ${date}`}/>
+  <AnnualCollection id="panorama" selection={yearbook.albums} scope="global" title="Álbumes del panorama global" subtitle={`Fuera de Musiclub · ranking de usuarios · ${date}`} onShare={onShare}/>
   <section id="eps" data-annual-scene data-chapter="panorama" data-annual-icons="light" className={`${styles.section} ${styles.mint}`}><Heading icon="epDisc" title="Los EPs del año." note="EPs destacados por sus valoraciones fuera de Musiclub. Al lado, la actividad del club.">EL PANORAMA GLOBAL</Heading><ReleaseRow releases={yearbook.eps}/></section>
   <section id="sencillos" data-annual-scene data-chapter="panorama" data-annual-icons="light" className={`${styles.section} ${styles.pink}`}><Heading icon="notePair" title="Los sencillos del año." note="Canciones publicadas como sencillos, ordenadas por sus valoraciones en comunidades externas.">UNA CANCIÓN A LA VEZ</Heading><ReleaseRow releases={yearbook.singles}/></section>
   <section id="meses" data-annual-scene data-chapter="panorama" data-annual-icons="light" className={`${styles.section} ${styles.monthSection}`}><Heading icon="calendarGrid" title="Doce meses de música." note="Un álbum por mes: el que reunió más valoraciones externas entre los releases del corte consultado.">EL AÑO, MES A MES</Heading><div className={styles.monthGrid} aria-label="Álbumes de los doce meses">{months.map((name,i)=>{const item=yearbook.monthly?.[i]?.release;return <article key={name} className={styles.monthTile} data-month={i+1}>{item?<Link href={pathFor(item)} aria-label={`${name}: ${item.title}, ${item.artist}`}><CoverImage src={item.cover} alt={item.title} sizes="(max-width: 600px) 48px, 80px"/><span><small>{String(i+1).padStart(2,'0')} / {name}</small><strong>{item.title}</strong><em>{item.artist}</em></span></Link>:<div className={styles.monthEmpty}><UiIcon name="calendar" size={32}/><span><small>{String(i+1).padStart(2,'0')} / {name}</small><strong>Por descubrir</strong></span></div>}</article>;})}</div></section>

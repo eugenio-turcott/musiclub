@@ -1,0 +1,70 @@
+import {test,expect} from '@playwright/test';
+import {communityAccount} from './community-session.mjs';
+import {buildPersonalAnnual,buildClubAnnual} from '../../src/utils/annualRecap.mjs';
+import {buildAnnualYearbook} from '../../src/utils/annualYearbook.mjs';
+import globalSnapshot from '../../src/server/annual2026Global.json' with {type:'json'};
+import fs from 'node:fs/promises';
+
+async function setup(page){
+ const {profile,own}=await communityAccount(page,{admin:true});
+ const albums=Array.from({length:8},(_,i)=>({...own[0].albums,id:'story-album-'+i,album_name:i===0?'El primer disco de nuestro año':'Una escucha diferente '+i,artist_name:i<3?'Artista de cabecera':'Artista '+i,release_year:i%2?1995:2026,release_type:'ALBUM',release_date:'2026-03-01',genres:['Rock','Pop'],image_url:'/musiclub_logo_3.png'}));
+ const reviews=albums.map((album,i)=>({...own[0],id:'story-review-'+i,album_id:album.id,albums:album,created_at:`2026-11-${String(i+1).padStart(2,'0')}T12:00:00Z`,feeling:i%2?'relajado':'inspirado'}));
+ const personal=buildPersonalAnnual(reviews,albums,{now:Date.parse('2026-12-07T15:00:00Z'),name:profile.name}),catalog={albums,reviews},yearbook=buildAnnualYearbook(catalog,globalSnapshot);
+ const leaders=Array.from({length:5},(_,i)=>({id:'leader-'+i,name:['Abel','Eugenio','Cait','Ann','Dante'][i],avatar:'/musiclub_logo_3.png',rank:i+1,xp:30000-i*3500,reviews:100-i*10,tracks:1000-i*100}));
+ await page.route('**/api/annual/2026/preview',r=>r.fulfill({json:{members:[]}}));
+ await page.route('**/api/annual/2026',r=>r.fulfill({json:{viewerId:profile.id,previewId:null,personal,leaders,yearbook,selection:yearbook.clubRanking,club:buildClubAnnual(catalog),playlists:[]}}));
+ return {personal,leaders};
+}
+async function jump(page,id){const link=page.locator(`header nav a[href="#${id}"]`);if(!await link.isVisible())await page.getByRole('button',{name:'Abrir capítulos',exact:true}).click();await link.click();}
+
+test('chapter links align exactly below the admin bar, and a real interlude separates both rankings',async({page},info)=>{
+ await setup(page);await page.goto('/2026#club');await expect(page.locator('#club')).toBeVisible();
+ await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ await expect(page.locator('#tu-y-el-club')).toContainText('Tu año tiene una voz. El club, muchas.');
+ expect(await page.locator('#tu-y-el-club').evaluate(el=>Boolean(document.querySelector('#mi-ranking').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(el.compareDocumentPosition(document.querySelector('#seleccion'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await page.screenshot({path:`outputs/v1260/chapter-alignment-${info.project.name}.png`,animations:'disabled'});
+});
+
+test('the XP podium shows three featured places and two honorary mentions, with a downloadable story',async({page},info)=>{
+ await setup(page);await page.goto('/2026#podio-2026');await expect(page.locator('#podio-2026 [data-podium-rank]')).toHaveCount(5);
+ await expect.poll(()=>page.locator('#podio-2026').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ for(let i=1;i<=5;i++)await expect(page.locator(`#podio-2026 [data-podium-rank="${i}"]`)).toContainText(['Abel','Eugenio','Cait','Ann','Dante'][i-1]);
+ await expect(page.locator('#podio-2026')).toContainText('clasificación general del club');
+ await page.screenshot({path:`outputs/v1260/podium-${info.project.name}.png`,animations:'disabled'});
+ await page.getByRole('button',{name:'Compartir el podio'}).click();const dialog=page.getByRole('dialog',{name:'Compartir Musiclub 2026'});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
+ const image=dialog.getByRole('img',{name:'Vista previa del podio de Musiclub 2026'});await expect(image).toHaveAttribute('width','1080');await expect(image).toHaveAttribute('height','1920');
+ if(info.project.name==='desktop'){const url=await image.getAttribute('src');await fs.writeFile('outputs/v1260/podium-story.png',Buffer.from(url.split(',')[1],'base64'));}
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Descargar PNG'}).click();expect((await download).suggestedFilename()).toBe('musiclub-2026-podio-story.png');
+});
+
+test('personal data becomes six interactive stories and each story exports its own composition',async({page},info)=>{
+ const {personal}=await setup(page);await page.goto('/2026#mi-2026');const stories=page.getByLabel('Tus historias de Musiclub 2026',{exact:true});
+ await expect(stories.locator('[data-personal-story]')).toHaveAttribute('data-personal-story','intro');
+ for(const story of personal.narrative){await stories.getByRole('button',{name:story.label,exact:true}).click();await expect(stories.locator('[data-personal-story]')).toHaveAttribute('data-personal-story',story.id);await expect(stories).toContainText(story.title);}
+ await stories.getByRole('button',{name:'Tu artista en primera fila',exact:true}).click();
+ await page.screenshot({path:`outputs/v1260/personal-artist-${info.project.name}.png`,animations:'disabled'});
+ await stories.getByRole('button',{name:'Compartir esta historia'}).click();const dialog=page.getByRole('dialog',{name:'Compartir Musiclub 2026'});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
+ if(info.project.name==='desktop'){const url=await dialog.getByRole('img').getAttribute('src');await fs.writeFile('outputs/v1260/artist-story.png',Buffer.from(url.split(',')[1],'base64'));}
+ await dialog.getByRole('button',{name:'Cuadrada'}).click();await expect(dialog.getByRole('img')).toHaveAttribute('height','1080');await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
+ await dialog.getByRole('button',{name:'Cerrar compartir'}).click();
+ await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();await expect(stories.locator('h3').last()).toHaveCSS('opacity','1');
+});
+
+test('rankings share the same title size and larger mobile covers, with story sharing on each ranking',async({page},info)=>{
+ await setup(page);await page.goto('/2026#mi-ranking');await expect(page.locator('#mi-ranking article')).not.toHaveCount(0);
+ const personal=page.locator('#mi-ranking article').first(),club=page.locator('#seleccion article').first(),world=page.locator('#panorama article').first();
+ const sizes=await Promise.all([personal,club,world].map(card=>card.locator('h3').evaluate(el=>getComputedStyle(el).fontSize)));expect(new Set(sizes).size).toBe(1);
+ if(info.project.name==='mobile'){const width=await personal.locator('img').first().evaluate(el=>el.getBoundingClientRect().width);expect(width).toBeGreaterThan(200);}
+ const share=personal.getByRole('button',{name:/Compartir el puesto/});await share.scrollIntoViewIfNeeded();await expect(share).toBeInViewport();
+ await page.screenshot({path:`outputs/v1260/ranking-${info.project.name}.png`,animations:'disabled'});
+ for(const [card,label] of [[personal,'Compartir mi 2026'],[club,'Compartir Musiclub 2026'],[world,'Compartir Musiclub 2026']]){const button=card.getByRole('button',{name:/Compartir el puesto/});await button.scrollIntoViewIfNeeded();await button.click();const dialog=page.getByRole('dialog',{name:label,exact:true});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();await dialog.getByRole('button',{name:'Cerrar compartir'}).click();}
+});
+
+test('welcome marks fuse with scrolling and motion preferences keep every title readable',async({page})=>{
+ await setup(page);await page.goto('/2026#bienvenida');const fusion=page.locator('[data-welcome-fusion]');
+ await fusion.waitFor();await fusion.evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'center'});el.closest('main').scrollTop+=80;});
+ await expect(fusion).toHaveAttribute('data-fused','true');
+ expect(await fusion.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom)).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(fusion).toHaveAttribute('data-still','true');
+ await expect(page.locator('#bienvenida h2 [data-annual-text]>span').first()).toHaveCSS('animation-name','none');
+});

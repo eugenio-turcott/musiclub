@@ -4,7 +4,7 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas.
 
-**V.12.5.7** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.6.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
@@ -16,7 +16,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
-**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
+**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne historias personales para compartir, el podio de la comunidad y veinte portadas del año.
 
 ---
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 3c6099eba9a8d961 -->
+<!-- Musiclub documentation revision: 727db09726c89962 -->

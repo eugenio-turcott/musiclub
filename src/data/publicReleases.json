@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.5.6",
+    "latestVersion": "V.12.6.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-07",
     "title": "Grammy 2027 y el año del club",
@@ -14,28 +14,28 @@
         "title": "La edición anual",
         "changes": [
           {
-            "title": "Ver el año como un miembro",
-            "description": "Un selector exclusivo para administradores permite consultar el saludo, ranking personal, estadísticas y tarjetas de todos los integrantes. La sesión del administrador se conserva y la vista se identifica como sólo lectura.",
+            "title": "Tu año tiene más de una historia",
+            "description": "La primera reseña, tu firma musical, la tarjeta de tu artista principal, tus décadas, los ánimos que elegiste y tu mejor racha dan otra forma de recorrer el año. Cada historia nace de tus reseñas; los datos insuficientes no generan resultados inventados.",
+            "type": "feature"
+          },
+          {
+            "title": "Las personas detrás del club",
+            "description": "El top 5 del Leaderboard tiene una sección propia: los tres primeros puestos ocupan el podio y los lugares cuatro y cinco reciben una mención honorífica. Mantiene la clasificación general por XP del club.",
+            "type": "feature"
+          },
+          {
+            "title": "Un recuerdo para cada historia",
+            "description": "Las historias personales, los capítulos del resumen, los puestos de los rankings y el podio se pueden preparar como imágenes en formato Historia, publicación, cuadrado, horizontal o compacto, con los vinilos y colores de Musiclub.",
             "type": "improvement"
           },
           {
-            "title": "Tu próxima escucha también cuenta",
-            "description": "Quienes no publicaron reseñas en 2026 reciben una bienvenida con los vinilos del club, una invitación a explorar y reseñar, y la opción de recorrer la edición. El mensaje también se puede comprobar en la vista de administrador.",
+            "title": "Un encuentro que se convierte en música",
+            "description": "Los elementos de bienvenida se acercan con el desplazamiento y se funden en la corchea del club, con un destello y pequeñas partículas. Los titulares aparecen por palabras y las transiciones respetan la pausa y el movimiento reducido.",
             "type": "design"
           },
           {
-            "title": "Un recorrido según tu participación",
-            "description": "Con una sola reseña se muestra el resto de la edición sin ranking personal. Desde dos reseñas se incluye también el ranking y su acceso en el menú. El año personal sigue reuniendo la actividad disponible.",
-            "type": "improvement"
-          },
-          {
-            "title": "Cada edición conserva su identidad",
-            "description": "El acceso se valida en el servidor, incluso después de publicar el resumen anual. Los datos se mantienen separados al cambiar de persona y no se permite compartir el resumen ajeno desde la vista previa. Antes del estreno, cada cuenta sólo puede consultar si tiene participación, sin abrir los datos privados del resumen.",
-            "type": "improvement"
-          },
-          {
-            "title": "Veinte proyectos, una colección",
-            "description": "El mural reúne veinte proyectos destacados en las nominaciones Grammy 2027 con ilustraciones cuadradas y las portadas del álbum como referencia. La colección también está guardada en Canva.",
+            "title": "De tu criterio al del club",
+            "description": "Un interludio separa el ranking personal de los favoritos de la comunidad. Los tres rankings comparten escala tipográfica y una distribución móvil con portadas más grandes, datos compactos y espacio para leer.",
             "type": "design"
           }
         ]

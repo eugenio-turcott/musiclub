@@ -21,7 +21,7 @@
 @media(max-width:600px){.section{padding:30px 18px}.monthGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.monthTile>a,.monthEmpty{padding:9px;gap:8px;min-height:80px}.monthTile img{width:43px;height:43px}.monthTile strong{font-size:11px}.monthTile small{font-size:9px}.monthTile em{display:none}.monthSection .heading{margin-bottom:18px}.monthSection .heading>p{font-size:11px}.monthSection .heading h2{font-size:32px}.monthEmpty>.ui-icon{width:28px;height:28px}}
 
 /* Flow sections clear the overlaid edition navigation without repeating its height in their padding. */
-.section.section[data-annual-scene]{scroll-margin-top:calc(var(--annual-chrome) + 14px)}
+.section.section[data-annual-scene]{scroll-margin-top:var(--annual-chrome)}
 .monthSection{padding-block:24px}.monthSection .heading{margin-bottom:18px}.monthSection .heading h2{font-size:clamp(28px,3.7vw,48px)!important}.monthSection .heading>div>span{margin-bottom:12px}.monthTile>a,.monthEmpty{min-height:96px}.monthTile img{width:68px;height:68px}
 @media(max-width:1100px){.monthTile img{width:54px;height:54px}.monthTile>a,.monthEmpty{min-height:86px}}
 @media(max-width:600px){.monthSection{padding-block:20px}.monthSection .heading{margin-bottom:14px}.monthSection .heading h2{font-size:32px!important}.monthSection .heading>p{margin-top:10px}.monthTile>a,.monthEmpty{min-height:64px}.monthTile img{width:43px;height:43px}}

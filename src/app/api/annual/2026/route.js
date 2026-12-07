@@ -9,6 +9,7 @@ import globalSnapshot from '../../../../server/annual2026Global.json';
 import {annualAccess} from '../../../../server/annualAccess.mjs';
 import {annualPublicDb,annualAdminDb} from '../../../../server/annualNotifications.mjs';
 import {annualPreviewMember} from '../../../../server/annualPreview.mjs';
+import {readAnnualLeaderboard} from '../../../../server/annualLeaderboard.mjs';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function GET(request){
@@ -18,11 +19,11 @@ export async function GET(request){
     try{personalDb=annualAdminDb();personalUser=await annualPreviewMember(personalDb,previewId);}
     catch(error){return NextResponse.json({error:error.message},{status:error.status||503,headers:{'Cache-Control':'private, no-store'}});}
   }
-  const [catalog,personal,playlists]=await Promise.allSettled([getPublicCatalog(),personalUser?readPersonalAnnual(personalDb,personalUser):Promise.resolve(null),readAnnualPlaylists(auth.db)]);
+  const [catalog,personal,playlists,leaders]=await Promise.allSettled([getPublicCatalog(),personalUser?readPersonalAnnual(personalDb,personalUser):Promise.resolve(null),readAnnualPlaylists(auth.db),readAnnualLeaderboard()]);
   const yearbook=buildAnnualYearbook(catalog.status==='fulfilled'?catalog.value:null,globalSnapshot);
   return NextResponse.json({viewerId:auth.user?.id||null,previewId,researchDate:globalSnapshot.asOf,selection:yearbook.clubRanking,yearbook,playlists:playlists.status==='fulfilled'?playlists.value:[],
     club:catalog.status==='fulfilled'?buildClubAnnual(catalog.value):null,
-    personal:personal.status==='fulfilled'?personal.value:null,
+    personal:personal.status==='fulfilled'?personal.value:null,leaders:leaders.status==='fulfilled'?leaders.value:[],
     errors:[...(catalog.status==='rejected'?['No se pudo cargar el resumen del club.']:[]),...(personal.status==='rejected'?['No se pudo cargar tu resumen personal.']:[])],
   },{headers:{'Cache-Control':'private, no-store','Vary':'Authorization'}});
 }

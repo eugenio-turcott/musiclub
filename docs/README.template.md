@@ -16,7 +16,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
-**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne rankings, recuerdos y veinte portadas verificadas del año.
+**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne historias personales para compartir, el podio de la comunidad y veinte portadas del año.
 
 ---
 

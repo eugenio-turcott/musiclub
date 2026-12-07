@@ -14,6 +14,7 @@ test('admin preview API preserves the viewer, limits target reads and rejects no
  expect(await list.json()).toEqual({members:[{id:member,name:'Abel'},{id:'00000000-0000-4000-8000-000000000081',name:'Eugenio'}]});
  const result=await request.get(`/api/annual/2026?member=${member}`,{headers});expect(result.status()).toBe(200);
  const data=await result.json();expect(data.viewerId).toBe('00000000-0000-4000-8000-000000000081');expect(data.previewId).toBe(member);expect(data.personal.name).toBe('Abel');expect(data.personal.reviewCount).toBe(1);
+ expect(data.leaders.length).toBeLessThanOrEqual(5);for(const leader of data.leaders)expect(Object.keys(leader).sort()).toEqual(['avatar','id','name','rank','reviews','tracks','xp']);
  expect(JSON.stringify(data)).not.toContain('abel-preview@example.test');expect(result.headers()['cache-control']).toBe('private, no-store');
  expect((await request.get('/api/annual/2026?member=invalid',{headers})).status()).toBe(400);
  expect((await request.get('/api/annual/2026?member=00000000-0000-4000-8000-000000000099',{headers})).status()).toBe(404);
@@ -40,7 +41,7 @@ test('the admin can select Abel, inspect every personal chapter and return to th
  const {profile}=await setup(page);await page.goto('/2026#mi-2026');
  const picker=page.getByRole('combobox',{name:'Ver Musiclub 2026 como'}),personal=page.locator('#mi-2026');
  await expect(picker).toBeVisible();await picker.selectOption(member);
- await expect(personal.locator('h3').first()).toHaveText('Abel');await expect(page.locator('#bienvenida')).toContainText('Abel, gracias');
+ await expect(personal.locator('[data-personal-controls] h3')).toHaveText('Abel');await expect(page.locator('#bienvenida')).toContainText('Abel, gracias');
  await expect(page.locator('#mi-ranking')).toHaveCount(0);await expect(page.locator('nav a[href="#mi-ranking"]')).toHaveCount(0);
  await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toContainText('VISTA DE Abel · SÓLO LECTURA');
  await expect(page).toHaveURL(new RegExp(`member=${member}#mi-2026`));
@@ -48,7 +49,7 @@ test('the admin can select Abel, inspect every personal chapter and return to th
  for(const name of ['Tus releases','Tus géneros','Mes a mes','Tus artistas','Tus reseñas'])await personal.getByRole('button',{name:new RegExp(name)}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`outputs/annual-admin-abel-${info.project.name}.png`,animations:'disabled'});
- await picker.selectOption('');await expect(personal.locator('h3').first()).toHaveText(profile.name);
+ await picker.selectOption('');await expect(personal.locator('[data-personal-controls] h3')).toHaveText(profile.name);
  await expect(page.locator('#mi-ranking')).toHaveCount(1);
  await expect(personal.getByRole('button',{name:'Compartir mi 2026'})).toBeVisible();
 });
@@ -85,5 +86,5 @@ test('a failed member preview never labels the admin’s personal activity as Ab
  const picker=page.getByRole('combobox',{name:'Ver Musiclub 2026 como'});await expect(picker).toBeVisible();state.fail();await picker.selectOption(member);
  await expect(page.getByRole('alert').filter({hasText:'No pudimos consultar el miembro seleccionado'})).toBeVisible();
  await expect(page.locator('#mi-2026')).toHaveCount(0);await expect(picker).toBeVisible();
- await picker.selectOption('');await expect(page.locator('#mi-2026 h3').first()).toHaveText(state.profile.name);
+ await picker.selectOption('');await expect(page.locator('#mi-2026 [data-personal-controls] h3')).toHaveText(state.profile.name);
 });

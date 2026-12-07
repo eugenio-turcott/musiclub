@@ -49,3 +49,34 @@
  .collection[data-scope=personal] .track .card>div:first-of-type{width:140px;height:140px}
  .collection[data-scope=personal] .card[data-long-title=true] h3{font-size:21px}
 }
+
+/* One scale for all three rankings; a cover-first layout on every phone. */
+.collection .track .card h3{font-size:clamp(1.7rem,3vw,2.8rem);line-height:1.1}
+.collection .track .card[data-long-title=true] h3{font-size:clamp(1.3rem,2.1vw,1.9rem);line-height:1.12}
+.collection .track .card h3+p{font-size:22px;line-height:1.25;margin:8px 0 12px}
+.collection .track .card .rank>span{font-size:42px}.collection .track .card .rank{margin-bottom:8px}
+.collection .track .card .stats strong{font-size:25px}
+.collection .track .card>div:first-of-type{width:min(100%,max(220px,calc(100cqh - var(--annual-chrome) - 180px)));justify-self:center}
+.shareRank.shareRank{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;height:auto;padding:9px 11px;font-size:11px;border:1px solid #211c2c40;border-radius:9px;background:#fff5;color:#211c2c}.shareRank.shareRank:hover{background:#fffa}.shareRank.shareRank :global(.ui-icon){width:21px;height:21px}
+[data-ranking-panel][aria-hidden=false] .card h3{animation:rankTitle .5s ease both}[data-ranking-panel][aria-hidden=false] .card h3+p{animation:rankTitle .6s .06s ease both}
+@keyframes rankTitle{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:761px){.collection .track .card{padding-top:86px;padding-bottom:44px}.collection .track .card .stats{padding-block:12px}.collection .track .card>div:last-child>div:last-child{margin-top:14px;padding-top:12px}}
+@media(max-width:760px){
+ .collection [data-ranking-panel]{overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin}
+ .collection .track .card{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;padding:96px 24px 56px;gap:26px;align-content:start;overflow:visible}
+ .collection[data-scope=personal] .track .card{grid-template-rows:auto auto;padding:96px 24px 56px}
+ .collection .track .card>div:first-of-type,.collection[data-scope=personal] .track .card>div:first-of-type{width:min(82%,320px);height:auto;max-width:320px;max-height:none;aspect-ratio:1;justify-self:center;align-self:start;display:block}
+ .collection .track .card>div:last-of-type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-content:start;width:100%}
+ .collection .track .card>div:last-of-type> :is(h3,p,div){grid-column:1/-1}
+ .collection .track .card>div:last-of-type>.rank{grid-column:1;margin-bottom:12px;gap:10px}
+ .collection .track .card .rank>span{font-size:34px}.collection .track .card .rank strong{font-size:7px;letter-spacing:.06em}.collection .track .card .rank small{font-size:11px}
+ .collection .track .card>div:last-of-type>.rank+div{grid-column:2;grid-row:1;align-self:center;margin-bottom:12px;gap:5px;max-width:90px}
+ .collection .track .card>div:last-of-type>.rank+div :global(.ui-icon){width:18px;height:18px}
+ .collection .track .card h3,.collection .track .card[data-long-title=true] h3{font-size:clamp(24px,6.6vw,33px);line-height:1.1}
+ .collection .track .card h3+p{font-size:18px;margin:7px 0 13px}
+ .collection .track .card .stats{padding-block:13px;gap:10px}.collection .track .card .stats>div{grid-template-columns:21px minmax(0,1fr);gap:5px 7px}.collection .track .card .stats strong{font-size:21px;letter-spacing:-.035em}.collection .track .card .stats span{font-size:9px;line-height:1.4}.collection .track .card .stats :global(.ui-icon){width:21px!important;height:21px!important}
+ .collection .track .card .favorite{margin-top:13px}.collection .track .card .favorite strong{font-size:12px}.collection .track .card .personalMessage{font-size:11px;line-height:1.5!important;margin-bottom:14px!important}
+ .collection .track .card>div:first-of-type>span>svg{width:62px;height:62px}.toolbar{height:76px!important}.hint{background:#f2eddfdd;padding:5px 8px;border-radius:20px;pointer-events:none}.shareRank.shareRank{font-size:10px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){[data-ranking-panel] .card h3,[data-ranking-panel] .card h3+p{animation:none!important}}
+:global(main[data-paused=true]) .card h3,:global(main[data-paused=true]) .card h3+p{animation:none!important;opacity:1!important;transform:none!important}

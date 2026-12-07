@@ -225,23 +225,27 @@ test('ranking scroll settles smoothly, skips distant cards and respects reduced 
   const state=await setup(page);await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#seleccion');
   await expect(rail.locator('article')).toHaveCount(20);
-  await main.evaluate(el=>{const section=el.querySelector('#seleccion');el.scrollTo({top:el.scrollTop+section.getBoundingClientRect().top-el.getBoundingClientRect().top,behavior:'instant'});});
+  // The text interlude can have fractional height; start before the browser's
+  // rounded scroll coordinate and compare motion against the actual rail origin.
+  await main.evaluate(el=>{const section=el.querySelector('#seleccion');el.scrollTo({top:Math.floor(el.scrollTop+section.getBoundingClientRect().top-el.getBoundingClientRect().top),behavior:'instant'});});
   await expect.poll(()=>rail.getAttribute('data-rail-visible')).toBe('true');
   await expect.poll(()=>rail.locator('[data-ranking-track]').evaluate(el=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41))).toBeLessThan(.1);
   const motion=await main.evaluate(async el=>{
     const rail=el.querySelector('#seleccion'),track=rail.querySelector('[data-ranking-track]'),root=el.parentElement,positions=[];let rootStyleWrites=0;
     const observer=new MutationObserver(changes=>{rootStyleWrites+=changes.length;});observer.observe(root,{attributes:true,attributeFilter:['style']});
-    const initial=el.scrollTop,start=performance.now();el.scrollTo({top:initial+150,behavior:'instant'});
+    const initial=el.scrollTop,railStart=initial+rail.getBoundingClientRect().top-el.getBoundingClientRect().top,start=performance.now();el.scrollTo({top:initial+150,behavior:'instant'});
     do{await new Promise(requestAnimationFrame);positions.push(-new DOMMatrixReadOnly(getComputedStyle(track).transform).m41);}while(performance.now()-start<750);
     observer.disconnect();
-    return{positions,rootStyleWrites,expected:(el.scrollTop-(initial))/Math.max(1,rail.offsetHeight-el.clientHeight)*(track.scrollWidth-rail.clientWidth),skipped:[...rail.querySelectorAll('[data-near=false]')].filter(p=>getComputedStyle(p).contentVisibility==='hidden').length};
+    return{positions,rootStyleWrites,expected:(el.scrollTop-railStart)/Math.max(1,rail.offsetHeight-el.clientHeight)*(track.scrollWidth-rail.clientWidth),skipped:[...rail.querySelectorAll('[data-near=false]')].filter(p=>getComputedStyle(p).contentVisibility==='hidden').length};
   });
   expect(new Set(motion.positions.map(x=>x.toFixed(1))).size).toBeGreaterThan(4);
   expect(motion.positions.every((value,i)=>!i||value>=motion.positions[i-1]-.1)).toBe(true);
   expect(Math.abs(motion.positions.at(-1)-motion.expected)).toBeLessThan(.2);
   expect(motion.rootStyleWrites).toBe(0);expect(motion.skipped).toBeGreaterThanOrEqual(17);
   await fs.writeFile('outputs/annual-scroll-'+info.project.name+'.json',JSON.stringify(motion,null,2));
-  const before=await main.evaluate(el=>el.scrollTop);await main.hover();await page.mouse.wheel(0,120);await expect.poll(()=>main.evaluate(el=>el.scrollTop)).toBeGreaterThan(before);
+  const activePanel=rail.locator('[data-ranking-panel][aria-hidden=false]'),before=await main.evaluate(el=>el.scrollTop),innerBefore=await activePanel.evaluate(el=>el.scrollTop);await main.hover();await page.mouse.wheel(0,120);
+  await expect.poll(async()=>await main.evaluate(el=>el.scrollTop)+await activePanel.evaluate(el=>el.scrollTop)).toBeGreaterThan(before+innerBefore);
+  if(info.project.name==='mobile'){await activePanel.evaluate(el=>{el.scrollTop=el.scrollHeight;});const end=await main.evaluate(el=>el.scrollTop);await page.mouse.wheel(0,120);await expect.poll(()=>main.evaluate(el=>el.scrollTop)).toBeGreaterThan(end);}
   await page.emulateMedia({reducedMotion:'reduce'});
   const reduced=await main.evaluate(async el=>{
     const rail=el.querySelector('#seleccion'),track=rail.querySelector('[data-ranking-track]');el.scrollTo({top:el.scrollTop+120,behavior:'instant'});
@@ -324,9 +328,10 @@ for(const count of [0,1,2,3,25])test(`the personal 2026 album ranking adapts to 
   await expect(first.getByRole('heading',{name:expected.title,exact:true})).toBeInViewport();
   await expect(first.getByText('tu nota',{exact:true})).toBeVisible();await expect(first).not.toContainText('nota del club');
   await expect(first.getByText('tu nota',{exact:true}).locator('..').locator('strong')).toContainText(expected.stats.meanScore.toFixed(2));
-  await expect(first.getByRole('link',{name:'Ver tu reseña'})).toBeInViewport();
   expect(await first.getByRole('heading').evaluate(el=>{const copy=el.parentElement.getBoundingClientRect(),card=el.closest('article').getBoundingClientRect(),toolbar=el.closest('section').querySelector('[data-ranking-toolbar]').getBoundingClientRect();return copy.top>=toolbar.bottom&&copy.bottom<=card.bottom-15;})).toBe(true);
   if(info.project.name==='mobile')expect(await first.getByRole('img',{name:'Portada de '+expected.title,exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('article').querySelector('h3').parentElement.getBoundingClientRect().top)).toBe(true);
+  if(info.project.name==='mobile')await first.getByRole('link',{name:'Ver tu reseña'}).scrollIntoViewIfNeeded();
+  await expect(first.getByRole('link',{name:'Ver tu reseña'})).toBeInViewport();
   expect(await ranking.locator('article').evaluateAll(cards=>cards.map(c=>Number(c.dataset.rank)))).toEqual(Array.from({length:shown},(_,i)=>shown-i));
   if(count===1){await expect(ranking).toContainText('Tu único álbum de 2026');await expect(ranking.getByRole('button',{name:'Siguiente puesto del ranking',exact:true})).toBeDisabled();}
   if(count===3)await expect(first).toContainText('Poquitos');
