@@ -120,7 +120,7 @@ test('the public route cannot serialize the editorial collection and the API req
   const route=await fs.readFile(new URL('../src/app/api/annual/2026/route.js',import.meta.url),'utf8');
   const page=await fs.readFile(new URL('../src/app/2026/page.jsx',import.meta.url),'utf8');
   const view=await fs.readFile(new URL('../src/views/AnnualPage.jsx',import.meta.url),'utf8');
-  assert.match(route,/annualAccess\(request,\{authorize,publicDb:annualPublicDb\}\)/);assert.match(route,/auth\.user\?readPersonalAnnual\(auth.db,auth.user\)/);assert.match(route,/private, no-store/);assert.doesNotMatch(page,/ANNUAL_SELECTION|annual2026Selection/);assert.doesNotMatch(view,/annual2026Selection|annual2026Covers/);assert.match(view,/data.viewerId===\(auth.user\?\.id\|\|null\)/);
+  assert.match(route,/annualAccess\(request,\{authorize,publicDb:annualPublicDb\}\)/);assert.match(route,/personalUser=auth.user/);assert.match(route,/personalUser\?readPersonalAnnual\(personalDb,personalUser\)/);assert.match(route,/private, no-store/);assert.doesNotMatch(page,/ANNUAL_SELECTION|annual2026Selection/);assert.doesNotMatch(view,/annual2026Selection|annual2026Covers/);assert.match(view,/data.viewerId===\(auth.user\?\.id\|\|null\)/);
 });
 
 

@@ -194,3 +194,8 @@
 @media(max-width:760px) and (max-height:700px){.soonIntro{grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto;gap:12px;padding-inline:20px}.soonIntro .yearTicket{padding:12px 9px}.soonIntro .ticketBrand>img{width:23px;height:23px}.soonIntro .ticketBrand>span{display:none}.soonIntro .ticketBrand>svg{width:22px;height:22px}.soonIntro .ticketYear{font-size:55px}.soonIntro .ticketFeatures{display:none}.soonIntro .ticketFoot{font-size:4px}.soonIntroCopy h2{font-size:clamp(2.1rem,9vw,3rem)}.soonIntroCopy h2 br{display:block}.soonIntroCopy h2 em{margin-left:0}.soonIntroCopy>p{font-size:11px}}
 
 .club.club[data-annual-scene],.personal.personal[data-annual-scene],.sources.sources[data-annual-scene],.welcome.welcome[data-annual-scene]{scroll-margin-top:calc(var(--annual-chrome) + 14px)}
+.memberPreview{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11px}
+.memberPreview select{min-width:120px;max-width:190px;border:1px solid #ffffff40;border-radius:7px;padding:7px 10px;background:#211c2c;color:#fff8ea;font:inherit}
+.memberPreview select:focus-visible{outline:2px solid #efa3ce;outline-offset:3px}
+.adminBar>div{flex-wrap:wrap}.adminBar>small{max-width:240px}
+@media(max-width:760px){.root[data-admin=true]{--admin-height:115px}.adminBar{min-height:115px}.adminBar>div{width:100%}.memberPreview{flex-basis:100%;justify-content:space-between}.memberPreview select{flex:1;max-width:none;min-width:0}.adminBar>small{max-width:100%}}

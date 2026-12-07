@@ -29,12 +29,14 @@ async function revealSoon(page){
 
 async function setup(page,{admin=true,empty=false,error=false,personalCount=null}={}){
   const {profile,own}=await communityAccount(page,{admin});let reads=0;
+  await page.route('**/api/annual/2026/preview',route=>route.fulfill({json:{members:[]}}));
+  await page.route('**/api/annual/2026/participation',route=>route.fulfill({json:{hasReviews:true}}));
   const rows=own.map(r=>({...r,created_at:'2026-06-03T12:00:00Z',albums:{...r.albums,release_year:2026}}));
   const extra=Array.from({length:20},(_,i)=>{const album={...rows[0].albums,id:'club-'+i,album_name:'Disco del club '+String(i+1).padStart(2,'0'),artist_name:'Artista '+i,genres:[i===0?'Russian Orthodox Liturgical Music':i===1?'Contemporary R&b':'Pop']};return {...rows[0],id:'club-review-'+i,album_id:album.id,reviewer_name:'Persona '+i,rating_general:5+i*.2,comment:i===0?'Esta es una reseña completa del club. '.repeat(20):'Una opinión diferente de la comunidad.',albums:album};});
   extra[1].comment='';
   const single={...extra[0],id:'single-review',album_id:'single',rating_general:10,albums:{...extra[0].albums,id:'single',album_name:'Sencillo fuera del ranking',release_type:'SENCILLO'}};
   const catalog={albums:[...rows,...extra,single].map(r=>r.albums),reviews:[...rows,...extra,single]},yearbook=buildAnnualYearbook(catalog,globalSnapshot,{now:Date.parse('2026-11-19T18:00:00Z')});
-  const personalRows=personalCount===null?rows:Array.from({length:personalCount},(_,i)=>{const album={...rows[0].albums,id:'personal-'+i,album_name:personalCount===1?rows[1].albums.album_name:'Mi álbum '+String(i+1).padStart(2,'0'),release_date:'2026-05-01'};return {...rows[0],id:'personal-review-'+i,album_id:album.id,rating_general:5+i/6,favorite_track:'track-0',albums:album};});
+  const personalRows=personalCount===null?rows:Array.from({length:personalCount},(_,i)=>{const album={...rows[0].albums,id:'personal-'+i,album_name:i===0?rows[1].albums.album_name:'Mi álbum '+String(i+1).padStart(2,'0'),release_date:'2026-05-01'};return {...rows[0],id:'personal-review-'+i,album_id:album.id,rating_general:5+i/6,favorite_track:'track-0',albums:album};});
   const data={viewerId:profile.id,researchDate:'2026-11-19',selection:yearbook.clubRanking,yearbook,playlists:[],club:buildClubAnnual(catalog),personal:buildPersonalAnnual(empty?[]:personalRows,personalRows.map(r=>r.albums),{now:Date.parse('2026-11-19T18:00:00Z'),name:profile.name}),errors:[]};
   await page.route('**/api/annual/2026',route=>{reads++;expect(route.request().method()).toBe('GET');return route.fulfill({status:error?503:200,json:error?{error:'No se pudo abrir el resumen de prueba.'}:data});});
   return {profile,data,reads:()=>reads};
@@ -145,7 +147,7 @@ test('a member can save and cancel the annual notice without supplying an email 
 });
 
 test('members receive their own complete annual edition once the announced launch time arrives',async({page})=>{
- await page.clock.install({time:new Date('2026-12-28T18:00:00Z')});const state=await setup(page,{admin:false,personalCount:1});await page.goto('/2026');await expect(page.locator('#mi-ranking')).toBeAttached();await expect(page.locator('#mi-ranking article')).toHaveCount(1);await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toBeAttached();expect(state.reads()).toBe(1);await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toHaveCount(0);
+ await page.clock.install({time:new Date('2026-12-28T18:00:00Z')});const state=await setup(page,{admin:false,personalCount:2});await page.goto('/2026');await expect(page.locator('#mi-ranking')).toBeAttached();await expect(page.locator('#mi-ranking article')).toHaveCount(2);await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toBeAttached();expect(state.reads()).toBe(1);await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toHaveCount(0);
 });
 
 test('scrolling reveals coming soon over the same pinned moving mural without new private reads',async({page},info)=>{
@@ -252,7 +254,7 @@ test('ranking scroll settles smoothly, skips distant cards and respects reduced 
 });
 
 test('the personal year has empty and failed states without invented figures',async({page})=>{
-  await setup(page,{empty:true});await page.goto('/2026');await expect(page.getByRole('heading',{name:'Tu primer disco empieza este resumen.',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toHaveCount(0);
+  await setup(page,{empty:true});await page.goto('/2026');await page.getByRole('button',{name:'Cerrar bienvenida de Musiclub 2026'}).click();await expect(page.getByRole('heading',{name:'Tu primer disco empieza este resumen.',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toHaveCount(0);
 });
 
 test('native icons stay readable across release scenes, personal themes and the public ticket',async({page})=>{
@@ -307,9 +309,11 @@ test('global sections follow the annual sequence and show written reviews while 
  expect(state.reads()).toBe(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-for(const count of [0,1,3,25])test(`the personal 2026 album ranking adapts to ${count} reviews before the album-only club ranking`,async({page},info)=>{
+for(const count of [0,1,2,3,25])test(`the personal 2026 album ranking adapts to ${count} reviews before the album-only club ranking`,async({page},info)=>{
  const state=await setup(page,{personalCount:count});await page.goto('/2026');
+ if(count===0)await page.getByRole('button',{name:'Cerrar bienvenida de Musiclub 2026'}).click();
  const ranking=page.locator('#mi-ranking'),shown=Math.min(count,20);
+ if(count<2){await expect(page.locator('#seleccion')).toBeAttached();await expect(ranking).toHaveCount(0);await expect(page.locator('nav a[href="#mi-ranking"]')).toHaveCount(0);await expect(page.locator('#bienvenida a')).toHaveAttribute('href','#seleccion');await expect(page.locator('#mi-2026')).toBeAttached();return;}
  await expect(ranking).toHaveAttribute('data-chapter','mi-ranking');await expect(ranking.locator('article')).toHaveCount(shown);
  expect(await ranking.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#seleccion'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
@@ -335,12 +339,12 @@ for(const count of [0,1,3,25])test(`the personal 2026 album ranking adapts to ${
 });
 
 test('a long personal album title stays readable on a short 320px phone',async({page})=>{
- await page.setViewportSize({width:320,height:700});await setup(page,{personalCount:1});await page.goto('/2026');
- const ranking=page.locator('#mi-ranking');await expect(ranking.locator('article')).toHaveCount(1);await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
- const panel=ranking.locator('[data-ranking-panel]'),link=panel.getByRole('link',{name:'Ver tu reseña'});
+ await page.setViewportSize({width:320,height:700});await setup(page,{personalCount:2});await page.goto('/2026');
+ const ranking=page.locator('#mi-ranking');await expect(ranking.locator('article')).toHaveCount(2);await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
+ const panel=ranking.locator('[data-ranking-panel]').first(),link=panel.getByRole('link',{name:'Ver tu reseña'});
  await expect(panel).toHaveCSS('overflow-y','auto');await link.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'nearest'}));await expect(link).toBeInViewport();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- expect(await ranking.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth+2)).toBe(true);
+ expect(await ranking.locator('article').evaluateAll(cards=>cards.every(el=>el.scrollWidth<=el.clientWidth+2))).toBe(true);
  await page.screenshot({path:'outputs/annual-personal-ranking-short-phone.png',animations:'disabled'});
 });
 

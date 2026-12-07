@@ -4,11 +4,42 @@ import fs from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {ANNUAL_LAUNCH,annualIsPublished} from '../src/data/annual2026Launch.mjs';
 import {annualAccess} from '../src/server/annualAccess.mjs';
+import {annualPreviewMember,annualPreviewMembers} from '../src/server/annualPreview.mjs';
+import {readPersonalAnnual,readAnnualParticipation} from '../src/server/annualRecap.mjs';
 import {annualMetricDetails,annualMilestones} from '../src/utils/annualInsights.mjs';
 import {scheduledPaths} from '../src/cloudflare/scheduledPaths.mjs';
 import {commonDiscography} from '../src/utils/verifiedDiscography.mjs';
 import {buildAnnualYearbook} from '../src/utils/annualYearbook.mjs';
 const launch=Date.parse(ANNUAL_LAUNCH.at);
+
+test('prelaunch participation reveals only whether the verified viewer reviewed during 2026',async()=>{
+ const calls=[],query={select(...args){calls.push(args);return this;},eq(...args){calls.push(args);return this;},gte(...args){calls.push(args);return this;},lt(...args){calls.push(args);return this;},async lte(...args){calls.push(args);return {count:0};}},db={from(table){assert.equal(table,'reviews');return query;}};
+ assert.deepEqual(await readAnnualParticipation(db,{id:'viewer',email:'own@example.test'},{now:launch}),{hasReviews:false});
+ assert.deepEqual(calls,[['id',{head:true,count:'exact'}],['reviewer_email','own@example.test'],['created_at','2026-01-01T06:00:00Z'],['created_at','2027-01-01T06:00:00Z'],['created_at',new Date(launch).toISOString()]]);
+ query.lte=async()=>({count:2});assert.deepEqual(await readAnnualParticipation(db,{id:'viewer',email:'own@example.test'}),{hasReviews:true});
+ query.lte=async()=>({count:null});await assert.rejects(readAnnualParticipation(db,{id:'viewer',email:'own@example.test'}));
+ await assert.rejects(readAnnualParticipation(db,{id:'viewer'}));
+});
+
+test('member previews always require server admin authorization, including after publication',async()=>{
+ const calls=[],authorize=async(_,{admin})=>(calls.push(admin),{error:'denied'});
+ for(const now of [launch-1,launch])for(const token of [null,'forged-member-role']){
+  const request=new Request('https://www.musiclub.org/api/annual/2026?member=00000000-0000-4000-8000-000000000082',{headers:token?{Authorization:`Bearer ${token}`}:{}});
+  assert.equal((await annualAccess(request,{authorize,publicDb:()=>assert.fail('public client must not handle previews'),now})).error,'denied');
+ }
+ assert.deepEqual(calls,[true,true,true,true]);
+});
+
+test('admin preview resolves the account by ID, reads only its reviews and never returns email',async()=>{
+ const id='00000000-0000-4000-8000-000000000082',queries=[];
+ const db={from(table){const filters=[],query={select(){return query;},eq(k,v){filters.push([k,v]);return query;},gte(){return query;},lt(){return query;},order(){return query;},async range(){queries.push({table,filters});return {data:table==='profiles'?[{id,name:'Abel',email:'private@example.test'}]:[]};},async maybeSingle(){queries.push({table,filters});return {data:{id,name:'Abel',email:'private@example.test'}};}};return query;}};
+ const identity=await annualPreviewMember(db,id);assert.equal(identity.email,'private@example.test');
+ const personal=await readPersonalAnnual(db,identity);assert.equal(personal.name,'Abel');assert.equal(personal.reviewCount,0);assert.equal(JSON.stringify(personal).includes('private@example.test'),false);
+ assert.deepEqual(queries.find(q=>q.table==='reviews').filters,[['reviewer_email','private@example.test']]);
+ assert.deepEqual(await annualPreviewMembers(db),[{id,name:'Abel'}]);
+ await assert.rejects(annualPreviewMember(db,'not-an-id'),{status:400});
+ await assert.rejects(annualPreviewMember({from(){return {select(){return this;},eq(){return this;},async maybeSingle(){return {data:null};}};}},id),{status:404});
+});
 test('annual publication opens at noon in Mexico City, with a scheduled mail check at that instant',()=>{
  assert.equal(ANNUAL_LAUNCH.at,'2026-12-28T18:00:00Z');assert.equal(annualIsPublished(launch-1),false);assert.equal(annualIsPublished(launch),true);
  assert.equal(new Intl.DateTimeFormat('en-GB',{timeZone:ANNUAL_LAUNCH.timezone,hour:'2-digit',minute:'2-digit',hour12:false}).format(launch),'12:00');

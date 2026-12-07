@@ -2,14 +2,44 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.5.5",
+    "latestVersion": "V.12.5.6",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-04",
+    "updatedAt": "2026-12-07",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "La edición anual",
+        "changes": [
+          {
+            "title": "Ver el año como un miembro",
+            "description": "Un selector exclusivo para administradores permite consultar el saludo, ranking personal, estadísticas y tarjetas de todos los integrantes. La sesión del administrador se conserva y la vista se identifica como sólo lectura.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tu próxima escucha también cuenta",
+            "description": "Quienes no publicaron reseñas en 2026 reciben una bienvenida con los vinilos del club, una invitación a explorar y reseñar, y la opción de recorrer la edición. El mensaje también se puede comprobar en la vista de administrador.",
+            "type": "design"
+          },
+          {
+            "title": "Un recorrido según tu participación",
+            "description": "Con una sola reseña se muestra el resto de la edición sin ranking personal. Desde dos reseñas se incluye también el ranking y su acceso en el menú. El año personal sigue reuniendo la actividad disponible.",
+            "type": "improvement"
+          },
+          {
+            "title": "Cada edición conserva su identidad",
+            "description": "El acceso se valida en el servidor, incluso después de publicar el resumen anual. Los datos se mantienen separados al cambiar de persona y no se permite compartir el resumen ajeno desde la vista previa. Antes del estreno, cada cuenta sólo puede consultar si tiene participación, sin abrir los datos privados del resumen.",
+            "type": "improvement"
+          },
+          {
+            "title": "Veinte proyectos, una colección",
+            "description": "El mural reúne veinte proyectos destacados en las nominaciones Grammy 2027 con ilustraciones cuadradas y las portadas del álbum como referencia. La colección también está guardada en Canva.",
+            "type": "design"
+          }
+        ]
+      },
       {
         "title": "Reseñas y canciones",
         "changes": [
@@ -157,36 +187,6 @@
             "title": "Personas y controles bien presentados",
             "description": "Se revisan los retratos de los creadores y se reorganizan los enlaces oficiales y la administración para que se adapten a celular y escritorio.",
             "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "La edición anual",
-        "changes": [
-          {
-            "title": "Veinte proyectos, una colección",
-            "description": "El mural reúne veinte proyectos destacados en las nominaciones Grammy 2027 con ilustraciones cuadradas y las portadas del álbum como referencia. La colección también está guardada en Canva.",
-            "type": "design"
-          },
-          {
-            "title": "Un recorrido anual más claro",
-            "description": "EPs y sencillos se ordenan por calificación externa. Doce meses de música presenta un calendario completo y adaptable. Las reseñas visibles tienen comentario, conservando las estadísticas de todas las personas.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tu actividad tiene significado",
-            "description": "Las cifras personales explican tus hábitos de reseña y destacan logros derivados de tu actividad. Se reducen espacios vacíos sin acortar el recorrido de los rankings.",
-            "type": "improvement"
-          },
-          {
-            "title": "Guarda tu aviso",
-            "description": "La edición abre el 28 de diciembre de 2026 a las 12:00 p. m., hora de Ciudad de México. El adelanto permite guardar o cancelar el aviso en la cuenta.",
-            "type": "feature"
-          },
-          {
-            "title": "Portadas y fichas consistentes",
-            "description": "Las próximas ediciones de Kacey Musgraves y CHVRCHES muestran sus portadas digitales, sin montajes del producto. Las nuevas piezas del mural enlazan con fichas completas del catálogo.",
-            "type": "fix"
           }
         ]
       }

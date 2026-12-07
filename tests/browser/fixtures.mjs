@@ -11,6 +11,9 @@ export const reviews=albums.map((album,index)=>({
   rating_general:8, comment:index===2?'':'Una reseña de prueba.', created_at:`2025-01-0${index+2}T00:00:00Z`,
 }));
 export const tables={albums, public_reviews:reviews, public_profiles:[], public_cover_ratings:[],record_club_upcoming:[],record_club_trending:[]};
+// Private annual preview fixtures: never included in public catalog responses.
+tables.profiles=[{id:'00000000-0000-4000-8000-000000000081',name:'Eugenio',email:'eugenioturcott@gmail.com'},{id:'00000000-0000-4000-8000-000000000082',name:'Abel',email:'abel-preview@example.test'}];
+tables.reviews=[{id:'annual-abel',album_id:albums[0].id,reviewer_email:'abel-preview@example.test',reviewer_name:'Abel',rating_general:9,track_ratings:{'track-0':9},created_at:'2026-11-01T12:00:00Z',albums:{...albums[0],release_year:2026}}];
 tables.pool_rooms=[{id:'00000000-0000-4000-8000-000000000000',name:'Musiclub · Sala del club',description:'Un espacio público para escuchar juntos.',visibility:'public',owner_id:null,created_at:'2026-10-26T00:00:00Z'}];
 tables.pool_room_members=[];
 tables.seasons=[{id:'fixture-season',room_id:tables.pool_rooms[0].id,season_number:1,name:'Primera escucha',description:'Un Pool de esta sala.',is_active:true,is_open:false,appearance:{},max_releases:null}];
