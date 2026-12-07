@@ -1457,6 +1457,13 @@
         "music"
       ]
     },
+    "bovver rock": {
+      "figure": "electricGuitar",
+      "details": [
+        "violin",
+        "piano"
+      ]
+    },
     "boyfriend country": {
       "figure": "cowboyHat",
       "details": [
@@ -5614,6 +5621,13 @@
       "figure": "bolt",
       "details": [
         "wave-saw-tool"
+      ]
+    },
+    "groovy soca": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2"
       ]
     },
     "group sounds": {
