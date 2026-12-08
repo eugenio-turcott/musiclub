@@ -18,7 +18,7 @@ import {AnnualActivity} from '../components/AnnualActivity';
 import {AnnualWorld} from '../components/AnnualWorld';
 import {AnnualArtOpening} from '../components/AnnualArtOpening';
 import {AnnualNoReviews} from '../components/AnnualNoReviews';
-import {AnnualKineticText,AnnualWelcomeFusion,AnnualRankingBridge,AnnualNarrative,AnnualPodium} from '../components/AnnualMoments';
+import {AnnualKineticText,AnnualRankingBridge,AnnualNarrative,AnnualPodium} from '../components/AnnualMoments';
 import {annualIsPublished} from '../data/annual2026Launch.mjs';
 import styles from './AnnualPage.module.css';
 import '../styles/annual-icons.css';
@@ -28,7 +28,7 @@ const previews=createRequestCache({ttl:60000,maxEntries:2});
 const number=n=>Number(n||0).toLocaleString('es-MX');
 const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
-function Brand(){return <Link href="/" className={styles.brand} aria-label="Volver a Musiclub"><img src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/><span>MUSICLUB<small>EDICIÓN ANUAL · 2026</small></span></Link>;}
+function Brand(){return <Link href="/" className={styles.brand} aria-label="Volver a Musiclub"><i className={styles.brandMark} aria-hidden="true"><img src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/><img className={styles.brandEcho} src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/><b/>{Array.from({length:6},(_,i)=><em key={i} style={{'--spark-angle':`${i*60}deg`}}/>)}</i><span>MUSICLUB<small>EDICIÓN ANUAL · 2026</small></span></Link>;}
 
 function Label({icon='disc',children}){return <span className={styles.label}><UiIcon name={icon} size={30} tone="accent"/>{children}</span>;}
 function EditionNav({preview,paused,onToggle,chapter,onPreview,publicPreview,personalRankingVisible=true}){
@@ -44,10 +44,13 @@ function EditionNav({preview,paused,onToggle,chapter,onPreview,publicPreview,per
 function Motion({children,paused,onChapter}){
   const ref=useRef(null);
   useEffect(()=>{
-    const scroller=ref.current;
+    const scroller=ref.current,frameRoot=scroller.parentElement;
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.dataset.revealed='true';entry.target.dataset.visible=String(entry.isIntersecting);}),{root:scroller,threshold:.08});
-    ref.current?.querySelectorAll('[data-annual-reveal],[data-annual-text]').forEach(el=>observer.observe(el));
-    const scenes=[...scroller.querySelectorAll('[data-annual-scene]')],progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='';
+    const copy='h1,h2,h3,h4,p,strong,small,blockquote,dt,dd,time,figcaption,[data-annual-reveal],[data-annual-text],[data-activity-months] i,[data-annual-appear],article:not([data-rank]),[data-podium-rank],[data-personal-months] i,[class*="distribution"] i';
+    const watched=new WeakSet(),watch=el=>{if(watched.has(el))return;watched.add(el);el.dataset.annualCopy='true';observer.observe(el);};
+    scroller.querySelectorAll(copy).forEach(watch);
+    const additions=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(el=>{if(el.nodeType!==1)return;if(el.matches(copy))watch(el);el.querySelectorAll(copy).forEach(watch);})));additions.observe(scroller,{childList:true,subtree:true});
+    const scenes=[...scroller.querySelectorAll('[data-annual-scene]')],progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='',lastFusion=-1;
     const progress=()=>{
       frame=0;const max=scroller.scrollHeight-scroller.clientHeight,progress=max>0?scroller.scrollTop/max:0;
       const marker=scroller.getBoundingClientRect().top+scroller.clientHeight*.35;
@@ -55,12 +58,15 @@ function Motion({children,paused,onChapter}){
       const current=scene?.dataset.chapter||scene?.id;
       if(progressBar)progressBar.style.transform=`scaleX(${progress})`;
       if(current&&current!==lastChapter){lastChapter=current;onChapter(current);}
+      const welcome=scroller.querySelector('#bienvenida'),root=scroller.parentElement;
+      if(welcome){const origin=welcome.querySelector('img')?.getBoundingClientRect(),destination=root.querySelector('header a[aria-label="Volver a Musiclub"] i')?.getBoundingClientRect();if(origin&&destination){const dy=origin.top+origin.height/2-destination.top-destination.height/2,p=Math.max(0,Math.min(1,1-(dy-10)/(scroller.clientHeight*.32)));if(Math.abs(p-lastFusion)>.004){lastFusion=p;root.style.setProperty('--brand-fusion',String(p));root.style.setProperty('--brand-dx',`${(origin.left+origin.width/2-destination.left-destination.width/2)*(1-p)}px`);root.style.setProperty('--brand-dy',`${dy*(1-p)}px`);root.dataset.brandMerging=String(p>0&&p<1);root.dataset.brandFused=String(p>=.98);}}}
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(progress);};
     const resize=new ResizeObserver(schedule);resize.observe(scroller);scroller.addEventListener('scroll',schedule,{passive:true});progress();
     const hash=window.location.hash.slice(1);if(hash)scroller?.querySelector(`#${CSS.escape(hash)}`)?.scrollIntoView({behavior:'instant',block:'start'});
+    const jump=e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const id=a.getAttribute('href').slice(1);if(!id)return;const target=scroller.querySelector(`#${CSS.escape(id)}`);if(!target)return;e.preventDefault();target.scrollIntoView({behavior:'instant',block:'start'});history.replaceState(null,'','#'+id);};frameRoot.addEventListener('click',jump);
     const visibility=()=>{if(ref.current)ref.current.dataset.hidden=String(document.hidden);};visibility();document.addEventListener('visibilitychange',visibility);
-    return()=>{observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);scroller?.removeEventListener('scroll',schedule);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{observer.disconnect();additions.disconnect();resize.disconnect();cancelAnimationFrame(frame);scroller?.removeEventListener('scroll',schedule);frameRoot.removeEventListener('click',jump);document.removeEventListener('visibilitychange',visibility);};
   },[onChapter]);
   return <main ref={ref} className={styles.experience} data-paused={paused} aria-label="Recorrido de Musiclub 2026" tabIndex={0}>{children}</main>;
 }
@@ -72,7 +78,7 @@ function ClubSection({club}){
 function AnnualWelcome({name,personalRankingVisible=true,paused=false}){
   const greeting=name?.trim()?`${name.trim()}, gracias por compartir este primer año con nosotros.`:'Gracias por compartir este primer año con nosotros.';
   return <section id="bienvenida" data-annual-scene data-chapter="inicio" data-annual-icons="light" className={styles.welcome}>
-    <AnnualWelcomeFusion paused={paused}/>
+    <div className={styles.welcomeRecords} aria-hidden="true"><GenreArtwork genre="Pop" size={100} animated rotateLabel/><img src="/musiclub_logo_corchea.png" width="56" height="56" alt=""/><GenreArtwork genre="Rock" size={100} animated rotateLabel/></div>
     <Label icon="heart">ANTES DE COMENZAR</Label><h2><AnnualKineticText>2026 en Musiclub.</AnnualKineticText></h2>
     <p><strong>{greeting}</strong> Musiclub nació el <time dateTime="2026-07-07">7 de julio de 2026</time> y, en pocos meses, hemos construido mucho juntos.</p>
     <p>Sumamos Pools, Gashapon, XP e insignias, predicciones Grammy y nuevas formas de compartir; también mejoramos el catálogo y las reseñas de discos y canciones.</p>
@@ -84,7 +90,7 @@ function AnnualWelcome({name,personalRankingVisible=true,paused=false}){
 function PersonalSection({personal,onShare,readOnly=false}){
   const [page,setPage]=useState(0),[theme,setTheme]=useState('night');
   if(!personal)return <section id="mi-2026" data-annual-scene className={styles.personal}><h2>Mi 2026</h2><p>Tu resumen no está disponible. Reintenta la consulta desde la barra de vista previa.</p></section>;
-  const slides=['Tus reseñas','Tus releases','Tus géneros','Mes a mes','Tus artistas'];
+  const slides=['Tus reseñas','Tus álbumes','Tus géneros','Mes a mes','Tus artistas'];
   const displayMonths=annualClubMonths(personal.months),peak=Math.max(1,...displayMonths.map(m=>m.count));
   return <section id="mi-2026" data-annual-scene className={styles.personal} data-annual-reveal><div className={styles.sectionHeading}><div><Label icon="heart">MI 2026</Label><h2><AnnualKineticText>Tu año, disco por disco.</AnnualKineticText></h2></div><p>Tus reseñas en Musiclub. Cada disco cuenta, aunque haya salido antes de 2026.</p></div>
     {personal.reviewCount>0&&<AnnualNarrative personal={personal} onShare={onShare} readOnly={readOnly}/>}
@@ -92,7 +98,7 @@ function PersonalSection({personal,onShare,readOnly=false}){
       <div className={styles.personalControls} data-personal-controls><span className={styles.privateLabel}><UiIcon name="lock"/>{readOnly?'Vista de administrador · Sólo lectura':'Sólo tu actividad'}</span><h3>{personal.name}</h3><p>Esta es tu edición del año. Cambia de capítulo y elige cómo quieres compartirla.</p><nav aria-label="Capítulos de mi año">{slides.map((label,i)=><button type="button" key={label} aria-pressed={page===i} data-annual-icons={page===i?'dark':'light'} onClick={()=>setPage(i)}><span>0{i+1}</span>{label}<UiIcon name={['review','disc','headphones','calendar','mic'][i]}/></button>)}</nav><fieldset><legend>Elige tu edición</legend>{[['night','Noche del club'],['paper','En papel'],['mint','Menta']].map(([id,label])=><button type="button" key={id} aria-pressed={theme===id} onClick={()=>setTheme(id)} className={styles.themeButton}><i data-theme={id}/>{label}</button>)}</fieldset>{!readOnly&&<><button type="button" data-annual-icons="dark" className={styles.primary} onClick={()=>onShare({personal,theme})}><UiIcon name="share"/>Compartir mi 2026</button><small>Se genera una imagen. Tú decides dónde publicarla.</small></>}</div>
       <div className={styles.personalPoster} data-annual-icons={theme==='night'?'dark':'light'} data-theme={theme} aria-live="polite"><div className={styles.posterOrnaments} aria-hidden="true"><GenreArtwork genre={personal.genres[0]?.name||'Pop'} size={165}/><span>2026</span></div><div className={styles.posterBrand}><img src="/musiclub_logo_corchea.png" alt="Musiclub" width="38" height="38"/><strong>MI 2026</strong><span>{String(page+1).padStart(2,'0')} / 05</span></div><div className={styles.personalSlide} key={page}><div className={styles.slideEmblem} aria-hidden="true"><UiIcon name={['review','disc','headphones','calendar','mic'][page]} size={38}/><span>EDICIÓN PERSONAL</span></div>
         {page===0&&<><p>UN AÑO DE RESEÑAS</p><h3>{personal.name}</h3><div className={styles.personalBig}><div className={styles.personalRecord} aria-hidden="true"><GenreArtwork genre={personal.genres[0]?.name||'Pop'} size={115}/></div><strong>{number(personal.reviewCount)}</strong><span>releases reseñados</span></div><div className={styles.personalMini}><div><UiIcon name="music"/><b>{number(personal.trackCount)}</b><span>tracks calificados</span></div><div><UiIcon name="mic"/><b>{number(personal.artistCount)}</b><span>artistas</span></div><div><UiIcon name="star"/><b>{personal.meanScore?.toFixed(1)||'—'}</b><span>nota media</span></div></div><div data-annual-icons={theme==='paper'?'light':'dark'} className={styles.personalXP}><UiIcon name="sparkles"/><strong>{number(personal.activityXP)} XP</strong><span>por reseñas, comentarios y tracks</span></div></>}
-        {page===1&&<><p>TUS MEJORES NOTAS</p><h3>Los discos que destacaste.</h3><div className={styles.personalCovers}>{personal.topReleases.slice(0,6).map((r,i)=><div key={r.id}><GenreArtwork genre={r.genres?.[0]||'Pop'} size={75} className={styles.miniSleeveVinyl}/><CoverImage src={r.image} alt={r.title} sizes="220px"/><span>0{i+1} <b>{r.score.toFixed(1)}</b></span></div>)}</div><p className={styles.posterCaption}>Ordenados por tu promedio ponderado.</p></>}
+        {page===1&&<><p>TUS MEJORES NOTAS</p><h3>Los discos que destacaste.</h3><div className={styles.personalCovers}>{(personal.topAlbums||personal.topReleases).slice(0,6).map((r,i)=><div key={r.id}><GenreArtwork genre={r.genres?.[0]||'Pop'} size={75} className={styles.miniSleeveVinyl}/><CoverImage src={r.image} alt={r.title} sizes="220px"/><span>0{i+1} <b>{r.score.toFixed(1)}</b></span></div>)}</div><p className={styles.posterCaption}>Ordenados por tu promedio ponderado.</p></>}
         {page===2&&<><p>TU MAPA MUSICAL</p><h3>Sonaron en tus reseñas.</h3><div className={styles.personalGenres}>{personal.genres.slice(0,4).map(genre=><div key={genre.name}><GenreArtwork genre={genre.name} size={105} animated/><strong>{genre.name}</strong><span>{genre.count} releases</span></div>)}</div><p className={styles.posterCaption}>{personal.genres.length?'Un release puede tener más de un género.':'Todavía no hay géneros suficientes para mostrar.'}</p></>}
         {page===3&&<><p>MES A MES</p><h3>Así fue tu año.</h3><div className={styles.monthChart} data-personal-months role="img" aria-label={displayMonths.map(m=>`${monthNames[m.month-1]}: ${m.count} reseñas`).join(', ')}>{displayMonths.map(m=><div key={m.month}><b>{m.count||''}</b><i style={{height:`${Math.max(2,m.count/peak*170)}px`}}/><span>{monthNames[m.month-1]}</span></div>)}</div><div className={styles.personalMini}><div><UiIcon name="calendar"/><b>{personal.activeDays}</b><span>días con reseñas</span></div><div><UiIcon name="flame"/><b>{personal.longestStreak}</b><span>días de mejor racha</span></div></div><p className={styles.posterCaption}>Desde julio, cuando comenzó Musiclub. Hora de Ciudad de México.</p></>}
         {page===4&&<><p>ARTISTAS Y CANCIONES</p><h3>Los nombres de tu año.</h3><ol className={styles.artistList}>{personal.artists.map((artist,i)=><li key={artist.name}><b>0{i+1}</b><strong>{artist.name}</strong><span>{artist.count} {artist.count===1?'release':'releases'}</span></li>)}</ol>{personal.favorites.length>0&&<div className={styles.favoriteSongs}><h4><UiIcon name="heart"/>Entre tus favoritas</h4>{personal.favorites.slice(0,3).map((song,i)=><p key={i}><strong>{song.title}</strong><span>{song.artist}</span></p>)}</div>}<p className={styles.posterCaption}>Según tus reseñas y canciones favoritas.</p></>}

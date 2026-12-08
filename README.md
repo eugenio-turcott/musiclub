@@ -2,9 +2,9 @@
 
 <p align="center"><a href="https://www.musiclub.org">Entrar a Musiclub</a> · <a href="https://www.musiclub.org/catalogo">Catálogo</a> · <a href="https://www.musiclub.org/guias">Guía</a> · <a href="https://www.musiclub.org/patch-notes">Versiones</a></p>
 
-Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas.
+Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias, portadas y tres formas de recorrer el año.
 
-**V.12.6.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.6.1** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 727db09726c89962 -->
+<!-- Musiclub documentation revision: f9b439c7e37f46ff -->

@@ -49,7 +49,8 @@ export function AnnualCollection({selection=[],id='seleccion',scope='club',title
       const immediate=snap||touching||motion.matches||scroll<start-height||scroll>start+distance+height||Math.abs(target-position)>width*2;
       position=immediate?target:position+(target-position)*(1-Math.exp(-elapsed/55));snap=false;
       if(Math.abs(target-position)<.1)position=target;
-      strip.style.transform=`translate3d(${-position}px,0,0)`;
+      if(scope==='club')panels.forEach((panel,i)=>{const offset=i-position/Math.max(1,width);panel.style.transform=`translateY(${offset*100}%) scale(${Math.max(.9,1-Math.abs(offset)*.025)})`;});
+      else strip.style.transform=`translate3d(${-position}px,0,0)`;
       const progress=travel?position/travel:0,current=Math.round(progress*(ranked.length-1));
       if(progressBar.current)progressBar.current.style.transform=`scaleX(${(1+progress*(ranked.length-1))/ranked.length})`;
       if(current!==last){last=current;setActive(current);panels.forEach((panel,i)=>{if(i===current)panel.scrollTop=0;panel.inert=i!==current;panel.setAttribute('aria-hidden',String(i!==current));panel.dataset.near=String(Math.abs(i-current)<=1);});}
@@ -61,7 +62,7 @@ export function AnnualCollection({selection=[],id='seleccion',scope='club',title
       height=scroller.clientHeight;const sectionHeight=height*(1+Math.max(0,ranked.length-1)*.8);
       if(section.style.height!==`${sectionHeight}px`)section.style.height=`${sectionHeight}px`;
       start=scroller.scrollTop+section.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
-      distance=Math.max(1,sectionHeight-height);width=viewport.clientWidth;travel=Math.max(0,strip.scrollWidth-width);snap=true;schedule();
+      distance=Math.max(1,sectionHeight-height);width=viewport.clientWidth;travel=scope==='club'?width*Math.max(0,ranked.length-1):Math.max(0,strip.scrollWidth-width);snap=true;schedule();
     };
     const visibility=()=>{cancelAnimationFrame(frame);frame=0;lastTime=0;snap=true;schedule();};
     const touchStart=()=>{touching=true;},touchEnd=()=>{touching=false;};
@@ -69,17 +70,17 @@ export function AnnualCollection({selection=[],id='seleccion',scope='club',title
     const intersection=new IntersectionObserver(entries=>{section.dataset.railVisible=String(entries[0].isIntersecting);if(entries[0].isIntersecting)measure();},{root:scroller});intersection.observe(section);
     scroller.addEventListener('scroll',schedule,{passive:true});scroller.addEventListener('touchstart',touchStart,{passive:true});scroller.addEventListener('touchend',touchEnd,{passive:true});scroller.addEventListener('touchcancel',touchEnd,{passive:true});document.addEventListener('visibilitychange',visibility);motion.addEventListener('change',measure);document.fonts?.ready.then(measure);measure();
     return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();intersection.disconnect();scroller.removeEventListener('scroll',schedule);scroller.removeEventListener('touchstart',touchStart);scroller.removeEventListener('touchend',touchEnd);scroller.removeEventListener('touchcancel',touchEnd);document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',measure);};
-  },[selection,ranked.length]);
+  },[selection,ranked.length,scope]);
   const chapter=scope==='global'?'panorama':scope==='personal'?'mi-ranking':'seleccion';
   if(!selection.length)return <section id={id} data-annual-scene data-chapter={chapter} data-annual-icons="light" className={rail.empty}><GenreArtwork genre={scope==='personal'?'Pop':'Rock'} size={110} animated rotateLabel/><h2>{title}</h2><p>{message||'Todavía no hay álbumes de 2026 con reseñas para este ranking.'}</p>{scope==='personal'&&<div className={rail.emptyActions}><Link href="/catalogo">Encontrar un álbum <UiIcon name="search"/></Link><a href="#seleccion">Ver el ranking del club <UiIcon name="arrowDown"/></a></div>}</section>;
   const go=index=>{
     const section=host.current,scroller=section.closest('main'),target=clamp(index,0,ranked.length-1),top=scroller.scrollTop+section.getBoundingClientRect().top-scroller.getBoundingClientRect().top,progress=target/Math.max(1,ranked.length-1);
     scroller.scrollTo({top:top+progress*(section.offsetHeight-scroller.clientHeight),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   };
-  return <section ref={host} id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-horizontal-ranking className={rail.collection} aria-label={`${title}, del último puesto al primero`}>
+  return <section ref={host} id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-ranking-layout={scope==='club'?'stack':'horizontal'} data-horizontal-ranking={scope!=='club'||undefined} className={rail.collection} aria-label={`${title}, del último puesto al primero`}>
     <div ref={stage} className={rail.stage}>
       <div className={rail.toolbar} data-ranking-toolbar data-annual-icons="light"><span><UiIcon name="disc"/><strong>{title}<small>{subtitle}</small></strong></span><div><span aria-live="polite">#{ranked[active]?.rank||'—'} <small>de {ranked.length}</small></span><button type="button" aria-label="Puesto anterior del ranking" disabled={active===0} onClick={()=>go(active-1)}><UiIcon name="arrowLeft"/></button><button type="button" aria-label="Siguiente puesto del ranking" disabled={active===ranked.length-1} onClick={()=>go(active+1)}><UiIcon name="arrow"/></button></div></div>
-      <div ref={track} className={rail.track} data-ranking-track>{ranked.map((release,i)=><div key={release.id} inert={i!==0} aria-hidden={i!==0} data-near={i<=1} data-ranking-panel><ReleaseCard release={release} index={i} scope={scope} collectionId={id} message={message} onShare={onShare}/></div>)}</div>
+      <div ref={track} className={rail.track} data-ranking-track>{ranked.map((release,i)=><div key={release.id} inert={i!==0} aria-hidden={i!==0} data-near={i<=1} data-ranking-panel style={scope==='club'?{zIndex:ranked.length-i}:undefined}><ReleaseCard release={release} index={i} scope={scope} collectionId={id} message={message} onShare={onShare}/></div>)}</div>
       <div className={rail.progress} aria-hidden="true"><i ref={progressBar}/></div>
       <span className={rail.hint}><UiIcon name="arrowDown"/>{active===ranked.length-1?'Sigue bajando para continuar con el año':'Baja para descubrir el siguiente puesto'}</span>
     </div>

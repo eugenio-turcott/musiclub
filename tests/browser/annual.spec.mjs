@@ -173,7 +173,7 @@ test('the server rejects unauthenticated and ordinary sessions, including editab
   const member=await request.get('/api/annual/2026?user_id=00000000-0000-4000-8000-000000000081',{headers:{Authorization:'Bearer annual-fixture-member'}});expect(member.status()).toBe(403);expect(await member.text()).not.toContain('Lost Weekend');
   const admin=await request.get('/api/annual/2026',{headers:{Authorization:'Bearer annual-fixture-admin'}});expect(admin.status()).toBe(200);expect(admin.headers()['cache-control']).toContain('private');const payload=await admin.json();expect(payload.selection.length).toBeLessThanOrEqual(20);expect(payload.yearbook.albums).toHaveLength(20);expect(payload.yearbook.albums.every(r=>!r.sourceUrl&&!r.imageSource)).toBe(true);expect(payload.sources).toBeUndefined();expect(payload.selection.every(r=>r.refs===undefined&&r.nomination===undefined&&r.rank>0&&r.stats)).toBe(true);
 });
-test('administrators scroll the ranking horizontally from 20 to 1 with statistics and no references',async({page},info)=>{
+test('administrators scroll the club ranking vertically from 20 to 1 with statistics and no references',async({page},info)=>{
   const state=await setup(page);await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#seleccion');
   await expect(rail.locator('article')).toHaveCount(20);
@@ -190,9 +190,9 @@ test('administrators scroll the ranking horizontally from 20 to 1 with statistic
   const trackStat=first.getByText(/^tracks? del release$/).locator('..');
   await expect(trackStat.locator('strong')).toHaveText(String(state.data.selection.at(-1).stats.trackCount));
   await expect(first).not.toContainText('tracks calificados');
-  const firstX=await first.evaluate(el=>el.getBoundingClientRect().left);
+  const firstY=await first.evaluate(el=>el.getBoundingClientRect().top);
   await rail.getByRole('button',{name:'Siguiente puesto del ranking',exact:true}).click();
-  await expect.poll(()=>first.evaluate(el=>el.getBoundingClientRect().left)).toBeLessThan(firstX-200);
+  await expect.poll(()=>first.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThan(firstY-150);
   await expect(rail.getByRole('heading',{name:state.data.selection.at(-2).title,exact:true})).toBeVisible();
   expect(await rail.getByRole('button',{name:'Siguiente puesto del ranking',exact:true}).evaluate(el=>el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   await page.screenshot({path:'outputs/annual-ranking-middle-'+info.project.name+'.png',animations:'disabled'});
@@ -206,7 +206,7 @@ test('administrators scroll the ranking horizontally from 20 to 1 with statistic
   await expect(page.getByRole('region',{name:'Actividad del club por mes',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Distribución de notas del club',exact:true})).toBeVisible();
   await page.getByRole('region',{name:'Actividad del club por mes',exact:true}).evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
   await page.screenshot({path:'outputs/annual-club-stats-'+info.project.name+'.png',animations:'disabled'});
-  await page.locator('#mi-2026').getByRole('button',{name:/02\s*Tus releases/}).click();await expect(page.getByRole('heading',{name:'Los discos que destacaste.',exact:true})).toBeVisible();
+  await page.locator('#mi-2026').getByRole('button',{name:/02\s*Tus álbumes/}).click();await expect(page.getByRole('heading',{name:'Los discos que destacaste.',exact:true})).toBeVisible();
   await page.locator('#mi-2026').getByRole('button',{name:/03\s*Tus géneros/}).click();await expect(page.getByRole('heading',{name:'Sonaron en tus reseñas.',exact:true})).toBeVisible();
   await page.locator('#mi-2026').getByRole('button',{name:/04\s*Mes a mes/}).click();await expect(page.getByRole('heading',{name:'Así fue tu año.',exact:true})).toBeVisible();
   expect(await page.locator('[data-personal-months]>div>span').allTextContents()).toEqual(['Jul','Ago','Sep','Oct','Nov','Dic']);
@@ -222,16 +222,16 @@ test('administrators scroll the ranking horizontally from 20 to 1 with statistic
 });
 
 test('ranking scroll settles smoothly, skips distant cards and respects reduced motion',async({page},info)=>{
-  const state=await setup(page);await page.goto('/2026');
-  const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#seleccion');
+  const state=await setup(page,{personalCount:20});await page.goto('/2026');
+  const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#mi-ranking');
   await expect(rail.locator('article')).toHaveCount(20);
   // The text interlude can have fractional height; start before the browser's
   // rounded scroll coordinate and compare motion against the actual rail origin.
-  await main.evaluate(el=>{const section=el.querySelector('#seleccion');el.scrollTo({top:Math.floor(el.scrollTop+section.getBoundingClientRect().top-el.getBoundingClientRect().top),behavior:'instant'});});
+  await main.evaluate(el=>{const section=el.querySelector('#mi-ranking');el.scrollTo({top:Math.floor(el.scrollTop+section.getBoundingClientRect().top-el.getBoundingClientRect().top),behavior:'instant'});});
   await expect.poll(()=>rail.getAttribute('data-rail-visible')).toBe('true');
   await expect.poll(()=>rail.locator('[data-ranking-track]').evaluate(el=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41))).toBeLessThan(.1);
   const motion=await main.evaluate(async el=>{
-    const rail=el.querySelector('#seleccion'),track=rail.querySelector('[data-ranking-track]'),root=el.parentElement,positions=[];let rootStyleWrites=0;
+    const rail=el.querySelector('#mi-ranking'),track=rail.querySelector('[data-ranking-track]'),root=el.parentElement,positions=[];let rootStyleWrites=0;
     const observer=new MutationObserver(changes=>{rootStyleWrites+=changes.length;});observer.observe(root,{attributes:true,attributeFilter:['style']});
     const initial=el.scrollTop,railStart=initial+rail.getBoundingClientRect().top-el.getBoundingClientRect().top,start=performance.now();el.scrollTo({top:initial+150,behavior:'instant'});
     do{await new Promise(requestAnimationFrame);positions.push(-new DOMMatrixReadOnly(getComputedStyle(track).transform).m41);}while(performance.now()-start<750);
@@ -248,7 +248,7 @@ test('ranking scroll settles smoothly, skips distant cards and respects reduced 
   if(info.project.name==='mobile'){await activePanel.evaluate(el=>{el.scrollTop=el.scrollHeight;});const end=await main.evaluate(el=>el.scrollTop);await page.mouse.wheel(0,120);await expect.poll(()=>main.evaluate(el=>el.scrollTop)).toBeGreaterThan(end);}
   await page.emulateMedia({reducedMotion:'reduce'});
   const reduced=await main.evaluate(async el=>{
-    const rail=el.querySelector('#seleccion'),track=rail.querySelector('[data-ranking-track]');el.scrollTo({top:el.scrollTop+120,behavior:'instant'});
+    const rail=el.querySelector('#mi-ranking'),track=rail.querySelector('[data-ranking-track]');el.scrollTo({top:el.scrollTop+120,behavior:'instant'});
     await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
     const start=el.scrollTop+rail.getBoundingClientRect().top-el.getBoundingClientRect().top,expected=Math.max(0,Math.min(1,(el.scrollTop-start)/(rail.offsetHeight-el.clientHeight)))*(track.scrollWidth-rail.clientWidth);
     return{actual:-new DOMMatrixReadOnly(getComputedStyle(track).transform).m41,expected};
@@ -367,7 +367,7 @@ test('the welcome precedes the ranking, long genre names fit and real covers lin
  expect(await page.locator('[data-genre-backdrop]').evaluateAll(labels=>labels.every(el=>el.scrollWidth<=el.clientWidth+1&&parseFloat(getComputedStyle(el).letterSpacing)>=0))).toBe(true);
  await expect(page.locator('#seleccion')).not.toContainText('R&b');
  await page.locator('[aria-label="Explorar el panorama global"]').getByRole('link',{name:'EPs',exact:true}).click();
- await expect(page.locator('#eps [data-global-release]')).toHaveCount(10);
+ await expect(page.locator('#eps [data-global-release]')).toHaveCount(6);
  const cover=page.locator('#eps [data-global-release]').first().locator('img');
  await expect.poll(()=>cover.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
  expect(await page.locator('#eps [data-global-release]>a,#sencillos [data-global-release]>a').evaluateAll(links=>links.every(a=>/^\/(albumes|eps|sencillos|compilaciones)\//.test(a.getAttribute('href'))))).toBe(true);

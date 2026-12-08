@@ -52,6 +52,11 @@
 
 /* One scale for all three rankings; a cover-first layout on every phone. */
 .collection .track .card h3{font-size:clamp(1.7rem,3vw,2.8rem);line-height:1.1}
+.collection[data-ranking-layout=stack] .track{display:block;position:relative;transform:none!important;will-change:auto;perspective:1200px}
+.collection[data-ranking-layout=stack] [data-ranking-panel]{position:absolute;inset:0;will-change:transform;transform-origin:50% 90%;box-shadow:0 -14px 35px #211c2c35}
+.collection[data-ranking-layout=stack] [data-ranking-panel][data-near=false]{will-change:auto}
+.collection[data-ranking-layout=stack] .toolbar{background:#f2eddf}
+.collection[data-ranking-layout=stack] .toolbar button svg{rotate:90deg}
 .collection .track .card[data-long-title=true] h3{font-size:clamp(1.3rem,2.1vw,1.9rem);line-height:1.12}
 .collection .track .card h3+p{font-size:22px;line-height:1.25;margin:8px 0 12px}
 .collection .track .card .rank>span{font-size:42px}.collection .track .card .rank{margin-bottom:8px}

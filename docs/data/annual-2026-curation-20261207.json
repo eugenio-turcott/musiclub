@@ -1,0 +1,337 @@
+{
+  "verifiedAt": "2026-12-07",
+  "sources": {
+    "eps": "https://www.albumoftheyear.org/ratings/user-highest-rated/ep/2026/",
+    "singles": "https://www.albumoftheyear.org/ratings/user-highest-rated/single/2026/",
+    "november": "https://www.albumoftheyear.org/2026/releases/november-11/",
+    "upcoming": "https://www.albumoftheyear.org/2027/releases/february-02/",
+    "december": "https://music.apple.com/us/album/nitrous/6842594048"
+  },
+  "records": [
+    {
+      "id": "aoty-2052960",
+      "title": "Songs in the Key of Life (The EP)",
+      "artist": "Stevie Wonder",
+      "type": "ep",
+      "releaseDate": "2026-09-28",
+      "genres": [
+        "Soul",
+        "Funk"
+      ],
+      "image": "/annual/2026/global/aoty-2052960-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273abafa26472cccacb2676a918",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2052960-stevie-wonder-songs-in-the-key-of-life-the-ep.php",
+      "catalogId": "ec82ce98-2e7f-413d-9d5c-970ca00cf63d",
+      "release_type": "EP",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 85,
+          "count": 2353,
+          "countDisplay": "2,353",
+          "approximate": false
+        }
+      },
+      "catalogPath": "/eps/stevie-wonder-songs-in-the-key-of-life-the-ep",
+      "metadataSourceUrl": "https://open.spotify.com/album/7gzJYO9TskFpD4NnnVOWAj",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-2062170",
+      "title": "At Work in the Fields of the Bomb",
+      "artist": "Deafheaven",
+      "type": "ep",
+      "releaseDate": "2026-10-09",
+      "genres": [
+        "Black Metal",
+        "Post-Metal"
+      ],
+      "image": "/annual/2026/global/aoty-2062170-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273647a19dad7f2985d3f562b77",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2062170-deafheaven-at-work-in-the-fields-of-the-bomb.php",
+      "catalogId": "3816221c-b616-437d-812b-b8c07e9a1fa8",
+      "release_type": "EP",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 81,
+          "count": 1500,
+          "countDisplay": "1,500",
+          "approximate": true
+        }
+      },
+      "catalogPath": "/eps/deafheaven-at-work-in-the-fields-of-the-bomb",
+      "metadataSourceUrl": "https://open.spotify.com/album/7tIVbLtTqWrlTnoPiLLA1R",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-2092366",
+      "title": "Swans Tomorrow",
+      "artist": "Paulie Swan",
+      "type": "ep",
+      "releaseDate": "2026-11-03",
+      "genres": [
+        "Chamber Pop",
+        "Cantautor"
+      ],
+      "image": "/annual/2026/global/aoty-2092366-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b27389bbd5445f2b4286a6cec71d",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2092366-paulie-swan-swans-tomorrow.php",
+      "catalogId": "5bf5fb7f-1dbf-4055-bde0-f5c09eb4dec6",
+      "release_type": "EP",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 80,
+          "count": 2327,
+          "countDisplay": "2,327",
+          "approximate": false
+        }
+      },
+      "catalogPath": "/eps/paulie-swan-swans-tomorrow",
+      "metadataSourceUrl": "https://open.spotify.com/album/7MCDhQrIhlAIHPRB9cSL48",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-1782489",
+      "title": "Philosophie du Soi",
+      "artist": "PAON",
+      "type": "ep",
+      "releaseDate": "2026-04-19",
+      "genres": [
+        "Art Pop",
+        "Jazz Pop",
+        "Jazz Fusión",
+        "Pop"
+      ],
+      "image": "/annual/2026/global/aoty-1782489-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273bb28023e5c7cca694571bf3a",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/1782489-paon-philosophie-du-soi.php",
+      "catalogId": "45cbac5d-63da-421c-b462-ef51db0012b0",
+      "release_type": "EP",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 80,
+          "count": 1700,
+          "countDisplay": "1,700",
+          "approximate": true
+        }
+      },
+      "catalogPath": "/eps/paon-philosophie-du-soi",
+      "metadataSourceUrl": "https://open.spotify.com/album/4nCn84lwvpl6i4xzgnRve6",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-2054230",
+      "title": "blocking a scene you can't remember",
+      "artist": "PISS",
+      "type": "single",
+      "releaseDate": "2026-09-29",
+      "genres": [
+        "Noise Rock",
+        "Post-Hardcore",
+        "Post-Rock"
+      ],
+      "image": "/annual/2026/global/aoty-2054230-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b2736c2fbf692b7acdb6e8b004cf",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2054230-piss-blocking-a-scene-you-cant-remember.php",
+      "catalogId": "373a11b9-ce34-4e87-af4e-4e7cc844e419",
+      "release_type": "SENCILLO",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 95,
+          "count": 532,
+          "countDisplay": "532",
+          "approximate": false
+        }
+      },
+      "catalogPath": "/sencillos/piss-blocking-a-scene-you-cant-remember",
+      "metadataSourceUrl": "https://open.spotify.com/album/5RQPWTAtUa3c3fgeP2rpun",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-1972232",
+      "title": "Melatonin",
+      "artist": "Tinashe",
+      "type": "single",
+      "releaseDate": "2026-08-13",
+      "genres": [
+        "Detroit Techno",
+        "Ghetto House",
+        "Electro"
+      ],
+      "image": "/annual/2026/global/aoty-1972232-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b27351a09fe2151501375959f883",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/1972232-tinashe-melatonin.php",
+      "catalogId": "db076e1d-7461-42de-a880-54e459a7721b",
+      "release_type": "SENCILLO",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 94,
+          "count": 1628,
+          "countDisplay": "1,628",
+          "approximate": false
+        }
+      },
+      "catalogPath": "/sencillos/tinashe-melatonin",
+      "metadataSourceUrl": "https://open.spotify.com/album/228ian0XYKvFtY1UchZy5d",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-1874308",
+      "title": "Caught In A Jam",
+      "artist": "Portraits Of Tracy",
+      "type": "single",
+      "releaseDate": "2026-06-24",
+      "genres": [
+        "Indietronica",
+        "New Rave",
+        "Psychedelic Pop"
+      ],
+      "image": "/annual/2026/global/aoty-1874308-hd.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273588603e17ec61c5462a0ca9c",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/1874308-portraits-of-tracy-caught-in-a-jam.php",
+      "catalogId": "6f547eb5-558e-4d6a-9d77-a5b4062811fb",
+      "release_type": "SENCILLO",
+      "available": true,
+      "global": {
+        "user": {
+          "score": 95,
+          "count": 293,
+          "countDisplay": "293",
+          "approximate": false
+        }
+      },
+      "catalogPath": "/sencillos/portraits-of-tracy-caught-in-a-jam",
+      "metadataSourceUrl": "https://open.spotify.com/album/6MDmeqzitvQIK0n7q5Ob5X",
+      "metadataVerifiedAt": "2026-12-07"
+    },
+    {
+      "id": "aoty-2140638",
+      "title": "Bananas 4 Cats",
+      "artist": "beabadoobee",
+      "type": "lp",
+      "releaseDate": "2027-02-19",
+      "genres": [
+        "Alternativo"
+      ],
+      "image": "/annual/2026/global/aoty-2140638-hd.webp",
+      "imageSource": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/15/c9/72/15c972cc-fa4a-e889-dd2b-c2cf55c0d809/823375583615_Cover.jpg/1200x1200bb.jpg",
+      "imageWidth": 1200,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2140638-beabadoobee-bananas-4-cats.php",
+      "catalogId": "e3d23fd9-417b-461f-9504-5bec4f22dd40",
+      "release_type": "ALBUM",
+      "available": true,
+      "global": {},
+      "catalogPath": "/albumes/beabadoobee-bananas-4-cats",
+      "metadataSourceUrl": "https://music.apple.com/us/album/bananas-4-cats/6831309055?uo=4",
+      "metadataVerifiedAt": "2026-12-07",
+      "genreEvidence": "Apple Music primaryGenreName: Alternative; Musiclub: Alternativo"
+    },
+    {
+      "id": "aoty-2139530",
+      "title": "This World Or The Next",
+      "artist": "Julien Baker",
+      "type": "lp",
+      "releaseDate": "2027-02-12",
+      "genres": [
+        "Alternativo"
+      ],
+      "image": "/annual/2026/global/aoty-2139530-hd.webp",
+      "imageSource": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5c/a1/8b/5ca18b65-c314-5218-4b91-84fe64d65619/191401226677.png/1200x1200bb.jpg",
+      "imageWidth": 1200,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2139530-julien-baker-this-world-or-the-next.php",
+      "catalogId": "50a61951-3d37-413f-812c-a90104f46a9c",
+      "release_type": "ALBUM",
+      "available": true,
+      "global": {},
+      "catalogPath": "/albumes/julien-baker-this-world-or-the-next",
+      "metadataSourceUrl": "https://music.apple.com/us/album/this-world-or-the-next/6824921122?uo=4",
+      "metadataVerifiedAt": "2026-12-07",
+      "genreEvidence": "Apple Music primaryGenreName: Alternative; Musiclub: Alternativo"
+    },
+    {
+      "id": "club-pirouette-2026",
+      "title": "Pirouette",
+      "artist": "2hollis",
+      "type": "lp",
+      "releaseDate": "2026-11-11",
+      "genres": [
+        "Pop",
+        "Alternativo"
+      ],
+      "image": "/annual/2026/global/club-pirouette-2026-hd.webp",
+      "catalogId": "aa5b64a6-38e2-4a6e-a4df-d926299f1dde",
+      "release_type": "ALBUM",
+      "global": {
+        "user": {
+          "score": 79,
+          "count": 5365,
+          "countDisplay": "5,365"
+        }
+      },
+      "catalogPath": "/albumes/2hollis-pirouette",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273db3c4c37735a6bd7fcadbc33",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/2043585-2hollis-pirouette.php"
+    },
+    {
+      "id": "club-nitrous-2026",
+      "title": "NITROUS",
+      "artist": "Don Toliver",
+      "type": "lp",
+      "releaseDate": "2026-12-04",
+      "genres": [
+        "Hip-Hop"
+      ],
+      "image": "/annual/2026/global/club-nitrous-2026-hd.webp",
+      "catalogId": "f14e7ede-084c-44dd-aee7-dff5127c9e9e",
+      "release_type": "ALBUM",
+      "global": {},
+      "catalogPath": "/albumes/don-toliver-nitrous",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b2737daa0908e25a26eb577f6f26",
+      "imageWidth": 640,
+      "sourceUrl": "https://www.albumoftheyear.org/album/1923358-don-toliver-nitrous.php"
+    }
+  ],
+  "eps": [
+    "aoty-2052960",
+    "aoty-1884190",
+    "aoty-2062170",
+    "aoty-2092366",
+    "aoty-1782489",
+    "aoty-1881811"
+  ],
+  "singles": [
+    "aoty-2054230",
+    "aoty-1874308",
+    "aoty-1913998",
+    "aoty-1972232",
+    "aoty-1769633"
+  ],
+  "monthly": {
+    "11": "club-pirouette-2026",
+    "12": "club-nitrous-2026"
+  },
+  "upcoming": [
+    "aoty-1595896",
+    "aoty-2023226",
+    "aoty-2020813",
+    "aoty-2093995",
+    "aoty-2119087",
+    "aoty-2102165",
+    "aoty-2000228",
+    "aoty-2139530",
+    "aoty-2140638"
+  ]
+}

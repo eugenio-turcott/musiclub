@@ -22,7 +22,8 @@ export function annualClubGenres(catalog,globalReleases,{now=Date.now()}={}){
  }
  return [...groups].filter(([,releases])=>releases.length>=2).map(([name,releases])=>({name,reviewCount:releases.reduce((n,r)=>n+r.stats.reviewCount,0),releases:releases.sort((a,b)=>b.stats.reviewCount-a.stats.reviewCount||(b.stats.meanScore||0)-(a.stats.meanScore||0)||a.title.localeCompare(b.title)).slice(0,8)})).sort((a,b)=>b.reviewCount-a.reviewCount||a.name.localeCompare(b.name)).slice(0,10);
 }
-export function buildAnnualVoices(catalog,{now=Date.now()}={}){
+export function buildAnnualVoices(catalog,{now=Date.now(),seed=''}={}){
+ const order=value=>{let n=2166136261;for(const c of seed+'|'+value)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
  const albums=catalog.albums||[],byId=new Map(albums.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a]))),people=new Map();
  for(const review of reviewsInYear(catalog.reviews||[],2026,now)){
   const album=byId.get(review.album_id)||review.albums;if(!album?.album_name)continue;
@@ -34,7 +35,7 @@ export function buildAnnualVoices(catalog,{now=Date.now()}={}){
  }
  const authors=[...people.keys()].filter(person=>people.get(person).candidates.size).sort((a,b)=>people.get(a).candidates.size-people.get(b).candidates.size||a.localeCompare(b));
  const owner=new Map(),chosen=new Map();
- const assign=(person,seen)=>{const candidates=[...people.get(person).candidates].sort((a,b)=>b[1].priority-a[1].priority||a[0].localeCompare(b[0]));for(const [key] of candidates){if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);if(!previous||assign(previous,seen)){owner.set(key,person);chosen.set(person,key);return true;}}return false;};
+ const assign=(person,seen)=>{const candidates=[...people.get(person).candidates].sort((a,b)=>seed?order(person+a[0])-order(person+b[0]):b[1].priority-a[1].priority||a[0].localeCompare(b[0]));for(const [key] of candidates){if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);if(!previous||assign(previous,seen)){owner.set(key,person);chosen.set(person,key);return true;}}return false;};
  for(const person of authors)assign(person,new Set());
  // When unique releases cannot cover every author, preserve every voice inside
  // its already-used release card rather than silently dropping a person.
@@ -46,9 +47,9 @@ export function buildAnnualVoices(catalog,{now=Date.now()}={}){
   const favorite=getReviewFavoriteTrack(review),favoriteName=favorite&&getTrackDisplayName(favorite,album.tracks||[]);
   cards.get(key).reviews.push({id:review.id,name:people.get(person).name,avatar:review.reviewer_avatar||null,comment:review.comment?.trim()||'',score:getWeightedReviewScore(review),date:review.created_at,favorite:favoriteName&&!/^[A-Za-z0-9]{22}$/.test(favoriteName)?favoriteName:null});
  }
- return {contributorCount:people.size,releaseCount:cards.size,cards:[...cards.values()]};
+ return {contributorCount:people.size,releaseCount:cards.size,cards:[...cards.values()].sort((a,b)=>seed?order(a.id)-order(b.id):0)};
 }
-export function buildAnnualYearbook(catalog,snapshot,{now=Date.now()}={}){
+export function buildAnnualYearbook(catalog,snapshot,{now=Date.now(),seed=''}={}){
  const available=Boolean(catalog);catalog=catalog||{albums:[],reviews:[]};
  const albums=catalog.albums||[],byIdentity=new Map(albums.map(a=>[annualReleaseIdentity(a),a])),rows=reviewsInYear(catalog.reviews||[],2026,now);
  const globalReleases=snapshot.releases.map(r=>{const album=albums.find(a=>(a.edition_member_ids||[a.id]).includes(r.catalogId))||byIdentity.get(annualReleaseIdentity(r)),{sourceUrl,imageSource,...display}=r;return {...display,cover:r.image||album?.image_url||null,genre:annualPrimaryGenre(r.genres?.length?r.genres:album?.genres),year:Number(r.releaseDate?.slice(0,4))||2026,catalogId:album?.id||r.catalogId||null,release_type:album?.release_type||r.release_type||(r.type==='ep'?'EP':r.type==='single'?'SENCILLO':'ALBUM'),catalogPath:album?getReleaseUrl(album):r.catalogPath||search(r),stats:available?buildReleaseAnnual(catalog,album,{now}):null};});
@@ -57,7 +58,8 @@ export function buildAnnualYearbook(catalog,snapshot,{now=Date.now()}={}){
  const publicGroups=new Map();for(const review of rows){const album=albums.find(a=>(a.edition_member_ids||[a.id]).includes(review.album_id))||review.albums;if(!isAnnualAlbum(album))continue;const key=editions.editionKey(album);if(!publicGroups.has(key))publicGroups.set(key,album);}
  const clubRanking=[...publicGroups.values()].map(album=>{const stats=buildReleaseAnnual(catalog,album,{now}),global=globalByIdentity.get(annualReleaseIdentity(album));return {id:album.id,title:album.album_name,artist:album.artist_name,cover:album.image_url,releaseDate:album.release_date,year:album.release_year,genre:annualPrimaryGenre(album.genres),release_type:album.release_type||'ALBUM',stats,global:global?.global||null,catalogId:album.id};}).filter(r=>r.stats.meanScore!==null).sort((a,b)=>b.stats.meanScore-a.stats.meanScore||b.stats.reviewCount-a.stats.reviewCount||a.title.localeCompare(b.title)).slice(0,20).map((r,i)=>({...r,rank:i+1}));
  const popular=getGroup('popular').filter(r=>r.type==='lp'&&r.releaseDate&&r.releaseDate<=new Date(now).toISOString().slice(0,10));
- const monthly=Array.from({length:12},(_,i)=>{const candidates=popular.filter(r=>Number(r.releaseDate?.slice(5,7))===i+1).sort((a,b)=>(b.global.user?.count||0)-(a.global.user?.count||0));return {month:i+1,release:candidates[0]||null};});
+ const monthly=Array.from({length:12},(_,i)=>{const candidates=popular.filter(r=>Number(r.releaseDate?.slice(5,7))===i+1).sort((a,b)=>(b.global.user?.count||0)-(a.global.user?.count||0)),override=globalById.get(snapshot.monthly?.[i+1]);return {month:i+1,release:override&&override.releaseDate<=new Date(now).toISOString().slice(0,10)?override:candidates[0]||null};});
+ const community=getGroup('albums').slice(0,6),used=new Set(community.map(annualReleaseIdentity)),critics=getGroup('critics').filter(r=>!used.has(annualReleaseIdentity(r))).slice(0,6);
  const genres=annualClubGenres(catalog,globalReleases,{now});
- return {asOf:snapshot.asOf,source:snapshot.source,clubAvailable:available,clubRanking,albums:getGroup('albums'),eps:getGroup('eps').sort(externalRatingOrder).map((r,i)=>({...r,rank:i+1})),singles:getGroup('singles').sort(externalRatingOrder).map((r,i)=>({...r,rank:i+1})),monthly,voices:buildAnnualVoices(catalog,{now}),lists:[{id:'comunidad',title:'Favoritos de la comunidad global',icon:'users',releases:getGroup('albums').slice(0,6)},{id:'critica',title:'Destacados de la crítica',icon:'review',releases:getGroup('critics').slice(0,6)}],genres,categories:[['live','En vivo','mic'],['soundtracks','Bandas sonoras','film'],['compilations','Recopilaciones','archive']].map(([id,title,icon])=>({id,title,icon,releases:getGroup(id)})),upcoming:getGroup('upcoming')};
+ return {curatedAsOf:snapshot.curatedAsOf||snapshot.asOf,asOf:snapshot.asOf,source:snapshot.source,clubAvailable:available,clubRanking,albums:getGroup('albums'),eps:getGroup('eps').sort(externalRatingOrder).map((r,i)=>({...r,rank:i+1})),singles:getGroup('singles').sort(externalRatingOrder).map((r,i)=>({...r,rank:i+1})),monthly,voices:buildAnnualVoices(catalog,{now,seed}),lists:[{id:'comunidad',title:'Favoritos de la comunidad global',icon:'users',releases:community},{id:'critica',title:'Destacados de la crítica',icon:'review',releases:critics}],genres,categories:[['live','En vivo','mic'],['soundtracks','Bandas sonoras','film'],['compilations','Recopilaciones','archive']].map(([id,title,icon])=>({id,title,icon,releases:getGroup(id)})),upcoming:getGroup('upcoming').sort((a,b)=>String(a.releaseDate||'9999').localeCompare(String(b.releaseDate||'9999')))};
 }

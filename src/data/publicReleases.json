@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.6.0",
+    "latestVersion": "V.12.6.1",
     "date": "2026-11-11",
     "updatedAt": "2026-12-07",
     "title": "Grammy 2027 y el año del club",
@@ -14,29 +14,29 @@
         "title": "La edición anual",
         "changes": [
           {
-            "title": "Tu año tiene más de una historia",
-            "description": "La primera reseña, tu firma musical, la tarjeta de tu artista principal, tus décadas, los ánimos que elegiste y tu mejor racha dan otra forma de recorrer el año. Cada historia nace de tus reseñas; los datos insuficientes no generan resultados inventados.",
-            "type": "feature"
+            "title": "Tres formas de recorrer los discos",
+            "description": "Tu ranking mantiene su recorrido horizontal; el del club se convierte en una pila vertical de discos y el panorama global abre un mosaico de portadas para explorar.",
+            "type": "design"
           },
           {
-            "title": "Las personas detrás del club",
-            "description": "El top 5 del Leaderboard tiene una sección propia: los tres primeros puestos ocupan el podio y los lugares cuatro y cinco reciben una mención honorífica. Mantiene la clasificación general por XP del club.",
-            "type": "feature"
+            "title": "Historias con más Musiclub",
+            "description": "Los recuerdos para compartir estrenan titulares grandes, collages de portadas, vinilos, colores y gráficos. La composición se adapta a cada historia y formato.",
+            "type": "design"
           },
           {
-            "title": "Un recuerdo para cada historia",
-            "description": "Las historias personales, los capítulos del resumen, los puestos de los rankings y el podio se pueden preparar como imágenes en formato Historia, publicación, cuadrado, horizontal o compacto, con los vinilos y colores de Musiclub.",
+            "title": "Una edición que se mueve contigo",
+            "description": "Textos, cifras y gráficas aparecen con un ritmo moderado. Los accesos de capítulos saltan directamente a su destino y la fusión ocurre en el logo superior.",
             "type": "improvement"
           },
           {
-            "title": "Un encuentro que se convierte en música",
-            "description": "Los elementos de bienvenida se acercan con el desplazamiento y se funden en la corchea del club, con un destello y pequeñas partículas. Los titulares aparecen por palabras y las transiciones respetan la pausa y el movimiento reducido.",
-            "type": "design"
+            "title": "Nuevas escuchas, nuevas voces",
+            "description": "Las reseñas escritas rotan en cada carga conservando los autores y sin repetir releases. Las listas globales y de crítica muestran discos distintos, y las playlists se ordenan por sus Me gusta.",
+            "type": "feature"
           },
           {
-            "title": "De tu criterio al del club",
-            "description": "Un interludio separa el ranking personal de los favoritos de la comunidad. Los tres rankings comparten escala tipográfica y una distribución móvil con portadas más grandes, datos compactos y espacio para leer.",
-            "type": "design"
+            "title": "Lo mejor del año y la siguiente escucha",
+            "description": "Los EPs y sencillos se seleccionan por valoración, noviembre incorpora Pirouette y diciembre cierra con NITROUS. El calendario de 2027 suma los álbumes de Julien Baker y beabadoobee, verificados y añadidos al catálogo con portada y géneros.",
+            "type": "improvement"
           }
         ]
       },

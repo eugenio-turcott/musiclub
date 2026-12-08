@@ -46,7 +46,7 @@ test('the admin can select Abel, inspect every personal chapter and return to th
  await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toContainText('VISTA DE Abel · SÓLO LECTURA');
  await expect(page).toHaveURL(new RegExp(`member=${member}#mi-2026`));
  await expect(personal.getByRole('button',{name:'Compartir mi 2026'})).toHaveCount(0);
- for(const name of ['Tus releases','Tus géneros','Mes a mes','Tus artistas','Tus reseñas'])await personal.getByRole('button',{name:new RegExp(name)}).click();
+ for(const name of ['Tus álbumes','Tus géneros','Mes a mes','Tus artistas','Tus reseñas'])await personal.getByRole('button',{name:new RegExp(name)}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`outputs/annual-admin-abel-${info.project.name}.png`,animations:'disabled'});
  await picker.selectOption('');await expect(personal.locator('[data-personal-controls] h3')).toHaveText(profile.name);
