@@ -4,6 +4,23 @@ import fs from 'node:fs/promises';
 import sharp from 'sharp';
 import {fileURLToPath} from 'node:url';
 import {buildPersonalAnnual,buildClubAnnual,buildReleaseAnnual,annualActivityStats,reviewsInYear} from '../src/utils/annualRecap.mjs';
+import {annualXPSnapshot} from '../src/utils/annualXP.mjs';
+import {calculateUserGamification} from '../src/utils/badgeSystem.js';
+
+test('annual total XP uses the official profile and leaderboard calculation, separately from year-only activity',()=>{
+ const reviews=Array.from({length:20},(_,i)=>({id:'xp'+i,comment:'Comentario',rating_general:9,track_ratings:{a:9,b:10}}));
+ const user={id:'me',name:'Miembro',review_count:reviews.length,total_tracks_rated:40,avg_score:9,reviews},g=calculateUserGamification(user,{review_count:20,total_tracks_rated:40,comments_count:20,tens_count:20});
+ const row={...user,total_xp:g.totalXp,activity_xp:g.activityXp,badges_xp:g.badgesXp,record_xp:g.recordXp,grammy_xp:g.grammyXp};
+ const result=annualXPSnapshot([row],'me');assert.equal(result.xp.total,g.totalXp);assert.equal(result.leaders[0].xp,g.totalXp);assert.equal(result.xp.total,result.xp.activity+result.xp.badges+result.xp.records+result.xp.grammys);assert.ok(result.xp.total>result.xp.activity);
+ const personal=buildPersonalAnnual([{id:'r',album_id:'a',created_at:'2026-08-01T12:00:00Z',track_ratings:{t:9},comment:'Este año'}],[],{now:Date.parse('2026-12-08')});assert.equal(personal.activityXP,80);assert.notEqual(personal.activityXP,result.xp.total);
+});
+
+test('annual XP resolves the requested member outside the top five and never sends the full leaderboard or private fields',()=>{
+ const rows=Array.from({length:8},(_,i)=>({id:'member-'+i,name:'Miembro '+i,registered:true,review_count:8-i,total_xp:1000-i*10,activity_xp:100,badges_xp:200,record_xp:300,grammy_xp:400,reviewer_email:'private@example.test',reviews:[{comment:'Private'}]}));
+ const snapshot=annualXPSnapshot(rows,'member-7');assert.equal(snapshot.leaders.length,5);assert.equal(snapshot.xp.total,930);assert.equal(snapshot.leaders[0].xp,1000);assert.ok(!JSON.stringify(snapshot).includes('private'));assert.ok(!JSON.stringify(snapshot).includes('member-7'));
+ assert.deepEqual(Object.keys(snapshot.xp).sort(),['activity','badges','grammys','records','total']);for(const row of snapshot.leaders)assert.deepEqual(Object.keys(row).sort(),['avatar','id','name','rank','reviews','tracks','xp']);
+ assert.equal(annualXPSnapshot(rows,'member-1').xp.total,990);assert.equal(annualXPSnapshot(rows,'unknown').xp,null);assert.equal(annualXPSnapshot(rows).xp,null);assert.equal(annualXPSnapshot([{...rows[0],registered:false}],rows[0].id).xp,null);assert.deepEqual(annualXPSnapshot([],'member-0'),{leaders:[],xp:null});
+});
 import {readPersonalAnnual} from '../src/server/annualRecap.mjs';
 import {ANNUAL_SELECTION,ANNUAL_SOURCES} from '../src/server/annual2026Selection.mjs';
 import {ANNUAL_ART} from '../src/data/annual2026Art.mjs';

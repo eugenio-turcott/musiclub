@@ -4,6 +4,26 @@ import sharp from 'sharp';
 import {decodePalette,imagePalette,ensureArtworkPalette} from '../src/server/artworkPalette.mjs';
 import {artistPlatformConcordance} from '../src/services/artistPlatformConcordance.mjs';
 import {platformFromReleaseURL,commonDiscography} from '../src/utils/verifiedDiscography.mjs';
+import {loadCardImage} from '../src/utils/socialCards.js';
+
+async function cardImages(outcomes,run){
+ const oldImage=globalThis.Image,oldLocation=globalThis.location,requests=[];
+ globalThis.location={origin:'https://www.musiclub.org'};
+ globalThis.Image=class{set src(value){this.url=value;requests.push({url:value,cors:this.crossOrigin});const success=outcomes.shift();queueMicrotask(()=>success?this.onload?.():this.onerror?.());}};
+ try{await run(requests);}finally{if(oldImage===undefined)delete globalThis.Image;else globalThis.Image=oldImage;if(oldLocation===undefined)delete globalThis.location;else globalThis.location=oldLocation;}
+}
+test('share images use the CORS-enabled official Deezer cover before a third-party proxy',async()=>{
+ const url='https://cdn-images.dzcdn.net/images/cover/test-direct/1000x1000.jpg';
+ await cardImages([true],async requests=>{const image=await loadCardImage(url);assert.ok(image);assert.deepEqual(requests,[{url,cors:'anonymous'}]);assert.equal(await loadCardImage(url),image);assert.equal(requests.length,1);});
+});
+test('a failed official cover can recover through the existing proxy',async()=>{
+ const url='https://cdn-images.dzcdn.net/images/cover/test-recovery/1000x1000.jpg';
+ await cardImages([false,true],async requests=>{assert.ok(await loadCardImage(url));assert.equal(requests.length,2);assert.ok(requests[1].url.startsWith('https://wsrv.nl/?url='));assert.ok(requests.every(r=>r.cors==='anonymous'));});
+});
+test('a temporary image failure is not permanently cached and private or local sources stay direct',async()=>{
+ const url='https://cdn-images.dzcdn.net/images/cover/test-retry/1000x1000.jpg';
+ await cardImages([false,false,true,true,true],async requests=>{assert.equal(await loadCardImage(url),null);assert.ok(await loadCardImage(url));assert.equal(requests.length,3);await loadCardImage('/musiclub_logo_corchea.png');await loadCardImage('https://project.supabase.co/storage/v1/object/sign/avatar?token=test-only');assert.equal(requests[3].url,'/musiclub_logo_corchea.png');assert.ok(requests[4].url.startsWith('https://project.supabase.co/'));});
+});
 
 test('runtime palette reads JPEG, indexed PNG and transparent PNG in the Worker-compatible decoder',async()=>{
  for(const format of ['jpeg','png']){

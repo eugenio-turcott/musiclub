@@ -208,3 +208,5 @@
 @media(prefers-reduced-motion:reduce){.experience [data-opening-panel] :is(h2,h2+p){animation:none!important}}
 .adminBar>div{flex-wrap:wrap}.adminBar>small{max-width:240px}
 @media(max-width:760px){.root[data-admin=true]{--admin-height:115px}.adminBar{min-height:115px}.adminBar>div{width:100%}.memberPreview{flex-basis:100%;justify-content:space-between}.memberPreview select{flex:1;max-width:none;min-width:0}.adminBar>small{max-width:100%}}
+
+.personalXP>small{grid-column:2;color:var(--p-muted);font-size:10px;line-height:1.6;margin-top:6px}

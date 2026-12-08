@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://www.musiclub.org">Entrar a Musiclub</a> · <a href="https://www.musiclub.org/catalogo">Catálogo</a> · <a href="https://www.musiclub.org/guias">Guía</a> · <a href="https://www.musiclub.org/patch-notes">Versiones</a></p>
 
-Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año.
+Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual.
 
 <!-- MUSICLUB_STATUS -->
 

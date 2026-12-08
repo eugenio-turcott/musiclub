@@ -34,7 +34,7 @@ export async function renderAnnualCard(personal,{format='story',theme='night'}={
   {const gy=wide?H*.81:compact?H*.79:H*.85,gap=W*.025,unit=(wide?W*.39:W-p*2)/3;genres.forEach((genre,i)=>{const x=(wide?W*.55:p)+i*unit,disc=vinyls[i],d=wide?W*.035:compact?W*.07:W*.09;if(disc[0])ctx.drawImage(disc[0],x,gy,d,d);if(disc[1])ctx.drawImage(disc[1],x+d*.256,gy+d*.256,d*.488,d*.488);text(genre.name,x+d+gap*.5,gy+d*.45,W*(wide?.012:.018),t.ink,800,unit-d-gap*.5);});}
   const xpY=wide?H*.9:compact?H*.93:H*.945;
   if(theme==='mint'){ctx.fillStyle='#203135';ctx.beginPath();ctx.roundRect(p-W*.01,xpY-W*.049,W*.44,W*.068,8);ctx.fill();}
-  drawUiIcon(ctx,'sparkles',p,xpY-W*.028,W*.025,t.xp);text(`${personal.activityXP.toLocaleString('es-MX')} XP`,p+W*.038,xpY,W*.036,t.xp,900,wide?W*.4:W*.55);
+  drawUiIcon(ctx,'sparkles',p,xpY-W*.028,W*.025,t.xp);text(`${Number(personal.clubXP?.total??personal.activityXP).toLocaleString('es-MX')} XP ${personal.clubXP?'del club':'de actividad 2026'}`,p+W*.038,xpY,W*.036,t.xp,900,wide?W*.4:W*.55);
   text('musiclub.org',wide?W*.78:W*.72,xpY,W*.022,t.accent,900,W*.22);
   return canvas;
 }

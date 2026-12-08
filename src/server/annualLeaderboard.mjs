@@ -1,7 +1,10 @@
 import {supabaseService} from '../services/supabaseClient.js';
 import {unstable_cache} from 'next/cache';
+import {annualXPSnapshot} from '../utils/annualXP.mjs';
 // Use the same public XP calculation and ordering as /leaderboard, including badges.
-export const readAnnualLeaderboard=unstable_cache(async()=>{
+const readScores=unstable_cache(async()=>{
  const rows=await supabaseService.getDetailedLeaderboard();
- return rows.filter(r=>r.registered!==false&&r.review_count>0).slice(0,5).map((r,i)=>({id:r.id,name:r.name,avatar:r.avatar_url||null,xp:r.total_xp||0,reviews:r.review_count,tracks:r.total_tracks_rated||0,rank:i+1}));
-},['annual-leaderboard-v1260'],{revalidate:300,tags:['catalog']});
+ // Cache only presentation fields, never reviews, contacts or account metadata.
+ return rows.map(({id,name,avatar_url,registered,review_count,total_tracks_rated,total_xp,activity_xp,badges_xp,record_xp,grammy_xp})=>({id,name,avatar_url,registered,review_count,total_tracks_rated,total_xp,activity_xp,badges_xp,record_xp,grammy_xp}));
+},['annual-leaderboard-v1263'],{revalidate:300,tags:['catalog']});
+export async function readAnnualLeaderboard(memberId){return annualXPSnapshot(await readScores(),memberId);}

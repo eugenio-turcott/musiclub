@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.6.2",
+    "latestVersion": "V.12.6.3",
     "date": "2026-11-11",
     "updatedAt": "2026-12-08",
     "title": "Grammy 2027 y el año del club",
@@ -13,6 +13,16 @@
       {
         "title": "La edición anual",
         "changes": [
+          {
+            "title": "El mismo XP, con su contexto",
+            "description": "Tu edición incluye el XP total del club, con actividad, insignias, récords y Grammy, y distingue el subtotal de actividad de 2026. El podio y tu puntuación parten del mismo cálculo, también en la vista administrativa.",
+            "type": "fix"
+          },
+          {
+            "title": "Portadas que llegan a tu historia",
+            "description": "Las portadas de Deezer se cargan desde su fuente oficial para compartir; las cargas fallidas pueden volver a intentarse. Si una imagen no está disponible, su funda conserva el título del release.",
+            "type": "fix"
+          },
           {
             "title": "Un diseño para cada recuerdo",
             "description": "La primera reseña se convierte en una funda de disco; la firma musical abre un mapa de portadas; las décadas recorren una línea del tiempo; el artista ocupa su primera fila; las emociones giran entre discos y la racha sigue una secuencia de escuchas. Las imágenes para compartir también cambian de composición.",
@@ -26,16 +36,6 @@
           {
             "title": "Más aire en el panorama global",
             "description": "El texto del álbum elegido se separa de la portada y su vinilo, conservando la distribución móvil.",
-            "type": "design"
-          },
-          {
-            "title": "Slayyyter, con sus ediciones correctas",
-            "description": "wor$t man in america conserva sus nueve canciones y recupera los nombres oficiales. La edición conjunta se identifica como álbum, con nueve pistas en el Disco 1 y catorce en el Disco 2. Se conservan IDs y reseñas; ambos formatos siguen separados.",
-            "type": "fix"
-          },
-          {
-            "title": "Tres formas de recorrer los discos",
-            "description": "Tu ranking mantiene su recorrido horizontal; el del club se convierte en una pila vertical de discos y el panorama global abre un mosaico de portadas para explorar.",
             "type": "design"
           }
         ]

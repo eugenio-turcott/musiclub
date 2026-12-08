@@ -10,6 +10,7 @@ async function setup(page){
  const albums=Array.from({length:12},(_,i)=>({...own[0].albums,id:'story-album-'+i,album_name:i===0?'El primer disco de nuestro año':'Una escucha diferente '+i,artist_name:i<3?'Artista de cabecera':'Artista '+i,release_year:[1976,1988,1995,2003,2011,2026][i%6],release_type:'ALBUM',release_date:'2026-03-01',genres:[['Rock','Pop','Jazz','Metal','Indie','Hip-Hop','Electrónica','R&B'][i%8]],image_url:globalSnapshot.releases[i].image}));
  const reviews=albums.map((album,i)=>({...own[0],id:'story-review-'+i,album_id:album.id,albums:album,created_at:`2026-11-${String(i+1).padStart(2,'0')}T12:00:00Z`,feeling:i%2?'relajado':'inspirado'}));
  const personal=buildPersonalAnnual(reviews,albums,{now:Date.parse('2026-12-07T15:00:00Z'),name:profile.name}),catalog={albums,reviews},yearbook=buildAnnualYearbook(catalog,globalSnapshot);
+ personal.clubXP={total:26500,activity:19450,badges:6450,records:600,grammys:0};
  const leaders=Array.from({length:5},(_,i)=>({id:'leader-'+i,name:['Abel','Eugenio','Cait','Ann','Dante'][i],avatar:'/musiclub_logo_3.png',rank:i+1,xp:30000-i*3500,reviews:100-i*10,tracks:1000-i*100}));
  await page.route('**/api/annual/2026/preview',r=>r.fulfill({json:{members:[]}}));
  await page.route('**/api/annual/2026',r=>r.fulfill({json:{viewerId:profile.id,previewId:null,personal,leaders,yearbook,selection:yearbook.clubRanking,club:buildClubAnnual(catalog),playlists:[]}}));
@@ -93,4 +94,13 @@ test('world album copy clears the vinyl on desktop and fits the stacked mobile l
  await setup(page);await page.goto('/2026#panorama');const detail=page.locator('[data-world-active]');
  if(info.project.name==='desktop'){const art=await detail.locator('svg[data-vinyl-edition]').boundingBox(),copy=await detail.locator('h3').boundingBox();expect(copy.x-art.x-art.width).toBeGreaterThan(25);}
  expect(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+});
+
+
+test('personal XP distinguishes the official club total from annual activity on desktop and mobile',async({page})=>{
+ const {personal}=await setup(page);await page.goto('/2026#mi-2026');await expect(page.getByRole('heading',{name:'Tu año, disco por disco.'})).toBeVisible();
+ const poster=page.locator('[aria-live="polite"]').filter({has:page.getByText('UN AÑO DE RESEÑAS',{exact:true})});await expect(poster).toContainText('26,500 XP');await expect(poster).toContainText('totales en el club');await expect(poster).toContainText(personal.activityXP.toLocaleString('es-MX')+' XP de actividad en 2026');
+ const panel=page.getByRole('region',{name:'Mi XP de actividad',exact:true});await panel.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await expect(panel).toContainText('26,500');await expect(panel).toContainText('6,450 XP');await expect(panel).toContainText('600 XP');await expect(panel).toContainText('Grammy');
+ await panel.locator('summary').click();await expect(panel).toContainText('Subtotal del año');await expect(panel).toContainText(personal.xpBreakdown.tracks.toLocaleString('es-MX')+' XP');
+ const rect=await panel.boundingBox();expect(rect.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });

@@ -28,17 +28,19 @@ export function loadCardImage(source){
   if(!source)return Promise.resolve(null);
   if(images.has(source))return images.get(source);
   if(images.size>=96)images.delete(images.keys().next().value);
+  let candidates;
+  try{const parsed=new URL(source,location.origin);if(!['http:','https:','data:','blob:'].includes(parsed.protocol))return Promise.resolve(null);
+    const proxy=`https://wsrv.nl/?url=${encodeURIComponent(source)}&w=1000&h=1000&fit=cover&output=png`;
+    // Deezer's public cover CDN supports anonymous CORS. Prefer its actual image;
+    // a failed intermediary must not leave an otherwise available cover blank.
+    candidates=parsed.protocol==='https:'&&parsed.hostname==='cdn-images.dzcdn.net'?[source,proxy]:['http:','https:'].includes(parsed.protocol)&&parsed.origin!==location.origin&&!/^(?:i\.scdn\.co|[^/]+\.supabase\.co|coverartarchive\.org|archive\.org|wsrv\.nl)$/.test(parsed.hostname)?[proxy]:[source];
+  }catch{return Promise.resolve(null);}
   const promise=new Promise(resolve=>{
-    const image=new Image();let timer,finished=false;
-    const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value);};
-    image.crossOrigin='anonymous';image.onload=()=>finish(image);image.onerror=()=>finish(null);
-    timer=setTimeout(()=>finish(null),5000);
-    let url=source;
-    try{const parsed=new URL(source,location.origin);if(!['http:','https:','data:','blob:'].includes(parsed.protocol))return finish(null);
-      if(['http:','https:'].includes(parsed.protocol)&&parsed.origin!==location.origin&&!/^(?:i\.scdn\.co|[^/]+\.supabase\.co|coverartarchive\.org|archive\.org|wsrv\.nl)$/.test(parsed.hostname))url=`https://wsrv.nl/?url=${encodeURIComponent(source)}&w=1000&h=1000&fit=cover&output=png`;
-    }catch{return finish(null);}
-    image.src=url;
-  });images.set(source,promise);return promise;
+    const attempt=index=>{if(index>=candidates.length)return resolve(null);const image=new Image();let timer,finished=false;
+      const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);image.onload=null;image.onerror=null;if(value)resolve(value);else attempt(index+1);};
+      image.crossOrigin='anonymous';image.onload=()=>finish(image);image.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),5000);image.src=candidates[index];
+    };attempt(0);
+  }).then(image=>{if(!image&&images.get(source)===promise)images.delete(source);return image;});images.set(source,promise);return promise;
 }
 function box(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}}
 function type(ctx,text,x,y,size,color,weight=700,align='left'){ctx.font=`${weight} ${size}px ${ctx.musiclubFont || "sans-serif"}`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(String(text),x,y);}

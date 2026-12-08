@@ -26,7 +26,7 @@ export async function renderDistinctAnnualStory(personal,card,{format='story',th
  wrap(card.body,tx,end+W*.025,tw,W*(wide?.019:short?.026:.031),wide?3:2,ink,650);
  const ax=wide?p:short?W*.05:p,ay=H*(wide?.27:short?.49:artFirst?.18:.405),aw=wide?W*.4:short?W*.46:W-2*p,ah=H*(wide?.55:short?.35:artFirst?.34:.34),u=Math.min(aw,ah);
  ctx.save();ctx.beginPath();ctx.rect(ax-W*.015,ay-W*.015,aw+W*.03,ah+W*.03);ctx.clip();ctx.translate(ax,ay);
- const photo=(i,x,y,s,angle=0,label=items[i]?.label)=>{const img=images[i];if(!img)return;ctx.save();ctx.translate(x+s/2,y+s/2);ctx.rotate(angle);ctx.fillStyle='#211c2c30';ctx.fillRect(-s/2+7,-s/2+9,s,s);const side=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,-s/2,-s/2,s,s);if(label){const h=Math.min(s*.23,W*.04);ctx.fillStyle='#fff2dc';ctx.fillRect(-s/2,s/2-h,s,h);text(label,-s/2+s*.05,s/2-h*.26,Math.min(W*.023,s*.095),'#211c2c',s*.9);}ctx.restore();};
+ const photo=(i,x,y,s,angle=0,label=items[i]?.label)=>{const img=images[i];ctx.save();ctx.translate(x+s/2,y+s/2);ctx.rotate(angle);ctx.fillStyle='#211c2c30';ctx.fillRect(-s/2+7,-s/2+9,s,s);if(img){const side=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,-s/2,-s/2,s,s);}else{ctx.fillStyle=paper;ctx.fillRect(-s/2,-s/2,s,s);drawUiIcon(ctx,'disc',-s*.28,-s*.33,s*.56,'#a52b65');text(items[i]?.title||'Musiclub',-s*.43,s*.21,s*.08,'#211c2c',s*.86);}if(label){const h=Math.min(s*.23,W*.04);ctx.fillStyle='#fff2dc';ctx.fillRect(-s/2,s/2-h,s,h);text(label,-s/2+s*.05,s/2-h*.26,Math.min(W*.023,s*.095),'#211c2c',s*.9);}ctx.restore();};
  const vinyl=(x,y,s,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;if(disc)ctx.drawImage(disc,x,y,s,s);if(center)ctx.drawImage(center,x+s*.256,y+s*.256,s*.488,s*.488);ctx.restore();};
  const fallback=()=>{vinyl((aw-u*.85)/2,(ah-u*.85)/2,u*.85);drawUiIcon(ctx,card.icon||'star',aw*.04,ah*.1,u*.2,accent);};
  if(card.id==='identity'||card.id==='genres'){
@@ -54,6 +54,7 @@ export async function renderDistinctAnnualStory(personal,card,{format='story',th
  }
  if(!images.some(Boolean)&&card.id!=='months')fallback();ctx.restore();
  card.metrics.slice(0,2).forEach((m,i)=>{const x=wide?W*(.53+i*.205):short?W*.59:p+i*W*.435,y=H*(wide?.8:short?.65+i*.14:.84),width=wide?W*.19:short?W*.34:W*.4;let size=W*(wide?.046:short?.068:.091);ctx.font=`950 ${size}px ${font}`;while(size>W*.025&&ctx.measureText(String(m.value)).width>width)size-=2;text(m.value,x,y,size,ink,width,950);wrap(m.label,x,y+W*.04,width,W*(wide?.016:short?.023:.026),2,accent,800);});
+ if(card.id==='summary')text(personal.clubXP?`${Number(personal.clubXP.total).toLocaleString('es-MX')} XP del club · ${Number(personal.activityXP).toLocaleString('es-MX')} XP de actividad 2026`:`${Number(personal.activityXP).toLocaleString('es-MX')} XP de actividad en 2026`,p,H*.91,W*(wide?.018:.023),accent,W-2*p);
  text(personal.name+' · Mi año en reseñas',p,H*.947,W*.024,ink,W*.66);text('musiclub.org',W*.72,H*.977,W*.022,accent,W*.24);if(logo){const size=Math.min(W*.035,H*.035);ctx.drawImage(logo,p,H*.957,size,size);}
  return canvas;
 }
