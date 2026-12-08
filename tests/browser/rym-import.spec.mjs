@@ -17,7 +17,7 @@ async function setup(page,{fail=false}={}){
 }
 
 test('each account uploads, reviews and confirms its own RYM history without replacing native reviews or XP',async({page},info)=>{
- const {writes}=await setup(page);const identity=page.getByRole('region',{name:'Tu perfil musical',exact:true});
+ const {writes}=await setup(page);await expect(page.getByLabel('Importar historial RYM para',{exact:true})).toHaveCount(0);const identity=page.getByRole('region',{name:'Tu perfil musical',exact:true});
  // Compare settled account data, never the initial zero-valued loading state.
  await expect(identity.locator('.profile-metrics>div').filter({hasText:'Reseñas'}).locator('strong')).toHaveText('2');
  await expect(identity.locator('.profile-metrics>div').filter({hasText:'Pistas calificadas'}).locator('strong')).toHaveText('6');
@@ -53,4 +53,31 @@ test('private RYM endpoints require authentication and detect an account switch 
 test('linked imported history has its own public section, while native reviews and member statistics remain separate',async({page},info)=>{
  const {member}=await communityAccount(page);await page.route('**/api/imports/rym/public**',route=>route.fulfill({json:{entries:[{id:'public-rym',user_id:member.id,album_id:albums[0].id,reviewer_name:member.name,source_title:'Azul',source_artist:'Artista de Prueba',source_year:2025,rating:8,review_title:'De mi archivo RYM',review_text:'<img src=x onerror=window.rymInjected=1> Un recuerdo importado.'}],total:1,page:0}}));
  await page.goto('/leaderboard?miembro='+member.id);const dialog=page.getByRole('dialog',{name:'Perfil de '+member.name,exact:true});await dialog.getByRole('button',{name:'Historial de RYM',exact:true}).click();const history=dialog.getByRole('region',{name:'Historial de Rate Your Music'});await expect(history).toContainText('Azul');await expect(history).toContainText('De mi archivo RYM');await expect(history).toContainText('no suman XP ni actividad de 2026');await history.getByText('Leer reseña',{exact:true}).click();await expect(history).toContainText('<img src=x onerror=window.rymInjected=1>');expect(await page.evaluate(()=>window.rymInjected)).toBeUndefined();await expect(dialog.getByRole('button',{name:'Importar 1 valoraciones'})).toHaveCount(0);await history.screenshot({path:`outputs/v1270/public-${info.project.name}.png`});
+});
+
+
+test('an administrator selects Jean, reviews his matches and explicitly confirms into his account without changing the actor session',async({page},info)=>{
+ const {profile,member}=await communityAccount(page,{admin:true});const jean={id:member.id,name:'Jean',avatar_url:member.avatar_url},entries=previewRYMEntries(parseRYMCSV(sample).entries,albums,[]),writes=[];let saved=false;
+ await page.route('**/api/imports/rym**',async route=>{const r=route.request(),url=new URL(r.url());expect(r.headers()['x-musiclub-account']).toBe(profile.id);
+  if(url.pathname.endsWith('/admin/members'))return route.fulfill({json:{members:[profile,jean]}});
+  const target=r.headers()['x-musiclub-rym-target'];
+  if(r.method()==='POST'){expect(target).toBe(jean.id);if(url.pathname.endsWith('/confirm')){const body=r.postDataJSON();expect(Object.keys(body).sort()).toEqual(['batchId','choices']);writes.push(body);saved=true;return route.fulfill({json:{result:{imported:3,linked:2,pending:1,preserved:0,duplicates:0,skipped:0}}});}
+   expect(r.postData()).toBe(sample);return route.fulfill({json:{id:'20000000-0000-4000-8000-000000000071',total:3,written:2,ignored:0,entries}});
+  }
+  return route.fulfill({json:{entries:[],total:0,drafts:[],page:0}});
+ });
+ await page.goto('/profile?tab=imports');await page.getByLabel('Importar historial RYM para',{exact:true}).selectOption(jean.id);await expect(page.getByRole('status').filter({hasText:'Importando para Jean.'})).toBeVisible();await expect(page.getByRole('heading',{name:'La historia de Jean, desde RYM.'})).toBeVisible();
+ await page.getByLabel('El archivo de tu historia',{exact:true}).setInputFiles({name:'historial-de-jean.csv',mimeType:'text/csv',buffer:Buffer.from(sample)});await expect(page.getByLabel('Importar Azul',{exact:true})).toBeEnabled();const confirm=page.getByRole('button',{name:'Importar 3 valoraciones para Jean',exact:true});await expect(confirm).toBeDisabled();expect(writes).toHaveLength(0);
+ await fs.mkdir('outputs/v1271',{recursive:true});await page.screenshot({path:`outputs/v1271/admin-preview-${info.project.name}.png`,fullPage:true,animations:'disabled'});await page.getByRole('region',{name:'Confirmar importación RYM'}).screenshot({path:`outputs/v1271/admin-confirm-${info.project.name}.png`});
+ await page.getByLabel('Confirmo que este archivo corresponde a Jean y quiero importar en su cuenta.',{exact:true}).check();await confirm.click();await expect(page.getByRole('heading',{name:'El historial de Jean ya está aquí.'})).toBeVisible();expect(saved).toBe(true);expect(writes).toHaveLength(1);await expect(page.getByRole('heading',{level:1,name:profile.name,exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Historial de RYM de Jean'})).toBeVisible();
+ await page.getByLabel('Importar historial RYM para',{exact:true}).selectOption('');await expect(page.getByRole('heading',{name:'Tus escuchas tienen historia.'})).toBeVisible();await expect(page.getByRole('heading',{name:'El historial de Jean ya está aquí.'})).toHaveCount(0);await expect(page.getByRole('region',{name:'Mi historial de RYM'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('production RYM admin routes reject ordinary sessions, forged metadata and account switches before privileged work',async({request})=>{
+ const target='00000000-0000-4000-8000-000000000081',member={Authorization:'Bearer annual-fixture-member','X-Musiclub-RYM-Target':target};
+ for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link'])expect((await request.post(path,{headers:member,data:'not read'})).status()).toBe(403);
+ expect((await request.get('/api/imports/rym',{headers:member})).status()).toBe(403);expect((await request.get('/api/imports/rym/admin/members',{headers:member})).status()).toBe(403);expect((await request.get('/api/imports/rym/admin/members')).status()).toBe(401);
+ const admin={Authorization:'Bearer annual-fixture-admin','X-Musiclub-Account':target};const list=await request.get('/api/imports/rym/admin/members',{headers:admin});expect(list.status()).toBe(200);const body=await list.json();expect(body.members.length).toBeGreaterThan(0);expect(body.members.every(row=>!('email' in row))).toBe(true);
+ const bad={...admin,'X-Musiclub-RYM-Target':'invalid'};expect((await request.post('/api/imports/rym',{headers:bad,data:'not read'})).status()).toBe(400);
+ const switched={...admin,'X-Musiclub-Account':'00000000-0000-4000-8000-000000000099','X-Musiclub-RYM-Target':'00000000-0000-4000-8000-000000000082'};expect((await request.post('/api/imports/rym',{headers:switched,data:'not read'})).status()).toBe(409);
 });

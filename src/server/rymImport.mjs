@@ -19,12 +19,12 @@ export async function readRYMPreview(db,user,batch,albums){
  const entries=previewRYMEntries(batch.entries,albums,native,imported);
  return {id:batch.id,completed:false,total:entries.length,written:entries.filter(e=>e.review).length,ignored:batch.ignored_count||0,entries};
 }
-export async function prepareRYMImport(db,user,text,albums){
+export async function prepareRYMImport(db,user,text,albums,{actorId=null}={}){
  const parsed=parseRYMCSV(text),hash=createHash('sha256').update(text.replace(/^\uFEFF/,'')).digest('hex');
  let existing=await db.from('rym_imports').select('*').eq('user_id',user.id).eq('file_hash',hash).maybeSingle();
  if(existing.error)throw new Error('El importador no está disponible en este momento. Inténtalo más tarde.');
  if(!existing.data){
-  const result=await db.from('rym_imports').insert({user_id:user.id,file_hash:hash,entries:parsed.entries,ignored_count:parsed.unrated+parsed.repeated}).select().single();
+  const result=await db.from('rym_imports').insert({user_id:user.id,file_hash:hash,entries:parsed.entries,ignored_count:parsed.unrated+parsed.repeated,...(actorId?{prepared_by:actorId}:{})}).select().single();
   if(result.error&&result.error.code!=='23505')throw new Error('No pudimos preparar tu importación. Inténtalo de nuevo.');
   existing=result.error?await db.from('rym_imports').select('*').eq('user_id',user.id).eq('file_hash',hash).single():result;
  }

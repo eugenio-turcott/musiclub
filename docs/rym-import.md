@@ -1,4 +1,4 @@
-# Historial de Rate Your Music · V.12.7.0
+# Historial de Rate Your Music · V.12.7.1
 
 En **Mi Perfil → Historial de RYM**, cada cuenta puede subir el CSV original (UTF-8, hasta 2 MB y 2,000 filas), revisar coincidencias y confirmar. No se solicita la contraseña de RYM. El archivo de una persona nunca se importa automáticamente en la cuenta de un administrador.
 
@@ -22,6 +22,16 @@ La confirmación es una transacción con bloqueo por cuenta. Vuelve a comprobar 
 
 ## Acceso y despliegue
 
-Las rutas privadas verifican la sesión en el servidor y derivan el propietario de ella. La cabecera de cuenta detecta cambios de sesión durante una subida. RLS protege borradores y pendientes; la vista pública sólo presenta filas vinculadas y campos de autor y reseña, sin correo, hash, archivo o fecha de importación. Los procedimientos usan `SECURITY INVOKER`; no existe una escritura con credenciales administrativas para importar por otra persona.
+Las rutas privadas verifican la sesión en el servidor y derivan el propietario de ella. La cabecera de cuenta detecta cambios de sesión durante una subida. RLS protege borradores y pendientes; la vista pública sólo presenta filas vinculadas y campos de autor y reseña, sin correo, hash, archivo o fecha de importación. Los procedimientos usan `SECURITY INVOKER`; el flujo personal no utiliza credenciales administrativas.
 
 Aplicar `supabase/migrations/20261208170137_rym_history_import.sql` antes de publicar la interfaz. La migración no modifica datos existentes ni sus políticas. Ejecutar `node --test tests/rym-import.test.mjs`, las comprobaciones críticas, la compilación y las pruebas de navegador del importador. El CSV real compartido para el diagnóstico no se incluye en el repositorio ni se importa durante las pruebas.
+
+## Importación asistida por un administrador
+
+En el mismo Historial de RYM, un administrador puede seleccionar **Importar para → Jean** (o cualquier integrante). La sesión del administrador se mantiene. El selector, el encabezado y la confirmación nombran la cuenta destinataria. Cambiarla reinicia la revisión y su autorización; un CSV no se confirma automáticamente.
+
+Cada petición con `X-Musiclub-RYM-Target` vuelve a verificar al administrador con la sesión real y la lista configurada en el servidor, nunca con `user_metadata` o un rol editable. `X-Musiclub-Account` sigue identificando al actor. El servidor resuelve ID y correo del destinatario mediante Auth Admin; no acepta esos datos desde el CSV ni desde el formulario. Los usuarios normales conservan las mismas políticas de propietario.
+
+La conexión de servicio sólo existe en el servidor, después de autorizar. Los procedimientos administrativos son `SECURITY INVOKER` y están revocados para `PUBLIC`, `anon` y `authenticated`; sólo los ejecuta `service_role`. Conservan el bloqueo por destinatario, la comprobación de reseñas nativas y la idempotencia del flujo personal. `prepared_by` identifica al administrador que prepara un borrador y no se puede insertar desde una sesión normal. `rym_admin_actions`, protegida y sin acceso de miembros o visitantes, registra actor, destinatario, operación, resultado y fecha de confirmaciones y vinculaciones. Ningún procedimiento cambia las reseñas nativas, el XP ni la actividad anual.
+
+Aplicar también `supabase/migrations/20261208180516_rym_admin_import.sql` antes de habilitar esta vista. No se sube ni se confirma el archivo real de Jean durante las pruebas: se usan datos sintéticos y una base aislada.

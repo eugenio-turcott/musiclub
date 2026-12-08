@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {parseRYMCSV,previewRYMEntries,rymCandidates,rymText,RYM_MAX_BYTES} from '../src/utils/rymImport.mjs';
 import {validateRYMChoices,boundedImportBody,rymAccountMatches} from '../src/server/rymImport.mjs';
+import {resolveRYMContext,rymRPCContext} from '../src/server/rymImportAccess.mjs';
 import {buildPersonalAnnual} from '../src/utils/annualRecap.mjs';
 import {calculateUserGamification} from '../src/utils/badgeSystem.js';
 const header='RYM Album, First Name,Last Name,First Name localized, Last Name localized,Title,Release_Date,Rating,Ownership,Purchase Date,Media Type, Review, Review Title';
@@ -79,3 +80,56 @@ test('linking later preserves current native reviews, rejects foreign ownership 
  assert.equal((await link(base)).status,'preserved');assert.equal((await link(other)).status,'duplicate');assert.equal((await db.query('select album_id from rym_reviews where id=$1',[row])).rows[0].album_id,null);
  await asUser(db,two);await assert.rejects(link(other),/no permitida/);await asUser(db);await db.exec("reset role;insert into albums values('10000000-0000-4000-8000-000000000004','Ahora disponible','Artista',null);");await asUser(db);assert.equal((await link('10000000-0000-4000-8000-000000000004')).status,'linked');assert.equal((await db.query('select rating from rym_reviews where id=$1',[row])).rows[0].rating,8);await assert.rejects(db.query('update rym_reviews set rating=10 where id=$1',[row]),/permission denied/);
 }finally{await db.close();}});
+
+
+test('administrative context requires a verified administrator and resolves the target through the server only',async()=>{
+ const actor={id:one,email:'eugenioturcott@gmail.com'},target={id:two,email:'beto@example.test'};let privilegedReads=0;
+ const db={auth:{admin:{getUserById:async id=>{privilegedReads++;assert.equal(id,two);return {data:{user:target}};}}}};
+ const request=(targetId=two,account=one)=>new Request('http://localhost',{headers:{'X-Musiclub-Account':account,'X-Musiclub-RYM-Target':targetId}});
+ const auth={user:actor,db:{personal:true}};
+ const ctx=await resolveRYMContext(request(),auth,()=>db);assert.equal(ctx.db,db);assert.equal(ctx.user,target);assert.deepEqual(rymRPCContext(ctx),{p_target:two,p_target_email:target.email,p_actor:one});
+ const calls=privilegedReads;
+ await assert.rejects(resolveRYMContext(request(),{user:{id:one,email:'ordinary@example.test',user_metadata:{role:'admin'}},db:{}},()=>{throw new Error('must not create service client');}),e=>e.status===403);
+ await assert.rejects(resolveRYMContext(request(two,'another-account'),auth,()=>db),e=>e.status===409);
+ await assert.rejects(resolveRYMContext(request('bad-id'),auth,()=>db),e=>e.status===400);
+ assert.equal(privilegedReads,calls);
+ const own=await resolveRYMContext(new Request('http://localhost'),auth,()=>{throw new Error('No elevated connection for own account');});assert.equal(own.db,auth.db);assert.deepEqual(rymRPCContext(own),{});
+ await assert.rejects(resolveRYMContext(request(),auth,()=>({auth:{admin:{getUserById:async()=>({error:new Error('not found')})}}})),e=>e.status===404);
+});
+
+async function adminSetup(){const db=await setup();await db.exec('create role service_role bypassrls;grant usage on schema public to service_role;grant select on albums,reviews to service_role;');await db.exec(await readFile(new URL('../supabase/migrations/20261208180516_rym_admin_import.sql',import.meta.url),'utf8'));return db;}
+async function adminBatch(db,entries,target=two){await db.exec('reset role;set role service_role');return (await db.query('insert into rym_imports(user_id,file_hash,entries,prepared_by) values($1,$2,$3::jsonb,$4) returning id',[target,'c'.repeat(64),JSON.stringify(entries),one])).rows[0].id;}
+async function adminConfirm(db,id,choices,target=two){return (await db.query('select musiclub_admin_confirm_rym_import($1,$2::jsonb,$3,$4,$5) result',[id,JSON.stringify(choices),target,target===two?'beto@example.test':'ana@example.test',one])).rows[0].result;}
+
+test('an admin import writes only the selected account, preserves its native reviews, and records the real actor atomically',async()=>{
+ const db=await adminSetup();try{
+ await db.exec(`insert into reviews values('${two}','${alias}','beto@example.test','Beto',8,'También nativa','{}','2026-09-01T12:00:00Z');`);const before=(await db.query('select * from reviews order by id')).rows;
+ const entries=parseRYMCSV(csv([input('1'),input('2','Otro',9),input('3','Pendiente',7)])).entries,id=await adminBatch(db,entries),choices=[{sourceId:'1',albumId:base,skip:false},{sourceId:'2',albumId:other,skip:false},{sourceId:'3',albumId:null,skip:false}];
+ const result=await adminConfirm(db,id,choices);assert.deepEqual(result,{imported:2,linked:1,pending:1,preserved:1,duplicates:0,skipped:0});assert.deepEqual(await adminConfirm(db,id,choices),result);
+ const rows=(await db.query('select user_id,rating from rym_reviews order by rating')).rows;assert.deepEqual(rows.map(r=>r.user_id),[two,two]);assert.deepEqual(rows.map(r=>r.rating),[7,9]);
+ const actions=(await db.query('select actor_id,target_id,action from rym_admin_actions')).rows;assert.deepEqual(actions,[{actor_id:one,target_id:two,action:'confirm'}]);assert.equal((await db.query('select prepared_by from rym_imports where id=$1',[id])).rows[0].prepared_by,one);
+ await db.exec('reset role');assert.deepEqual((await db.query('select * from reviews order by id')).rows,before);
+ await asUser(db,two);assert.equal((await db.query('select id from rym_reviews where user_id=auth.uid()')).rows.length,2);await assert.rejects(db.query('select * from rym_admin_actions'),/permission denied/);
+ await asUser(db);assert.equal((await db.query('select id from rym_reviews where album_id is null')).rows.length,0);
+ }finally{await db.close();}
+});
+
+test('member and anonymous roles cannot call administrative RPCs, forge the upload actor or see the administrative audit',async()=>{
+ const db=await adminSetup();try{await asUser(db);
+ await assert.rejects(db.query('select musiclub_admin_confirm_rym_import($1,$2::jsonb,$3,$4,$5)',[one,'[]',two,'beto@example.test',one]),/permission denied/);
+ await assert.rejects(db.query('insert into rym_imports(user_id,file_hash,entries,prepared_by) values($1,$2,$3::jsonb,$4)',[one,'d'.repeat(64),JSON.stringify(parseRYMCSV(csv([input()])).entries),two]),/permission denied/);
+ const id=await batch(db,parseRYMCSV(csv([input('1','Otro')])).entries);assert.equal((await confirm(db,id,[{sourceId:'1',albumId:other,skip:false}])).imported,1);
+ await db.exec('reset role;set role anon');await assert.rejects(db.query('select musiclub_admin_link_rym_review($1,$2,$3,$4,$5)',[one,base,two,'beto@example.test',one]),/permission denied/);await assert.rejects(db.query('select * from rym_admin_actions'),/permission denied/);
+ }finally{await db.close();}
+});
+
+test('administrative confirmation and linking reject a different target and preserve existing native or imported ratings',async()=>{
+ const db=await adminSetup();try{const entries=parseRYMCSV(csv([input('1','Otro'),input('2','Pendiente')])).entries,id=await adminBatch(db,entries),choices=[{sourceId:'1',albumId:other,skip:false},{sourceId:'2',albumId:null,skip:false}];
+ await assert.rejects(adminConfirm(db,id,choices,one),/no permitida/);assert.equal((await db.query('select id from rym_reviews')).rows.length,0);
+ await adminConfirm(db,id,choices);const row=(await db.query("select id from rym_reviews where source_release_id='2'")).rows[0].id;
+ const link=async(target=two,albumId=other)=>(await db.query('select musiclub_admin_link_rym_review($1,$2,$3,$4,$5) result',[row,albumId,target,'beto@example.test',one])).rows[0].result;
+ await assert.rejects(link(one),/no permitida/);assert.equal((await link()).status,'duplicate');
+ await db.exec(`reset role;insert into albums values('10000000-0000-4000-8000-000000000005','Disponible','Artista',null);set role service_role;`);
+ assert.equal((await link(two,'10000000-0000-4000-8000-000000000005')).status,'linked');assert.equal((await db.query('select count(*)::int n from rym_admin_actions')).rows[0].n,2);
+ }finally{await db.close();}
+});
