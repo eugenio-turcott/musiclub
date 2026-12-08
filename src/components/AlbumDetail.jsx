@@ -27,6 +27,7 @@ import {AdsterraAdvertising} from './AdsterraAdvertising';
 import { Footer } from './Footer';
 import { SEO } from './SEO';
 import { ReviewSystem } from './ReviewSystem';
+import {PublicRYMHistory} from './RYMImport';
 import { supabase, supabaseService } from '../services/supabaseClient';
 import {
   subscribeToUpcomingRelease,
@@ -2050,6 +2051,7 @@ export function AlbumDetail({
             </div>
           )}
 
+          <PublicRYMHistory key={album.id} albumId={album.id}/>
           <SuggestedReleases album={album}/>
 
           {/* Footer */}

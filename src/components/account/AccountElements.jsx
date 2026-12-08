@@ -39,6 +39,7 @@ export function AccountSection({ id, icon, title, description, children, accent 
 
 export const PROFILE_SECTIONS = [
   {id:'reviews',label:'Mis Reviews',title:'Tus reseñas',icon:'review',description:'Lo que has escuchado y lo que te dejó cada release.'},
+  {id:'imports',label:'Historial de RYM',title:'Tu historia, desde RYM',icon:'upload',description:'Tus valoraciones de antes, con su propio lugar en Musiclub.'},
   {id:'recommendations',label:'Para Ti',title:'Para Ti',icon:'sparkles',description:'Recomendaciones para seguir explorando tu sonido.'},
   {id:'later',label:'Escuchar más tarde',title:'Tu próxima escucha',icon:'queue',description:'Los releases que guardaste, listos cuando tú quieras.'},
   {id:'discarded',label:'Descartes del Gashapon',title:'Descartes del Gashapon',icon:'gashapon',description:'Tú decides qué releases pueden volver a salir.'},
@@ -51,7 +52,7 @@ export function ProfileNavigation({ activeTab, onChange, reviewCount, badgeCount
   return <nav className="profile-navigation" aria-label={member?"Secciones del miembro":"Secciones de Mi Perfil"}>
     <p className="account-eyebrow">{member?"Su espacio":"Mi espacio"}</p>
     <div className="profile-navigation-items">
-      {PROFILE_SECTIONS.filter(section=>!member||['reviews','badges','stats'].includes(section.id)).map(section => {
+      {PROFILE_SECTIONS.filter(section=>!member||['reviews','badges','stats','imports'].includes(section.id)).map(section => {
         const count=section.id==='reviews'?reviewCount:section.id==='badges'?badgeCount:section.id==='mailbox'&&unreadCount?unreadCount:null;
         return <button type="button" key={section.id} aria-current={activeTab===section.id?'page':undefined} aria-controls="profile-panel" onClick={()=>onChange(section.id)}>
           <UiIcon name={section.icon} size={21} tone="inherit"/><span>{member&&section.id==='reviews'?'Reviews':section.label}</span>{count!=null && <small>{count}</small>}

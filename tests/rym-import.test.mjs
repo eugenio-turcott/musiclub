@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import {parseRYMCSV,previewRYMEntries,rymCandidates,rymText,RYM_MAX_BYTES} from '../src/utils/rymImport.mjs';
+import {validateRYMChoices,boundedImportBody,rymAccountMatches} from '../src/server/rymImport.mjs';
+import {buildPersonalAnnual} from '../src/utils/annualRecap.mjs';
+import {calculateUserGamification} from '../src/utils/badgeSystem.js';
+const header='RYM Album, First Name,Last Name,First Name localized, Last Name localized,Title,Release_Date,Rating,Ownership,Purchase Date,Media Type, Review, Review Title';
+const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const csv=rows=>'\uFEFF'+header+'\r\n'+rows.map(r=>r.map(quote).join(',')).join('\r\n');
+const input=(id='1',title='Disco',rating='8',review='',artist='Artista')=>[id,'',artist,'','',title,'2024',rating,'n','','',review,review?'Mis palabras':''];
+const album=(id,title='Disco',extra={})=>({id,album_name:title,artist_name:'Artista',release_year:2024,release_type:'ALBUM',spotify_link:'https://open.spotify.com/album/verified',...extra});
+
+test('RYM CSV preserves quoted commas, escaped quotes, multiline writing, Unicode and its existing 1–10 scale',()=>{
+ const text=csv([input('1','Disco, "uno"','8','Línea uno\r\nLínea dos, con "comillas".'),['2','Fiona','Apple','','','Tidal','1996','10','n','','','',''],input('3','A &amp; B','1','<script>text only</script>','Érika &amp; José')]);
+ const p=parseRYMCSV(text);assert.equal(p.total,3);assert.equal(p.written,2);assert.equal(p.entries[0].title,'Disco, "uno"');assert.equal(p.entries[0].review,'Línea uno\r\nLínea dos, con "comillas".');assert.deepEqual(p.entries.map(r=>r.rating),[8,10,1]);assert.equal(p.entries[1].artist,'Fiona Apple');assert.equal(p.entries[2].artist,'Érika & José');assert.equal(p.entries[2].review,'<script>text only</script>');assert.equal(rymText('&#x1f3b5; &#241;'),'🎵 ñ');assert.equal('reviewedAt' in p.entries[0],false);
+});
+test('the parser skips unrated/wishlist rows and identical repetitions, without merging conflicting source editions',()=>{
+ const p=parseRYMCSV(csv([input('1'),input('1'),input('2','No calificado',''),input('3','Deseado','0'),input('4','Edición',9)]));assert.equal(p.total,2);assert.equal(p.unrated,2);assert.equal(p.repeated,1);
+ assert.throws(()=>parseRYMCSV(csv([input('1'),input('1','Otro')])),/datos distintos/);
+ for(const text of ['bad,columns\na,b',header+'\n"unclosed',csv([input('1','Disco',11)]),csv([input('1','Disco','4.5')]),csv([input('not-an-id')]),header+'\n1,short'])assert.throws(()=>parseRYMCSV(text));
+ assert.throws(()=>parseRYMCSV('x'.repeat(RYM_MAX_BYTES+1)),/2 MB/);assert.throws(()=>parseRYMCSV(csv(Array.from({length:2001},(_,i)=>input(String(i+1))))),/2000/);
+});
+test('matching keeps the exact artist, edition and year; ambiguous editions need confirmation',()=>{
+ const entry=parseRYMCSV(csv([input()])).entries[0];
+ const albums=[album('standard'),album('deluxe','Disco (Deluxe)'),album('wrong-artist','Disco',{artist_name:'Otra persona'}),album('old','Disco',{release_year:1995}),album('remix','Disco (Remixes)')];
+ let row=previewRYMEntries([entry],albums)[0];assert.equal(row.albumId,'standard');assert.equal(row.status,'matched');assert.ok(!row.candidates.some(c=>c.id==='wrong-artist'));
+ row=previewRYMEntries([{...entry,title:'Disco (Deluxe)'}],albums)[0];assert.equal(row.albumId,'deluxe');
+ row=previewRYMEntries([entry],[...albums,album('different-edition')])[0];assert.equal(row.albumId,null);assert.equal(row.status,'review');
+ assert.equal(rymCandidates(entry,[album('a','Disco',{spotify_link:null}),album('b')])[0].id,'b');
+});
+test('the preview preserves native reviews and alias editions, and retains unmatched source records privately',()=>{
+ const entries=parseRYMCSV(csv([input('1'),input('2','Ausente'),input('3','Importado')])).entries,albums=[album('standard','Disco',{edition_member_ids:['standard','alias']}),album('imported','Importado')];
+ const p=previewRYMEntries(entries,albums,[{album_id:'alias'}],[{source_release_id:'3',album_id:'imported'}]);assert.equal(p[0].status,'preserved');assert.equal(p[1].status,'unmatched');assert.equal(p[1].albumId,null);assert.equal(p[2].status,'imported');
+ const editions=previewRYMEntries([{...entries[0]},{...entries[0],sourceId:'4'}],albums);assert.ok(editions.every(r=>r.status==='review'&&r.albumId===null));
+ const occupied=previewRYMEntries([entries[0]],albums,[],[{source_release_id:'other',album_id:'standard'}])[0];assert.equal(occupied.status,'review');assert.equal(occupied.albumId,null);
+});
+test('upload and confirmation bounds reject forged choices, invalid encodings, oversized streams and account changes',async()=>{
+ const id='00000000-0000-4000-8000-000000000001';const valid={batchId:id,choices:[{sourceId:'1',albumId:id,skip:false,user_id:'foreign',rating:10}]};assert.deepEqual(validateRYMChoices(valid),[{sourceId:'1',albumId:id,skip:false}]);
+ for(const v of [{...valid,batchId:'x'},{...valid,choices:[{sourceId:'1',albumId:'wrong',skip:false}]},{...valid,choices:[{sourceId:'1',albumId:null}]},{...valid,choices:[...valid.choices,...valid.choices]}])assert.throws(()=>validateRYMChoices(v));
+ assert.equal(await boundedImportBody(new Request('http://localhost',{method:'POST',body:'hello'}),6),'hello');await assert.rejects(boundedImportBody(new Request('http://localhost',{method:'POST',body:'hello'}),4),/límite/);await assert.rejects(boundedImportBody(new Request('http://localhost',{method:'POST',body:new Uint8Array([0xff])})),/UTF-8/);
+ assert.equal(rymAccountMatches(new Request('http://localhost',{headers:{'X-Musiclub-Account':'other'}}),{id}),false);
+});
+
+const one='00000000-0000-4000-8000-000000000001',two='00000000-0000-4000-8000-000000000002',base='10000000-0000-4000-8000-000000000001',alias='10000000-0000-4000-8000-000000000002',other='10000000-0000-4000-8000-000000000003';
+async function setup(){const db=new PGlite();await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('request.jwt.claim.email',true))$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid(),auth.jwt() to anon,authenticated;
+ create table profiles(id uuid primary key,name text,email text,avatar_url text);create view public_profiles as select id,name,avatar_url from profiles;grant select on public_profiles to anon,authenticated;
+ create table albums(id uuid primary key,album_name text,artist_name text,canonical_album_id uuid);grant select on albums to anon,authenticated;
+ create table reviews(id uuid primary key,album_id uuid,reviewer_email text,reviewer_name text,rating_general int,comment text,track_ratings jsonb,created_at timestamptz);alter table reviews enable row level security;grant select on reviews to authenticated;create policy native_own_read on reviews for select to authenticated using(lower(reviewer_email)=lower(auth.jwt()->>'email'));
+ insert into auth.users values('${one}'),('${two}');insert into profiles values('${one}','Ana','ana@example.test',null),('${two}','Beto','beto@example.test',null);
+ insert into albums values('${base}','Disco','Artista',null),('${alias}','Disco','Artista','${base}'),('${other}','Otro','Artista',null);
+ insert into reviews values('${one}','${alias}','ana@example.test','Ana',9,'Nativa intacta','{"t":9}','2026-08-01T12:00:00Z');`);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261208170137_rym_history_import.sql',import.meta.url),'utf8'));return db;}
+async function asUser(db,id=one){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.email',$2,false)",[id,id===one?'ana@example.test':'beto@example.test']);await db.exec('set role authenticated');}
+async function batch(db,entries,hash='a'){return (await db.query('insert into rym_imports(user_id,file_hash,entries) values(auth.uid(),$1,$2::jsonb) returning id',[hash.repeat(64),JSON.stringify(entries)])).rows[0].id;}
+async function confirm(db,id,choices){return (await db.query('select musiclub_confirm_rym_import($1,$2::jsonb) result',[id,JSON.stringify(choices)])).rows[0].result;}
+
+test('atomic confirmation preserves native and alias reviews; imported history does not alter annual activity, XP or native scores',async()=>{
+ const db=await setup();try{await asUser(db);const before=(await db.query('select * from reviews')).rows,entries=parseRYMCSV(csv([input('1'),input('2','Otro'),input('3','Sin vincular')])).entries,id=await batch(db,entries);
+ const choices=[{sourceId:'1',albumId:base,skip:false},{sourceId:'2',albumId:other,skip:false},{sourceId:'3',albumId:null,skip:false}];const result=await confirm(db,id,choices);assert.deepEqual(result,{imported:2,linked:1,pending:1,preserved:1,duplicates:0,skipped:0});assert.deepEqual(await confirm(db,id,choices),result);assert.equal((await db.query('select * from rym_reviews')).rows.length,2);assert.deepEqual((await db.query('select * from reviews')).rows,before);
+ const now=Date.parse('2026-12-09'),beforeAnnual=buildPersonalAnnual(before,[],{now}),afterAnnual=buildPersonalAnnual((await db.query('select * from reviews')).rows,[],{now});assert.deepEqual(afterAnnual,beforeAnnual);
+ const g=rows=>calculateUserGamification({reviews:rows,review_count:rows.length,total_tracks_rated:1,avg_score:9}).totalXp;assert.equal(g(before),g((await db.query('select * from reviews')).rows));
+}finally{await db.close();}});
+test('private drafts and pending rows stay with their owner, while public history exposes only linked presentation fields',async()=>{
+ const db=await setup();try{await asUser(db);const entries=parseRYMCSV(csv([input('1','Otro'),input('2','Pendiente')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:other,skip:false},{sourceId:'2',albumId:null,skip:false}]);await asUser(db,two);assert.equal((await db.query('select * from rym_imports')).rows.length,0);assert.equal((await db.query('select * from rym_reviews where album_id is null')).rows.length,0);await assert.rejects(confirm(db,id,[]),/no permitida/);
+ await assert.rejects(db.query('insert into rym_imports(user_id,file_hash,entries) values($1,$2,$3::jsonb)',[one,'b'.repeat(64),JSON.stringify(entries)]),/row-level security/);
+ await db.exec('reset role;set role anon');const pub=(await db.query('select * from public_rym_reviews')).rows;assert.equal(pub.length,1);assert.equal(pub[0].reviewer_name,'Ana');assert.ok(!('imported_at' in pub[0]));assert.ok(!('email' in pub[0]));assert.equal((await db.query('select id from rym_reviews where album_id is null')).rows.length,0);await assert.rejects(db.query('select batch_id,imported_at from rym_reviews'),/permission denied/);await assert.rejects(db.query('select * from rym_imports'),/permission denied/);await assert.rejects(db.query('select musiclub_confirm_rym_import($1,$2::jsonb)',[id,'[]']),/permission denied/);
+}finally{await db.close();}});
+test('confirmation is all-or-nothing, checks every source row, and keeps distinct source editions as private pending history',async()=>{
+ const db=await setup();try{await asUser(db);const entries=parseRYMCSV(csv([input('1','Otro'),input('2','Otra edición')])).entries,id=await batch(db,entries);
+ await assert.rejects(confirm(db,id,[{sourceId:'1',albumId:other,skip:false}]),/selección/i);await assert.rejects(confirm(db,id,[{sourceId:'wrong',albumId:other,skip:false},{sourceId:'2',albumId:null,skip:false}]),/selección/i);await assert.rejects(confirm(db,id,[{sourceId:'1',albumId:other,skip:false},{sourceId:'2',albumId:'ffffffff-ffff-ffff-ffff-ffffffffffff',skip:false}]),/no existe/);assert.equal((await db.query('select * from rym_reviews')).rows.length,0);
+ const result=await confirm(db,id,[{sourceId:'1',albumId:other,skip:false},{sourceId:'2',albumId:other,skip:false}]);assert.equal(result.imported,2);assert.equal(result.linked,1);assert.equal(result.pending,1);
+ const next=await batch(db,entries,'b');assert.equal((await confirm(db,next,[{sourceId:'1',albumId:other,skip:false},{sourceId:'2',albumId:null,skip:false}])).duplicates,2);
+}finally{await db.close();}});
+test('linking later preserves current native reviews, rejects foreign ownership and never overwrites another imported rating',async()=>{
+ const db=await setup();try{await asUser(db);const entries=parseRYMCSV(csv([input('1','Pendiente'),input('2','Otro')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:null,skip:false},{sourceId:'2',albumId:other,skip:false}]);const row=(await db.query("select id from rym_reviews where source_release_id='1'")).rows[0].id;
+ const link=async a=>(await db.query('select musiclub_link_rym_review($1,$2) result',[row,a])).rows[0].result;
+ assert.equal((await link(base)).status,'preserved');assert.equal((await link(other)).status,'duplicate');assert.equal((await db.query('select album_id from rym_reviews where id=$1',[row])).rows[0].album_id,null);
+ await asUser(db,two);await assert.rejects(link(other),/no permitida/);await asUser(db);await db.exec("reset role;insert into albums values('10000000-0000-4000-8000-000000000004','Ahora disponible','Artista',null);");await asUser(db);assert.equal((await link('10000000-0000-4000-8000-000000000004')).status,'linked');assert.equal((await db.query('select rating from rym_reviews where id=$1',[row])).rows[0].rating,8);await assert.rejects(db.query('update rym_reviews set rating=10 where id=$1',[row]),/permission denied/);
+}finally{await db.close();}});

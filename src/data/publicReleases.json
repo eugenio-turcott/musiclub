@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.6.3",
+    "latestVersion": "V.12.7.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-08",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Tu CSV, tu cuenta, tus decisiones",
+            "description": "El nuevo Historial de RYM permite subir el archivo, revisar cada coincidencia y confirmar las valoraciones. Las ediciones dudosas requieren revisión; los releases sin vincular se conservan como pendientes privados.",
+            "type": "feature"
+          },
+          {
+            "title": "Cada nota conserva su origen",
+            "description": "Se trasladan la nota de 1 a 10 y los textos originales, sin inventar criterios, canciones favoritas, estados de ánimo ni fechas de escucha. Las valoraciones vinculadas tienen un espacio propio en perfiles y releases, separado de la puntuación del club.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tu actividad de Musiclub sigue intacta",
+            "description": "La importación no modifica reseñas actuales, no duplica registros al repetirse y no suma XP, insignias ni actividad a Musiclub 2026. Los pendientes pueden vincularse más adelante con la misma protección.",
+            "type": "fix"
+          },
+          {
+            "title": "El tipo no crea otra edición",
+            "description": "Una diferencia entre Álbum, EP o Sencillo se resuelve sólo al verificar la lista completa, el orden y la identidad de sus grabaciones. Se separan los cambios de pistas, duración, disco, fecha y las ediciones Deluxe, remasterizadas o regionales que sí son distintas.",
+            "type": "fix"
+          },
+          {
+            "title": "Clasificación contrastada",
+            "description": "Spotify mantiene su prioridad en la identidad, portada y pistas. Sus contenedores generales de álbum y sencillo se contrastan con las etiquetas específicas del resto de fuentes; cada plataforma cuenta una sola vez y la evidencia se conserva.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "La edición anual",
         "changes": [
@@ -67,36 +97,6 @@
             "title": "Recorre el disco a tu ritmo",
             "description": "En escritorio puedes saltar entre canciones desde una lista con sus nombres, discos, notas y favorita. En celular, un selector compacto conserva el mismo orden y las divisiones de Disco 1, Disco 2 y siguientes.",
             "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "El tipo no crea otra edición",
-            "description": "Una diferencia entre Álbum, EP o Sencillo se resuelve sólo al verificar la lista completa, el orden y la identidad de sus grabaciones. Se separan los cambios de pistas, duración, disco, fecha y las ediciones Deluxe, remasterizadas o regionales que sí son distintas.",
-            "type": "fix"
-          },
-          {
-            "title": "Clasificación contrastada",
-            "description": "Spotify mantiene su prioridad en la identidad, portada y pistas. Sus contenedores generales de álbum y sencillo se contrastan con las etiquetas específicas del resto de fuentes; cada plataforma cuenta una sola vez y la evidencia se conserva.",
-            "type": "improvement"
-          },
-          {
-            "title": "La fecha pertenece al aviso",
-            "description": "Las invitaciones a completar reseñas y los avisos de estreno dejan de usar la fecha de la reseña, del release o de su incorporación. Cada cuenta conserva una fecha de entrega independiente, sin renovarla al recargar.",
-            "type": "fix"
-          },
-          {
-            "title": "Un ganador, un mismo aviso",
-            "description": "Actualizar la ficha del álbum ganador no genera una notificación nueva. La identidad del aviso corresponde a la entrada ganadora del Pool.",
-            "type": "fix"
-          },
-          {
-            "title": "Colores desde el primer momento",
-            "description": "La primera visita a una nueva ficha calcula y guarda hasta cinco colores de la portada o la foto del artista, sin esperar al siguiente proceso programado. Los fondos animados tienen mayor presencia y respetan la preferencia de reducir movimiento.",
-            "type": "fix"
           }
         ]
       },

@@ -8,6 +8,7 @@ import {DetailLoading} from './DetailLoading';
 import { AchievementBadge } from './AchievementBadge';
 import { InterfaceText, UiIcon } from './UiIcon';
 import { ProfileIdentity } from './account/ProfileIdentity';
+import {RYMImport,PublicRYMHistory} from './RYMImport';
 import { AccountPage, ProfileNavigation, PROFILE_SECTIONS } from './account/AccountElements';
 import ReviewCriteria,{REVIEW_CRITERIA} from './ReviewCriteria';
 import ReviewTrackRatings from './ReviewTrackRatings';
@@ -69,7 +70,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
     try {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
-      if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'mailbox', 'later', 'discarded'].includes(tabParam)) {
+      if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'mailbox', 'later', 'discarded','imports'].includes(tabParam)) {
         return tabParam;
       }
     } catch {
@@ -96,7 +97,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
     if(isMember)return;
     const params = new URLSearchParams(location.search);
     const tabParam = params.get('tab');
-    if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'pending', 'mailbox', 'later', 'discarded'].includes(tabParam)) {
+    if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'pending', 'mailbox', 'later', 'discarded','imports'].includes(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [location.search,isMember]);
@@ -460,6 +461,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
       {/* CONTENIDO DE PESTAÑA: MIS REVIEWS */}
       {activeTab === 'later' && <ReleaseLibraryList mode="later" />}
       {activeTab === 'discarded' && <ReleaseLibraryList mode="discarded" />}
+      {activeTab === 'imports' && (isMember?<PublicRYMHistory key={user?.id} memberId={user?.id}/>:<RYMImport key={user?.id} user={user}/>)}
       {activeTab === 'reviews' && (
         <div id="reviews-section" className="space-y-4 sm:space-y-6 scroll-mt-24">
           {/* Barra de Filtro y Búsqueda */}
