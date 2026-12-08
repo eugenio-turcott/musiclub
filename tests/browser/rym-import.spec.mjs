@@ -17,7 +17,12 @@ async function setup(page,{fail=false}={}){
 }
 
 test('each account uploads, reviews and confirms its own RYM history without replacing native reviews or XP',async({page},info)=>{
- const {writes}=await setup(page);const native=await page.getByRole('region',{name:'Tu perfil musical',exact:true}).innerText();
+ const {writes}=await setup(page);const identity=page.getByRole('region',{name:'Tu perfil musical',exact:true});
+ // Compare settled account data, never the initial zero-valued loading state.
+ await expect(identity.locator('.profile-metrics>div').filter({hasText:'Reseñas'}).locator('strong')).toHaveText('2');
+ await expect(identity.locator('.profile-metrics>div').filter({hasText:'Pistas calificadas'}).locator('strong')).toHaveText('6');
+ await expect(identity.locator('.profile-xp-value')).toHaveText(/1,480\s*XP/);
+ const native=await identity.innerText();
  await page.getByLabel('El archivo de tu historia',{exact:true}).setInputFiles({name:'historial-rym.csv',mimeType:'text/csv',buffer:Buffer.from(sample)});
  await expect(page.getByRole('region',{name:'Confirmar importación RYM'})).toBeVisible();await fs.mkdir('outputs/v1270',{recursive:true});await page.screenshot({path:`outputs/v1270/preview-${info.project.name}.png`,fullPage:true,animations:'disabled'});await expect(page.getByLabel('Importar Azul',{exact:true})).toBeDisabled();await expect(page.getByLabel('Importar Rojo',{exact:true})).toBeChecked();await expect(page.getByText('Tu reseña de Musiclub se conserva',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Coincidencia para Rojo',{exact:true})).toHaveValue(albums[1].id);await expect(page.getByLabel('Coincidencia para Sin catálogo',{exact:true})).toHaveValue('');
