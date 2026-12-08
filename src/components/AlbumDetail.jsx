@@ -27,7 +27,6 @@ import {AdsterraAdvertising} from './AdsterraAdvertising';
 import { Footer } from './Footer';
 import { SEO } from './SEO';
 import { ReviewSystem } from './ReviewSystem';
-import {PublicRYMHistory} from './RYMImport';
 import { supabase, supabaseService } from '../services/supabaseClient';
 import {
   subscribeToUpcomingRelease,
@@ -753,6 +752,14 @@ export function AlbumDetail({
     }
     return false;
   }, [album, spotifyMeta]);
+
+  const reviewLinkOpened=React.useRef(null);
+  useEffect(()=>{
+    if(new URLSearchParams(location.search).get('review')!=='1'||!user?.id||!album?.id||isAnticipated)return;
+    const key=`${gateKey}:${location.search}`;if(reviewLinkOpened.current===key)return;
+    if(reviewGate.requires_confirmation){reviewLinkOpened.current=key;setConfirmationKey(gateKey);}
+    else if(reviewAccess===true){reviewLinkOpened.current=key;setShowReviewSystem(true);}
+  },[location.search,user?.id,album?.id,isAnticipated,gateKey,reviewGate.requires_confirmation,reviewAccess]);
 
   // Verificar suscripción activa para el álbum anticipado actual
   useEffect(() => {
@@ -2051,7 +2058,6 @@ export function AlbumDetail({
             </div>
           )}
 
-          <PublicRYMHistory key={album.id} albumId={album.id}/>
           <SuggestedReleases album={album}/>
 
           {/* Footer */}

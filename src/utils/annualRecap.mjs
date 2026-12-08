@@ -1,3 +1,4 @@
+import {isActivityReview} from './rymPending.mjs';
 import {getWeightedReviewScore,getTrackDisplayName,getReviewFavoriteTrack,splitArtists} from './ratingUtils.js';
 import {XP_CONFIG} from './xpConfig.mjs';
 import genreCatalog from './genreCatalog.cjs';
@@ -10,7 +11,7 @@ export const isAnnualAlbum=(album,year=ANNUAL_YEAR)=>String(album?.release_type|
 const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'});
 export const annualDay=value=>{const date=new Date(value);return Number.isFinite(date.getTime())?dayFormat.format(date):null;};
 export function reviewsInYear(reviews,year=ANNUAL_YEAR,now=Date.now()){
-  return reviews.filter(r=>{const day=annualDay(r.created_at);return day?.startsWith(`${year}-`)&&Date.parse(r.created_at)<=now;});
+  return reviews.filter(isActivityReview).filter(r=>{const day=annualDay(r.created_at);return day?.startsWith(`${year}-`)&&Date.parse(r.created_at)<=now;});
 }
 const mean=values=>values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)/100:null;
 function albumFor(review,byId){return byId.get(review.album_id)||review.albums||{};}

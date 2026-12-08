@@ -7,6 +7,7 @@ import {validateRYMChoices,boundedImportBody,rymAccountMatches} from '../src/ser
 import {resolveRYMContext,rymRPCContext} from '../src/server/rymImportAccess.mjs';
 import {buildPersonalAnnual} from '../src/utils/annualRecap.mjs';
 import {calculateUserGamification} from '../src/utils/badgeSystem.js';
+import {rymPendingReviews,rymDraftSeed,mergeRYMDraft} from '../src/utils/rymPending.mjs';
 const header='RYM Album, First Name,Last Name,First Name localized, Last Name localized,Title,Release_Date,Rating,Ownership,Purchase Date,Media Type, Review, Review Title';
 const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 const csv=rows=>'\uFEFF'+header+'\r\n'+rows.map(r=>r.map(quote).join(',')).join('\r\n');
@@ -45,6 +46,24 @@ test('upload and confirmation bounds reject forged choices, invalid encodings, o
 });
 
 const one='00000000-0000-4000-8000-000000000001',two='00000000-0000-4000-8000-000000000002',base='10000000-0000-4000-8000-000000000001',alias='10000000-0000-4000-8000-000000000002',other='10000000-0000-4000-8000-000000000003';
+test('RYM pending reviews respect canonical completion and never turn an album rating into track or criterion scores',()=>{
+ const release=album(base,'Disco',{edition_member_ids:[base,alias],tracks:[{id:'t1'},{id:'t2'}],total_tracks:2});
+ const source={id:'source',album_id:alias,rating:9,review_title:'Recuerdo',review_text:'Mis palabras'};
+ const state=rymPendingReviews([source,{id:'unlinked'}],[release],[]);
+ assert.equal(state.unlinked,1);assert.equal(state.pending.length,1);assert.match(state.pending[0].link,/\?review=1$/);
+ assert.equal(state.pending[0].id,'continue-review:rym:source');
+ const seed=rymDraftSeed(state.pending[0],release);
+ assert.deepEqual(seed.ratings,{general:9});assert.deepEqual(seed.trackRatings,{});assert.equal(seed.comment,'Recuerdo\n\nMis palabras');
+ assert.deepEqual(mergeRYMDraft({ratings:{general:7,produccion:4},trackRatings:{t1:8},comment:''},seed),{ratings:{general:7,produccion:4},trackRatings:{t1:8},comment:''});
+ const done=rymPendingReviews([source],[release],[{album_id:base}]);assert.equal(done.pending.length,0);assert.ok(done.completed.has('source'));
+ assert.equal(rymDraftSeed({rating:11},release),null);
+});
+test('only a verified one-track release seeds the track itself, without general criteria, mood or favorite',()=>{
+ const release=album(base,'Única',{tracks:[{id:'only',name:'Única'}],total_tracks:1});
+ const seed=rymDraftSeed({rating:8},release);assert.deepEqual(seed.ratings,{});assert.deepEqual(seed.trackRatings,{only:8});assert.equal(seed.single,true);
+ assert.equal('favoriteTrack' in seed,false);assert.equal('feeling' in seed,false);
+ assert.deepEqual(rymDraftSeed({rating:8},{...release,total_tracks:12}).ratings,{general:8});
+});
 async function setup(){const db=new PGlite();await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('request.jwt.claim.email',true))$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid(),auth.jwt() to anon,authenticated;
  create table profiles(id uuid primary key,name text,email text,avatar_url text);create view public_profiles as select id,name,avatar_url from profiles;grant select on public_profiles to anon,authenticated;
  create table albums(id uuid primary key,album_name text,artist_name text,canonical_album_id uuid);grant select on albums to anon,authenticated;
@@ -131,5 +150,38 @@ test('administrative confirmation and linking reject a different target and pres
  await assert.rejects(link(one),/no permitida/);assert.equal((await link()).status,'duplicate');
  await db.exec(`reset role;insert into albums values('10000000-0000-4000-8000-000000000005','Disponible','Artista',null);set role service_role;`);
  assert.equal((await link(two,'10000000-0000-4000-8000-000000000005')).status,'linked');assert.equal((await db.query('select count(*)::int n from rym_admin_actions')).rows[0].n,2);
+ }finally{await db.close();}
+});
+
+async function pendingSetup(){
+ const db=await adminSetup();await db.exec(`reset role;
+ alter table reviews add column rating_produccion int,add column rating_composicion int,add column rating_letras int,add column rating_originalidad int,add column rating_cohesion int,add column rating_replay int,add column feeling text,add column favorite_track text,add column reviewer_avatar text;
+ grant insert,update on reviews to authenticated;
+ create policy own_insert on reviews for insert to authenticated with check(lower(reviewer_email)=lower(auth.jwt()->>'email'));
+ create policy own_update on reviews for update to authenticated using(lower(reviewer_email)=lower(auth.jwt()->>'email')) with check(lower(reviewer_email)=lower(auth.jwt()->>'email'));
+ `);await db.exec(await readFile(new URL('../supabase/migrations/20261208185701_rym_pending_reviews.sql',import.meta.url),'utf8'));return db;
+}
+test('the pending migration closes public RYM history, retains owner access and never changes existing native reviews',async()=>{
+ const db=await pendingSetup();try{
+ await asUser(db);const entries=parseRYMCSV(csv([input('1','Otro')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:other,skip:false}]);
+ assert.equal((await db.query('select * from rym_reviews')).rows.length,1);
+ const native=(await db.query('select * from reviews')).rows[0];assert.equal(native.comment,'Nativa intacta');assert.equal(native.is_historical,false);assert.equal(native.rating_general,9);
+ await asUser(db,two);assert.equal((await db.query('select id from rym_reviews')).rows.length,0);await assert.rejects(db.query('select * from public_rym_reviews'),/permission denied/);
+ await db.exec('reset role;set role anon');await assert.rejects(db.query('select id from rym_reviews'),/permission denied/);await assert.rejects(db.query('select * from public_rym_reviews'),/permission denied/);
+ }finally{await db.close();}
+});
+test('explicit completion inherits historical origin server-side, cannot forge or clear it, and earns no XP or annual activity',async()=>{
+ const db=await pendingSetup();try{
+ await asUser(db,two);const entries=parseRYMCSV(csv([input('1')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:alias,skip:false}]);
+ await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,rating_general,track_ratings,created_at,is_historical) values($1,$2,'beto@example.test','Beto',9,'{"t":8}','2026-12-08',false)`,[two,base]);
+ let row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);
+ await db.query('update reviews set is_historical=false,rating_general=8 where id=$1',[two]);row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);assert.equal(row.rating_general,8);
+ const before=calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).totalXp;
+ assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).totalXp,before);
+ assert.equal(buildPersonalAnnual([row],[],{now:Date.parse('2026-12-09')}).reviewCount,0);
+ const release=album(base,'Disco',{edition_member_ids:[base,alias]});assert.equal(rymPendingReviews((await db.query('select * from rym_reviews')).rows,[release],[row]).pending.length,0);
+ await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,is_historical) values($1,$2,'beto@example.test','Beto',true)`,[other,other]);
+ const fresh=(await db.query('select * from reviews where id=$1',[other])).rows[0];assert.equal(fresh.is_historical,false);
+ await db.query('update reviews set is_historical=true where id=$1',[other]);assert.equal((await db.query('select is_historical from reviews where id=$1',[other])).rows[0].is_historical,false);
  }finally{await db.close();}
 });

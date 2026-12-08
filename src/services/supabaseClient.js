@@ -1,3 +1,4 @@
+import {isActivityReview} from '../utils/rymPending.mjs';
 import { createCoverRatingsStore } from './coverRatingsStore.mjs';
 import { normalizeCanonicalGenres } from '../utils/genreNormalizer.js';
 import {resolveReleaseGenres} from './releaseGenres.mjs';
@@ -1569,7 +1570,7 @@ export const supabaseService = {
       const grammyByUser=new Map((grammyRes.data||[]).map(row=>[row.user_id,row]));
 
       const profiles = profilesRes.data || [];
-      const reviews = reviewsRes.data || [];
+      const reviews = (reviewsRes.data || []).filter(isActivityReview);
 
       const userMap = new Map();
 

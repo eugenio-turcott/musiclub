@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {authorize} from '../../../../server/authorize';
 import {resolveRYMContext,rymTargetId} from '../../../../server/rymImportAccess.mjs';
+import {readRYMPending} from '../../../../server/rymPending.mjs';
 import {getPublicCatalog} from '../../../../server/catalog';
 import {boundedImportBody,prepareRYMImport,readRYMPreview,rymUUID} from '../../../../server/rymImport.mjs';
 export const dynamic='force-dynamic';
@@ -19,6 +20,7 @@ export async function GET(request){
   const result=await db.from('rym_reviews').select('id,source_release_id,source_title,source_artist,source_year,rating,review_title,review_text,album_id,imported_at,albums(id,album_name,artist_name,image_url,release_type)',{count:'exact'}).eq('user_id',user.id).order('imported_at',{ascending:false}).order('id').range(page*25,page*25+24);
   if(result.error)throw result.error;
   const drafts=await db.from('rym_imports').select('id,created_at').eq('user_id',user.id).eq('status','draft').order('created_at',{ascending:false}).limit(5);
-  return reply({entries:result.data||[],total:result.count||0,page,drafts:drafts.data||[]});
+  const state=await readRYMPending(db,user,(await getPublicCatalog()).albums);
+  return reply({entries:(result.data||[]).map(row=>({...row,is_completed:state.completed.has(row.id)})),total:result.count||0,page,drafts:drafts.data||[]});
  }catch(error){return reply({error:error.status?error.message:'No pudimos cargar el historial importado.'},error.status||503);}
 }

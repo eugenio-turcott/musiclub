@@ -1,3 +1,4 @@
+import {rymDraftSeed,mergeRYMDraft} from '../utils/rymPending.mjs';
 
 import {displayScore} from '../utils/displayScore.mjs';
 import {ReviewContinuation} from './ReviewContinuation';
@@ -374,6 +375,10 @@ export function ReviewSystem({
       shouldShowTracks && effectiveTracks.length > 0 ? 'tracks' : 'criteria'
     );
     setError(null);
+    if(rymPending){
+      const seed=rymDraftSeed(rymPending,scoringRelease);
+      if(seed){setRatings(seed.ratings);setTrackRatings(seed.trackRatings);setComment(seed.comment);}
+    }
   };
 
   const currentUserEmail = (user?.email || userEmail || '')
@@ -399,6 +404,26 @@ export function ReviewSystem({
 
   const existingUserReview = foundReviewInList || initialReview || null;
   const hasAlreadyReviewed = !!existingUserReview;
+
+  const [rymPending,setRYMPending]=useState(null);
+  const appliedRYMSeed=React.useRef(null);
+  const rymSeedTrackKey=singleTrackRelease?getTrackKey(effectiveTracks[0],0):'';
+  useEffect(()=>{
+    let active=true;setRYMPending(null);appliedRYMSeed.current=null;
+    if(user?.id&&album?.id&&!existingUserReview)authenticatedFetch(`/api/imports/rym/pending?albumId=${encodeURIComponent(album.id)}`,{headers:{'X-Musiclub-Account':user.id}})
+      .then(r=>r.ok?r.json():null).then(data=>{if(active)setRYMPending(data?.pending?.[0]||null);}).catch(()=>{});
+    return()=>{active=false;};
+  },[user?.id,album?.id,existingUserReview?.id]);
+  useEffect(()=>{
+    if(!rymPending||draftReadyKey!==draftKey||existingUserReview||loading)return;
+    const key=`${draftKey}:${rymPending.sourceId}:${singleTrackRelease}:${rymSeedTrackKey}`;
+    if(appliedRYMSeed.current===key)return;
+    const seed=rymDraftSeed(rymPending,scoringRelease);if(!seed)return;
+    appliedRYMSeed.current=key;
+    setRatings(old=>mergeRYMDraft({ratings:old},seed).ratings);
+    setTrackRatings(old=>mergeRYMDraft({trackRatings:old},seed).trackRatings);
+    setComment(old=>restoredDraft||old?old:seed.comment);
+  },[rymPending,draftReadyKey,draftKey,existingUserReview?.id,loading,singleTrackRelease,rymSeedTrackKey,restoredDraft]);
 
   const handleStartEditing = () => {
     if (!existingUserReview) return;
@@ -821,8 +846,9 @@ export function ReviewSystem({
               </div>
             ) : (
               <>
+                {rymPending&&!existingUserReview&&<aside className={composer.draftNotice} aria-label="Reseña pendiente de RYM"><UiIcon name="review" size={23}/><div><strong>Tu reseña de RYM está pendiente.</strong><p>{singleTrackRelease?`Conservamos tu ${rymPending.rating}/10 en la única canción. Revisa la nota y confirma cuando estés listo.`:`Conservamos tu ${rymPending.rating}/10 sólo en Calificación General. Completa las canciones y los demás criterios para publicarla.`} El origen histórico se conserva: no suma XP ni actividad a Musiclub 2026.</p></div></aside>}
                 {restoredDraft && <p role="status" className={composer.draftNotice}>
-                  {restoredDraft.migrated ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.' : 'Retomaste tu borrador en el paso donde lo dejaste. Solo se conservan las notas que seleccionaste.'}
+                  {restoredDraft.migrated ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.' : 'Retomaste tu borrador en el paso donde lo dejaste. Conservamos tus avances guardados.'}
                 </p>}
                 <nav className={composer.steps} aria-label="Pasos de tu reseña">
                   {shouldShowTracks && effectiveTracks.length > 0 && <button type="button" onClick={()=>setWizardStep('tracks')} aria-current={wizardStep==='tracks'?'step':undefined} aria-label={singleTrackRelease?'1. Calificación':`1. Canciones (${trackProgress}/${effectiveTracks.length})`}>

@@ -17,8 +17,8 @@ test('criterion colors remain the same in community reviews and the shared membe
  await page.locator('[data-leaderboard-member="00000000-0000-4000-8000-000000000082"]').press('Enter');
  const dialog=page.getByRole('dialog',{name:'Perfil de Mateo del Club',exact:true});
  await expect(dialog.locator('.profile-identity')).toBeVisible();
- await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button')).toHaveCount(4);
- await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button',{name:'Historial de RYM',exact:true})).toBeVisible();
+ await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button')).toHaveCount(3);
+ await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button',{name:'Historial de RYM',exact:true})).toHaveCount(0);
  await expect(dialog.getByRole('button',{name:'Recomendar Canción',exact:true})).toBeVisible();
  await expect(dialog.getByRole('button',{name:'Editar',exact:true})).toHaveCount(0);
  await expect(dialog.getByRole('button',{name:'Compartir',exact:true})).toHaveCount(0);

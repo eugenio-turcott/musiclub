@@ -101,7 +101,23 @@ export function useNotifications(user) {
       if (user && (user.email || user.id || user.name)) {
         const uEmail = (user.email || '').toLowerCase().trim();
         const uName = (user.name || '').toLowerCase().trim();
-        if(user.id){try{const response=await authenticatedFetch('/api/reviews/continuations');if(response.ok){const data=await response.json();for(const item of data.continuations||[])notifs.push({id:item.id,type:'continuation',category:'Completa tu reseña',title:item.title,description:item.totalTracks===1?`Ya calificaste esta canción en ${item.sourceTitle}. Usa tu nota y reseña el sencillo.`:`Ya calificaste ${item.matchedTracks} de sus ${item.totalTracks} canciones. Usa tus notas y completa la reseña.`,icon:'🎶',image:item.image,badgeColor:'from-cyan-500 to-purple-500',link:item.link});}}catch{ /* Existing notifications remain available during a retry. */ }}
+        if(user.id){
+          const [rymResult,continuationResult]=await Promise.allSettled([
+            authenticatedFetch('/api/imports/rym/pending',{headers:{'X-Musiclub-Account':user.id}}),
+            authenticatedFetch('/api/reviews/continuations'),
+          ]);
+          const rymAlbums=new Set();
+          if(rymResult.status==='fulfilled'&&rymResult.value.ok){try{
+            const data=await rymResult.value.json();
+            for(const item of data.pending||[]){rymAlbums.add(item.albumId);notifs.push({id:item.id,type:'continuation',category:'Completa tu reseña',title:item.title,
+              description:item.singleTrack?`Tu nota de RYM, ${item.rating}/10, está lista para la única canción. Revisa y confirma tu reseña.`:`Tu Calificación General de RYM es ${item.rating}/10. Completa las canciones y los demás criterios.`,
+              icon:'🎶',image:item.image,badgeColor:'from-pink-500 to-purple-500',link:item.link});}
+            if(data.unlinked>0)notifs.push({id:`continue-review:rym-unlinked:${user.id}`,type:'continuation',category:'Pendientes de RYM',title:'Vincula tus valoraciones importadas',description:`${data.unlinked} valoraciones todavía no tienen release asignado. Elige sus coincidencias para completar las reseñas.`,icon:'🎶',image:'/musiclub_logo_3.png',badgeColor:'from-purple-500 to-pink-500',link:'/profile?tab=imports'});
+          }catch{ /* Keep native notifications if the private history is unavailable. */ }}
+          if(continuationResult.status==='fulfilled'&&continuationResult.value.ok){try{
+            const data=await continuationResult.value.json();for(const item of data.continuations||[])if(!rymAlbums.has(item.albumId))notifs.push({id:item.id,type:'continuation',category:'Completa tu reseña',title:item.title,description:item.totalTracks===1?`Ya calificaste esta canción en ${item.sourceTitle}. Usa tu nota y reseña el sencillo.`:`Ya calificaste ${item.matchedTracks} de sus ${item.totalTracks} canciones. Usa tus notas y completa la reseña.`,icon:'🎶',image:item.image,badgeColor:'from-cyan-500 to-purple-500',link:item.link});
+          }catch{ /* Existing notices remain available during a retry. */ }}
+        }
 
         // A. BUZÓN DE CANCIONES (Recomendaciones recibidas)
         try {
@@ -312,9 +328,10 @@ export function useNotifications(user) {
     const refresh=()=>{if(document.visibilityState==='visible')fetchNotifications();};
     const reviewSaved=()=>{fetchNotifications(true);window.clearTimeout(continuationTimer);continuationTimer=window.setTimeout(()=>fetchNotifications(true),30000);};
     window.addEventListener('musiclub:review-saved',reviewSaved);
+    window.addEventListener('musiclub:rym-updated',reviewSaved);
     window.addEventListener('focus',refresh);
     document.addEventListener('visibilitychange',refresh);
-    return()=>{window.clearTimeout(continuationTimer);window.removeEventListener('musiclub:review-saved',reviewSaved);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+    return()=>{window.clearTimeout(continuationTimer);window.removeEventListener('musiclub:review-saved',reviewSaved);window.removeEventListener('musiclub:rym-updated',reviewSaved);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
   }, [fetchNotifications]);
 
   // Filtrar notificaciones eliminadas

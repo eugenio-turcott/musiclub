@@ -8,7 +8,7 @@ import {DetailLoading} from './DetailLoading';
 import { AchievementBadge } from './AchievementBadge';
 import { InterfaceText, UiIcon } from './UiIcon';
 import { ProfileIdentity } from './account/ProfileIdentity';
-import {RYMImport,PublicRYMHistory} from './RYMImport';
+import {RYMImport} from './RYMImport';
 import { AccountPage, ProfileNavigation, PROFILE_SECTIONS } from './account/AccountElements';
 import ReviewCriteria,{REVIEW_CRITERIA} from './ReviewCriteria';
 import ReviewTrackRatings from './ReviewTrackRatings';
@@ -461,7 +461,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
       {/* CONTENIDO DE PESTAÑA: MIS REVIEWS */}
       {activeTab === 'later' && <ReleaseLibraryList mode="later" />}
       {activeTab === 'discarded' && <ReleaseLibraryList mode="discarded" />}
-      {activeTab === 'imports' && (isMember?<PublicRYMHistory key={user?.id} memberId={user?.id}/>:<RYMImport key={user?.id} user={user} canAdmin={auth.isAdmin}/>)}
+      {activeTab === 'imports' && !isMember && <RYMImport key={user?.id} user={user} canAdmin={auth.isAdmin}/>}
       {activeTab === 'reviews' && (
         <div id="reviews-section" className="space-y-4 sm:space-y-6 scroll-mt-24">
           {/* Barra de Filtro y Búsqueda */}
