@@ -2,9 +2,9 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.6.1",
+    "latestVersion": "V.12.6.2",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-07",
+    "updatedAt": "2026-12-08",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
@@ -14,29 +14,29 @@
         "title": "La edición anual",
         "changes": [
           {
+            "title": "Un diseño para cada recuerdo",
+            "description": "La primera reseña se convierte en una funda de disco; la firma musical abre un mapa de portadas; las décadas recorren una línea del tiempo; el artista ocupa su primera fila; las emociones giran entre discos y la racha sigue una secuencia de escuchas. Las imágenes para compartir también cambian de composición.",
+            "type": "design"
+          },
+          {
+            "title": "Portadas con contexto",
+            "description": "Las historias seleccionan releases que reseñaste de cada género, década, artista, emoción o día de tu racha. Las portadas no se rellenan con los mismos discos mejor calificados cuando no corresponden.",
+            "type": "improvement"
+          },
+          {
+            "title": "Más aire en el panorama global",
+            "description": "El texto del álbum elegido se separa de la portada y su vinilo, conservando la distribución móvil.",
+            "type": "design"
+          },
+          {
+            "title": "Slayyyter, con sus ediciones correctas",
+            "description": "wor$t man in america conserva sus nueve canciones y recupera los nombres oficiales. La edición conjunta se identifica como álbum, con nueve pistas en el Disco 1 y catorce en el Disco 2. Se conservan IDs y reseñas; ambos formatos siguen separados.",
+            "type": "fix"
+          },
+          {
             "title": "Tres formas de recorrer los discos",
             "description": "Tu ranking mantiene su recorrido horizontal; el del club se convierte en una pila vertical de discos y el panorama global abre un mosaico de portadas para explorar.",
             "type": "design"
-          },
-          {
-            "title": "Historias con más Musiclub",
-            "description": "Los recuerdos para compartir estrenan titulares grandes, collages de portadas, vinilos, colores y gráficos. La composición se adapta a cada historia y formato.",
-            "type": "design"
-          },
-          {
-            "title": "Una edición que se mueve contigo",
-            "description": "Textos, cifras y gráficas aparecen con un ritmo moderado. Los accesos de capítulos saltan directamente a su destino y la fusión ocurre en el logo superior.",
-            "type": "improvement"
-          },
-          {
-            "title": "Nuevas escuchas, nuevas voces",
-            "description": "Las reseñas escritas rotan en cada carga conservando los autores y sin repetir releases. Las listas globales y de crítica muestran discos distintos, y las playlists se ordenan por sus Me gusta.",
-            "type": "feature"
-          },
-          {
-            "title": "Lo mejor del año y la siguiente escucha",
-            "description": "Los EPs y sencillos se seleccionan por valoración, noviembre incorpora Pirouette y diciembre cierra con NITROUS. El calendario de 2027 suma los álbumes de Julien Baker y beabadoobee, verificados y añadidos al catálogo con portada y géneros.",
-            "type": "improvement"
           }
         ]
       },

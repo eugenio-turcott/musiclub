@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import tracklists from '../src/utils/releaseTracks.cjs';
 import {getSortedTrackRatings,splitArtists} from '../src/utils/ratingUtils.js';
+import slayyyterRepair from '../docs/data/slayyyter-20261208-repair.json' with {type:'json'};
+
+test('the reviewed Slayyyter editions retain local ratings and official recording aliases without merging formats',()=>{
+ const [brother,combined]=slayyyterRepair.patches;
+ assert.notEqual(brother.id,combined.id);assert.equal(brother.tracks.length,9);assert.equal(combined.tracks.length,23);
+ assert.ok(brother.tracks.every(t=>t.disc_number===1));assert.deepEqual(combined.tracks.map(t=>t.disc_number),[...Array(9).fill(1),...Array(14).fill(2)]);
+ assert.ok(brother.tracks.every((t,i)=>t.name===combined.tracks[i].name&&t.id_aliases.includes(combined.tracks[i].id)));
+ assert.ok(brother.tracks.some(t=>t.name_aliases?.some(n=>/[ぁ-ゖァ-ヺ]/u.test(n))));
+ const local=Object.fromEntries(brother.tracks.map(t=>[t.id,9])),provider=Object.fromEntries(brother.tracks.map(t=>[t.id_aliases[0],9]));
+ assert.deepEqual(getSortedTrackRatings(local,brother.tracks).map(t=>t.name),getSortedTrackRatings(provider,brother.tracks).map(t=>t.name));
+ assert.equal(brother.release_type,'ALBUM');assert.equal(combined.release_type,'ALBUM');
+});
 
 test('released placeholder lists are flagged while future and verified real numbered titles are allowed',()=>{
   assert.deepEqual(tracklists.tracklistIssues({release_date:'2020-01-01',tracks:[{name:'Track 1'}],total_tracks:1},'2026-10-28'),['placeholder']);

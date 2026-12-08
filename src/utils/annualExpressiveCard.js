@@ -2,10 +2,12 @@ import {loadCardImage,SHARE_FORMATS,clippedText} from './socialCards.js';
 import {drawUiIcon} from './drawInterfaceText.js';
 import artwork from './genreArtworkSources.cjs';
 import {displayScore} from './displayScore.mjs';
+import {renderDistinctAnnualStory} from './annualDistinctStories.js';
 const themes={night:{bg:'#24202e',ink:'#fff2dc',accent:'#ef8fbd',second:'#a3dfcf'},paper:{bg:'#f3ead8',ink:'#211c2c',accent:'#b32c69',second:'#a3dfcf'},mint:{bg:'#a3dfcf',ink:'#211c2c',accent:'#a12d64',second:'#ed9dbe'}};
 function photo(ctx,img,x,y,s,rotate=0){if(!img)return;ctx.save();ctx.translate(x+s/2,y+s/2);ctx.rotate(rotate);ctx.fillStyle='#211c2c35';ctx.fillRect(-s/2+10,-s/2+12,s,s);const side=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,-s/2,-s/2,s,s);ctx.restore();}
 export async function renderExpressiveAnnualMoment({personal,moment,release,podium,scope},options,fallback){
  if(!moment&&!release&&!podium){if(!personal?.reviewCount)return fallback(personal,options);moment={id:'summary',eyebrow:'ESTE AÑO TUVO TU CRITERIO',title:personal.name+', este fue tu año.',body:`${personal.artistCount} ${personal.artistCount===1?'artista':'artistas'}. ${personal.genreCount} ${personal.genreCount===1?'género':'géneros'}. Y muchas formas de encontrarte en un disco.`,genre:personal.genres?.[0]?.name,icon:'sparkles',metrics:[{value:personal.reviewCount.toLocaleString('es-MX'),label:'releases que reseñaste'},{value:personal.trackCount.toLocaleString('es-MX'),label:'tracks que calificaste'}]};}
+ if(moment&&personal){const distinct=await renderDistinctAnnualStory(personal,moment,options);if(distinct)return distinct;}
  await document.fonts.ready;
  const {format='story',theme='night'}=options,f=SHARE_FORMATS.find(v=>v.id===format)||SHARE_FORMATS[0],t=themes[theme]||themes.night,W=f.width,H=f.height,p=W*.065,wide=W/H>1.2,compact=H/W<1.6;
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d'),font=getComputedStyle(document.body).fontFamily;

@@ -5,6 +5,7 @@ import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {CoverImage} from './CoverImage';
 import MoodIcon from './MoodIcon';
+import {annualMomentArtwork} from '../utils/annualStoryVisuals.mjs';
 import styles from './AnnualMoments.module.css';
 const number=n=>Number(n||0).toLocaleString('es-MX');
 
@@ -36,10 +37,15 @@ export function AnnualNarrative({personal,onShare,readOnly=false}){
  return <div className={styles.narrative} aria-label="Tus historias de Musiclub 2026"><header><div><p>LA MÚSICA, CONTADA A TU MANERA</p><h3>Tu año tiene más de una historia.</h3></div><span>{String(index+1).padStart(2,'0')} / {String(stories.length).padStart(2,'0')}</span></header>
   <nav className={styles.storyTabs} aria-label="Elegir historia personal">{stories.map((s,i)=><button type="button" key={s.id} aria-pressed={i===index} onClick={()=>setIndex(i)}>{s.label}</button>)}</nav>
   <article key={story.id} className={styles.story} data-personal-story={story.id} data-annual-icons="light" tabIndex={0} onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();move(1);}if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}}} onTouchStart={e=>{start.current=e.touches[0]?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}} onTouchEnd={e=>{const end=e.changedTouches[0];if(start.current&&end){const dx=end.clientX-start.current.x,dy=end.clientY-start.current.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.2)move(dx<0?1:-1);}start.current=null;}}>
-   <div className={styles.storyArt} aria-hidden="true"><span>2026</span><GenreArtwork genre={story.genre} size={280} animated rotateLabel/>{story.cover?<CoverImage src={story.cover} alt="" sizes="(max-width: 700px) 75vw, 400px"/>:story.feeling?<MoodIcon mood={story.feeling} size={130}/>:<UiIcon name={story.icon} size={110} tone="inherit"/>}</div>
+   <AnnualStoryArtwork personal={personal} story={story}/>
    <div className={styles.storyCopy}><p>{story.eyebrow}</p><h3><AnnualKineticText>{story.title}</AnnualKineticText></h3><p>{story.body}</p><dl>{story.metrics.map(metric=><div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>{story.details&&<div className={styles.eras} aria-label="Releases por década">{story.details.map(d=><span key={d.label}><b>{d.label}</b>{d.value} releases</span>)}</div>}{!readOnly&&<button type="button" className={styles.share} onClick={()=>onShare({personal,moment:story,theme:'paper'})}><UiIcon name="share" size={22}/>Compartir esta historia</button>}<small>Según tus reseñas de 2026 en Musiclub.</small></div>
   </article><div className={styles.storyArrows}><button type="button" aria-label="Historia personal anterior" disabled={index===0} onClick={()=>move(-1)}><UiIcon name="arrowLeft"/></button><p>Cada disco cuenta algo de ti.</p><button type="button" aria-label="Siguiente historia personal" disabled={index===stories.length-1} onClick={()=>move(1)}><UiIcon name="arrow"/></button></div>
  </div>;
+}
+
+function AnnualStoryArtwork({personal,story}){
+ const covers=annualMomentArtwork(personal,story).slice(0,6),mark=story.id==='eras'?story.details?.[0]?.label:story.id==='streak'?personal.longestStreak:story.id==='identity'?personal.genreCount:story.id==='intro'?'01':story.id==='artist'?'A SIDE':'2026';
+ return <div className={styles.composition} data-story-composition={story.id} aria-hidden="true"><div className={styles.compositionOrbit}/><GenreArtwork genre={story.genre} size={300} animated rotateLabel className={styles.compositionRecord}/><b className={styles.compositionMark}>{mark}</b><div className={styles.compositionSleeves}>{covers.map((a,i)=><figure key={a.id+'-'+i} data-story-release={a.id} data-story-genre={a.label||undefined} style={{'--sleeve':i}}><CoverImage src={a.image} alt="" sizes="(max-width:760px) 38vw,240px"/><figcaption>{a.label||(story.id==='artist'?a.title:a.year||a.title)}</figcaption></figure>)}</div>{story.feeling?<MoodIcon mood={story.feeling} size={150} className={styles.compositionEmblem}/>:<UiIcon name={story.icon} size={68} className={styles.compositionEmblem}/>}<span className={styles.compositionStamp}><img src="/musiclub_logo_corchea.png" width="29" height="29" alt=""/>{({intro:'EL PRIMER LADO',identity:'UN MAPA MUY TUYO',artist:'EN PRIMERA FILA',eras:'MÚSICA SIN FECHA DE CADUCIDAD',mood:'ASÍ SONÓ SENTIR',streak:'OTRO DÍA. OTRO DISCO.'})[story.id]}</span></div>;
 }
 
 export function AnnualPodium({members=[],onShare}){

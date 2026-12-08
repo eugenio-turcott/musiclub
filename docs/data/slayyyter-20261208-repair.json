@@ -1,0 +1,335 @@
+{
+  "verifiedAt": "2026-12-08",
+  "sources": [
+    "https://open.spotify.com/album/7u2puM5UcBisapXsAMG5jA",
+    "https://www.sonymusic.ca/press_release/slayyyter-announces-new-album",
+    "https://music.apple.com/us/album/wor%24t-girl-in-america-wor%24t-man-in-america/6818244685"
+  ],
+  "note": "Nine-track brother album remains separate from the combined 23-track album. Existing track IDs remain unchanged; official Spotify IDs and localized titles are retained as aliases. Disc 1 contains nine recordings; Disc 2 contains fourteen.",
+  "patches": [
+    {
+      "id": "932194e9-f030-4f95-b107-dc310f1fa2df",
+      "title": "wor$t man in america",
+      "beforeType": "ALBUM",
+      "tracks": [
+        {
+          "id": "p9kxypjoo59ny4md",
+          "name": "brand new chanel$",
+          "track_name": "brand new chanel$",
+          "disc_number": 1,
+          "duration_ms": 238505,
+          "track_number": 1,
+          "id_aliases": [
+            "0Tz4SUJBcaw7F90HfZXmyy"
+          ],
+          "name_aliases": [
+            "ブランニュー・シャネルズ"
+          ]
+        },
+        {
+          "id": "dejz0929ed9n37o6",
+          "name": "crank 2",
+          "track_name": "crank 2",
+          "disc_number": 1,
+          "duration_ms": 197271,
+          "track_number": 2,
+          "id_aliases": [
+            "7lRFSkTj5oXdDte3FOTcgD"
+          ],
+          "name_aliases": [
+            "クランク2"
+          ]
+        },
+        {
+          "id": "nqzg0orpewj707lr",
+          "name": "$$$",
+          "track_name": "$$$",
+          "disc_number": 1,
+          "duration_ms": 121427,
+          "track_number": 3,
+          "id_aliases": [
+            "4FpLff83bi7Aqi5j8COzQ5"
+          ]
+        },
+        {
+          "id": "gwen0nvxrwpn3845",
+          "name": "nekromantik!",
+          "track_name": "nekromantik!",
+          "disc_number": 1,
+          "duration_ms": 192881,
+          "track_number": 4,
+          "id_aliases": [
+            "0k3ApX3VF03NJgxN0K5JfW"
+          ],
+          "name_aliases": [
+            "ネクロマンティック!"
+          ]
+        },
+        {
+          "id": "xjlgy2rmeqdg3p7e",
+          "name": "i think he's got a girl",
+          "track_name": "i think he's got a girl",
+          "disc_number": 1,
+          "duration_ms": 214559,
+          "track_number": 5,
+          "id_aliases": [
+            "3esa6U8KpeYfvBrJJC6JFd"
+          ],
+          "name_aliases": [
+            "アイ・シンク・ヒーズ・ガット・ア・ガール"
+          ]
+        },
+        {
+          "id": "d5o73wvk62ezyz2e",
+          "name": "hey boyyy",
+          "track_name": "hey boyyy",
+          "disc_number": 1,
+          "duration_ms": 278694,
+          "track_number": 6,
+          "id_aliases": [
+            "4wu4cxboxoURK9ICEMA0jf"
+          ],
+          "name_aliases": [
+            "ヘイ・ボーーーイ"
+          ]
+        },
+        {
+          "id": "jk9o0ele9rd5y64x",
+          "name": "parking lot",
+          "track_name": "parking lot",
+          "disc_number": 1,
+          "duration_ms": 253622,
+          "track_number": 7,
+          "id_aliases": [
+            "6CBlwHuHWtG9Sz2sdJCf7e"
+          ],
+          "name_aliases": [
+            "パーキング・ロット"
+          ]
+        },
+        {
+          "id": "kd8j0vv6452407eq",
+          "name": "perfect woman",
+          "track_name": "perfect woman",
+          "disc_number": 1,
+          "duration_ms": 249272,
+          "track_number": 8,
+          "id_aliases": [
+            "1wZG6fNNoPf1eyxP5oeDkr"
+          ],
+          "name_aliases": [
+            "パーフェクト・ウーマン"
+          ]
+        },
+        {
+          "id": "dmko0rpwelzqy1jn",
+          "name": "*hymn*",
+          "track_name": "*hymn*",
+          "disc_number": 1,
+          "duration_ms": 199935,
+          "track_number": 9,
+          "id_aliases": [
+            "5GvLjuGQvN2chbpcy1Lg7V"
+          ],
+          "name_aliases": [
+            "“ヒム”"
+          ]
+        }
+      ],
+      "release_type": "ALBUM"
+    },
+    {
+      "id": "cb28a97e-7c3d-43fc-94d6-b0f0211442b3",
+      "title": "WOR$T GIRL IN AMERICA / wor$t man in america",
+      "beforeType": "COMPILACION",
+      "tracks": [
+        {
+          "id": "0Tz4SUJBcaw7F90HfZXmyy",
+          "name": "brand new chanel$",
+          "duration_ms": 238505,
+          "track_number": 1,
+          "track_name": "brand new chanel$",
+          "disc_number": 1
+        },
+        {
+          "id": "7lRFSkTj5oXdDte3FOTcgD",
+          "name": "crank 2",
+          "duration_ms": 197271,
+          "track_number": 2,
+          "track_name": "crank 2",
+          "disc_number": 1
+        },
+        {
+          "id": "4FpLff83bi7Aqi5j8COzQ5",
+          "name": "$$$",
+          "duration_ms": 121427,
+          "track_number": 3,
+          "track_name": "$$$",
+          "disc_number": 1
+        },
+        {
+          "id": "0k3ApX3VF03NJgxN0K5JfW",
+          "name": "nekromantik!",
+          "duration_ms": 192881,
+          "track_number": 4,
+          "track_name": "nekromantik!",
+          "disc_number": 1
+        },
+        {
+          "id": "3esa6U8KpeYfvBrJJC6JFd",
+          "name": "i think he's got a girl",
+          "duration_ms": 214559,
+          "track_number": 5,
+          "track_name": "i think he's got a girl",
+          "disc_number": 1
+        },
+        {
+          "id": "4wu4cxboxoURK9ICEMA0jf",
+          "name": "hey boyyy",
+          "duration_ms": 278694,
+          "track_number": 6,
+          "track_name": "hey boyyy",
+          "disc_number": 1
+        },
+        {
+          "id": "6CBlwHuHWtG9Sz2sdJCf7e",
+          "name": "parking lot",
+          "duration_ms": 253622,
+          "track_number": 7,
+          "track_name": "parking lot",
+          "disc_number": 1
+        },
+        {
+          "id": "1wZG6fNNoPf1eyxP5oeDkr",
+          "name": "perfect woman",
+          "duration_ms": 249272,
+          "track_number": 8,
+          "track_name": "perfect woman",
+          "disc_number": 1
+        },
+        {
+          "id": "5GvLjuGQvN2chbpcy1Lg7V",
+          "name": "*hymn*",
+          "duration_ms": 199935,
+          "track_number": 9,
+          "track_name": "*hymn*",
+          "disc_number": 1
+        },
+        {
+          "id": "1JvDkdCMyyuObD11ER5Zc3",
+          "name": "DANCE...",
+          "duration_ms": 287055,
+          "track_number": 1,
+          "track_name": "DANCE...",
+          "disc_number": 2
+        },
+        {
+          "id": "6v05YU7Zs3RtwLw01ZptCJ",
+          "name": "BEAT UP CHANEL$",
+          "duration_ms": 198937,
+          "track_number": 2,
+          "track_name": "BEAT UP CHANEL$",
+          "disc_number": 2
+        },
+        {
+          "id": "0wQjq2zSDpAJNs6HOkshro",
+          "name": "CANNIBALISM!",
+          "duration_ms": 167156,
+          "track_number": 3,
+          "track_name": "CANNIBALISM!",
+          "disc_number": 2
+        },
+        {
+          "id": "4IwqSBScIz0bnuvfFgBA0v",
+          "name": "OLD TECHNOLOGY",
+          "duration_ms": 159198,
+          "track_number": 4,
+          "track_name": "OLD TECHNOLOGY",
+          "disc_number": 2
+        },
+        {
+          "id": "748BY6UqGRgZuhNxHBI2Pt",
+          "name": "CRANK",
+          "duration_ms": 175743,
+          "track_number": 5,
+          "track_name": "CRANK",
+          "disc_number": 2
+        },
+        {
+          "id": "2D2WyYmKgRhJT59cd9wTto",
+          "name": "GAS STATION",
+          "duration_ms": 218802,
+          "track_number": 6,
+          "track_name": "GAS STATION",
+          "disc_number": 2
+        },
+        {
+          "id": "0urR76t6JwkGt5X92eiiac",
+          "name": "YES GODDD",
+          "duration_ms": 159691,
+          "track_number": 7,
+          "track_name": "YES GODDD",
+          "disc_number": 2
+        },
+        {
+          "id": "4fhK1CS1N6DqA4HakA33bC",
+          "name": "UNKNOWN LOVERZ",
+          "duration_ms": 199323,
+          "track_number": 8,
+          "track_name": "UNKNOWN LOVERZ",
+          "disc_number": 2
+        },
+        {
+          "id": "3VeTE6ZqV51I5EYLNm9t2h",
+          "name": "OLD FLING$",
+          "duration_ms": 217206,
+          "track_number": 9,
+          "track_name": "OLD FLING$",
+          "disc_number": 2
+        },
+        {
+          "id": "2s4Ss342aONXog7SQrcU3l",
+          "name": "I'M ACTUALLY KINDA FAMOUS",
+          "duration_ms": 156344,
+          "track_number": 10,
+          "track_name": "I'M ACTUALLY KINDA FAMOUS",
+          "disc_number": 2
+        },
+        {
+          "id": "4oh3tZ4qVYOCwG9g2m3sge",
+          "name": "$T. LOSER",
+          "duration_ms": 215495,
+          "track_number": 11,
+          "track_name": "$T. LOSER",
+          "disc_number": 2
+        },
+        {
+          "id": "1wB2RCOT6nNej2DG0aVbnJ",
+          "name": "WHAT IS IT LIKE, TO BE LIKED?",
+          "duration_ms": 138355,
+          "track_number": 12,
+          "track_name": "WHAT IS IT LIKE, TO BE LIKED?",
+          "disc_number": 2
+        },
+        {
+          "id": "24yRyK0lWZVLq6talHkkb2",
+          "name": "*PRAYER*",
+          "duration_ms": 37147,
+          "track_number": 13,
+          "track_name": "*PRAYER*",
+          "disc_number": 2
+        },
+        {
+          "id": "1vDeycpTGuMFMFwyqOpfed",
+          "name": "BRITTANY MURPHY.",
+          "duration_ms": 224319,
+          "track_number": 14,
+          "track_name": "BRITTANY MURPHY.",
+          "disc_number": 2
+        }
+      ],
+      "release_type": "ALBUM",
+      "apple_music_link": "https://music.apple.com/us/album/wor%24t-girl-in-america-wor%24t-man-in-america/6818244685"
+    }
+  ]
+}

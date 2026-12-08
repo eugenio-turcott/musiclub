@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 
 async function setup(page){
  const {profile,own}=await communityAccount(page,{admin:true});
- const albums=Array.from({length:8},(_,i)=>({...own[0].albums,id:'story-album-'+i,album_name:i===0?'El primer disco de nuestro año':'Una escucha diferente '+i,artist_name:i<3?'Artista de cabecera':'Artista '+i,release_year:i%2?1995:2026,release_type:'ALBUM',release_date:'2026-03-01',genres:['Rock','Pop'],image_url:'/musiclub_logo_3.png'}));
+ const albums=Array.from({length:12},(_,i)=>({...own[0].albums,id:'story-album-'+i,album_name:i===0?'El primer disco de nuestro año':'Una escucha diferente '+i,artist_name:i<3?'Artista de cabecera':'Artista '+i,release_year:[1976,1988,1995,2003,2011,2026][i%6],release_type:'ALBUM',release_date:'2026-03-01',genres:[['Rock','Pop','Jazz','Metal','Indie','Hip-Hop','Electrónica','R&B'][i%8]],image_url:globalSnapshot.releases[i].image}));
  const reviews=albums.map((album,i)=>({...own[0],id:'story-review-'+i,album_id:album.id,albums:album,created_at:`2026-11-${String(i+1).padStart(2,'0')}T12:00:00Z`,feeling:i%2?'relajado':'inspirado'}));
  const personal=buildPersonalAnnual(reviews,albums,{now:Date.parse('2026-12-07T15:00:00Z'),name:profile.name}),catalog={albums,reviews},yearbook=buildAnnualYearbook(catalog,globalSnapshot);
  const leaders=Array.from({length:5},(_,i)=>({id:'leader-'+i,name:['Abel','Eugenio','Cait','Ann','Dante'][i],avatar:'/musiclub_logo_3.png',rank:i+1,xp:30000-i*3500,reviews:100-i*10,tracks:1000-i*100}));
@@ -72,4 +72,25 @@ test('the personal rail, club stack and world mosaic offer three different ways 
  await setup(page);await page.goto('/2026#mi-ranking');await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout','horizontal');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout','stack');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','atlas');
  await jump(page,'panorama');const mosaic=page.getByRole('group',{name:'Elegir un álbum del panorama global'});await expect(mosaic.getByRole('button')).toHaveCount(20);const before=await page.locator('[data-world-active]').getAttribute('data-world-active');await mosaic.getByRole('button').last().click();await expect(page.locator('[data-world-active]')).not.toHaveAttribute('data-world-active',before);await expect(page.locator('#panorama [data-ranking-track]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`outputs/v1261/world-${info.project.name}.png`,animations:'disabled'});
+});
+
+test('every personal story has its own composition and uses sleeves that match its subject',async({page},info)=>{
+ const {personal}=await setup(page);await page.goto('/2026#mi-2026');const stories=page.getByLabel('Tus historias de Musiclub 2026',{exact:true});await fs.mkdir('outputs/v1262',{recursive:true});
+ for(const story of personal.narrative){
+  await stories.getByRole('button',{name:story.label,exact:true}).click();const article=stories.locator('[data-personal-story]');
+  await expect(article.locator('[data-story-composition]')).toHaveAttribute('data-story-composition',story.id);
+  expect(await article.locator('[data-story-release]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-story-release')))).toEqual(story.artwork.slice(0,6).map(a=>a.id));
+  expect(await article.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await article.screenshot({path:`outputs/v1262/${story.id}-${info.project.name}.png`,animations:'disabled'});
+  await stories.getByRole('button',{name:'Compartir esta historia'}).click();const dialog=page.getByRole('dialog',{name:'Compartir Musiclub 2026',exact:true});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
+  const preview=dialog.getByRole('img');await expect(preview).toHaveAttribute('height','1920');if(info.project.name==='desktop'){const url=await preview.getAttribute('src');await fs.writeFile(`outputs/v1262/share-${story.id}.png`,Buffer.from(url.split(',')[1],'base64'));}
+  await dialog.getByRole('button',{name:'Cerrar compartir'}).click();
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(stories.locator('[data-story-release]').first()).toHaveCSS('animation-name','none');
+});
+
+test('world album copy clears the vinyl on desktop and fits the stacked mobile layout',async({page},info)=>{
+ await setup(page);await page.goto('/2026#panorama');const detail=page.locator('[data-world-active]');
+ if(info.project.name==='desktop'){const art=await detail.locator('svg[data-vinyl-edition]').boundingBox(),copy=await detail.locator('h3').boundingBox();expect(copy.x-art.x-art.width).toBeGreaterThan(25);}
+ expect(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });
