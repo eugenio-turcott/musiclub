@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.7.2",
+    "latestVersion": "V.12.7.3",
     "date": "2026-11-11",
     "updatedAt": "2026-12-08",
     "title": "Grammy 2027 y el año del club",
@@ -13,6 +13,16 @@
       {
         "title": "Mejoras del club",
         "changes": [
+          {
+            "title": "Vista previa de sólo lectura",
+            "description": "Desde el historial administrativo, abre una pendiente para ver su General importado, los seis criterios sin completar, el tracklist por disco y las palabras originales. Los releases de una canción muestran la nota en su único track.",
+            "type": "feature"
+          },
+          {
+            "title": "Consulta privada y segura",
+            "description": "La vista verifica al administrador y al integrante seleccionado, no abre el editor ni crea borradores, y carece de controles de edición o guardado. Las reseñas existentes, el XP y la actividad anual se conservan.",
+            "type": "improvement"
+          },
           {
             "title": "La nota se aplica donde corresponde",
             "description": "La nota importada precarga sólo Calificación General; si hay una única canción verificada, se aplica a ese track. Los demás criterios y canciones quedan por calificar y se respetan avances guardados.",
@@ -27,16 +37,6 @@
             "title": "Historia privada y actividad protegida",
             "description": "Se elimina la sección pública de RYM. Las importaciones existentes se conservan y su origen histórico sigue excluido de XP y Musiclub 2026, incluso al completar o editar la reseña.",
             "type": "improvement"
-          },
-          {
-            "title": "Importar para Jean y otros integrantes",
-            "description": "El perfil del administrador permite elegir para quién es el archivo. La vista se reinicia al cambiar de cuenta y exige confirmar expresamente el destinatario antes de guardar.",
-            "type": "feature"
-          },
-          {
-            "title": "Permisos y registro de cada intervención",
-            "description": "El servidor verifica al administrador y resuelve la cuenta de destino sin aceptar identidades del archivo. La preparación, confirmación y vinculación quedan identificadas y las funciones administrativas no pueden ejecutarse desde una sesión normal.",
-            "type": "fix"
           }
         ]
       },
