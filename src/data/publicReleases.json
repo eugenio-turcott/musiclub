@@ -41,6 +41,36 @@
         ]
       },
       {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "El catálogo vuelve a caber en caché",
+            "description": "La compresión sin pérdida del catálogo crecido reduce su tamaño para volver a caber en la caché de Next.js, sin eliminar portadas, canciones ni reseñas.",
+            "type": "fix"
+          },
+          {
+            "title": "Validación al guardar y actualizar artistas",
+            "description": "Los artistas nuevos verifican las diferencias antes de guardarse. Las discografías existentes se revisan al visitarlas y mediante lotes de mantenimiento, conservando la última información si una fuente falla.",
+            "type": "improvement"
+          },
+          {
+            "title": "Discografías sin fichas repetidas",
+            "description": "El club y las fuentes usan la misma identidad al agrupar ediciones. Spotify conserva prioridad en portada, fecha y pistas; se incluyen sus colaboraciones y los sencillos que faltaban de Tinashe. Al abrirlos se mantienen los créditos reales y una edición completa de Spotify no se sustituye por otra de MusicBrainz. Si la API falla, las páginas oficiales permiten verificar una copia parcial sin reemplazar el historial completo.",
+            "type": "fix"
+          },
+          {
+            "title": "Una canción, una calificación",
+            "description": "Todo release con exactamente una pista usa su nota del 1 al 10 como calificación general. El formulario, resumen, ficha y tarjeta para compartir dejan de pedir o mostrar criterios para esos releases. El guardado también valida esta regla.",
+            "type": "feature"
+          },
+          {
+            "title": "Del álbum a sus sencillos",
+            "description": "Tus canciones calificadas permiten descubrir e invitarte a reseñar sus releases individuales, incluso fuera del club, después de comprobar que contienen una sola pista y la misma grabación. Las búsquedas avanzan por lotes para cubrir todo el álbum.",
+            "type": "feature"
+          }
+        ]
+      },
+      {
         "title": "Reseñas y canciones",
         "changes": [
           {
@@ -96,36 +126,6 @@
           {
             "title": "Más aire en el panorama global",
             "description": "El texto del álbum elegido se separa de la portada y su vinilo, conservando la distribución móvil.",
-            "type": "design"
-          }
-        ]
-      },
-      {
-        "title": "Catálogo y descubrimiento",
-        "changes": [
-          {
-            "title": "Validación al guardar y actualizar artistas",
-            "description": "Los artistas nuevos verifican las diferencias antes de guardarse. Las discografías existentes se revisan al visitarlas y mediante lotes de mantenimiento, conservando la última información si una fuente falla.",
-            "type": "improvement"
-          },
-          {
-            "title": "Discografías sin fichas repetidas",
-            "description": "El club y las fuentes usan la misma identidad al agrupar ediciones. Spotify conserva prioridad en portada, fecha y pistas; se incluyen sus colaboraciones y los sencillos que faltaban de Tinashe. Al abrirlos se mantienen los créditos reales y una edición completa de Spotify no se sustituye por otra de MusicBrainz. Si la API falla, las páginas oficiales permiten verificar una copia parcial sin reemplazar el historial completo.",
-            "type": "fix"
-          },
-          {
-            "title": "Una canción, una calificación",
-            "description": "Todo release con exactamente una pista usa su nota del 1 al 10 como calificación general. El formulario, resumen, ficha y tarjeta para compartir dejan de pedir o mostrar criterios para esos releases. El guardado también valida esta regla.",
-            "type": "feature"
-          },
-          {
-            "title": "Del álbum a sus sencillos",
-            "description": "Tus canciones calificadas permiten descubrir e invitarte a reseñar sus releases individuales, incluso fuera del club, después de comprobar que contienen una sola pista y la misma grabación. Las búsquedas avanzan por lotes para cubrir todo el álbum.",
-            "type": "feature"
-          },
-          {
-            "title": "Artistas y portadas más cerca",
-            "description": "Retratos cuadrados y un fondo más definido en los banners. Las portadas de las fichas se pueden ampliar con una lupa, cerrar con Escape y explorar sin salir de la página.",
             "type": "design"
           }
         ]
