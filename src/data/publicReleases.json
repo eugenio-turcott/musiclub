@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.7.4",
+    "latestVersion": "V.12.7.5",
     "date": "2026-11-11",
     "updatedAt": "2026-12-09",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,66 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "Tus reseñas publicadas, sin exclusiones por origen",
+            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
+            "type": "fix"
+          },
+          {
+            "title": "La sesión y las reseñas conservan su dueño",
+            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tres, tres y General",
+            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
+            "type": "design"
+          },
+          {
+            "title": "Las canciones, con su lugar en el disco",
+            "description": "Las notas de tu reseña registrada se ordenan de mayor a menor. Los empates respetan el tracklist, mostrando el número de pista y el disco cuando hay más de uno; se conservan la favorita y las referencias entre plataformas.",
+            "type": "improvement"
+          },
+          {
+            "title": "Un diez sin decimales",
+            "description": "Las calificaciones perfectas se muestran como 10 en las fichas, catálogo, perfiles, rankings, resumen anual y tarjetas para compartir. Los cálculos y la precisión del resto de las notas se mantienen.",
+            "type": "improvement"
+          }
+        ]
+      },
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Importar sigue sin dar XP",
+            "description": "Las valoraciones del CSV permanecen privadas y pendientes hasta completar y confirmar el formulario. No se convierten automáticamente en reseñas ni generan XP por subir el archivo.",
+            "type": "improvement"
+          },
+          {
+            "title": "El historial no inventa escuchas del año",
+            "description": "Las reseñas completadas conservan su origen histórico y quedan fuera de los conteos de escuchas, rankings personales y actividad nueva de Musiclub 2026.",
+            "type": "improvement"
+          },
+          {
+            "title": "Vista previa de sólo lectura",
+            "description": "Desde el historial administrativo, abre una pendiente para ver su General importado, los seis criterios sin completar, el tracklist por disco y las palabras originales. Los releases de una canción muestran la nota en su único track.",
+            "type": "feature"
+          },
+          {
+            "title": "Consulta privada y segura",
+            "description": "La vista verifica al administrador y al integrante seleccionado, no abre el editor ni crea borradores, y carece de controles de edición o guardado. Las reseñas existentes, el XP y la actividad anual se conservan.",
+            "type": "improvement"
+          },
+          {
+            "title": "La nota se aplica donde corresponde",
+            "description": "La nota importada precarga sólo Calificación General; si hay una única canción verificada, se aplica a ese track. Los demás criterios y canciones quedan por calificar y se respetan avances guardados.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Catálogo y descubrimiento",
         "changes": [
@@ -37,66 +97,6 @@
             "title": "Discografías sin fichas repetidas",
             "description": "El club y las fuentes usan la misma identidad al agrupar ediciones. Spotify conserva prioridad en portada, fecha y pistas; se incluyen sus colaboraciones y los sencillos que faltaban de Tinashe. Al abrirlos se mantienen los créditos reales y una edición completa de Spotify no se sustituye por otra de MusicBrainz. Si la API falla, las páginas oficiales permiten verificar una copia parcial sin reemplazar el historial completo.",
             "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "Vista previa de sólo lectura",
-            "description": "Desde el historial administrativo, abre una pendiente para ver su General importado, los seis criterios sin completar, el tracklist por disco y las palabras originales. Los releases de una canción muestran la nota en su único track.",
-            "type": "feature"
-          },
-          {
-            "title": "Consulta privada y segura",
-            "description": "La vista verifica al administrador y al integrante seleccionado, no abre el editor ni crea borradores, y carece de controles de edición o guardado. Las reseñas existentes, el XP y la actividad anual se conservan.",
-            "type": "improvement"
-          },
-          {
-            "title": "La nota se aplica donde corresponde",
-            "description": "La nota importada precarga sólo Calificación General; si hay una única canción verificada, se aplica a ese track. Los demás criterios y canciones quedan por calificar y se respetan avances guardados.",
-            "type": "fix"
-          },
-          {
-            "title": "Completa desde tus notificaciones",
-            "description": "Cada release vinculado pendiente tiene su aviso y abre el editor. Los registros sin coincidencia permanecen privados para vincularlos después. El pendiente desaparece al confirmar la reseña.",
-            "type": "feature"
-          },
-          {
-            "title": "Historia privada y actividad protegida",
-            "description": "Se elimina la sección pública de RYM. Las importaciones existentes se conservan y su origen histórico sigue excluido de XP y Musiclub 2026, incluso al completar o editar la reseña.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "La sesión y las reseñas conservan su dueño",
-            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tres, tres y General",
-            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
-            "type": "design"
-          },
-          {
-            "title": "Las canciones, con su lugar en el disco",
-            "description": "Las notas de tu reseña registrada se ordenan de mayor a menor. Los empates respetan el tracklist, mostrando el número de pista y el disco cuando hay más de uno; se conservan la favorita y las referencias entre plataformas.",
-            "type": "improvement"
-          },
-          {
-            "title": "Un diez sin decimales",
-            "description": "Las calificaciones perfectas se muestran como 10 en las fichas, catálogo, perfiles, rankings, resumen anual y tarjetas para compartir. Los cálculos y la precisión del resto de las notas se mantienen.",
-            "type": "improvement"
-          },
-          {
-            "title": "Más música, menos espacio ocupado",
-            "description": "La portada y los datos del release comparten una cabecera pequeña. Canciones, Criterios y Resumen quedan en una sola fila; los botones Anterior y Siguiente comparten el pie de cada paso.",
-            "type": "design"
           }
         ]
       },

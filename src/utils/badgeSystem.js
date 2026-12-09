@@ -1,5 +1,3 @@
-import {isActivityReview} from './rymPending.mjs';
-import {getWeightedReviewScore} from './ratingUtils.js';
 
 import {displayScore} from './displayScore.mjs';
 // src/utils/badgeSystem.js
@@ -464,10 +462,8 @@ export const RECORD_BADGES_CONFIG = [
  * @returns {Object} { totalXp, activityXp, badgesXp, recordXp, badges, allBadgesProgress }
  */
 export function calculateUserGamification(u, communityMaxes = {}) {
-  if((u.reviews||[]).some(r=>!isActivityReview(r))){
-    const native=u.reviews.filter(isActivityReview),scores=native.map(getWeightedReviewScore).filter(Number.isFinite);
-    u={...u,reviews:native,review_count:native.length,total_tracks_rated:native.reduce((n,r)=>n+Object.keys(r.track_ratings||{}).length,0),avg_score:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0};
-  }
+  // Publishing a completed review earns the same XP regardless of its origin.
+  // A CSV import alone never enters this published-review calculation.
   const reviews = u.reviews || [];
   const reviewCount = u.review_count || 0;
   const tracksRatedCount = u.total_tracks_rated || 0;

@@ -170,14 +170,15 @@ test('the pending migration closes public RYM history, retains owner access and 
  await db.exec('reset role;set role anon');await assert.rejects(db.query('select id from rym_reviews'),/permission denied/);await assert.rejects(db.query('select * from public_rym_reviews'),/permission denied/);
  }finally{await db.close();}
 });
-test('explicit completion inherits historical origin server-side, cannot forge or clear it, and earns no XP or annual activity',async()=>{
+test('explicit completion retains historical origin, earns published-review XP and stays outside annual listening activity',async()=>{
  const db=await pendingSetup();try{
  await asUser(db,two);const entries=parseRYMCSV(csv([input('1')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:alias,skip:false}]);
  await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,rating_general,track_ratings,created_at,is_historical) values($1,$2,'beto@example.test','Beto',9,'{"t":8}','2026-12-08',false)`,[two,base]);
  let row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);
  await db.query('update reviews set is_historical=false,rating_general=8 where id=$1',[two]);row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);assert.equal(row.rating_general,8);
  const before=calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).totalXp;
- assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).totalXp,before);
+ assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).activityXp,55);
+ assert.ok(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).totalXp>before);
  assert.equal(buildPersonalAnnual([row],[],{now:Date.parse('2026-12-09')}).reviewCount,0);
  const release=album(base,'Disco',{edition_member_ids:[base,alias]});assert.equal(rymPendingReviews((await db.query('select * from rym_reviews')).rows,[release],[row]).pending.length,0);
  await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,is_historical) values($1,$2,'beto@example.test','Beto',true)`,[other,other]);

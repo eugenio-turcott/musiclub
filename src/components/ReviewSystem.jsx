@@ -846,7 +846,7 @@ export function ReviewSystem({
               </div>
             ) : (
               <>
-                {rymPending&&!existingUserReview&&<aside className={composer.draftNotice} aria-label="Reseña pendiente de RYM"><UiIcon name="review" size={23}/><div><strong>Tu reseña de RYM está pendiente.</strong><p>{singleTrackRelease?`Conservamos tu ${rymPending.rating}/10 en la única canción. Revisa la nota y confirma cuando estés listo.`:`Conservamos tu ${rymPending.rating}/10 sólo en Calificación General. Completa las canciones y los demás criterios para publicarla.`} El origen histórico se conserva: no suma XP ni actividad a Musiclub 2026.</p></div></aside>}
+                {rymPending&&!existingUserReview&&<aside className={composer.draftNotice} aria-label="Reseña pendiente de RYM"><UiIcon name="review" size={23}/><div><strong>Tu reseña de RYM está pendiente.</strong><p>{singleTrackRelease?`Conservamos tu ${rymPending.rating}/10 en la única canción. Revisa la nota y confirma cuando estés listo.`:`Conservamos tu ${rymPending.rating}/10 sólo en Calificación General. Completa las canciones y los demás criterios para publicarla.`} Al publicarla, cuenta en tu Leaderboard y ganas XP. Su origen histórico se conserva y no se añade como una escucha nueva a Musiclub 2026.</p></div></aside>}
                 {restoredDraft && <p role="status" className={composer.draftNotice}>
                   {restoredDraft.migrated ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.' : 'Retomaste tu borrador en el paso donde lo dejaste. Conservamos tus avances guardados.'}
                 </p>}

@@ -1,4 +1,4 @@
-# Historial de Rate Your Music · V.12.7.2
+# Historial de Rate Your Music · V.12.7.5
 
 En **Mi Perfil → Historial de RYM**, cada cuenta puede subir el CSV original (UTF-8, hasta 2 MB y 2,000 filas), revisar coincidencias y confirmar. No se solicita la contraseña de RYM. El archivo de una persona nunca se importa automáticamente en la cuenta de un administrador.
 
@@ -20,7 +20,7 @@ Un release que aún no está en el catálogo se conserva como **pendiente privad
 
 Al abrir el editor se precarga únicamente Calificación General. Si el release tiene exactamente una canción verificada, se precarga sólo esa canción. No se rellenan los seis criterios, otros tracks, favorita ni ánimo. Se conserva el comentario original, respetando un borrador local existente y sin sobrescribir notas guardadas. La publicación exige completar y confirmar el formulario normal; entonces desaparece el pendiente, incluso si se completó una edición canónica equivalente.
 
-Una reseña completada puede aparecer junto a las reseñas del club, pero conserva `reviews.is_historical=true`: no suma XP, insignias de actividad ni participación o ranking anual de 2026. Un trigger con permisos del invocador deriva el origen desde la cuenta autenticada y su historial vinculado; el cliente no puede inventarlo ni eliminarlo al editar. Las reseñas nativas anteriores conservan su origen y todos sus datos.
+Una reseña completada y publicada cuenta en el Leaderboard, sus métricas, insignias y XP igual que las demás reseñas publicadas. Importar o abrir el borrador por sí solo no suma XP: el Leaderboard consulta `public_reviews`, nunca las valoraciones pendientes de `rym_reviews`. Se conserva `reviews.is_historical=true` para excluir escuchas históricas de la actividad y ranking personal anual de 2026. El total de XP del club mostrado en Musiclub 2026 se mantiene sincronizado con el Leaderboard. Un trigger con permisos del invocador deriva el origen desde la cuenta autenticada y su historial vinculado; el cliente no puede inventarlo ni eliminarlo al editar. Las reseñas nativas anteriores conservan su origen y todos sus datos.
 
 La confirmación es una transacción con bloqueo por cuenta. Vuelve a comprobar las reseñas actuales, también en aliases del mismo release, y conserva la nativa. Las claves `(user_id, file_hash)`, `(user_id, source_release_id)` y `(user_id, album_id)` evitan duplicados al repetir un archivo o una confirmación. El servidor guarda el contenido analizado; la confirmación sólo recibe la elección de release y la decisión de omitir cada fila, no notas o textos modificados desde el navegador.
 
@@ -42,4 +42,4 @@ Aplicar también `supabase/migrations/20261208180516_rym_admin_import.sql` antes
 
 ## Conversión de importaciones existentes en pendientes
 
-Aplicar `supabase/migrations/20261208185701_rym_pending_reviews.sql` antes de desplegar V.12.7.2. No se vuelve a importar el CSV ni se eliminan filas: el estado pendiente/completado se deriva de las reseñas nativas y del catálogo. La migración añade el marcador histórico y cierra el acceso público de RYM. Validar privacidad, edición canónica, precarga, reseñas nativas intactas y exclusión de XP/actividad tras la confirmación.
+Aplicar `supabase/migrations/20261208185701_rym_pending_reviews.sql` antes de desplegar V.12.7.2. No se vuelve a importar el CSV ni se eliminan filas: el estado pendiente/completado se deriva de las reseñas nativas y del catálogo. La migración añade el marcador histórico y cierra el acceso público de RYM. Validar privacidad, edición canónica, precarga, reseñas nativas intactas y ausencia de XP por importar y exclusión de actividad anual tras la confirmación.
