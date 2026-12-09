@@ -1,4 +1,5 @@
 import editions from '../utils/releaseEditions.cjs';
+import visibility from '../utils/catalogVisibility.cjs';
 // src/hooks/useAlbums.js
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../services/supabaseClient';
@@ -6,7 +7,7 @@ import { registerUntranslatableEntities } from '../utils/translateCrashGuard';
 
 
 export function useAlbums(initialAlbums = [], {enabled=true} = {}) {
-  const [albums, setAlbums] = useState(()=>editions.groupReleaseEditions(initialAlbums));
+  const [albums, setAlbums] = useState(()=>editions.groupReleaseEditions(visibility.listedReleases(initialAlbums)));
   const [winner, setWinner] = useState(() => initialAlbums.find(a => a.status === 'GANADOR') || null);
   const [loading, setLoading] = useState(initialAlbums.length === 0);
   const [error, setError] = useState(null);
@@ -37,7 +38,7 @@ export function useAlbums(initialAlbums = [], {enabled=true} = {}) {
         }
       }
 
-      const mappedAlbums = allData.map((album) => ({
+      const mappedAlbums = visibility.listedReleases(allData).map((album) => ({
         id: album.id,
         album: album.album_name,
         artista: album.artist_name,

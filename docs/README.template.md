@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://www.musiclub.org">Entrar a Musiclub</a> · <a href="https://www.musiclub.org/catalogo">Catálogo</a> · <a href="https://www.musiclub.org/guias">Guía</a> · <a href="https://www.musiclub.org/patch-notes">Versiones</a></p>
 
-Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. La caché del catálogo conserva sus datos con una compresión más eficiente.
+Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
 <!-- MUSICLUB_STATUS -->
 

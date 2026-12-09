@@ -19,6 +19,7 @@ import tracklists from '../utils/releaseTracks.cjs';
 import {readRelatedRows} from './readRelatedRows.mjs';
 import {packCatalogSnapshot,unpackCatalogSnapshot} from './catalogSnapshot.mjs';
 import {suggestedReleases,sharesReleaseArtist} from '../utils/relatedReleases.mjs';
+import visibility from '../utils/catalogVisibility.cjs';
 
 const publicDatabaseURL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
 const ALBUM_FIELDS = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,tracks,genres,spotify_link,youtube_link,apple_music_link,other_link,reviews_enabled,created_at,total_tracks,label,country,barcode,mbid,public_content_updated_at,canonical_album_id,dominant_colors,palette_image_url';
@@ -60,16 +61,17 @@ async function buildPublicCatalog() {
     reviews: [], track_stats: [],
   }));
   const byId = new Map(detailed.flatMap(a => (a.edition_member_ids || [a.id]).map(id=>[id,a])));
-  return { albums: detailed,  reviews: publicData(reviewChronology.sortReviewsNewestFirst(reviews.map(r => ({ ...r, albums: byId.get(r.album_id) ? {
+  const listed=visibility.listedReleases(detailed);
+  return { albums: listed,  reviews: publicData(reviewChronology.sortReviewsNewestFirst(reviews.map(r => ({ ...r, albums: byId.get(r.album_id) ? {
     id: r.album_id, album_name: byId.get(r.album_id).album_name, artist_name: byId.get(r.album_id).artist_name,
     image_url: byId.get(r.album_id).image_url, release_type: byId.get(r.album_id).release_type,
     release_year: byId.get(r.album_id).release_year, tracks: byId.get(r.album_id).tracks,
   } : null })))),
-    stats: { total_reviews: reviews.length, total_albums: detailed.length,
-      total_reviewed_albums: detailed.filter(a => a.review_count > 0).length,
-      total_users: profiles.length, top_score: getCommunityTopAlbum(detailed)?.final_rating ?? null } };
+    stats: { total_reviews: reviews.length, total_albums: listed.length,
+      total_reviewed_albums: listed.filter(a => a.review_count > 0).length,
+      total_users: profiles.length, top_score: getCommunityTopAlbum(listed)?.final_rating ?? null } };
 }
-const getPackedCatalog=unstable_cache(async()=>packCatalogSnapshot(await buildPublicCatalog()),['public-catalog-snapshot-v1223',publicDatabaseURL],{revalidate:300,tags:['catalog']});
+const getPackedCatalog=unstable_cache(async()=>packCatalogSnapshot(await buildPublicCatalog()),['public-catalog-snapshot-v1274',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 export const getPublicCatalog=cache(async()=>unpackCatalogSnapshot(await getPackedCatalog()));
 
 const INDEX_FIELDS='id,album_name,artist_name,release_type,total_tracks,canonical_album_id';
@@ -88,7 +90,7 @@ const getReleaseDetails=unstable_cache(async ids=>{
   }));
 },['release-details-v1223',publicDatabaseURL],{revalidate:60,tags:['catalog']});
 
-export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1223', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
+export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1274', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
 
 // Musical metadata only: suggestions do not read reviews or user preferences.
 export const getPublicRelatedReleases=unstable_cache(async id=>{
@@ -144,7 +146,7 @@ export const getPublicArtist = cache(async slug => {
     else discography.push({ id: release.id, name: release.album_name, releaseDate: release.release_date || '', releaseYear: Number(release.release_date?.slice(0,4)) || null, release_type: release.release_type || 'ALBUM', ...metadata });
   }
   const groupedDiscography=commonDiscography(editions.groupReleaseEditions(discography).map(({editionVariants,...release})=>release));
-  return { albums: clubAlbums, profile: { ...external, success: true, artist: {
+  return { albums: visibility.listedReleases(clubAlbums), profile: { ...external, success: true, artist: {
     ...external?.artist, name: external?.artist?.name || name,
     image: external?.artist?.image || '',
     genres: [...new Set([...(external?.artist?.genres || []), ...clubAlbums.flatMap(a => a.genres || [])])],

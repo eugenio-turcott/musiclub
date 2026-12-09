@@ -1,3 +1,7 @@
+const {releasePath}=require('./releaseIdentity.cjs');
+function spotlightPath(item){
+ return releasePath({artist_name:item.artist,album_name:item.targetRelease||item.release,release_type:item.releaseType||'ALBUM'});
+}
 function activeSpotlights(items,now=Date.now()) {
   return items.filter(item=>{
     const start=item.startsAt?Date.parse(item.startsAt):null,end=item.endsAt?Date.parse(item.endsAt):null;
@@ -6,4 +10,4 @@ function activeSpotlights(items,now=Date.now()) {
     return (start===null||now>=start)&&(end===null||now<end);
   });
 }
-module.exports={activeSpotlights};
+module.exports={activeSpotlights,spotlightPath};

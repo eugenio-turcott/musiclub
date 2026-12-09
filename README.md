@@ -2,9 +2,9 @@
 
 <p align="center"><a href="https://www.musiclub.org">Entrar a Musiclub</a> · <a href="https://www.musiclub.org/catalogo">Catálogo</a> · <a href="https://www.musiclub.org/guias">Guía</a> · <a href="https://www.musiclub.org/patch-notes">Versiones</a></p>
 
-Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. La caché del catálogo conserva sus datos con una compresión más eficiente.
+Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.7.3** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.7.4** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 8ee10245983ca987 -->
+<!-- Musiclub documentation revision: 54b0b9501c0fb11a -->

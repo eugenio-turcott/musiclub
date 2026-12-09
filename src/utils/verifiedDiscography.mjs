@@ -1,3 +1,4 @@
+import visibility from './catalogVisibility.cjs';
 const known=new Set(['SPOTIFY','APPLE','DEEZER','YOUTUBE_MUSIC','MUSICBRAINZ','TIDAL']);
 export const PLATFORM_WEIGHTS=Object.freeze({SPOTIFY:70,APPLE:6,DEEZER:6,YOUTUBE_MUSIC:6,MUSICBRAINZ:6,TIDAL:6});
 export function platformFromReleaseURL(value){
@@ -22,7 +23,7 @@ export function verifiedPlatforms(release){
  return [...platforms];
 }
 export function releaseRelevance(release){return verifiedPlatforms(release).reduce((total,provider)=>total+PLATFORM_WEIGHTS[provider],0);}
-export function commonDiscography(releases=[]){return releases.map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl).sort((a,b)=>String(b.releaseDate||b.release_date||b.releaseYear||b.release_year||'').localeCompare(String(a.releaseDate||a.release_date||a.releaseYear||a.release_year||''))||b.relevance-a.relevance||String(a.id).localeCompare(String(b.id)));}
+export function commonDiscography(releases=[]){return visibility.listedReleases(releases).map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl).sort((a,b)=>String(b.releaseDate||b.release_date||b.releaseYear||b.release_year||'').localeCompare(String(a.releaseDate||a.release_date||a.releaseYear||a.release_year||''))||b.relevance-a.relevance||String(a.id).localeCompare(String(b.id)));}
 export function verifiedArtistProfile(profile){
  if(!profile)return profile;
  const discography=commonDiscography(profile.discography||[]);

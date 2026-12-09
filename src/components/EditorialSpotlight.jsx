@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import picks from '../data/editorialSpotlights.json';
 import editorial from '../utils/editorialSpotlights.cjs';
-import { getReleaseUrl } from '../utils/ratingUtils';
 import styles from './EditorialSpotlight.module.css';
 import {useLandingMotion} from './LandingExperience';
 
@@ -47,7 +46,7 @@ export function EditorialSpotlight() {
     setCycle(value => value + 1);
     setAnnouncement(`${entries[next].category}: ${entries[next].artist}, ${entries[next].release}`);
   };
-  const url = getReleaseUrl({ album_name: current.release, artist_name: current.artist, release_type: 'ALBUM' });
+  const url = editorial.spotlightPath(current);
   return <section ref={section} aria-labelledby={`${id}-title`} aria-roledescription="carrusel" className={styles.section}>
     <header className={styles.heading}><h2 id={`${id}-title`}>En el radar.</h2><span className={styles.category}>{current.category}</span></header>
     <div className={`${styles.billboard} ${styles[current.tone]}`}>

@@ -1,4 +1,5 @@
 import editions from './releaseEditions.cjs';
+import visibility from './catalogVisibility.cjs';
 import tracks from './releaseTracks.cjs';
 import {splitArtists} from './ratingUtils.js';
 import {sameRecording} from './reviewContinuations.mjs';
@@ -27,7 +28,7 @@ export function releaseRelationship(source,target){
 
 export function suggestedReleases(source,candidates=[],limit=Infinity){
  const members=new Set([source.id,...(source.edition_member_ids||[])]);
- return editions.groupReleaseEditions(candidates.filter(a=>!members.has(a.id)&&a.id!==source.canonical_album_id))
+ return editions.groupReleaseEditions(visibility.listedReleases(candidates).filter(a=>!members.has(a.id)&&a.id!==source.canonical_album_id))
   .flatMap(a=>{const relationship=releaseRelationship(source,a);return relationship?[{...a,relationship}]:[];})
   .sort((a,b)=>Number(/remix/i.test(a.album_name))-Number(/remix/i.test(b.album_name))||String(b.release_date||'').localeCompare(String(a.release_date||'')))
   .slice(0,limit);

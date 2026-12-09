@@ -235,7 +235,8 @@ test('editorial selections change banners and retain real release links without 
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByRole('link',{name:'Descubrir Popstar de Tinashe'})).toHaveAttribute('href','/albumes/tinashe-popstar');
   await section.getByRole('button',{name:'Mostrar Próximo Estreno'}).click();
-  await expect(section.getByRole('link',{name:'Descubrir wor$t man in america de Slayyyter'})).toHaveAttribute('href',/slayyyter/);
+  await expect(section.getByRole('link',{name:'Descubrir wor$t man in america de Slayyyter'})).toHaveAttribute('href','/albumes/slayyyter-wor-t-girl-in-america-wor-t-man-in-america');
+  await expect(section.getByRole('link',{name:'Ver el release wor$t man in america'})).toHaveAttribute('href','/albumes/slayyyter-wor-t-girl-in-america-wor-t-man-in-america');
   await section.getByRole('button',{name:'Mostrar Release Underground'}).click();
   await expect(section.getByRole('link',{name:'Descubrir House of LION BABE de LION BABE'})).toHaveAttribute('href','/albumes/lion-babe-house-of-lion-babe');
   await expect(section.locator('img')).toHaveJSProperty('naturalWidth',1600);
@@ -247,6 +248,11 @@ test('editorial selections change banners and retain real release links without 
   await expect(section.getByRole('button',{name:/Release siguiente|Release anterior|Pausar carrusel|Reanudar carrusel/})).toHaveCount(0);
   const progress=section.getByRole('progressbar',{name:'Tiempo para la siguiente diapositiva',exact:true});
   await expect(progress).toBeVisible();
+  // Wait for the observer/effect to start the timer before advancing its full cycle.
+  await expect(async()=>{
+    await page.clock.runFor(200);
+    expect(Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+  }).toPass({timeout:5000});
   await page.clock.runFor(7200);
   await expect(section.getByRole('link',{name:'Descubrir Popstar de Tinashe'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
