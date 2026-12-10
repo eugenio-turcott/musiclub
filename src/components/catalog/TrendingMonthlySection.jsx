@@ -5,7 +5,8 @@ import { ListenLaterButton } from '../ListenLaterButton';
 import { CoverImage } from '../CoverImage';
 import editions from '../../utils/releaseEditions.cjs';
 import { GenreLabel } from '../GenreLabel';
-import { GenreArtwork } from '../GenreArtwork';
+import { GenreIconStrip } from '../GenreIconStrip';
+import { ReleaseCoverFooter } from '../ReleaseCoverFooter';
 import genreCatalog from '../../utils/genreCatalog.cjs';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -287,10 +288,8 @@ export function TrendingMonthlySection({
                       >
                         #{rank}
                       </span>
-                      {item.genres.length > 0 && <span className="inline-flex gap-1 rounded-full border border-white/20 bg-black/70 p-1 backdrop-blur-md" aria-label={item.genres.join(', ')} title={item.genres.join(', ')}>
-                        {item.genres.map(genre => <GenreArtwork key={genre} genre={genre} size={22} />)}
-                      </span>}
                     </div>
+                    <GenreIconStrip genres={item.genres} size={18} className="absolute left-2 top-10 z-10" />
 
                     {/* Calificación del Club en la esquina superior derecha o Distintivo NEW (solo si aún no tiene reviews) */}
                     {hasClubRating ? (
@@ -308,29 +307,7 @@ export function TrendingMonthlySection({
                       </div>
                     ) : null}
 
-                    {/* Tracks & Live Rotation indicator */}
-                    <div className="absolute bottom-2 right-2 z-10">
-                      <span className="text-[10px] font-mono bg-black/60 px-1.5 py-0.5 rounded border border-white/10 text-slate-200">
-                        {(() => {
-                          const count =
-                            item.total_tracks ??
-                            item.totalTracks ??
-                            (Array.isArray(item.tracks)
-                              ? item.tracks.length
-                              : null);
-                          if (count) {
-                            return `${count} ${count === 1 ? 'track' : 'tracks'}`;
-                          }
-                          const relType = (
-                            item.release_type || ''
-                          ).toUpperCase();
-                          if (relType === 'SENCILLO' || relType === 'SINGLE')
-                            return '1 track';
-                          if (relType === 'EP') return 'EP';
-                          return 'Álbum';
-                        })()}
-                      </span>
-                    </div>
+                    <ReleaseCoverFooter reviewCount={reviewCount} year={item.release_year || item.release_date?.slice(0,4)} trackCount={item.total_tracks ?? item.totalTracks ?? item.tracks?.length} />
                   </Link>
 
                   {/* Body info */}

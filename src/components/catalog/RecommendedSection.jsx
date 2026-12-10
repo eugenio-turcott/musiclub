@@ -5,6 +5,7 @@ import { ListenLaterButton } from '../ListenLaterButton';
 import { useOnScreen } from '../../hooks/useOnScreen';
 import { CoverImage } from '../CoverImage';
 import { GenreIconStrip } from '../GenreIconStrip';
+import { ReleaseCoverFooter } from '../ReleaseCoverFooter';
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArtistLinks } from '../common/ArtistLinks';
@@ -107,15 +108,7 @@ export function RecommendedSection({ albums = [] }) {
           </div>
 
           {/* Bottom Overlay: Reviews count */}
-          <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/90 via-black/50 to-transparent p-2 flex items-end justify-between text-[10px] text-slate-300">
-            <span className="bg-black/60 px-1.5 py-0.5 rounded border border-white/10"><InterfaceText>{" 📝 "}</InterfaceText>{album.review_count || (album.reviews && album.reviews.length) || 0} reseñas
-            </span>
-            {album.release_year && (
-              <span className="font-mono text-slate-300 font-bold">
-                {album.release_year}
-              </span>
-            )}
-          </div>
+          <ReleaseCoverFooter reviewCount={album.review_count ?? album.reviews?.length} year={album.release_year} />
         </div>
 
         {/* Info Body */}

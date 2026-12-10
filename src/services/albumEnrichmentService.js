@@ -1,4 +1,5 @@
 import tracklists from '../utils/releaseTracks.cjs';
+import {hasCompleteNamedTracks} from './releaseTrackRepair.mjs';
 import catalogIdentity from '../utils/catalogReleaseIdentity.cjs';
 // src/services/albumEnrichmentService.js
 import { supabase } from './supabaseClient.js';
@@ -547,6 +548,11 @@ export async function enrichAndInsertAlbum(releaseItem, db = supabase) {
     deezerData: dz,
     rcTracks,
   });
+
+  if(!hasCompleteNamedTracks(payload)) {
+    return existing ? {success:true,album:existing,alreadyExists:true} :
+      {success:false,error:'El tracklist de esta edición sigue por verificar. No guardamos releases sin canciones confirmadas.'};
+  }
 
   // 4. Si ya existía y necesitaba actualización (graduación de single a álbum completo)
   if (existing) {

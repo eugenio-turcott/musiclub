@@ -1,0 +1,3574 @@
+{
+  "date": "2026-12-10",
+  "initialCatalogCount": 1694,
+  "emptyBefore": 103,
+  "patches": [
+    {
+      "id": "f766035c-e51a-4bb9-aba4-c3d5601f22c8",
+      "album_name": "Kouyoumdjian: Paper Pianos",
+      "artist_name": "Alan Pierson, Alarm Will Sound",
+      "total_tracks": 6,
+      "tracks": [
+        {
+          "id": "bandcamp-195076323",
+          "name": "I. Overture: This Is Not a Choice (Gee-Gee's Primer)",
+          "duration_ms": 658228,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/i-overture-this-is-not-a-choice-gee-gees-primer"
+        },
+        {
+          "id": "bandcamp-594016406",
+          "name": "II. Child of War",
+          "duration_ms": 1070470,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/ii-child-of-war"
+        },
+        {
+          "id": "bandcamp-891563459",
+          "name": "III. All Good Things",
+          "duration_ms": 1096560,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/iii-all-good-things"
+        },
+        {
+          "id": "bandcamp-2824082420",
+          "name": "IV. Bad to Worse",
+          "duration_ms": 1463740,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/iv-bad-to-worse"
+        },
+        {
+          "id": "bandcamp-3011209695",
+          "name": "V. Flight",
+          "duration_ms": 347196,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/v-flight"
+        },
+        {
+          "id": "bandcamp-1599773665",
+          "name": "VI. An Open Fist",
+          "duration_ms": 599223,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://alarmwillsound.bandcamp.com/track/vi-an-open-fist"
+        }
+      ],
+      "source": {
+        "provider": "Artist/label Bandcamp",
+        "url": "https://alarmwillsound.bandcamp.com/album/paper-pianos-2",
+        "title": "Paper Pianos"
+      }
+    },
+    {
+      "id": "dfd1757a-56a0-4bf9-bc69-620bd6bccad4",
+      "album_name": "Sunset Kiss",
+      "artist_name": "BABYMETAL & Polyphia",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1807175039",
+          "name": "Sunset Kiss",
+          "duration_ms": 213045,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/sunset-kiss/1807174668?i=1807175039&uo=4"
+      }
+    },
+    {
+      "id": "438c214f-5a51-46d6-a2bd-13a4f08eac81",
+      "album_name": "Olha Maria",
+      "artist_name": "Ben Wendel",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1868367687",
+          "name": "Olha Maria",
+          "duration_ms": 629307,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/olha-maria/1868367675?i=1868367687&uo=4"
+      }
+    },
+    {
+      "id": "6167ad09-d131-4d7b-84ae-bd58db2ef878",
+      "album_name": "MORNING DEW (DONK)",
+      "artist_name": "Beyoncé",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "4ZYlzwjjAJrflwWg4DJTlT",
+          "name": "MORNING DEW (DONK)",
+          "duration_ms": 243896,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6vWDO969PvNqNYHIOW5v0m"
+              },
+              "href": "https://api.spotify.com/v1/artists/6vWDO969PvNqNYHIOW5v0m",
+              "id": "6vWDO969PvNqNYHIOW5v0m",
+              "name": "Beyoncé",
+              "type": "artist",
+              "uri": "spotify:artist:6vWDO969PvNqNYHIOW5v0m"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/5RfHUCfMuzunNhUZslZfjJ"
+      }
+    },
+    {
+      "id": "f37f0c4d-f62b-4773-99b4-f25c3f9bd8f8",
+      "album_name": "Unang Kilig",
+      "artist_name": "BINI",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1877608534",
+          "name": "Unang Kilig",
+          "duration_ms": 217412,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/unang-kilig/1877608310?i=1877608534&uo=4"
+      }
+    },
+    {
+      "id": "495b6415-645a-4658-98df-93a25d2cfde9",
+      "album_name": "The Jesus I Know Now",
+      "artist_name": "Brandon Lake, Lainey Wilson, Luke Laird, Emily Weisband",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1887978274",
+          "name": "The Jesus I Know Now",
+          "duration_ms": 213771,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-jesus-i-know-now/1887978263?i=1887978274&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/the-jesus-i-know-now-single/1887978263?uo=4",
+        "title": "The Jesus I Know Now - Single"
+      }
+    },
+    {
+      "id": "8f7263b0-2391-4af0-8f38-07710cf5417a",
+      "album_name": "ErrTime",
+      "artist_name": "Cardi B",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1822585493",
+          "name": "ErrTime",
+          "duration_ms": 146560,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/errtime/1822584947?i=1822585493&uo=4"
+      }
+    },
+    {
+      "id": "c6b22d7e-53c1-417c-8ca7-d2a6a7fb712e",
+      "album_name": "Safe",
+      "artist_name": "Cardi B, Kehlani",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1841526550",
+          "name": "Safe",
+          "duration_ms": 177887,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple album",
+        "url": "https://music.apple.com/us/album/safe-single/1841526549?uo=4"
+      }
+    },
+    {
+      "id": "cbb04c0f-0730-41c3-959f-88fc93800a79",
+      "album_name": "Sophisticated Lady",
+      "artist_name": "Cécile McLorin Salvant, Metropole Orkest & Jules Buckley",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1888635289",
+          "name": "Sophisticated Lady",
+          "duration_ms": 184455,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/sophisticated-lady/1888635271?i=1888635289&uo=4"
+      }
+    },
+    {
+      "id": "3f9751da-1b5c-423a-9b00-669f4561e834",
+      "album_name": "All The King’s Men",
+      "artist_name": "CHVRCHES",
+      "total_tracks": 11,
+      "tracks": [
+        {
+          "id": "apple-6822790484",
+          "name": "Roses",
+          "duration_ms": 208332,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790494",
+          "name": "Evil",
+          "duration_ms": 180903,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790707",
+          "name": "Adore You",
+          "duration_ms": 159079,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790710",
+          "name": "Overthinker",
+          "duration_ms": 220510,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790712",
+          "name": "Royal Blue",
+          "duration_ms": 204070,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790713",
+          "name": "Comedown Tomorrow",
+          "duration_ms": 290418,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790724",
+          "name": "Friend Of A Friend",
+          "duration_ms": 244478,
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790729",
+          "name": "Three Out Of Five",
+          "duration_ms": 315572,
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790733",
+          "name": "Conman",
+          "duration_ms": 160457,
+          "track_number": 9,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790735",
+          "name": "Jamie's Prayer",
+          "duration_ms": 297760,
+          "track_number": 10,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6822790978",
+          "name": "Faith In Flying",
+          "duration_ms": 264049,
+          "track_number": 11,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple album",
+        "url": "https://music.apple.com/us/album/all-the-kings-men/6822790479?uo=4"
+      }
+    },
+    {
+      "id": "aed9ccb7-07f5-46d3-9e78-bd1d946f1aaa",
+      "album_name": "Stewart, C.: 24 American Caprices",
+      "artist_name": "Curtis Stewart",
+      "total_tracks": 24,
+      "tracks": [
+        {
+          "id": "bandcamp-479740907",
+          "name": "i. inspired by David Bowie: Modern Love",
+          "duration_ms": 87724,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/i-inspired-by-david-bowie-modern-love"
+        },
+        {
+          "id": "bandcamp-3519345729",
+          "name": "ii. inspired by Dolly Parton: 9 to 5",
+          "duration_ms": 282113,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/ii-inspired-by-dolly-parton-9-to-5"
+        },
+        {
+          "id": "bandcamp-843133921",
+          "name": "iii. inspired by John Coltrane: Giant Steps",
+          "duration_ms": 147501,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/iii-inspired-by-john-coltrane-giant-steps"
+        },
+        {
+          "id": "bandcamp-3551695839",
+          "name": "iv. inspired by Bob Dylan: Blowing in the Wind",
+          "duration_ms": 190816,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/iv-inspired-by-bob-dylan-blowing-in-the-wind"
+        },
+        {
+          "id": "bandcamp-1115869287",
+          "name": "v. inspired by Earth Wind and Fire: September",
+          "duration_ms": 228688,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/v-inspired-by-earth-wind-and-fire-september"
+        },
+        {
+          "id": "bandcamp-864060960",
+          "name": "vi. inspired by Stevie Wonder: Isn’t She Lovely",
+          "duration_ms": 253302,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/vi-inspired-by-stevie-wonder-isn-t-she-lovely"
+        },
+        {
+          "id": "bandcamp-2868465784",
+          "name": "vii. inspired by Queen Latifah: U.N.I.T.Y.",
+          "duration_ms": 137397,
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/vii-inspired-by-queen-latifah-u-n-i-t-y"
+        },
+        {
+          "id": "bandcamp-4044094513",
+          "name": "viii. inspired by Taylor Swift: Shake it Off",
+          "duration_ms": 237910,
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/viii-inspired-by-taylor-swift-shake-it-off"
+        },
+        {
+          "id": "bandcamp-3629116541",
+          "name": "ix. inspired by Oscar Peterson: Hymn to Freedom",
+          "duration_ms": 198254,
+          "track_number": 9,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/ix-inspired-by-oscar-peterson-hymn-to-freedom"
+        },
+        {
+          "id": "bandcamp-2690773855",
+          "name": "x. inspired by Joni Mitchell: Big Yellow Taxi",
+          "duration_ms": 179532,
+          "track_number": 10,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/x-inspired-by-joni-mitchell-big-yellow-taxi"
+        },
+        {
+          "id": "bandcamp-1012803462",
+          "name": "xi. inspired by Kendrick Lamar: Complexion",
+          "duration_ms": 275209,
+          "track_number": 11,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xi-inspired-by-kendrick-lamar-complexion"
+        },
+        {
+          "id": "bandcamp-608489705",
+          "name": "xii. inspired by Tito Puente / Celia Cruz: Oye Cómo Va",
+          "duration_ms": 92027,
+          "track_number": 12,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xii-inspired-by-tito-puente-celia-cruz-oye-c-mo-va"
+        },
+        {
+          "id": "bandcamp-2333628649",
+          "name": "xiii. inspired by Donny Hathaway: This Christmas",
+          "duration_ms": 128969,
+          "track_number": 13,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xiii-inspired-by-donny-hathaway-this-christmas"
+        },
+        {
+          "id": "bandcamp-3781270788",
+          "name": "xiv. inspired by James Weldon Johnson: Lift Every Voice and Sing",
+          "duration_ms": 247294,
+          "track_number": 14,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xiv-inspired-by-james-weldon-johnson-lift-every-voice-and-sing"
+        },
+        {
+          "id": "bandcamp-111210568",
+          "name": "xv. inspired by Sister Rosetta Tharpe: This Train",
+          "duration_ms": 272049,
+          "track_number": 15,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xv-inspired-by-sister-rosetta-tharpe-this-train"
+        },
+        {
+          "id": "bandcamp-3320426656",
+          "name": "xvi. inspired by Elektra Kurtis / Greek Traditional: Thalassaki Mou",
+          "duration_ms": 313995,
+          "track_number": 16,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xvi-inspired-by-elektra-kurtis-greek-traditional-thalassaki-mou"
+        },
+        {
+          "id": "bandcamp-3919424609",
+          "name": "xvii. inspired by Billy Strayhorn: Take the A Train",
+          "duration_ms": 192699,
+          "track_number": 17,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xvii-inspired-by-billy-strayhorn-take-the-a-train"
+        },
+        {
+          "id": "bandcamp-1303057123",
+          "name": "xviii. inspired by Daniel Butterfeild: Taps",
+          "duration_ms": 246798,
+          "track_number": 18,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xviii-inspired-by-daniel-butterfeild-taps"
+        },
+        {
+          "id": "bandcamp-3505659789",
+          "name": "xix. inspired by John Newton: Amazing Grace",
+          "duration_ms": 498901,
+          "track_number": 19,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xix-inspired-by-john-newton-amazing-grace"
+        },
+        {
+          "id": "bandcamp-623566968",
+          "name": "xx. inspired by Nina Simone: Young Gifted and Black",
+          "duration_ms": 169375,
+          "track_number": 20,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xx-inspired-by-nina-simone-young-gifted-and-black"
+        },
+        {
+          "id": "bandcamp-2254082540",
+          "name": "xxi. inspired by Janet Jackson: Doesn't Really Matter",
+          "duration_ms": 153082,
+          "track_number": 21,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxi-inspired-by-janet-jackson-doesnt-really-matter"
+        },
+        {
+          "id": "bandcamp-2214590567",
+          "name": "xxii. inspired by Duke Ellington / Ella Fitzgerald: Mood Indigo",
+          "duration_ms": 204887,
+          "track_number": 22,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxii-inspired-by-duke-ellington-ella-fitzgerald-mood-indigo"
+        },
+        {
+          "id": "bandcamp-3718368668",
+          "name": "xxiii. inspired by Wayne Shorter: Infant Eyes",
+          "duration_ms": 224941,
+          "track_number": 23,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxiii-inspired-by-wayne-shorter-infant-eyes"
+        },
+        {
+          "id": "bandcamp-2150088301",
+          "name": "xxiv. inspired by Aretha Franklin: Rock Steady",
+          "duration_ms": 94988,
+          "track_number": 24,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxiv-inspired-by-aretha-franklin-rock-steady"
+        }
+      ],
+      "source": {
+        "provider": "Artist/label Bandcamp",
+        "url": "https://curtisjstewart.bandcamp.com/album/24-american-caprices",
+        "title": "24 American Caprices"
+      }
+    },
+    {
+      "id": "c31a92c5-c3f5-4b9a-83c1-c419a8c65d30",
+      "album_name": "Stewart: 24 American Caprices",
+      "artist_name": "Curtis Stewart",
+      "total_tracks": 24,
+      "tracks": [
+        {
+          "id": "bandcamp-479740907",
+          "name": "i. inspired by David Bowie: Modern Love",
+          "duration_ms": 87724,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/i-inspired-by-david-bowie-modern-love"
+        },
+        {
+          "id": "bandcamp-3519345729",
+          "name": "ii. inspired by Dolly Parton: 9 to 5",
+          "duration_ms": 282113,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/ii-inspired-by-dolly-parton-9-to-5"
+        },
+        {
+          "id": "bandcamp-843133921",
+          "name": "iii. inspired by John Coltrane: Giant Steps",
+          "duration_ms": 147501,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/iii-inspired-by-john-coltrane-giant-steps"
+        },
+        {
+          "id": "bandcamp-3551695839",
+          "name": "iv. inspired by Bob Dylan: Blowing in the Wind",
+          "duration_ms": 190816,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/iv-inspired-by-bob-dylan-blowing-in-the-wind"
+        },
+        {
+          "id": "bandcamp-1115869287",
+          "name": "v. inspired by Earth Wind and Fire: September",
+          "duration_ms": 228688,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/v-inspired-by-earth-wind-and-fire-september"
+        },
+        {
+          "id": "bandcamp-864060960",
+          "name": "vi. inspired by Stevie Wonder: Isn’t She Lovely",
+          "duration_ms": 253302,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/vi-inspired-by-stevie-wonder-isn-t-she-lovely"
+        },
+        {
+          "id": "bandcamp-2868465784",
+          "name": "vii. inspired by Queen Latifah: U.N.I.T.Y.",
+          "duration_ms": 137397,
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/vii-inspired-by-queen-latifah-u-n-i-t-y"
+        },
+        {
+          "id": "bandcamp-4044094513",
+          "name": "viii. inspired by Taylor Swift: Shake it Off",
+          "duration_ms": 237910,
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/viii-inspired-by-taylor-swift-shake-it-off"
+        },
+        {
+          "id": "bandcamp-3629116541",
+          "name": "ix. inspired by Oscar Peterson: Hymn to Freedom",
+          "duration_ms": 198254,
+          "track_number": 9,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/ix-inspired-by-oscar-peterson-hymn-to-freedom"
+        },
+        {
+          "id": "bandcamp-2690773855",
+          "name": "x. inspired by Joni Mitchell: Big Yellow Taxi",
+          "duration_ms": 179532,
+          "track_number": 10,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/x-inspired-by-joni-mitchell-big-yellow-taxi"
+        },
+        {
+          "id": "bandcamp-1012803462",
+          "name": "xi. inspired by Kendrick Lamar: Complexion",
+          "duration_ms": 275209,
+          "track_number": 11,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xi-inspired-by-kendrick-lamar-complexion"
+        },
+        {
+          "id": "bandcamp-608489705",
+          "name": "xii. inspired by Tito Puente / Celia Cruz: Oye Cómo Va",
+          "duration_ms": 92027,
+          "track_number": 12,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xii-inspired-by-tito-puente-celia-cruz-oye-c-mo-va"
+        },
+        {
+          "id": "bandcamp-2333628649",
+          "name": "xiii. inspired by Donny Hathaway: This Christmas",
+          "duration_ms": 128969,
+          "track_number": 13,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xiii-inspired-by-donny-hathaway-this-christmas"
+        },
+        {
+          "id": "bandcamp-3781270788",
+          "name": "xiv. inspired by James Weldon Johnson: Lift Every Voice and Sing",
+          "duration_ms": 247294,
+          "track_number": 14,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xiv-inspired-by-james-weldon-johnson-lift-every-voice-and-sing"
+        },
+        {
+          "id": "bandcamp-111210568",
+          "name": "xv. inspired by Sister Rosetta Tharpe: This Train",
+          "duration_ms": 272049,
+          "track_number": 15,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xv-inspired-by-sister-rosetta-tharpe-this-train"
+        },
+        {
+          "id": "bandcamp-3320426656",
+          "name": "xvi. inspired by Elektra Kurtis / Greek Traditional: Thalassaki Mou",
+          "duration_ms": 313995,
+          "track_number": 16,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xvi-inspired-by-elektra-kurtis-greek-traditional-thalassaki-mou"
+        },
+        {
+          "id": "bandcamp-3919424609",
+          "name": "xvii. inspired by Billy Strayhorn: Take the A Train",
+          "duration_ms": 192699,
+          "track_number": 17,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xvii-inspired-by-billy-strayhorn-take-the-a-train"
+        },
+        {
+          "id": "bandcamp-1303057123",
+          "name": "xviii. inspired by Daniel Butterfeild: Taps",
+          "duration_ms": 246798,
+          "track_number": 18,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xviii-inspired-by-daniel-butterfeild-taps"
+        },
+        {
+          "id": "bandcamp-3505659789",
+          "name": "xix. inspired by John Newton: Amazing Grace",
+          "duration_ms": 498901,
+          "track_number": 19,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xix-inspired-by-john-newton-amazing-grace"
+        },
+        {
+          "id": "bandcamp-623566968",
+          "name": "xx. inspired by Nina Simone: Young Gifted and Black",
+          "duration_ms": 169375,
+          "track_number": 20,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xx-inspired-by-nina-simone-young-gifted-and-black"
+        },
+        {
+          "id": "bandcamp-2254082540",
+          "name": "xxi. inspired by Janet Jackson: Doesn't Really Matter",
+          "duration_ms": 153082,
+          "track_number": 21,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxi-inspired-by-janet-jackson-doesnt-really-matter"
+        },
+        {
+          "id": "bandcamp-2214590567",
+          "name": "xxii. inspired by Duke Ellington / Ella Fitzgerald: Mood Indigo",
+          "duration_ms": 204887,
+          "track_number": 22,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxii-inspired-by-duke-ellington-ella-fitzgerald-mood-indigo"
+        },
+        {
+          "id": "bandcamp-3718368668",
+          "name": "xxiii. inspired by Wayne Shorter: Infant Eyes",
+          "duration_ms": 224941,
+          "track_number": 23,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxiii-inspired-by-wayne-shorter-infant-eyes"
+        },
+        {
+          "id": "bandcamp-2150088301",
+          "name": "xxiv. inspired by Aretha Franklin: Rock Steady",
+          "duration_ms": 94988,
+          "track_number": 24,
+          "disc_number": 1,
+          "name_verified": true,
+          "source_url": "https://curtisjstewart.bandcamp.com/track/xxiv-inspired-by-aretha-franklin-rock-steady"
+        }
+      ],
+      "source": {
+        "provider": "Artist/label Bandcamp",
+        "url": "https://curtisjstewart.bandcamp.com/album/24-american-caprices",
+        "title": "24 American Caprices"
+      }
+    },
+    {
+      "id": "d37e5852-23b7-41d8-919b-986c41a90a72",
+      "album_name": "Project Hail Mary",
+      "artist_name": "Daniel Pemberton",
+      "total_tracks": 38,
+      "tracks": [
+        {
+          "id": "apple-1884144787",
+          "name": "Ryland Grace, Cognition Assessment (from \"Project Hail Mary\")",
+          "duration_ms": 287293,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/ryland-grace-cognition-assessment-from-project-hail-mary/1884144779?i=1884144787&uo=4"
+        },
+        {
+          "id": "apple-1884144791",
+          "name": "Last Man on Ship (from \"Project Hail Mary\")",
+          "duration_ms": 156453,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/last-man-on-ship-from-project-hail-mary/1884144779?i=1884144791&uo=4"
+        },
+        {
+          "id": "apple-1884144792",
+          "name": "Invalid Operation (from \"Project Hail Mary\")",
+          "duration_ms": 140027,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/invalid-operation-from-project-hail-mary/1884144779?i=1884144792&uo=4"
+        },
+        {
+          "id": "apple-1884144794",
+          "name": "Water Based (from \"Project Hail Mary\")",
+          "duration_ms": 61187,
+          "disc_number": 1,
+          "track_number": 4,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/water-based-from-project-hail-mary/1884144779?i=1884144794&uo=4"
+        },
+        {
+          "id": "apple-1884144795",
+          "name": "Humanity (from \"Project Hail Mary\")",
+          "duration_ms": 92707,
+          "disc_number": 1,
+          "track_number": 5,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/humanity-from-project-hail-mary/1884144779?i=1884144795&uo=4"
+        },
+        {
+          "id": "apple-1884144796",
+          "name": "Box in a Box (from \"Project Hail Mary\")",
+          "duration_ms": 263773,
+          "disc_number": 1,
+          "track_number": 6,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/box-in-a-box-from-project-hail-mary/1884144779?i=1884144796&uo=4"
+        },
+        {
+          "id": "apple-1884144797",
+          "name": "Top Secret Clearance (from \"Project Hail Mary\")",
+          "duration_ms": 155347,
+          "disc_number": 1,
+          "track_number": 7,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/top-secret-clearance-from-project-hail-mary/1884144779?i=1884144797&uo=4"
+        },
+        {
+          "id": "apple-1884144799",
+          "name": "You Were Loved (Burial) [from \"Project Hail Mary\"]",
+          "duration_ms": 233173,
+          "disc_number": 1,
+          "track_number": 8,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/you-were-loved-burial-from-project-hail-mary/1884144779?i=1884144799&uo=4"
+        },
+        {
+          "id": "apple-1884144802",
+          "name": "Petrova Line (from \"Project Hail Mary\")",
+          "duration_ms": 157040,
+          "disc_number": 1,
+          "track_number": 9,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/petrova-line-from-project-hail-mary/1884144779?i=1884144802&uo=4"
+        },
+        {
+          "id": "apple-1884144803",
+          "name": "Erratic Maneuver Detected (from \"Project Hail Mary\")",
+          "duration_ms": 225000,
+          "disc_number": 1,
+          "track_number": 10,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/erratic-maneuver-detected-from-project-hail-mary/1884144779?i=1884144803&uo=4"
+        },
+        {
+          "id": "apple-1884144804",
+          "name": "Cannister Catch (from \"Project Hail Mary\")",
+          "duration_ms": 147053,
+          "disc_number": 1,
+          "track_number": 11,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/cannister-catch-from-project-hail-mary/1884144779?i=1884144804&uo=4"
+        },
+        {
+          "id": "apple-1884144805",
+          "name": "Centrifuge (from \"Project Hail Mary\")",
+          "duration_ms": 127387,
+          "disc_number": 1,
+          "track_number": 12,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/centrifuge-from-project-hail-mary/1884144779?i=1884144805&uo=4"
+        },
+        {
+          "id": "apple-1884144806",
+          "name": "The Message (from \"Project Hail Mary\")",
+          "duration_ms": 213333,
+          "disc_number": 1,
+          "track_number": 13,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-message-from-project-hail-mary/1884144779?i=1884144806&uo=4"
+        },
+        {
+          "id": "apple-1884144807",
+          "name": "Entering the Tunnel (from \"Project Hail Mary\")",
+          "duration_ms": 150480,
+          "disc_number": 1,
+          "track_number": 14,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/entering-the-tunnel-from-project-hail-mary/1884144779?i=1884144807&uo=4"
+        },
+        {
+          "id": "apple-1884145079",
+          "name": "Barrier Language (from \"Project Hail Mary\")",
+          "duration_ms": 142227,
+          "disc_number": 1,
+          "track_number": 15,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/barrier-language-from-project-hail-mary/1884144779?i=1884145079&uo=4"
+        },
+        {
+          "id": "apple-1884145080",
+          "name": "Anybody Home? (from \"Project Hail Mary\")",
+          "duration_ms": 156547,
+          "disc_number": 1,
+          "track_number": 16,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/anybody-home-from-project-hail-mary/1884144779?i=1884145080&uo=4"
+        },
+        {
+          "id": "apple-1884145081",
+          "name": "Connection (from \"Project Hail Mary\")",
+          "duration_ms": 286280,
+          "disc_number": 1,
+          "track_number": 17,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/connection-from-project-hail-mary/1884144779?i=1884145081&uo=4"
+        },
+        {
+          "id": "apple-1884145083",
+          "name": "Clock Numbers (from \"Project Hail Mary\")",
+          "duration_ms": 125707,
+          "disc_number": 1,
+          "track_number": 18,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/clock-numbers-from-project-hail-mary/1884144779?i=1884145083&uo=4"
+        },
+        {
+          "id": "apple-1884145084",
+          "name": "Learning To Communicate (from \"Project Hail Mary\")",
+          "duration_ms": 324413,
+          "disc_number": 1,
+          "track_number": 19,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/learning-to-communicate-from-project-hail-mary/1884144779?i=1884145084&uo=4"
+        },
+        {
+          "id": "apple-1884145087",
+          "name": "Finding Rocky Voice (from \"Project Hail Mary\")",
+          "duration_ms": 182013,
+          "disc_number": 1,
+          "track_number": 20,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/finding-rocky-voice-from-project-hail-mary/1884144779?i=1884145087&uo=4"
+        },
+        {
+          "id": "apple-1884145088",
+          "name": "Rocky Moves In (from \"Project Hail Mary\")",
+          "duration_ms": 226307,
+          "disc_number": 1,
+          "track_number": 21,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/rocky-moves-in-from-project-hail-mary/1884144779?i=1884145088&uo=4"
+        },
+        {
+          "id": "apple-1884145089",
+          "name": "Grace Has Mate (from \"Project Hail Mary\")",
+          "duration_ms": 72133,
+          "disc_number": 1,
+          "track_number": 22,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/grace-has-mate-from-project-hail-mary/1884144779?i=1884145089&uo=4"
+        },
+        {
+          "id": "apple-1884145092",
+          "name": "God Willing (from \"Project Hail Mary\")",
+          "duration_ms": 92080,
+          "disc_number": 1,
+          "track_number": 23,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/god-willing-from-project-hail-mary/1884144779?i=1884145092&uo=4"
+        },
+        {
+          "id": "apple-1884145093",
+          "name": "A Moment (from \"Project Hail Mary\")",
+          "duration_ms": 201573,
+          "disc_number": 1,
+          "track_number": 24,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/a-moment-from-project-hail-mary/1884144779?i=1884145093&uo=4"
+        },
+        {
+          "id": "apple-1884145094",
+          "name": "Life is Reason (from \"Project Hail Mary\")",
+          "duration_ms": 329987,
+          "disc_number": 1,
+          "track_number": 25,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/life-is-reason-from-project-hail-mary/1884144779?i=1884145094&uo=4"
+        },
+        {
+          "id": "apple-1884145097",
+          "name": "Grace Go Home (from \"Project Hail Mary\")",
+          "duration_ms": 268880,
+          "disc_number": 1,
+          "track_number": 26,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/grace-go-home-from-project-hail-mary/1884144779?i=1884145097&uo=4"
+        },
+        {
+          "id": "apple-1884145098",
+          "name": "Three Days (from \"Project Hail Mary\")",
+          "duration_ms": 48773,
+          "disc_number": 1,
+          "track_number": 27,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/three-days-from-project-hail-mary/1884144779?i=1884145098&uo=4"
+        },
+        {
+          "id": "apple-1884145099",
+          "name": "Time Go Fishing (from \"Project Hail Mary\")",
+          "duration_ms": 429973,
+          "disc_number": 1,
+          "track_number": 28,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/time-go-fishing-from-project-hail-mary/1884144779?i=1884145099&uo=4"
+        },
+        {
+          "id": "apple-1884145100",
+          "name": "Excessive Centrifugal Force (from \"Project Hail Mary\")",
+          "duration_ms": 92920,
+          "disc_number": 1,
+          "track_number": 29,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/excessive-centrifugal-force-from-project-hail-mary/1884144779?i=1884145100&uo=4"
+        },
+        {
+          "id": "apple-1884145101",
+          "name": "Rocky Sacrifice (from \"Project Hail Mary\")",
+          "duration_ms": 153480,
+          "disc_number": 1,
+          "track_number": 30,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/rocky-sacrifice-from-project-hail-mary/1884144779?i=1884145101&uo=4"
+        },
+        {
+          "id": "apple-1884145102",
+          "name": "Gravitational Aftermath (from \"Project Hail Mary\")",
+          "duration_ms": 150507,
+          "disc_number": 1,
+          "track_number": 31,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/gravitational-aftermath-from-project-hail-mary/1884144779?i=1884145102&uo=4"
+        },
+        {
+          "id": "apple-1884145104",
+          "name": "Tau Amoeba (from \"Project Hail Mary\")",
+          "duration_ms": 328893,
+          "disc_number": 1,
+          "track_number": 32,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/tau-amoeba-from-project-hail-mary/1884144779?i=1884145104&uo=4"
+        },
+        {
+          "id": "apple-1884145106",
+          "name": "Wake Up Buddy (from \"Project Hail Mary\")",
+          "duration_ms": 86747,
+          "disc_number": 1,
+          "track_number": 33,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/wake-up-buddy-from-project-hail-mary/1884144779?i=1884145106&uo=4"
+        },
+        {
+          "id": "apple-1884145230",
+          "name": "Amaze Amaze Amaze (Fist My Bump) [from \"Project Hail Mary\"]",
+          "duration_ms": 236493,
+          "disc_number": 1,
+          "track_number": 34,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/amaze-amaze-amaze-fist-my-bump-from-project-hail-mary/1884144779?i=1884145230&uo=4"
+        },
+        {
+          "id": "apple-1884145234",
+          "name": "Goodbye My Friend (from \"Project Hail Mary\")",
+          "duration_ms": 204427,
+          "disc_number": 1,
+          "track_number": 35,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/goodbye-my-friend-from-project-hail-mary/1884144779?i=1884145234&uo=4"
+        },
+        {
+          "id": "apple-1884145235",
+          "name": "Xenonite Contamination (from \"Project Hail Mary\")",
+          "duration_ms": 213200,
+          "disc_number": 1,
+          "track_number": 36,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/xenonite-contamination-from-project-hail-mary/1884144779?i=1884145235&uo=4"
+        },
+        {
+          "id": "apple-1884145236",
+          "name": "Believe in the Hail Mary (from \"Project Hail Mary\")",
+          "duration_ms": 237867,
+          "disc_number": 1,
+          "track_number": 37,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/believe-in-the-hail-mary-from-project-hail-mary/1884144779?i=1884145236&uo=4"
+        },
+        {
+          "id": "apple-1884145239",
+          "name": "Amaze Amaze Amaze (Life on Erid) [from \"Project Hail Mary\"]",
+          "duration_ms": 184187,
+          "disc_number": 1,
+          "track_number": 38,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/amaze-amaze-amaze-life-on-erid-from-project-hail-mary/1884144779?i=1884145239&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/project-hail-mary-original-motion-picture-score/1884144779?uo=4",
+        "title": "Project Hail Mary (Original Motion Picture Score)"
+      }
+    },
+    {
+      "id": "a78d3447-c195-4ba1-ae10-93c30baabb1e",
+      "album_name": "Renewal - Music Of Viet Cuong",
+      "artist_name": "David Alan Miller, Jonathan Allen, Silas Brown, Victor Caccese, Viet Cuong, Ian Rosenbaum, Terry Sweeney",
+      "total_tracks": 8,
+      "tracks": [
+        {
+          "id": "apple-1854810572",
+          "name": "Re(new)al: I. Hydro",
+          "duration_ms": 256680,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/re-new-al-i-hydro/1854810567?i=1854810572&uo=4"
+        },
+        {
+          "id": "apple-1854810579",
+          "name": "Re(new)al: II. Wind",
+          "duration_ms": 356973,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/re-new-al-ii-wind/1854810567?i=1854810579&uo=4"
+        },
+        {
+          "id": "apple-1854810793",
+          "name": "Re(new)al: III. Solar",
+          "duration_ms": 336387,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/re-new-al-iii-solar/1854810567?i=1854810793&uo=4"
+        },
+        {
+          "id": "apple-1854810796",
+          "name": "Next Week's Trees",
+          "duration_ms": 490133,
+          "disc_number": 1,
+          "track_number": 4,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/next-weeks-trees/1854810567?i=1854810796&uo=4"
+        },
+        {
+          "id": "apple-1854810801",
+          "name": "Higher Ground - Concerto for Tuba: I. Chaconne",
+          "duration_ms": 128880,
+          "disc_number": 1,
+          "track_number": 5,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/higher-ground-concerto-for-tuba-i-chaconne/1854810567?i=1854810801&uo=4"
+        },
+        {
+          "id": "apple-1854810810",
+          "name": "Higher Ground - Concerto for Tuba: II. Canticle",
+          "duration_ms": 532600,
+          "disc_number": 1,
+          "track_number": 6,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/higher-ground-concerto-for-tuba-ii-canticle/1854810567?i=1854810810&uo=4"
+        },
+        {
+          "id": "apple-1854810812",
+          "name": "Higher Ground - Concerto for Tuba: III. Chaconne",
+          "duration_ms": 466667,
+          "disc_number": 1,
+          "track_number": 7,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/higher-ground-concerto-for-tuba-iii-chaconne/1854810567?i=1854810812&uo=4"
+        },
+        {
+          "id": "apple-1854810814",
+          "name": "Orbital",
+          "duration_ms": 823120,
+          "disc_number": 1,
+          "track_number": 8,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/orbital/1854810567?i=1854810814&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/renewal-music-of-viet-cuong/1854810567?uo=4",
+        "title": "Renewal: Music of Viet Cuong"
+      }
+    },
+    {
+      "id": "6c2aae51-0e19-4d3f-b2f8-95e8d81fb1ab",
+      "album_name": "Widow's Bay",
+      "artist_name": "David Fleming",
+      "total_tracks": 27,
+      "tracks": [
+        {
+          "id": "apple-6762849905",
+          "name": "Fog",
+          "duration_ms": 85683,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/fog/1895042271?i=6762849905&uo=4"
+        },
+        {
+          "id": "apple-6762849906",
+          "name": "The Stone Room",
+          "duration_ms": 95202,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-stone-room/1895042271?i=6762849906&uo=4"
+        },
+        {
+          "id": "apple-6762849907",
+          "name": "The Island",
+          "duration_ms": 109757,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-island/1895042271?i=6762849907&uo=4"
+        },
+        {
+          "id": "apple-6762849908",
+          "name": "Moonlight",
+          "duration_ms": 67107,
+          "disc_number": 1,
+          "track_number": 4,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/moonlight/1895042271?i=6762849908&uo=4"
+        },
+        {
+          "id": "apple-6762849909",
+          "name": "Vacancy",
+          "duration_ms": 150813,
+          "disc_number": 1,
+          "track_number": 5,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/vacancy/1895042271?i=6762849909&uo=4"
+        },
+        {
+          "id": "apple-6762849910",
+          "name": "Welcome to Widow's Bay!",
+          "duration_ms": 93133,
+          "disc_number": 1,
+          "track_number": 6,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/welcome-to-widows-bay/1895042271?i=6762849910&uo=4"
+        },
+        {
+          "id": "apple-6762849911",
+          "name": "Inaugural Swim",
+          "duration_ms": 113693,
+          "disc_number": 1,
+          "track_number": 7,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/inaugural-swim/1895042271?i=6762849911&uo=4"
+        },
+        {
+          "id": "apple-6762849912",
+          "name": "The Sea Hag",
+          "duration_ms": 142267,
+          "disc_number": 1,
+          "track_number": 8,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-sea-hag/1895042271?i=6762849912&uo=4"
+        },
+        {
+          "id": "apple-6762849913",
+          "name": "Anxiety",
+          "duration_ms": 134840,
+          "disc_number": 1,
+          "track_number": 9,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/anxiety/1895042271?i=6762849913&uo=4"
+        },
+        {
+          "id": "apple-6762849914",
+          "name": "Sunset Cocktails",
+          "duration_ms": 57200,
+          "disc_number": 1,
+          "track_number": 10,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/sunset-cocktails/1895042271?i=6762849914&uo=4"
+        },
+        {
+          "id": "apple-6762849915",
+          "name": "RSVP",
+          "duration_ms": 107735,
+          "disc_number": 1,
+          "track_number": 11,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/rsvp/1895042271?i=6762849915&uo=4"
+        },
+        {
+          "id": "apple-6762849916",
+          "name": "Wicked Rager",
+          "duration_ms": 195773,
+          "disc_number": 1,
+          "track_number": 12,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/wicked-rager/1895042271?i=6762849916&uo=4"
+        },
+        {
+          "id": "apple-6762849918",
+          "name": "Marooned",
+          "duration_ms": 141893,
+          "disc_number": 1,
+          "track_number": 13,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/marooned/1895042271?i=6762849918&uo=4"
+        },
+        {
+          "id": "apple-6762849919",
+          "name": "Warrenton 1702",
+          "duration_ms": 90640,
+          "disc_number": 1,
+          "track_number": 14,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/warrenton-1702/1895042271?i=6762849919&uo=4"
+        },
+        {
+          "id": "apple-6762849921",
+          "name": "Beneath the Floorboards",
+          "duration_ms": 243320,
+          "disc_number": 1,
+          "track_number": 15,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/beneath-the-floorboards/1895042271?i=6762849921&uo=4"
+        },
+        {
+          "id": "apple-6762850162",
+          "name": "The Curse",
+          "duration_ms": 172747,
+          "disc_number": 1,
+          "track_number": 16,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-curse/1895042271?i=6762850162&uo=4"
+        },
+        {
+          "id": "apple-6762850163",
+          "name": "Reset",
+          "duration_ms": 104987,
+          "disc_number": 1,
+          "track_number": 17,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/reset/1895042271?i=6762850163&uo=4"
+        },
+        {
+          "id": "apple-6762850164",
+          "name": "Memento Mori",
+          "duration_ms": 103960,
+          "disc_number": 1,
+          "track_number": 18,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/memento-mori/1895042271?i=6762850164&uo=4"
+        },
+        {
+          "id": "apple-6762850165",
+          "name": "Pleasure Cruise",
+          "duration_ms": 191960,
+          "disc_number": 1,
+          "track_number": 19,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/pleasure-cruise/1895042271?i=6762850165&uo=4"
+        },
+        {
+          "id": "apple-6762850166",
+          "name": "Buoys",
+          "duration_ms": 144933,
+          "disc_number": 1,
+          "track_number": 20,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/buoys/1895042271?i=6762850166&uo=4"
+        },
+        {
+          "id": "apple-6762850167",
+          "name": "Boogeyman",
+          "duration_ms": 91387,
+          "disc_number": 1,
+          "track_number": 21,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/boogeyman/1895042271?i=6762850167&uo=4"
+        },
+        {
+          "id": "apple-6762850168",
+          "name": "The Storm",
+          "duration_ms": 128107,
+          "disc_number": 1,
+          "track_number": 22,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/the-storm/1895042271?i=6762850168&uo=4"
+        },
+        {
+          "id": "apple-6762850169",
+          "name": "Batten Down the Hatches",
+          "duration_ms": 197129,
+          "disc_number": 1,
+          "track_number": 23,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/batten-down-the-hatches/1895042271?i=6762850169&uo=4"
+        },
+        {
+          "id": "apple-6762850170",
+          "name": "Cyclone",
+          "duration_ms": 50600,
+          "disc_number": 1,
+          "track_number": 24,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/cyclone/1895042271?i=6762850170&uo=4"
+        },
+        {
+          "id": "apple-6762850171",
+          "name": "Rain",
+          "duration_ms": 125040,
+          "disc_number": 1,
+          "track_number": 25,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/rain/1895042271?i=6762850171&uo=4"
+        },
+        {
+          "id": "apple-6762850172",
+          "name": "Tides",
+          "duration_ms": 232160,
+          "disc_number": 1,
+          "track_number": 26,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/tides/1895042271?i=6762850172&uo=4"
+        },
+        {
+          "id": "apple-6762850173",
+          "name": "Come Back Soon!",
+          "duration_ms": 143040,
+          "disc_number": 1,
+          "track_number": 27,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/come-back-soon/1895042271?i=6762850173&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/widows-bay-apple-original-series-soundtrack/1895042271?uo=4",
+        "title": "Widow's Bay (Apple Original Series Soundtrack)"
+      }
+    },
+    {
+      "id": "5259bdde-9375-4145-a865-b93964a727b6",
+      "album_name": "Run It Back!!",
+      "artist_name": "De La Soul & Nas",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1858647098",
+          "name": "Run It Back!!",
+          "duration_ms": 210735,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/run-it-back/1858646711?i=1858647098&uo=4"
+      }
+    },
+    {
+      "id": "9dfd549b-15c6-4f6e-81fa-4a5d112bd905",
+      "album_name": "Body",
+      "artist_name": "Don Toliver",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1873328281",
+          "name": "Body",
+          "duration_ms": 155753,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/body/1873328276?i=1873328281&uo=4"
+      }
+    },
+    {
+      "id": "6300594e-582e-4bf7-8884-7a80bf42e19e",
+      "album_name": "E85",
+      "artist_name": "Don Toliver",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1873328279",
+          "name": "E85",
+          "duration_ms": 153182,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/e85/1873328276?i=1873328279&uo=4"
+      }
+    },
+    {
+      "id": "1a7cd7cd-3eb0-4f87-8a88-2573f73e0970",
+      "album_name": "Hearne: Farming",
+      "artist_name": "Donald Nally",
+      "total_tracks": 9,
+      "tracks": [
+        {
+          "id": "apple-6819500172",
+          "name": "We're Back",
+          "duration_ms": 190783,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/were-back/6819500170?i=6819500172&uo=4"
+        },
+        {
+          "id": "apple-6819500173",
+          "name": "Microwork",
+          "duration_ms": 392021,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/microwork/6819500170?i=6819500173&uo=4"
+        },
+        {
+          "id": "apple-6819500177",
+          "name": "Everything That We Do Well",
+          "duration_ms": 272245,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/everything-that-we-do-well/6819500170?i=6819500177&uo=4"
+        },
+        {
+          "id": "apple-6819500361",
+          "name": "What Are Greens",
+          "duration_ms": 163794,
+          "disc_number": 1,
+          "track_number": 4,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/what-are-greens/6819500170?i=6819500361&uo=4"
+        },
+        {
+          "id": "apple-6819500363",
+          "name": "Gift Economy",
+          "duration_ms": 351175,
+          "disc_number": 1,
+          "track_number": 5,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/gift-economy/6819500170?i=6819500363&uo=4"
+        },
+        {
+          "id": "apple-6819500368",
+          "name": "Country",
+          "duration_ms": 503629,
+          "disc_number": 1,
+          "track_number": 6,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/country/6819500170?i=6819500368&uo=4"
+        },
+        {
+          "id": "apple-6819500370",
+          "name": "Search H-2A",
+          "duration_ms": 326781,
+          "disc_number": 1,
+          "track_number": 7,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/search-h-2a/6819500170?i=6819500370&uo=4"
+        },
+        {
+          "id": "apple-6819500374",
+          "name": "Decisions",
+          "duration_ms": 331753,
+          "disc_number": 1,
+          "track_number": 8,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/decisions/6819500170?i=6819500374&uo=4"
+        },
+        {
+          "id": "apple-6819500376",
+          "name": "We're Actively Monitoring",
+          "duration_ms": 622882,
+          "disc_number": 1,
+          "track_number": 9,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/were-actively-monitoring/6819500170?i=6819500376&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/farming/6819500170?uo=4",
+        "title": "Farming"
+      }
+    },
+    {
+      "id": "53031cf1-08f7-48e0-8af4-5d4436068dbd",
+      "album_name": "I Found Myself",
+      "artist_name": "Durand Bernarr",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1893157352",
+          "name": "I Found Myself",
+          "duration_ms": 215229,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/i-found-myself/1893156957?i=1893157352&uo=4"
+      }
+    },
+    {
+      "id": "8544bede-c49e-4ad4-8c6f-ae37db8c9f9e",
+      "album_name": "Choosin' Texas",
+      "artist_name": "Ella Langley",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "65DbTqJKhbwqYbZ1Okr0rc",
+          "name": "Choosin' Texas",
+          "duration_ms": 232226,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6BRxQ8cD3eqnrVj6WKDok8"
+              },
+              "href": "https://api.spotify.com/v1/artists/6BRxQ8cD3eqnrVj6WKDok8",
+              "id": "6BRxQ8cD3eqnrVj6WKDok8",
+              "name": "Ella Langley",
+              "type": "artist",
+              "uri": "spotify:artist:6BRxQ8cD3eqnrVj6WKDok8"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/4ggV0IaczfDFjVSwBM8yvi"
+      }
+    },
+    {
+      "id": "653f2f30-6d08-4695-852b-495353705901",
+      "album_name": "Live at Third Man Records",
+      "artist_name": "Geese",
+      "total_tracks": 8,
+      "tracks": [
+        {
+          "id": "label-tmr1111lp-1",
+          "name": "Islands of Men",
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-2",
+          "name": "Au Pays Du Cocaine",
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-3",
+          "name": "Half Real",
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-4",
+          "name": "Space Race",
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-5",
+          "name": "Bow Down",
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-6",
+          "name": "I Will Let You Down",
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-7",
+          "name": "Taxes",
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "label-tmr1111lp-8",
+          "name": "Trinidad",
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Third Man Records label",
+        "url": "https://thirdmanrecords.com/products/geese-live-at-third-man-records-standard-1"
+      }
+    },
+    {
+      "id": "7e544bdf-d376-492e-b2e5-ad9aca4d82e8",
+      "album_name": "Showbiz",
+      "artist_name": "Hayley Williams",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1850012510",
+          "name": "Showbiz",
+          "duration_ms": 229656,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/showbiz/1850011909?i=1850012510&uo=4"
+      }
+    },
+    {
+      "id": "321c12a9-0b67-4561-999b-242f31370d52",
+      "album_name": "15th Anniversary Concert",
+      "artist_name": "Ichiko Aoba",
+      "total_tracks": 21,
+      "tracks": [
+        {
+          "id": "4NDwWDwsujWCdmtbRDmqwF",
+          "name": "Realm of the heart (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 440741,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "3XgELwkDGI19hHAsVAh7PL",
+          "name": "Fuwalin (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 246081,
+          "track_number": 2,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "7BFgWRQvDA0iy9aaju0Iqe",
+          "name": "The girl and the cage (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 62899,
+          "track_number": 3,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "121OkZ7e3pr6kak1JKSMgN",
+          "name": "This grey day (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 314428,
+          "track_number": 4,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "7Du3e4TDAfPhM4H2EUb7Is",
+          "name": "IMPERIAL SMOKE TOWN (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 398851,
+          "track_number": 5,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "31NR7zZaya5GDdbSNbz3Jq",
+          "name": "Mars 2027 (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 339565,
+          "track_number": 6,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "52ORax5LVY6s0IIp0ORRE0",
+          "name": "We the survivors (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 441418,
+          "track_number": 7,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "1Av4AFbJkVamw0yJ9ruS3B",
+          "name": "MC (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 126940,
+          "track_number": 8,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "5TvEWgHk91LIP0lSAlk3pQ",
+          "name": "Nostalgia Café (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 151503,
+          "track_number": 9,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "0dXFBdBUzNgCP5BFe8Mpjc",
+          "name": "Mohanteki na kuro~Efude (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 314077,
+          "track_number": 10,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "2FANGJUQSqqYC7lrm0ez5I",
+          "name": "Sirius (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 169178,
+          "track_number": 11,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "3JgbX9zOwQLEdmVOispo0B",
+          "name": "Amatsubu (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 320306,
+          "track_number": 12,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "47AawGkZCEG4IClTvR99QF",
+          "name": "Tsuki ga bokura wo miteru (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 341514,
+          "track_number": 13,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "5Mhp9NhJLZXUPjm0bHUKEd",
+          "name": "Clockwork Universe (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 725551,
+          "track_number": 14,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "1TyMkOfi09MoTjVM56DPdl",
+          "name": "Inochi no katawara ni (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 201971,
+          "track_number": 15,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4DcPAQlMe7d9KdVXTOlQEZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/4DcPAQlMe7d9KdVXTOlQEZ",
+              "id": "4DcPAQlMe7d9KdVXTOlQEZ",
+              "name": "Anmi Yamada",
+              "type": "artist",
+              "uri": "spotify:artist:4DcPAQlMe7d9KdVXTOlQEZ"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "6PxqDIrhKrruJ3rkybjRnJ",
+          "name": "Orphaned rain (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 235969,
+          "track_number": 16,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "2MJU3qOnRDYlpCG5jOC1iM",
+          "name": "Glimpse of a song (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 207642,
+          "track_number": 17,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "6lmnAvN5VkeEVFlbuhriXw",
+          "name": "A hill of the moon (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 218047,
+          "track_number": 18,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "7lz6xyoTjqQgBuu8yWaUkz",
+          "name": "Asleep Among Endives (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 321122,
+          "track_number": 19,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "5CZ5ROEj5DazQ176FwiCky",
+          "name": "Seabed Eden (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 276062,
+          "track_number": 20,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "24OboHLeeGfpYhGJ3bN7Nv",
+          "name": "Space Orphans (live at Tokyo Opera City Concert Hall, Tokyo, 2025)",
+          "duration_ms": 351323,
+          "track_number": 21,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ignRjbPmLvKdtMLj9a5Xs"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ignRjbPmLvKdtMLj9a5Xs",
+              "id": "6ignRjbPmLvKdtMLj9a5Xs",
+              "name": "Ichiko Aoba",
+              "type": "artist",
+              "uri": "spotify:artist:6ignRjbPmLvKdtMLj9a5Xs"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/18cyZWnyPYWEGToYFGl9s2"
+      }
+    },
+    {
+      "id": "1d7b8471-74e9-45f0-932b-588c6bc41876",
+      "album_name": "Ale-luya Medley",
+      "artist_name": "Israel & New Breed",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1822745428",
+          "name": "Ale - Luya Medley",
+          "duration_ms": 244113,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/ale-luya-medley/1822745415?i=1822745428&uo=4"
+      }
+    },
+    {
+      "id": "a2242017-26d4-42b4-b898-88d026a35ed7",
+      "album_name": "BANG BANG",
+      "artist_name": "IVE",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "5jh0xRA7huSeMxCPAmyCav",
+          "name": "BANG BANG",
+          "duration_ms": 178046,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6RHTUrRF63xao58xh9FXYJ"
+              },
+              "href": "https://api.spotify.com/v1/artists/6RHTUrRF63xao58xh9FXYJ",
+              "id": "6RHTUrRF63xao58xh9FXYJ",
+              "name": "IVE",
+              "type": "artist",
+              "uri": "spotify:artist:6RHTUrRF63xao58xh9FXYJ"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/3XRwpp5eFpq1wPNWusQ3L7"
+      }
+    },
+    {
+      "id": "3417862c-65bd-4b00-95b9-0c464b497bd6",
+      "album_name": "No Kings",
+      "artist_name": "Jesse Welles & Joan Baez",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1858089693",
+          "name": "No Kings",
+          "duration_ms": 171707,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/no-kings/1858089690?i=1858089693&uo=4"
+      }
+    },
+    {
+      "id": "833815e0-96ac-4c1e-817a-f1876b7da2d1",
+      "album_name": "To B Honest",
+      "artist_name": "Jill Scott & JID",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1861386324",
+          "name": "To B Honest",
+          "duration_ms": 270833,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/to-b-honest/1861385995?i=1861386324&uo=4"
+      }
+    },
+    {
+      "id": "b27a6a38-3fb5-4ec9-826f-e0c71a6cb9c1",
+      "album_name": "listen… (from Disclosure Day)",
+      "artist_name": "John Williams",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "22dblN0N20GgExVIz3TCZm",
+          "name": "listen… (from Disclosure Day)",
+          "duration_ms": 248879,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/3dRfiJ2650SZu6GbydcHNb"
+              },
+              "href": "https://api.spotify.com/v1/artists/3dRfiJ2650SZu6GbydcHNb",
+              "id": "3dRfiJ2650SZu6GbydcHNb",
+              "name": "John Williams",
+              "type": "artist",
+              "uri": "spotify:artist:3dRfiJ2650SZu6GbydcHNb"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/07m2NyHnuXnodha4rmdkqh"
+      }
+    },
+    {
+      "id": "f0a1119f-a595-4af4-a9e7-308057e11cd9",
+      "album_name": "In Walked Bud",
+      "artist_name": "Jon Batiste",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-6783991127",
+          "name": "In Walked Bud",
+          "duration_ms": 265436,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/in-walked-bud/6783991126?i=6783991127&uo=4"
+      }
+    },
+    {
+      "id": "be1663b2-45a6-4032-a1c7-03f4114087af",
+      "album_name": "Middle of Nowhere Vol. 2: Tex Mex Tapes",
+      "artist_name": "Kacey Musgraves",
+      "total_tracks": 16,
+      "tracks": [
+        {
+          "id": "apple-6825118039",
+          "name": "Pretty Horses",
+          "duration_ms": 170676,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118040",
+          "name": "Weekend In Texas",
+          "duration_ms": 173383,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118041",
+          "name": "Hard Conversations",
+          "duration_ms": 234007,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118042",
+          "name": "Denim On Denim",
+          "duration_ms": 184046,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118043",
+          "name": "Figure Out My Life",
+          "duration_ms": 275221,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118044",
+          "name": "Caballero",
+          "duration_ms": 100771,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118045",
+          "name": "The Vacation Song",
+          "duration_ms": 207442,
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118324",
+          "name": "(Hey Baby) Qué Pasó?",
+          "duration_ms": 179219,
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118326",
+          "name": "Uncertain, TX (Spanish Version)",
+          "duration_ms": 213926,
+          "track_number": 9,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118328",
+          "name": "Mi Tesoro",
+          "duration_ms": 195111,
+          "track_number": 10,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118329",
+          "name": "Rodeo",
+          "duration_ms": 255153,
+          "track_number": 11,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118330",
+          "name": "Tú Solo Tú (feat. Mariachi Oro De America) [Live in Mexico City]",
+          "duration_ms": 269672,
+          "track_number": 12,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118335",
+          "name": "All My Exes (Kacey's Version)",
+          "duration_ms": 180762,
+          "track_number": 13,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118336",
+          "name": "Desert Eyes",
+          "duration_ms": 165904,
+          "track_number": 14,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118337",
+          "name": "Pity Party",
+          "duration_ms": 186230,
+          "track_number": 15,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6825118338",
+          "name": "Before The Next Teardrop Falls",
+          "duration_ms": 166661,
+          "track_number": 16,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple album",
+        "url": "https://music.apple.com/us/album/middle-of-nowhere-vol-2-tex-mex-tapes/6825118037?uo=4"
+      }
+    },
+    {
+      "id": "8b5c13f7-86f4-449f-8ca3-361f1597307e",
+      "album_name": "404 (New Era)",
+      "artist_name": "KiiiKiii",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1866860733",
+          "name": "404 (New Era)",
+          "duration_ms": 179587,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/404-new-era/1866860579?i=1866860733&uo=4"
+      }
+    },
+    {
+      "id": "53637068-f06c-4884-a9e7-4505d7d570c7",
+      "album_name": "Madwoman",
+      "artist_name": "Laufey",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1890301847",
+          "name": "Madwoman",
+          "duration_ms": 239333,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/madwoman/1890301251?i=1890301847&uo=4"
+      }
+    },
+    {
+      "id": "b40445c6-625b-4320-a6ac-9c8453ede2db",
+      "album_name": "My Muse",
+      "artist_name": "Leon Thomas",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1847991347",
+          "name": "My Muse",
+          "duration_ms": 165600,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/my-muse/1847991335?i=1847991347&uo=4"
+      }
+    },
+    {
+      "id": "2d7fb4b5-4125-4361-9f83-104f6ba90922",
+      "album_name": "Clyne: Color Field",
+      "artist_name": "Marin Alsop",
+      "total_tracks": 3,
+      "tracks": [
+        {
+          "id": "apple-1820095190",
+          "name": "Color Field: I. Yellow",
+          "duration_ms": 411653,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/color-field-i-yellow/1820095182?i=1820095190&uo=4"
+        },
+        {
+          "id": "apple-1820095341",
+          "name": "Color Field: II. Red",
+          "duration_ms": 366680,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/color-field-ii-red/1820095182?i=1820095341&uo=4"
+        },
+        {
+          "id": "apple-1820095342",
+          "name": "Color Field: III. Orange",
+          "duration_ms": 302307,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/color-field-iii-orange/1820095182?i=1820095342&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple verified work",
+        "url": "https://music.apple.com/us/album/anna-clyne-abstractions/1820095182?uo=4",
+        "title": "Anna Clyne: Abstractions"
+      }
+    },
+    {
+      "id": "83dd5a79-8656-4312-a11a-f1e2b417b8f8",
+      "album_name": "Yee: Trans Requiem",
+      "artist_name": "Melissa Attebury",
+      "total_tracks": 9,
+      "tracks": [
+        {
+          "id": "apple-1890241430",
+          "name": "Requiem (feat. Trinity Youth Chorus)",
+          "duration_ms": 310770,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/requiem-feat-trinity-youth-chorus/1890241429?i=1890241430&uo=4"
+        },
+        {
+          "id": "apple-1890241431",
+          "name": "Kyrie (feat. Trinity Youth Chorus)",
+          "duration_ms": 93571,
+          "disc_number": 1,
+          "track_number": 2,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/kyrie-feat-trinity-youth-chorus/1890241429?i=1890241431&uo=4"
+        },
+        {
+          "id": "apple-1890241432",
+          "name": "Would You Have Mercy?",
+          "duration_ms": 195117,
+          "disc_number": 1,
+          "track_number": 3,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/would-you-have-mercy/1890241429?i=1890241432&uo=4"
+        },
+        {
+          "id": "apple-1890241433",
+          "name": "Light",
+          "duration_ms": 213532,
+          "disc_number": 1,
+          "track_number": 4,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/light/1890241429?i=1890241433&uo=4"
+        },
+        {
+          "id": "apple-1890241434",
+          "name": "Lux Aeterna (feat. Breanna Sinclairé, Katherine Goforth & Trinity Youth Chorus)",
+          "duration_ms": 145278,
+          "disc_number": 1,
+          "track_number": 5,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/lux-aeterna-feat-breanna-sinclair%C3%A9-katherine-goforth/1890241429?i=1890241434&uo=4"
+        },
+        {
+          "id": "apple-1890241435",
+          "name": "Libera Me (feat. Trinity Youth Chorus)",
+          "duration_ms": 279938,
+          "disc_number": 1,
+          "track_number": 6,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/libera-me-feat-trinity-youth-chorus/1890241429?i=1890241435&uo=4"
+        },
+        {
+          "id": "apple-1890241436",
+          "name": "I Am Afraid (feat. Breanna Sinclairé & Trinity Youth Chorus)",
+          "duration_ms": 88778,
+          "disc_number": 1,
+          "track_number": 7,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/i-am-afraid-feat-breanna-sinclair%C3%A9-trinity-youth-chorus/1890241429?i=1890241436&uo=4"
+        },
+        {
+          "id": "apple-1890241437",
+          "name": "Death Before Detransition",
+          "duration_ms": 209026,
+          "disc_number": 1,
+          "track_number": 8,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/death-before-detransition/1890241429?i=1890241437&uo=4"
+        },
+        {
+          "id": "apple-1890241438",
+          "name": "In Paradisum (feat. Katherine Goforth & Trinity Youth Chorus)",
+          "duration_ms": 135408,
+          "disc_number": 1,
+          "track_number": 9,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/in-paradisum-feat-katherine-goforth-trinity-youth-chorus/1890241429?i=1890241438&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple reviewed title/credits",
+        "url": "https://music.apple.com/us/album/trans-requiem/1890241429?uo=4",
+        "title": "Trans Requiem"
+      }
+    },
+    {
+      "id": "6bc16cbe-0fd0-4b9b-a274-612800a7fb7e",
+      "album_name": "Blackbird",
+      "artist_name": "New York Vocal Collective",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-6786509572",
+          "name": "Blackbird",
+          "duration_ms": 239000,
+          "disc_number": 1,
+          "track_number": 1,
+          "name_verified": true,
+          "source_url": "https://music.apple.com/us/album/blackbird/6786509565?i=6786509572&uo=4"
+        }
+      ],
+      "source": {
+        "provider": "Apple verified work",
+        "url": "https://music.apple.com/us/album/indigo/6786509565?uo=4",
+        "title": "INDIGO"
+      }
+    },
+    {
+      "id": "83d67b06-a52c-47b3-bdfe-cd0e1e150694",
+      "album_name": "A Couple Minutes",
+      "artist_name": "Olivia Dean",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1817609514",
+          "name": "A Couple Minutes",
+          "duration_ms": 212000,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/a-couple-minutes/1817609404?i=1817609514&uo=4"
+      }
+    },
+    {
+      "id": "a8f52c28-0308-4ae7-9ac4-bc56b0a46640",
+      "album_name": "Man I Need",
+      "artist_name": "Olivia Dean",
+      "total_tracks": 3,
+      "tracks": [
+        {
+          "id": "1qbmS6ep2hbBRaEZFpn7BX",
+          "name": "Man I Need",
+          "duration_ms": 184000,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/00x1fYSGhdqScXBRpSj3DW"
+              },
+              "href": "https://api.spotify.com/v1/artists/00x1fYSGhdqScXBRpSj3DW",
+              "id": "00x1fYSGhdqScXBRpSj3DW",
+              "name": "Olivia Dean",
+              "type": "artist",
+              "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "3D9Y8HQDJtu7g18KC60mQI",
+          "name": "Nice To Each Other",
+          "duration_ms": 209000,
+          "track_number": 2,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/00x1fYSGhdqScXBRpSj3DW"
+              },
+              "href": "https://api.spotify.com/v1/artists/00x1fYSGhdqScXBRpSj3DW",
+              "id": "00x1fYSGhdqScXBRpSj3DW",
+              "name": "Olivia Dean",
+              "type": "artist",
+              "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "1cTyjhfHUncimwNj3nmqhO",
+          "name": "Lady Lady",
+          "duration_ms": 209000,
+          "track_number": 3,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/00x1fYSGhdqScXBRpSj3DW"
+              },
+              "href": "https://api.spotify.com/v1/artists/00x1fYSGhdqScXBRpSj3DW",
+              "id": "00x1fYSGhdqScXBRpSj3DW",
+              "name": "Olivia Dean",
+              "type": "artist",
+              "uri": "spotify:artist:00x1fYSGhdqScXBRpSj3DW"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/0Bv6OJO0L5gcf20DMww54a"
+      }
+    },
+    {
+      "id": "0246fb5b-9159-4fcf-a719-69f20d72cd1a",
+      "album_name": "Snider: Forward Into Light",
+      "artist_name": "Sarah Kirkland Snider",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "snider-forward-into-light-2026",
+          "name": "Forward Into Light",
+          "duration_ms": 904000,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Composer official website",
+        "url": "https://www.sarahkirklandsnider.com/albums/forward-into-light"
+      }
+    },
+    {
+      "id": "eae0258b-62a4-465a-960c-905ed38bef8d",
+      "album_name": "Dark Red",
+      "artist_name": "Steve Lacy",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "3EaJDYHA0KnX88JvDhL9oa",
+          "name": "Dark Red",
+          "duration_ms": 173104,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/57vWImR43h4CaDao012Ofp"
+              },
+              "href": "https://api.spotify.com/v1/artists/57vWImR43h4CaDao012Ofp",
+              "id": "57vWImR43h4CaDao012Ofp",
+              "name": "Steve Lacy",
+              "type": "artist",
+              "uri": "spotify:artist:57vWImR43h4CaDao012Ofp"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/7vrsFZNVhrriKh0SZKJW41"
+      }
+    },
+    {
+      "id": "81b1f6ac-5f5c-4f99-8fac-21af83cc8bc6",
+      "album_name": "Dracula",
+      "artist_name": "Tame Impala",
+      "total_tracks": 3,
+      "tracks": [
+        {
+          "id": "5adNBXEoLla10lGJcGzRIL",
+          "name": "Dracula",
+          "duration_ms": 205308,
+          "track_number": 1,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5INjqkS1o8h1imAzPqGZBb"
+              },
+              "href": "https://api.spotify.com/v1/artists/5INjqkS1o8h1imAzPqGZBb",
+              "id": "5INjqkS1o8h1imAzPqGZBb",
+              "name": "Tame Impala",
+              "type": "artist",
+              "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "48nx9LTbvjeyqnXiEhN1wk",
+          "name": "Loser",
+          "duration_ms": 223069,
+          "track_number": 2,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5INjqkS1o8h1imAzPqGZBb"
+              },
+              "href": "https://api.spotify.com/v1/artists/5INjqkS1o8h1imAzPqGZBb",
+              "id": "5INjqkS1o8h1imAzPqGZBb",
+              "name": "Tame Impala",
+              "type": "artist",
+              "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
+            }
+          ],
+          "name_verified": true
+        },
+        {
+          "id": "2bcz0MjVlZcTBcvFCpXHkl",
+          "name": "End Of Summer",
+          "duration_ms": 432566,
+          "track_number": 3,
+          "disc_number": 1,
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5INjqkS1o8h1imAzPqGZBb"
+              },
+              "href": "https://api.spotify.com/v1/artists/5INjqkS1o8h1imAzPqGZBb",
+              "id": "5INjqkS1o8h1imAzPqGZBb",
+              "name": "Tame Impala",
+              "type": "artist",
+              "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
+            }
+          ],
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Spotify",
+        "url": "https://open.spotify.com/album/4c5fV7jRGwwVPYG5IbcCyx"
+      }
+    },
+    {
+      "id": "8628a024-56ac-4054-a156-3f2782f0ad4c",
+      "album_name": "The Fate of Ophelia",
+      "artist_name": "Taylor Swift",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-6814997402",
+          "name": "The Fate of Ophelia",
+          "duration_ms": 226074,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/the-fate-of-ophelia/6814997249?i=6814997402&uo=4"
+      }
+    },
+    {
+      "id": "5a2413cb-ff51-4cef-ab81-a15feeec1fdd",
+      "album_name": "The Teardrop Throbs",
+      "artist_name": "The Flaming Lips",
+      "total_tracks": 13,
+      "tracks": [
+        {
+          "id": "apple-6821151747",
+          "name": "Throb",
+          "duration_ms": 89196,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821151751",
+          "name": "God Will Control The Werewolves",
+          "duration_ms": 261498,
+          "track_number": 2,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821151752",
+          "name": "Titan",
+          "duration_ms": 153853,
+          "track_number": 3,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152023",
+          "name": "Every Teardrop Cried",
+          "duration_ms": 233086,
+          "track_number": 4,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152025",
+          "name": "Hooray",
+          "duration_ms": 222834,
+          "track_number": 5,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152027",
+          "name": "Instructions on How to Draw an Eyeball or How to Deal with a Loved One Who is Addicted to Drugs",
+          "duration_ms": 293717,
+          "track_number": 6,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152033",
+          "name": "You See You In Me",
+          "duration_ms": 230284,
+          "track_number": 7,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152038",
+          "name": "You’ve Got Brain Damage",
+          "duration_ms": 220485,
+          "track_number": 8,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152042",
+          "name": "At The End Of The Day",
+          "duration_ms": 125690,
+          "track_number": 9,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152049",
+          "name": "The Trees Are Getting Their Leaves / Ceasefire In The City Of The Singing Flame",
+          "duration_ms": 222796,
+          "track_number": 10,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152051",
+          "name": "Ego Tripping at the Gates of Hell Part 2",
+          "duration_ms": 395105,
+          "track_number": 11,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152144",
+          "name": "A Sunset Far Away",
+          "duration_ms": 237358,
+          "track_number": 12,
+          "disc_number": 1,
+          "name_verified": true
+        },
+        {
+          "id": "apple-6821152151",
+          "name": "Now I Understand",
+          "duration_ms": 106599,
+          "track_number": 13,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple album",
+        "url": "https://music.apple.com/us/album/the-teardrop-throbs/6821151744?uo=4"
+      }
+    },
+    {
+      "id": "e2c1df80-e8de-4be4-a1f6-7592b1b34d73",
+      "album_name": "The Whole World",
+      "artist_name": "Vince Gill",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1852058320",
+          "name": "The Whole World",
+          "duration_ms": 248487,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/the-whole-world/1852058308?i=1852058320&uo=4"
+      }
+    },
+    {
+      "id": "b74cd130-49d5-4241-8975-86c5c02c5c66",
+      "album_name": "Watching Us",
+      "artist_name": "Wale & Leon Thomas",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1851082051",
+          "name": "Watching Us",
+          "duration_ms": 229113,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/watching-us/1851082026?i=1851082051&uo=4"
+      }
+    },
+    {
+      "id": "e0f15bca-ebd8-41fb-8af5-1da9c1621178",
+      "album_name": "Butterfly",
+      "artist_name": "Zac Brown Band & Dolly Parton",
+      "total_tracks": 1,
+      "tracks": [
+        {
+          "id": "apple-1825722210",
+          "name": "Butterfly",
+          "duration_ms": 244030,
+          "track_number": 1,
+          "disc_number": 1,
+          "name_verified": true
+        }
+      ],
+      "source": {
+        "provider": "Apple song",
+        "url": "https://music.apple.com/us/album/butterfly/1825722197?i=1825722210&uo=4"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "9be0df11-6d4c-4c74-aade-b954a084ca76",
+      "album_name": "EP 1 + EP 2",
+      "artist_name": "After",
+      "release_date": "2026-02-02",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "4ed36ff1-5c91-4292-8578-2229d13537b9",
+      "album_name": "Schmigadoon!",
+      "artist_name": "Alex Brightman, Sara Chase, Ana Gasteyer, Doug Besterman, David Chase, Cinco Paul, Scott M. Riesett",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "748f2f3f-b6f6-498b-800b-47ccfde2d2ec",
+      "album_name": "Solace (Compassion)",
+      "artist_name": "Andreas Graf, London Symphony Orchestra & Ben Palmer",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "4a6753b7-fdef-4c81-bd7c-d2a8d3931109",
+      "album_name": "Akiho: Beneath Lighted Coffers & Concerto For Steel Pans & Orchestra",
+      "artist_name": "Andy Akiho, David Danzmayr",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "d320e180-0427-4fe9-8b6e-59c0d8548f98",
+      "album_name": "Haydn: The Complete Decca Recordings",
+      "artist_name": "Antal Doráti",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "4942c2a8-f804-4e37-9cae-9f4e7a8f13a9",
+      "album_name": "Davis: The Central Park Five",
+      "artist_name": "Anthony Davis",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "bf977b40-b65c-4290-8a12-583b2daed141",
+      "album_name": "Davis: The Central Park Five",
+      "artist_name": "Anthony Parnther, Lacey Jo Benter, Cedric Berry, Ashley Faatoalia, Orson Van Gay, Bernard Holcomb, William Powell, Justin Ryan, Greg Curtis, Anthony Davis",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "b7fbfd2b-ce68-4450-a579-83ded0fbc2d9",
+      "album_name": "The Bootleg Series Vol. 18: Through The Open Window, 1956-1963",
+      "artist_name": "Bob Dylan",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "e5f0617d-54b9-4678-95a5-00cbe38250be",
+      "album_name": "A Question of Trust - Boys Noize Remix",
+      "artist_name": "Boys Noize",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "35152059-2986-40b6-929a-24dcb84265f7",
+      "album_name": "Spend Dat",
+      "artist_name": "Caresha Romeka Brownlee, Akil King, Maurice \"Verse\" Simmonds, J White Did It",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "30672821-9145-4599-895c-7c70c9130638",
+      "album_name": "Send in the Clowns",
+      "artist_name": "Cécile McLorin Salvant, Metropole Orkest & Jules Buckley",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "88f9e472-b746-45eb-a044-56f6ca539d32",
+      "album_name": "Fallin'",
+      "artist_name": "Chris Brown, Leon Thomas III",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "ad78fb4f-caf6-449a-94a6-5745213334b3",
+      "album_name": "RUNWAY [From \"The Devil Wears Prada 2\"]",
+      "artist_name": "Cirkut, Doechii, Dernst Emile II, Lady Gaga, Jayda Love, Bruno Mars, Andrew Watt",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "96d297db-5a62-4a52-b19b-a470c188870c",
+      "album_name": "Clifton Chenier: King of Louisiana Blues & Zydeco",
+      "artist_name": "Clifton Chenier",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "4161391f-f3e8-4b5f-a52e-ccf44e4910c7",
+      "album_name": "Ragtime",
+      "artist_name": "Colin Donnell, Joshua Henry, Caissie Levy, Nichelle Lewis, Ben Levi Ross, Brandon Uranowitz, Lynn Ahrens, Sean Patrick Flahaven, Stephen Flaherty",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "3bff6696-7b86-4988-bee3-d0a0aaa85ea2",
+      "album_name": "Talbot: Piedra De Sol (Sunstone)",
+      "artist_name": "Craig Hella Johnson",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "cacaf78f-c300-446a-b04c-4c3c166db682",
+      "album_name": "The Unstoppable...",
+      "artist_name": "Dave Chappelle",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "04f7657c-8686-4546-8642-1aaf63adc10e",
+      "album_name": "Cuong: Orbital",
+      "artist_name": "David Alan Miller",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "3f39702b-a356-4539-83d7-a55052831747",
+      "album_name": "Star of the Show: My Life on Stage",
+      "artist_name": "Dolly Parton",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "1365f52c-e21a-48ad-bd07-7f06a77aad7c",
+      "album_name": "Dennehy: Violin Concerto",
+      "artist_name": "Donnacha Dennehy",
+      "release_date": "2026-07-21",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "1362bea8-3933-46c5-97ff-19c3a7c51cbe",
+      "album_name": "25x25",
+      "artist_name": "Eric Cha-Beach, Matt Poirier, Josh Quillen, Adam Sliwinski, Jason Treuting",
+      "release_date": "2012-09-04",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "ee65e7ef-c9c8-4a98-a323-4fcdbf623d75",
+      "album_name": "Here I Am",
+      "artist_name": "Eric Holtan",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "2287a381-9d2c-4b3b-9e30-e518f3c392d7",
+      "album_name": "Polesden Lacey",
+      "artist_name": "glaive",
+      "release_date": "2027-01-22",
+      "reason": "announced_tracklist_unverified"
+    },
+    {
+      "id": "ef9bc931-5e19-44fa-ba9c-a2baf79105a0",
+      "album_name": "Hopkins: My Fatherland",
+      "artist_name": "Gustavo Dudamel",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "ac85ba72-ea98-4ae0-835a-4cb648850938",
+      "album_name": "Pájaros Mágicos",
+      "artist_name": "Gustavo Dudamel",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "22e66f7c-aecf-4d22-a602-d57d72074c1c",
+      "album_name": "Love Sensation",
+      "artist_name": "Jacques Lu Cont",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "b0e8d150-81b3-4e27-857b-b5690d478032",
+      "album_name": "My Only Angel",
+      "artist_name": "Joe Perry, Matt Schwartz, Steven Tyler, YUNGBLUD",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "06e856ab-0037-41da-94cc-978e191ba044",
+      "album_name": "Power To The People",
+      "artist_name": "John Lennon & Yoko Ono/Plastic Ono Band",
+      "release_date": "2025-10-10",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "cab0fff7-4c79-4d39-8e67-9e9450032cef",
+      "album_name": "Puts: Emily - No Prisoner Be",
+      "artist_name": "Joyce DiDonato, Time For Three",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "a80de26a-e5ab-47a8-861f-b7d0af793b0f",
+      "album_name": "Sweet Nuthins",
+      "artist_name": "Kehlani, Leon Thomas III",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "c43b1c9b-96a1-42f1-b338-9bccb791d14d",
+      "album_name": "Sir Duke",
+      "artist_name": "Kings Return",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "16a70a13-9658-4abc-9ed5-754c972b8bd2",
+      "album_name": "Thank You For Everything",
+      "artist_name": "Kirk Franklin, Karen Clark-Sheard",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "8926fd6a-f052-469d-822e-b03a08822980",
+      "album_name": "Hive Mind",
+      "artist_name": "Knocked Loose, Denzel Curry",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "d20f5401-cde5-4e06-ab97-e84aeedc4025",
+      "album_name": "b4c",
+      "artist_name": "lucybedroque",
+      "release_date": "2026-05-10",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "fc194508-a716-4be3-b196-2f941d4267dd",
+      "album_name": "Ma Rainey: Mother Of The Blues, The Complete Paramount Recordings 1923-1928",
+      "artist_name": "Ma Rainey",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "a8f74643-70a1-43d0-a4e5-6043e0624a63",
+      "album_name": "Mother of the Blues: The Complete Paramount Recordings, 1923-1928",
+      "artist_name": "Ma Rainey",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "16623f6b-6b2b-4d9e-9904-80891bfda424",
+      "album_name": "Dvorák: Symphony No. 9, 'From the New World'; Simon: Four Black American Dances",
+      "artist_name": "Manfred Honeck & Pittsburgh Symphony Orchestra",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "cf93a366-97b1-4d31-bcf8-381004941b01",
+      "album_name": "Bates: The Amazing Adventures Of Kavalier & Clay",
+      "artist_name": "Mason Bates",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "8871b9bb-9c9d-48d9-93aa-19f3bcd32269",
+      "album_name": "Future Boy",
+      "artist_name": "Michael J. Fox",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "5c9f9d12-d687-48be-97e4-fde6246e1802",
+      "album_name": "The Look",
+      "artist_name": "Michelle Obama",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "3cd80d5b-00ce-44f1-93ad-24f951547981",
+      "album_name": "CHESS the Musical",
+      "artist_name": "Nicholas Christopher, Hannah Cruz, Bradley Dean, Lea Michele, Bryce Pinkham, Aaron Tveit, Benny Andersson, Ludvig Andersson, Brian Usifer",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "9e401a55-b740-4377-977a-5fbce5081ac1",
+      "album_name": "i get along without you very well (except sometimes)",
+      "artist_name": "Nicole Zuraitis, Christian McBride, Gilad Hekselman, Dan Pugach",
+      "release_date": "2026-07-17",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "efbb0c44-0532-442d-a0ef-5e6a286e83b6",
+      "album_name": "Life is Beautiful",
+      "artist_name": "Nine Vicious",
+      "release_date": "2027-01-09",
+      "reason": "announced_tracklist_unverified"
+    },
+    {
+      "id": "c1bfffe4-da8a-41b6-bfbe-8f70c4372853",
+      "album_name": "Mario Kart World",
+      "artist_name": "Nintendo Sound Team",
+      "release_date": "2026-06-01",
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "15a93577-a61d-45dd-a146-a1d1a022f2f7",
+      "album_name": "The Man on the Run",
+      "artist_name": "Paul McCartney, Morgan Neville",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "a4650d77-9680-4979-a937-637ae58a2a29",
+      "album_name": "The Lost Boys",
+      "artist_name": "Shoshana Bean, LJ Benet, Ali Louis Bourzgui, Paul Alexander Nolan, Benjamin Pajak, Maria Wirries, Kyler England, Adrianne Gonzalez, Gabriel Mann, Ethan Popp",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "ff0902d5-3f19-4dbc-a1a2-c6d784c9b6d9",
+      "album_name": "No Place Like Home [From \"Wicked: For Good\"]",
+      "artist_name": "Stephen Schwartz",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "d887f7cb-11ac-416c-889c-f8c7ed174bb4",
+      "album_name": "Vagabond: A Memoir",
+      "artist_name": "Tim Curry",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "658b1f80-78b6-48ec-9602-0a2e65ad1ba7",
+      "album_name": "Polish Radio Sessions 1970-1991",
+      "artist_name": "Tomasz Stańko",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "b60dfa75-960a-433e-ac18-af174b5a7e79",
+      "album_name": "Tongva Songs We Are Here Ekwa Chem",
+      "artist_name": "Tongva Ensemble, Connor Chee, Geneviève Gros-Louis",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "baea6c4a-2407-4557-b591-7b27f779fad1",
+      "album_name": "Joy in The Trenches",
+      "artist_name": "Trevor Noah",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "b91d64b6-dc13-4620-b142-16a379755770",
+      "album_name": "Classic V-Disc Big Band Jazz Sessions Limited Edition Box Set",
+      "artist_name": "Various Artists",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "da386c27-a52a-496a-9975-c14e1e45fc20",
+      "album_name": "Legacy",
+      "artist_name": "Wanda Sykes",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "21f9f011-4894-4951-a22e-3e8855591e4a",
+      "album_name": "Shrink To Fantasy",
+      "artist_name": "WILLOW",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "46abe3f9-7adc-4bac-bf26-2a6146241791",
+      "album_name": "Thompson: Breathe/Burn: An Elegy",
+      "artist_name": "Yo-Yo Ma, Michael Stern",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    },
+    {
+      "id": "6d4bcd52-7b0e-4cb1-851a-a28e1b21ffa9",
+      "album_name": "Waist Deep",
+      "artist_name": "Zac Cockrell, Heath Fogg, Brittany Howard",
+      "release_date": null,
+      "reason": "no_complete_verified_edition"
+    }
+  ]
+}

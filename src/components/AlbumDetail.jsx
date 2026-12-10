@@ -1408,7 +1408,7 @@ export function AlbumDetail({
                           <span className="text-base sm:text-lg text-amber-300 font-bold"><InterfaceText>{" Por anunciar 🎵 "}</InterfaceText></span>
                         );
                       }
-                      return <span className="inline-flex items-center gap-2">0<UiIcon name="tracks" /></span>;
+                      return <span className="inline-flex items-center gap-2 text-sm text-amber-200"><UiIcon name="tracks" />Tracklist por verificar</span>;
                     })()}
                   </div>
                   <span className="text-[10px] text-slate-500 mt-1">

@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import genres from '../src/utils/genreCatalog.cjs';
 import {annualReleaseIdentity} from '../src/utils/annualYearbook.mjs';
 import {GRAMMY_CATEGORIES} from '../src/data/grammys2027.mjs';
+import {hasCompleteNamedTracks} from '../src/services/releaseTrackRepair.mjs';
 const dir=new URL('../outputs/yearbook-catalog/',import.meta.url),file=n=>new URL(n,dir);
 const source=JSON.parse(await fs.readFile(file('source.json'),'utf8')),resolved=JSON.parse(await fs.readFile(file('resolved.json'),'utf8'));
 const categories=new Map(GRAMMY_CATEGORIES.map(c=>[c.id,c]));
@@ -11,7 +12,8 @@ const imageKey=url=>String(url||'').replace(/https:\/\/[^/]+/,'').replace(/\/\d+
 const titleKey=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const originalImage=r=>source.nominees.find(n=>r.nomineeIds.includes(n.id))?.image_url||r.image;
 const relevant=r=>r.annualId||r.nomineeIds.some(id=>{const n=source.nominees.find(n=>n.id===id),c=categories.get(n?.category_id);return c?.kind!=='person'&&c?.id!=='best-music-film';});
-const rows=Object.values(resolved).filter(r=>r.complete&&relevant(r)),works=new Map(),links=[],updates=new Map(),annual=[];
+const ready=r=>r.complete&&hasCompleteNamedTracks({tracks:(resolved[r.canonicalIdentity]||r).tracks});
+const rows=Object.values(resolved).filter(r=>ready(r)&&relevant(r)),works=new Map(),links=[],updates=new Map(),annual=[];
 let previous={};try{previous=JSON.parse(await fs.readFile(file('plan.json'),'utf8'));}catch{}
 for(const r of rows){
  let existing=byId.get(r.existingId),canonical=resolved[r.canonicalIdentity]||r;
@@ -29,5 +31,5 @@ for(const r of rows){
  for(const nomineeId of r.nomineeIds){const n=source.nominees.find(n=>n.id===nomineeId);if(!n.album_id)links.push({nomineeId,albumId:id});}
  if(r.annualId)annual.push({annualId:r.annualId,albumId:id,genres:gs,imageSource:r.image,evidence:r.evidence});
 }
-const plan={works:[...works.values()],updates:[...updates.values()],links,annual,pending:Object.values(resolved).filter(r=>!r.complete&&relevant(r)).map(r=>({title:r.title,artist:r.artist,annualId:r.annualId}))};
+const plan={works:[...works.values()],updates:[...updates.values()],links,annual,pending:Object.values(resolved).filter(r=>!ready(r)&&relevant(r)).map(r=>({title:r.title,artist:r.artist,annualId:r.annualId}))};
 await fs.writeFile(file('plan.json'),JSON.stringify(plan,null,2));console.log({newReleases:plan.works.length,updatedCovers:plan.updates.length,nomineeLinks:plan.links.length,annual:plan.annual.length,pending:plan.pending});

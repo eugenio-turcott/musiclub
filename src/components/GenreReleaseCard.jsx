@@ -7,6 +7,8 @@ import { CoverImage } from './CoverImage';
 import { ListenLaterButton } from './ListenLaterButton';
 import { ArtistLinks } from './common/ArtistLinks';
 import { getReleaseUrl } from '../utils/ratingUtils';
+import { GenreIconStrip } from './GenreIconStrip';
+import { ReleaseCoverFooter } from './ReleaseCoverFooter';
 
 export function GenreReleaseCard({ album }) {
   const url = getReleaseUrl(album);
@@ -20,11 +22,9 @@ export function GenreReleaseCard({ album }) {
   return <article data-genre-release={album.id} data-has-reviews={reviewed} className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-[#11131e]/95 shadow-lg transition-colors ${reviewed ? 'border-amber-500/30 hover:border-amber-400/70' : 'border-white/10 hover:border-cyan-300/35'}`}>
     <div className="relative aspect-square overflow-hidden bg-black/40">
       <Link to={url} aria-label={`Ver ${title}`}><CoverImage src={album.image_url || album.imagen} alt={title} width={320} height={320} sizes="(max-width:640px) 45vw, (max-width:1024px) 30vw, 280px" className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" /></Link>
+      <GenreIconStrip genres={album.genres} size={18} className="absolute left-2 top-2 z-10 max-w-[calc(100%-4.5rem)]" />
       {reviewed && score !== null && <span data-release-score className="pointer-events-none absolute right-2 top-2 rounded-lg border border-amber-500/40 bg-black/85 px-2 py-0.5 text-xs font-black text-amber-300 shadow-md backdrop-blur-md" aria-label={`Calificación: ${displayScore(score.toFixed(2))} de 10`}>{displayScore(score.toFixed(2))} <span aria-hidden="true"><UiIcon name="star" /></span></span>}
-      {(reviewed || album.release_year) && <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-h-12 items-end justify-between gap-2 bg-linear-to-t from-black/90 via-black/35 to-transparent p-2 text-[10px] text-slate-200">
-        {reviewed && <span data-release-review-count className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5"><UiIcon name="edit" /> {count} {count === 1 ? 'reseña' : 'reseñas'}</span>}
-        {album.release_year && <span className="ml-auto font-mono font-bold">{album.release_year}</span>}
-      </div>}
+      <ReleaseCoverFooter reviewCount={count} year={album.release_year} />
     </div>
     <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
       <div className="min-w-0 space-y-1.5">

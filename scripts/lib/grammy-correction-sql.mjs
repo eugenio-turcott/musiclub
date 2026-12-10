@@ -1,3 +1,4 @@
+import {hasCompleteNamedTracks} from '../../src/services/releaseTrackRepair.mjs';
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 const literal=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
 
@@ -6,7 +7,7 @@ export function grammyCorrectionSql(plan){
  if(plan.eventId!=='grammys-2027'||!Array.isArray(plan.nominees)||!Array.isArray(plan.albums))throw Error('Plan Grammy no válido');
  if(new Set(plan.nominees.map(n=>n.id)).size!==plan.nominees.length)throw Error('Nominados duplicados');
  for(const n of plan.nominees){if(!uuid(n.id)||n.album_id&&!uuid(n.album_id)||n.before_album_id&&!uuid(n.before_album_id))throw Error('Identidad no válida');}
- for(const a of plan.albums){if(!uuid(a.id)||!a.genres?.length||!a.image_url||a.tracks?.length!==Number(a.total_tracks))throw Error('El release necesita imagen, género y tracklist completo');}
+ for(const a of plan.albums){if(!uuid(a.id)||!a.genres?.length||!a.image_url||!hasCompleteNamedTracks(a))throw Error('El release necesita imagen, género y tracklist completo');}
  for(const a of plan.extensions||[]){
   if(!uuid(a.id)||a.tracks?.length!==Number(a.total_tracks)||!Array.isArray(a.before_tracks)||!a.before_tracks.every(old=>old.id&&a.tracks.some(t=>t.id===old.id)))throw Error('La ampliación debe conservar todas las grabaciones existentes');
  }

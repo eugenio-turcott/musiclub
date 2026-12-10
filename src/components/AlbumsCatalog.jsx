@@ -5,6 +5,7 @@ import catalogStyles from './CatalogPresentation.module.css';
 import { InterfaceText, UiIcon } from './UiIcon';
 import dynamic from 'next/dynamic';
 import { GenreIconStrip } from './GenreIconStrip';
+import { ReleaseCoverFooter } from './ReleaseCoverFooter';
 import { MusiclubVinyl } from './MusiclubVinyl';
 import { CoverImage } from './CoverImage';
 import { ListenLaterButton } from './ListenLaterButton';
@@ -1559,26 +1560,14 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
                           </div>
 
                           {/* Bottom overlay: Year & Status */}
-                          <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/90 via-black/50 to-transparent p-2.5 sm:p-3 flex items-end justify-between">
-                            <div className="flex items-center gap-1.5">
-                              {albumYear ? (
-                                <span className="text-[10px] font-mono font-bold text-slate-300 bg-black/60 backdrop-blur-md border border-white/10 px-1.5 py-0.5 rounded">
-                                  {albumYear}
-                                </span>
-                              ) : null}
+                          <ReleaseCoverFooter reviewCount={album.review_count ?? album.reviews?.length} year={albumYear}>
                               {Number(album.bonus) > 0 && (
                                 <span className="text-[9px] text-cyan-300 font-bold bg-cyan-500/20 px-1 py-0.2 rounded border border-cyan-500/30">
                                   +{Number(album.bonus).toFixed(2)}
                                 </span>
                               )}
-                            </div>
-
-                            <div className="text-[10px] sm:text-[11px] text-slate-300 bg-black/70 backdrop-blur-md border border-white/10 px-2 py-0.5 rounded-lg font-medium">
-                              <InterfaceText>{isCardInClub
-                                ? `📝 ${album.review_count || 0}`
-                                : album.is_external_spotify ? <a href={album.spotify_link} target="_blank" rel="noopener noreferrer" onClick={event=>event.stopPropagation()} onKeyDown={event=>event.stopPropagation()} className="inline-flex items-center gap-1 text-emerald-300" aria-label={`Abrir ${album.album_name} en Spotify`}><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1 .3c-2.7-1.6-6.1-2-10.1-1.1a.75.75 0 1 1-.3-1.5c4.4-1 8.2-.6 11.1 1.2.4.2.5.7.3 1.1Zm1.4-3a.94.94 0 0 1-1.3.3C14.5 12.7 10 12.1 6.4 13a.94.94 0 0 1-.4-1.8c4.1-1.1 9.1-.4 12.6 1.8.4.3.6.8.3 1.3Zm.1-3.2C15.3 8.9 9.2 8.7 5.7 9.8a1.13 1.13 0 0 1-.7-2.2c4.1-1.3 10.9-1.1 15.2 1.5a1.13 1.13 0 1 1-1.2 2Z" /></svg>Spotify ↗</a> : '⚡ En vivo'}</InterfaceText>
-                            </div>
-                          </div>
+                              {album.is_external_spotify && <a href={album.spotify_link} target="_blank" rel="noopener noreferrer" onClick={event=>event.stopPropagation()} onKeyDown={event=>event.stopPropagation()} className="pointer-events-auto rounded bg-black/80 px-1 py-0.5 text-emerald-300" aria-label={`Abrir ${album.album_name} en Spotify`}>Spotify ↗</a>}
+                          </ReleaseCoverFooter>
                         </div>
 
                         {/* Info Body */}

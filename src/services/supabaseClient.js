@@ -554,6 +554,7 @@ export const supabaseService = {
   },
 
   createAlbum: async (albumData) => {
+    const {completeEmptyTracklist,hasCompleteNamedTracks}=await import('./releaseTrackRepair.mjs');
     const rawAlbum = albumData.albumName || albumData.album_name || '';
     const rawArtist = albumData.artistName || albumData.artist_name || '';
     const musicSearchParam = rawArtist && rawAlbum ? encodeURIComponent(`${rawArtist} ${rawAlbum}`) : '';
@@ -669,12 +670,16 @@ export const supabaseService = {
         payload.mbid, payload
       );
       if (existing) {
-        return existing;
+        return completeEmptyTracklist(supabase,existing,payload);
       }
     } catch (checkErr) {
       console.warn('Verificación previa de álbum existente:', checkErr);
     }
 
+    if(!hasCompleteNamedTracks(payload)) {
+      throw new Error('Todavía no pudimos verificar el tracklist completo de esta edición. Inténtalo de nuevo cuando la fuente publique sus canciones.');
+    }
+    payload.total_tracks=payload.tracks.length;
     payload.genres = await resolveReleaseGenres(payload.artist_name, payload.album_name, [payload.genres], {barcode:payload.barcode,tracks:payload.tracks,totalTracks:payload.total_tracks});
 
     try {
@@ -697,7 +702,7 @@ export const supabaseService = {
             payload.artist_name,
             payload.mbid, payload
           );
-          if (existing) return existing;
+          if (existing) return completeEmptyTracklist(supabase,existing,payload);
         }
 
         // Fallback si alguna columna extendida aún no existe en la BD

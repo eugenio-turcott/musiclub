@@ -10,6 +10,8 @@ import { InterfaceText } from './UiIcon';
 import { ListenLaterButton } from './ListenLaterButton';
 import { MusiclubVinyl } from './MusiclubVinyl';
 import { GenreLabel } from './GenreLabel';
+import { GenreIconStrip } from './GenreIconStrip';
+import { ReleaseCoverFooter } from './ReleaseCoverFooter';
 // src/components/ArtistDetail.jsx
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -547,14 +549,8 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
                               </div>
                             )}
 
-                            {/* Year on hover/bottom */}
-                            {Boolean(release.releaseYear) && (
-                              <div className="absolute bottom-2 right-2 z-10">
-                                <span className="bg-black/70 backdrop-blur-md text-white/80 font-mono text-[10px] px-2 py-0.5 rounded-md border border-white/10">
-                                  {release.releaseYear}
-                                </span>
-                              </div>
-                            )}
+                            <GenreIconStrip genres={existingInClub?.genres?.length ? existingInClub.genres : release.genres} size={18} className="absolute left-2 top-10 z-10" />
+                            <ReleaseCoverFooter reviewCount={existingInClub?.review_count} year={release.releaseYear} />
                           </div>
 
                           {existingInClub && <div className="mb-2 flex flex-wrap gap-1.5 text-[10px] font-bold"><span className="rounded-full bg-cyan-400/15 px-2 py-1 text-cyan-200">EN MUSICLUB</span>{existingInClub.review_count > 0 && <span className="rounded-full bg-white/5 px-2 py-1 text-slate-300">{existingInClub.review_count} reseñas</span>}</div>}

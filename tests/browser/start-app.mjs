@@ -8,6 +8,16 @@ import { tables } from './fixtures.mjs';
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
   response.setHeader('Access-Control-Allow-Origin','*');
+  if(request.url==='/__fixture/cover-metadata'&&['POST','DELETE'].includes(request.method)) {
+    const id='00000000-0000-4000-8000-000000000071';
+    tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));
+    tables.public_reviews.splice(0,tables.public_reviews.length,...tables.public_reviews.filter(r=>r.album_id!==id));
+    if(request.method==='POST') {
+      tables.albums.push({...tables.albums[0],id,album_name:'Portada con muchos géneros',genres:['Pop','Rock','R&B','Hip-Hop','Indie','Electrónica','Jazz','Latino','Metal'],total_tracks:14});
+      tables.public_reviews.push(...Array.from({length:7},(_,i)=>({...tables.public_reviews[0],id:`cover-metadata-${i}`,album_id:id})));
+    }
+    response.end('{"success":true}');return;
+  }
   response.setHeader('Access-Control-Allow-Headers','*');
   response.setHeader('Access-Control-Expose-Headers','Content-Range');
   response.setHeader('Content-Type','application/json');
