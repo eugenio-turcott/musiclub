@@ -8,6 +8,10 @@ function matches(slug, rows, prefix='') {
   if(byId)return {album:byId};
   let candidates=rows.filter(album=>releasePath(album)?.split('/').pop()===clean);
   if(!candidates.length)candidates=rows.filter(album => slugify(album.album_name, true) === clean);
+  // Before symbol titles had their own slug, '?' generated an artist-only URL.
+  // Keep that link usable only when it identifies a single release unambiguously.
+  if(!candidates.length)candidates=rows.filter(album=>String(album.album_name||'').trim() &&
+    !slugify(album.album_name) && slugify(album.artist_name)===clean);
   const legacy=candidates.filter((album,index)=>candidates.findIndex(other=>editionKey(other)===editionKey(album))===index);
   const typed=legacy.filter(album=>releasePath(album)?.split('/')[1]===prefix);
   if(typed.length===1)return {album:typed[0]};

@@ -8,6 +8,17 @@ import { tables } from './fixtures.mjs';
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
   response.setHeader('Access-Control-Allow-Origin','*');
+  if(request.url==='/__fixture/symbol-title'&&['POST','DELETE'].includes(request.method)) {
+    const id='d24cc3df-43a4-495c-855a-a2457626d3bf';
+    tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));
+    tables.artist_discographies.splice(0,tables.artist_discographies.length,...tables.artist_discographies.filter(a=>a.slug!=='xxxtentacion'));
+    if(request.method==='POST') {
+      const album={...tables.albums[0],id,album_name:'?',artist_name:'XXXTENTACION',spotify_link:'https://open.spotify.com/album/2Ti79nwTsont5ZHfdxIzAm',release_year:2018,release_date:'2018-03-16',total_tracks:18,tracks:Array.from({length:18},(_,i)=>({id:`symbol-recording-${i}`,name:i?'Recording '+i:'Introduction (instructions)',track_number:i+1,disc_number:1}))};
+      tables.albums.push(album);
+      tables.artist_discographies.push({slug:'xxxtentacion',name:'XXXTENTACION',refresh_after:'2099-01-01T00:00:00Z',profile:{source:'OFFICIAL',artist:{name:'XXXTENTACION',image:'/musiclub_logo.png',genres:['Hip-Hop']},providers:{SPOTIFY:{status:'ok'}},discography:[{id:'2Ti79nwTsont5ZHfdxIzAm',name:'?',artists:['XXXTENTACION'],release_type:'ALBUM',totalTracks:18,releaseYear:2018,releaseDate:'2018-03-16',image:'/musiclub_logo.png',sources:[{provider:'SPOTIFY',id:'2Ti79nwTsont5ZHfdxIzAm'}]}]}});
+    }
+    response.end('{"success":true}');return;
+  }
   if(request.url==='/__fixture/cover-metadata'&&['POST','DELETE'].includes(request.method)) {
     const id='00000000-0000-4000-8000-000000000071';
     tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));

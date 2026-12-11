@@ -1,9 +1,15 @@
 function slugify(value, release = false) {
-  let text = String(value || '');
+  const original = String(value || '').trim();
+  let text = original;
   if (release) text = text.replace(/\+/g, ' plus ');
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const slug = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/['’]/g, '').replace(/&/g, 'and')
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  // Symbol-only titles are real releases. Keep distinct identities instead of
+  // dropping the title, linking to the artist alone or grouping '?' with '!'.
+  if(release && original && !slug) return original==='?'?'question-mark':
+    'symbols-'+Array.from(original.normalize('NFC')).map(c=>c.codePointAt(0).toString(16)).join('-');
+  return slug;
 }
 function artistCreditKey(value) {
   return slugify(String(value || '').replace(/\s*[,;&]\s*|\s+and\s+/gi, ' '));

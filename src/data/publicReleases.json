@@ -2,9 +2,9 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.7.6",
+    "latestVersion": "V.12.7.7",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-10",
+    "updatedAt": "2026-12-11",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
@@ -14,6 +14,21 @@
         "title": "Catálogo y descubrimiento",
         "changes": [
           {
+            "title": "Un enlace propio para «?»",
+            "description": "El álbum de XXXTENTACION conserva sus 18 canciones y se abre desde su discografía y su enlace anterior. Los títulos formados por símbolos distintos mantienen identidades distintas.",
+            "type": "fix"
+          },
+          {
+            "title": "Verificar cada grabación y cada disco",
+            "description": "Se contrastan las 56 fichas vacías antiguas con las fuentes disponibles. La evidencia identifica por separado las recuperaciones, los tracklists anunciados de próximos estrenos y las obras cuya división de audio aún no puede verificarse. Los libretos digitales no se cuentan como canciones.",
+            "type": "improvement"
+          },
+          {
+            "title": "El catálogo puede seguir creciendo",
+            "description": "La caché guarda el catálogo en páginas acotadas, conservando todas las grabaciones, portadas y reseñas sin rebasar el límite de una sola entrada.",
+            "type": "fix"
+          },
+          {
             "title": "Tres géneros y todos los demás",
             "description": "Las tarjetas muestran hasta tres vinilos de género y un +N para los restantes. Un degradado inferior compartido mantiene legibles el año, las canciones y el contador de reseñas de Musiclub.",
             "type": "improvement"
@@ -22,21 +37,6 @@
             "title": "Completar las fichas sin canciones",
             "description": "Cuando una consulta verificada encuentra las canciones de una ficha vacía, se completa ese mismo release, conservando su identidad y sus reseñas. Las nuevas altas y los planes de nominaciones no aceptan tracklists vacíos.",
             "type": "fix"
-          },
-          {
-            "title": "Verificar antes de recuperar",
-            "description": "La auditoría recupera 254 canciones en 47 fichas mediante sus fuentes verificadas. Las ediciones aún sin un tracklist confirmable se mantienen identificadas para revisión, sin inventar canciones ni confundirlas con versiones ampliadas.",
-            "type": "fix"
-          },
-          {
-            "title": "La edición elegida, desde ambos enlaces",
-            "description": "Tanto el flyer como Ver release abren la edición conjunta de 23 canciones. La edición original y la conjunta conservan sus fichas y reseñas por separado.",
-            "type": "fix"
-          },
-          {
-            "title": "Sin la edición independiente de Sony en las listas",
-            "description": "La ficha independiente de 9 canciones se excluye del catálogo, la discografía y las sugerencias públicas, conservando su registro y acceso directo. No se fusionan ni eliminan ediciones o reseñas.",
-            "type": "improvement"
           }
         ]
       },

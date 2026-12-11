@@ -8,7 +8,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible.
+**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Recuperamos tracklists por edición y conservamos las reseñas; el catálogo se guarda en páginas pequeñas para seguir creciendo.
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 

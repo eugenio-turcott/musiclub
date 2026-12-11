@@ -1,10 +1,12 @@
 function trackName(track) { return String(typeof track === 'string' ? track : track?.name || track?.track_name || track?.title || '').trim(); }
 function providerTitleKey(value) {
-  return String(value || '').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase()
+  const text=String(value || '');
+  const key=text.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase()
     .replace(/\s+-\s+(?:single|ep)$/i,'')
     .replace(/[([](?:clean|explicit)(?: version)?[)\]]/gi,'')
     .replace(/\bdeluxe(?: edition| version)?\b/gi,'deluxe')
     .replace(/[^\p{L}\p{N}+]/gu,'');
+  return key || (text.trim()?require('./releaseIdentity.cjs').slugify(text,true):'');
 }
 function sameReleaseTitle(candidate,requested) { return Boolean(candidate && requested && providerTitleKey(candidate)===providerTitleKey(requested)); }
 function sameArtistCredit(candidate,requested) {

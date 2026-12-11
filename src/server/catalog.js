@@ -17,7 +17,7 @@ import { getStoredArtistProfile } from './artistProfile';
 import { fetchRecordClubTracks } from '../services/albumEnrichmentService';
 import tracklists from '../utils/releaseTracks.cjs';
 import {readRelatedRows} from './readRelatedRows.mjs';
-import {packCatalogSnapshot,unpackCatalogSnapshot} from './catalogSnapshot.mjs';
+import {readCatalogPages} from './catalogPages.mjs';
 import {suggestedReleases,sharesReleaseArtist} from '../utils/relatedReleases.mjs';
 import visibility from '../utils/catalogVisibility.cjs';
 
@@ -29,24 +29,18 @@ function client() {
     { auth: { persistSession: false, autoRefreshToken: false } });
 }
 async function allRows(db, table, fields, cached = true) {
-  const rows = [];
-  for (let from = 0; ; from += 1000) {
-    const read = async () => {
-      const result = await db.from(table).select(fields).order('id').range(from, from + 999);
+  return readCatalogPages(async (from,to) => {
+      const result = await db.from(table).select(fields).order('id').range(from,to);
       if (result.error) throw new Error(`No se pudo leer el catálogo público (${table})`);
       return result.data;
-    };
-    const data = cached ? await unstable_cache(read, ['public-catalog-rows-v937', publicDatabaseURL, table, fields, String(from)], { revalidate: 300, tags: ['catalog'] })() : await read();
-    rows.push(...data);
-    if (data.length < 1000) return rows;
-  }
+    },cached ? (from,read) => unstable_cache(read,['public-catalog-pages-v1277',publicDatabaseURL,table,fields,String(from)],{revalidate:300,tags:['catalog']})() : null);
 }
-// Cache one compact assembled snapshot instead of re-reading the DB per route.
+// Share cached public pages across routes without the 2 MB single-entry limit.
 async function buildPublicCatalog() {
   const db = client();
   const [albums, reviews, profiles] = await Promise.all([
-    allRows(db, 'albums', ALBUM_FIELDS, false), allRows(db, 'public_reviews', PUBLIC_REVIEW_FIELDS, false),
-    allRows(db, 'public_profiles', 'id,name,avatar_url', false),
+    allRows(db, 'albums', ALBUM_FIELDS), allRows(db, 'public_reviews', PUBLIC_REVIEW_FIELDS),
+    allRows(db, 'public_profiles', 'id,name,avatar_url'),
   ]);
   const byAlbum = new Map();
   for (const review of reviews) {
@@ -71,8 +65,7 @@ async function buildPublicCatalog() {
       total_reviewed_albums: listed.filter(a => a.review_count > 0).length,
       total_users: profiles.length, top_score: getCommunityTopAlbum(listed)?.final_rating ?? null } };
 }
-const getPackedCatalog=unstable_cache(async()=>packCatalogSnapshot(await buildPublicCatalog()),['public-catalog-snapshot-v1274',publicDatabaseURL],{revalidate:300,tags:['catalog']});
-export const getPublicCatalog=cache(async()=>unpackCatalogSnapshot(await getPackedCatalog()));
+export const getPublicCatalog=cache(buildPublicCatalog);
 
 const INDEX_FIELDS='id,album_name,artist_name,release_type,total_tracks,canonical_album_id';
 const getReleaseIndex=unstable_cache(()=>allRows(client(),'albums',INDEX_FIELDS,false),['release-index-v1223',publicDatabaseURL],{revalidate:300,tags:['catalog']});
@@ -90,7 +83,7 @@ const getReleaseDetails=unstable_cache(async ids=>{
   }));
 },['release-details-v1223',publicDatabaseURL],{revalidate:60,tags:['catalog']});
 
-export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1274', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
+export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1277', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
 
 // Musical metadata only: suggestions do not read reviews or user preferences.
 export const getPublicRelatedReleases=unstable_cache(async id=>{
