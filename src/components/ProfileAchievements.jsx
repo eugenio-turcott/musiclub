@@ -4,13 +4,13 @@ import {UiIcon} from './UiIcon';
 import {AchievementBadge} from './AchievementBadge';
 import {PROGRESSION_BADGES,MELOMANO_LEVELS,getMelomanoLevel} from '../utils/badgeSystem';
 import {badgeText,LEVEL_ICONS} from '../utils/badgeIcons.mjs';
-import {XP_CONFIG} from '../utils/xpConfig.mjs';
+import {XP_CONFIG,formatXP} from '../utils/xpConfig.mjs';
 import {calculateActivityXP} from '../utils/activityXP.mjs';
-const number=value=>Number(value||0).toLocaleString('es-MX');
+const number=formatXP;
 const units={tracks:'pistas',reviews:'reseñas',comments:'comentarios',tens:'reseñas con un diez'};
 export function ProfileAchievements({gamification:g,reviews=[]}){
  const activity=g.activityBreakdown||calculateActivityXP(reviews);
- const base=[['review','Reseñas por formato',activity.reviews,'Según el formato de cada reseña'],['pen','Comentarios escritos',activity.comments,`${XP_CONFIG.REVIEW_COMMENT_BONUS} XP por comentario de reseña`],['clock','Minutos únicos calificados',activity.tracks,number(activity.durationMs/60000)+` min × ${XP_CONFIG.TRACK_MINUTE} XP`]];
+ const base=[['review','Reseñas por formato',activity.reviews,'Según el formato de cada reseña'],['pen','Comentarios escritos',activity.comments,`${XP_CONFIG.REVIEW_COMMENT_BONUS} XP por comentario de reseña`],['clock','Minutos únicos calificados',activity.tracks,`${Math.floor(activity.durationMs/60000)} min ${Math.floor(activity.durationMs/1000)%60} s · ${XP_CONFIG.TRACK_MINUTE} XP/min, total redondeado`]];
  const earned=g.badges||[],progress=g.allBadgesProgress||[],level=getMelomanoLevel(g.totalXp||0);
  const eventRows=[['Categorías normales',g.grammyProgress?.normal_correct||0,100],['Categorías nuevas',g.grammyProgress?.new_correct||0,200],['Campo General',g.grammyProgress?.general_correct||0,500]];
  const detailRows=key=>key==='grammys'?eventRows.map(([label,qty,rate])=><div className="xp-detail-row" key={label}><UiIcon name="gramophone" tone="inherit"/><span>{label}<small>{number(qty)} aciertos × {rate} XP</small></span><b>{number(qty*rate)} XP</b></div>):key==='activity'?base.map(([icon,label,xp,caption])=><div className="xp-detail-row" key={label}><UiIcon name={icon} tone="inherit"/><span>{label}<small>{caption}</small></span><b>{number(xp)} XP</b></div>):earned.filter(b=>key==='records'?b.isRecord:!b.isRecord&&b.type!=='event').map(b=><div className="xp-detail-row" key={b.id}><AchievementBadge badge={b} compact/><b>{number(key==='records'?b.xp:b.accumulatedXp??b.xp)} XP</b></div>);

@@ -1,10 +1,17 @@
 import {RELEASE_XP_RULES,XP_CONFIG} from '../utils/xpConfig.mjs';
 import {UiIcon} from './UiIcon';
+import styles from './XPRules.module.css';
 
+const formats=[['disc','#c6a7ff'],['music','#67dfe0'],['layers','#f195cf'],['film','#f3c878'],['mic','#a4ddaf'],['notes','#a7baff']];
 export function XPRules(){
- return <div aria-label="Distribución de XP" className="space-y-3">
-  <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">{RELEASE_XP_RULES.map(r=><div key={r.type} className="rounded-xl bg-black/30 border border-white/10 p-3"><strong className="text-lg font-black text-amber-300">+{r.xp} <small>XP</small></strong><p className="text-xs text-slate-200 mt-1">{r.label}</p></div>)}</div>
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">{[['clock',`+${XP_CONFIG.TRACK_MINUTE} XP por minuto`,'De pistas calificadas con duración conocida. Incluye fracciones; cada grabación cuenta una vez.'],['message',`+${XP_CONFIG.REVIEW_COMMENT_BONUS} XP por comentario`,'Una vez por reseña publicada, aunque después la edites.'],['crown',`+${XP_CONFIG.RECORD_CROWN_BONUS} XP por récord`,'Mientras conserves cada corona. Los empates comparten el reconocimiento.']].map(([icon,title,desc])=><div key={icon} className="rounded-xl bg-black/30 border border-white/10 p-3"><UiIcon name={icon} size={24}/><b className="block text-sm text-white mt-2">{title}</b><p className="text-xs text-slate-400 mt-1 leading-relaxed">{desc}</p></div>)}</div>
-  <p className="text-xs text-slate-400 leading-relaxed">Se recalcula todo el historial publicado. Importar desde RYM no da XP; completar y publicar la reseña sí. Las duraciones pendientes no se estiman: aportan XP cuando se confirman. Los minutos reflejan pistas calificadas, no escucha comprobada.</p>
- </div>;
+ return <section aria-label="Distribución de XP" className={styles.rules}>
+  <header className={styles.heading}><span><UiIcon name="sparkles" tone="inherit"/>CADA RESEÑA CUENTA</span><small>XP en puntos enteros</small></header>
+  <div className={styles.formats}>{RELEASE_XP_RULES.map((r,i)=><article key={r.type} style={{'--xp-accent':formats[i][1]}}><span className={styles.disc}><UiIcon name={formats[i][0]} tone="inherit"/></span><div><strong>+{r.xp}<small>XP</small></strong><p>{r.label}</p></div></article>)}</div>
+  <div className={styles.bonuses}>{[
+   ['clock',`+${XP_CONFIG.TRACK_MINUTE} XP`,'por minuto','Pistas únicas con duración verificada. Redondeamos el total al entero más cercano.'],
+   ['message',`+${XP_CONFIG.REVIEW_COMMENT_BONUS} XP`,'por comentario','Una vez por reseña publicada, aunque la edites.'],
+   ['crown',`+${XP_CONFIG.RECORD_CROWN_BONUS} XP`,'por récord','Por formato, constancia y detalle. Los empates comparten corona.']
+  ].map(([icon,value,label,desc])=><article key={icon}><UiIcon name={icon} tone="inherit"/><div><strong>{value} <span>{label}</span></strong><p>{desc}</p></div></article>)}</div>
+  <details className={styles.details}><summary>Tu historial también cuenta <UiIcon name="arrowDown" tone="inherit"/></summary><p>Recalculamos todas tus reseñas publicadas. Importar desde RYM no da XP; completar y publicar la reseña sí. Cada grabación suma duración una sola vez. Las duraciones pendientes aportarán XP cuando se confirmen; no se estiman. Son pistas calificadas, no escucha comprobada. Cada corona aporta su bono mientras la conserves.</p></details>
+ </section>;
 }

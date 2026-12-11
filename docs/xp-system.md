@@ -1,4 +1,4 @@
-# XP e historial · V.12.8.0
+# XP e historial · V.12.8.1
 
 La puntuación se reconstruye desde las reseñas publicadas para todos los perfiles registrados. No se reescriben notas, fechas ni comentarios y no se conceden saldos incrementales que puedan duplicarse al actualizar una página o editar una reseña. Perfil, Leaderboard y Musiclub 2026 comparten la misma función de actividad.
 
@@ -13,7 +13,7 @@ La puntuación se reconstruye desde las reseñas publicadas para todos los perfi
 | En Vivo o especial de comedia | 50 |
 | Sencillo | 25 |
 
-Cada reseña con comentario añade 50 XP una vez. Cada minuto de una grabación calificada añade 3 XP, incluidas fracciones. Se suman los milisegundos conocidos antes de redondear a dos decimales y las partidas del perfil se concilian con ese total. Ejemplo: un álbum de doce canciones de cuatro minutos, con comentario, da **694 XP**.
+Cada reseña con comentario añade 50 XP una vez. Cada minuto de una grabación calificada añade 3 XP. Se suman los milisegundos conocidos antes de redondear al entero más cercano (0.5 sube) y las partidas del perfil se concilian con ese total. Ejemplo: un álbum de doce canciones de cuatro minutos, con comentario, da **694 XP**.
 
 Se resuelven los identificadores, alias oficiales, nombres inequívocos e índices del tracklist. Calificaciones vacías, booleanos, cero y valores fuera de 1–10 no aportan actividad. La misma grabación no multiplica minutos al aparecer en otra edición: se contrastan ISRC, IDs oficiales y título/intérprete/duración. ISRC distintos mantienen grabaciones distintas aunque coincidan título y duración. Las ediciones conservan sus propias reseñas y su recompensa por formato.
 
@@ -21,7 +21,7 @@ Una duración ausente o una referencia ambigua queda pendiente, sin un valor sup
 
 ## Coronas dinámicas
 
-Cada máximo positivo concede **500 XP por récord** mientras se conserve. Los empates comparten corona y recompensa; perderla retira su bonificación. No se acumula XP por cada día que se conserve ni por recuperar la misma corona.
+Cada máximo positivo concede **500 XP por récord** mientras se conserve. Hay 18 récords. Los empates comparten corona y recompensa; perderla retira su bonificación. No se acumula XP por cada día que se conserve ni por recuperar la misma corona.
 
 Se mantienen los récords de reseñas, pistas calificadas, reseñas con comentario y reseñas con algún diez. Se añaden:
 
@@ -33,6 +33,8 @@ Se mantienen los récords de reseñas, pistas calificadas, reseñas con comentar
 | Archivo sonoro | Mayor duración acumulada de grabaciones únicas calificadas |
 | Radar de artistas | Más artistas distintos reseñados |
 | Sin fronteras | Más géneros distintos en releases reseñados |
+
+Desde V.12.8.1 se añaden seis coronas por cantidad de álbumes, EPs, compilaciones/remixes, soundtracks/obras narradas, En Vivo/comedia y sencillos. Otras dos comparan el porcentaje entero de reseñas con comentario y de tracklists completamente calificados; exigen al menos cinco releases publicados. El porcentaje se redondea hacia abajo para no tratar un historial incompleto como 100%. Todas las personas empatadas comparten el reconocimiento, sin seleccionar un integrante por nombre.
 
 Los días se calculan en **America/Mexico_City**, usando la primera fecha de publicación disponible de cada contribución. Editar una reseña no crea otro día activo. Se usan fechas históricas existentes, sin sustituirlas por el día del recálculo. No hay corona por liderar la propia XP del club. La lectura del Leaderboard recorre todas las páginas de datos; no se detiene en el límite de filas de la API.
 
@@ -52,4 +54,8 @@ La revisión de referencias públicas incluye Homepage, resultados y propuestas 
 
 La simulación de sólo lectura alcanzó a los 36 integrantes y no encontró formatos sin clasificación. Identificó 33 valoraciones sin duración disponible, repartidas entre cuatro releases; no se estimaron sus minutos. La actividad sigue cambiando mientras los miembros publican: una simulación no congela el ranking ni sustituye sus datos.
 
-Pasaron 426 pruebas de lógica y 22 comprobaciones de escritorio/celular. Cubren formatos y aliases, redondeo, edición de reseñas, duplicados entre ediciones, diferencias de ISRC, recuperación posterior de una duración, rachas y fechas de Ciudad de México, empates/pérdida de coronas, RYM, límites anuales, requisitos de insignias conservados, premios de eventos y lectura paginada. La comprobación visual valida las partidas de XP, las recompensas Grammy y los requisitos del perfil, la guía y la Homepage.
+La versión base pasó 426 pruebas de lógica y 22 comprobaciones de escritorio/celular. Cubren formatos y aliases, redondeo, edición de reseñas, duplicados entre ediciones, diferencias de ISRC, recuperación posterior de una duración, rachas y límites de día, empates/pérdida de coronas, RYM, límites anuales, requisitos de insignias conservados, premios de eventos y lectura paginada. La comprobación visual valida las partidas de XP, las recompensas Grammy y los requisitos del perfil, la guía y la Homepage.
+
+Los rótulos públicos ya no mencionan una ciudad. Las fechas de eventos se muestran en UTC, conservando los instantes de publicación y envío previamente aprobados; la agrupación histórica de días no cambia para no reescribir rachas.
+
+Validación V.12.8.1: 429 pruebas de lógica y 10 comprobaciones en escritorio/celular. Una simulación pública de sólo lectura del 11 de diciembre, con 36 integrantes y la misma asociación de cuentas que el Leaderboard, amplía de 3 a 16 las personas con alguna corona. Es una instantánea del cálculo, no una concesión almacenada ni un ranking congelado.

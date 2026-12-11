@@ -454,11 +454,19 @@ export const RECORD_BADGES_CONFIG = [
     xp: XP_CONFIG.RECORD_CROWN_BONUS,
   },
   {"id":"longest_streak","metricKey":"longest_streak","label":"Constancia imparable","iconName":"flame","desc":"Mayor racha histórica de días consecutivos con reseñas publicadas.","color":"from-orange-500 to-red-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
-  {"id":"daily_marathon","metricKey":"most_releases_in_day","label":"Maratón del club","iconName":"calendar","desc":"Más releases distintos reseñados en un día de Ciudad de México.","color":"from-violet-600 to-fuchsia-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"daily_marathon","metricKey":"most_releases_in_day","label":"Maratón del club","iconName":"calendar","desc":"Más releases distintos reseñados en un mismo día.","color":"from-violet-600 to-fuchsia-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
   {"id":"longest_recording","metricKey":"longest_track_ms","label":"Escucha sin límites","iconName":"wave","desc":"Grabación con duración verificada más larga calificada; no acredita escucha comprobada.","color":"from-sky-400 to-blue-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
   {"id":"rated_minutes","metricKey":"total_duration_ms","label":"Archivo sonoro","iconName":"hourglass","desc":"Mayor duración acumulada de grabaciones únicas calificadas, sin repetirlas entre ediciones.","color":"from-teal-400 to-emerald-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
   {"id":"artist_radar","metricKey":"artists_count","label":"Radar de artistas","iconName":"users","desc":"Más artistas distintos con reseñas publicadas.","color":"from-pink-500 to-purple-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
   {"id":"genre_explorer","metricKey":"genres_count","label":"Sin fronteras","iconName":"globe","desc":"Más géneros distintos presentes en releases reseñados.","color":"from-lime-300 to-green-600 text-slate-950",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'album_curator',metricKey:'albums_count',label:'Vida entre álbumes',iconName:'compactDisc',desc:'Más álbumes distintos con una reseña publicada.',color:'from-indigo-500 to-violet-700 text-white',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'ep_curator',metricKey:'eps_count',label:'Pequeños grandes discos',iconName:'disc',desc:'Más EPs distintos con una reseña publicada.',color:'from-cyan-400 to-blue-600 text-slate-950',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'collection_curator',metricKey:'collections_count',label:'Otra vuelta al sonido',iconName:'layers',desc:'Más compilaciones y remixes distintos reseñados.',color:'from-fuchsia-500 to-purple-700 text-white',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'soundtrack_curator',metricKey:'soundtracks_count',label:'Historias que suenan',iconName:'film',desc:'Más soundtracks, audiolibros y experiencias sonoras distintos reseñados.',color:'from-amber-300 to-orange-500 text-slate-950',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'live_curator',metricKey:'live_count',label:'Primera fila',iconName:'microphone-2',desc:'Más releases En Vivo y especiales de comedia distintos reseñados.',color:'from-rose-500 to-red-700 text-white',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'single_curator',metricKey:'singles_count',label:'Una canción basta',iconName:'notes',desc:'Más sencillos distintos con una reseña publicada.',color:'from-emerald-400 to-teal-600 text-slate-950',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'every_word',metricKey:'comment_coverage',label:'Siempre con tus palabras',iconName:'vocabulary',unit:'%',desc:'Mayor porcentaje de reseñas con comentario, con al menos 5 releases publicados. Todas las personas empatadas comparten la corona.',color:'from-blue-400 to-indigo-600 text-white',xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {id:'every_track',metricKey:'tracklist_coverage',label:'De principio a fin',iconName:'list',unit:'%',desc:'Mayor porcentaje de tracklists completos calificados, con al menos 5 releases publicados. Un tracklist vacío nunca cuenta como completo.',color:'from-lime-300 to-emerald-500 text-slate-950',xp:XP_CONFIG.RECORD_CROWN_BONUS},
 ];
 
 /**
@@ -639,7 +647,7 @@ export function calculateUserGamification(u, communityMaxes = {}) {
 
     if (userVal > 0 && userVal === maxVal) {
       recordXp += rec.xp;
-      const value=rec.metricKey.endsWith('_ms')?`${(userVal/60000).toLocaleString('es-MX',{maximumFractionDigits:2})} minutos`:userVal.toLocaleString('es-MX');
+      const value=rec.metricKey.endsWith('_ms')?`${Math.floor(userVal/60000)} min ${Math.floor(userVal/1000)%60} s`:rec.unit==='%'?`${userVal}%`:userVal.toLocaleString('es-MX');
       const recTooltip = `${rec.label} • Récord #1 del Club: ${rec.desc} (${value} • +${rec.xp} XP)`;
       activeBadges.unshift({
         id: rec.id,
@@ -657,7 +665,7 @@ export function calculateUserGamification(u, communityMaxes = {}) {
 
   const grammy=grammyGamification(u.grammy_progress);
   activeBadges.unshift(...grammy.badges);
-  const totalXp = Math.round((activityXp + badgesXp + recordXp + grammy.xp)*100)/100;
+  const totalXp = Math.round(activityXp + badgesXp + recordXp + grammy.xp);
 
   return {
     totalXp,

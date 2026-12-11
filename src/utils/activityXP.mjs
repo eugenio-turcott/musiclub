@@ -1,10 +1,10 @@
-import {XP_CONFIG,releaseXP} from './xpConfig.mjs';
+import {XP_CONFIG,releaseXP,releaseXPType} from './xpConfig.mjs';
 import {splitArtists} from './ratingUtils.js';
 import genres from './genreCatalog.cjs';
 
 const fold=v=>String(v??'').normalize('NFC').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
 const key=v=>fold(v).replace(/^spotify:track:/,'');
-const money=v=>Math.round((v+Number.EPSILON)*100)/100;
+const money=v=>Math.round(v);
 const dayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'});
 export function contributionDay(value){if(!value)return null;const date=new Date(value);return Number.isFinite(date.getTime())?dayFormatter.format(date):null;}
 const scoreValid=v=>typeof v!=='boolean'&&v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=10;
@@ -32,10 +32,11 @@ export function publishedContributions(reviews=[],albums=[]){
 // importing, refreshing or running the historical calculation again.
 export function calculateActivityXP(reviews=[],albums=[]){
  const rows=publishedContributions(reviews,albums),recordings=new Map(),strongKeys=new Map(),fingerprints=new Map(),artists=new Set(),genreSet=new Set(),days=new Set(),perDay=new Map();
- const items=[];let reviewXp=0,commentXp=0,comments=0,tens=0,pending=0,unknownFormats=0;
+ const items=[],formats={ALBUM:0,EP:0,COMPILACION:0,SOUNDTRACK:0,'EN VIVO':0,SENCILLO:0};let reviewXp=0,commentXp=0,comments=0,tens=0,pending=0,unknownFormats=0,completeTracklists=0;
  for(const {review:r,album,release,firstDay} of rows){
   const base=releaseXP(album.release_type),comment=typeof r.comment==='string'&&r.comment.trim()?XP_CONFIG.REVIEW_COMMENT_BONUS:0;
   reviewXp+=base;commentXp+=comment;if(comment)comments++;if(!base)unknownFormats++;
+  const format=releaseXPType(album.release_type);if(format)formats[format]++;
   if(firstDay){days.add(firstDay);perDay.set(firstDay,(perDay.get(firstDay)||0)+1);}
   for(const a of splitArtists(album.artist_name||''))artists.add(a.slug);
   for(const g of genres.normalizeGenres(album.genres||[]))genreSet.add(g);
@@ -61,6 +62,7 @@ export function calculateActivityXP(reviews=[],albums=[]){
    if(!existing)recordings.set(identity,{duration,item,isrc});
    else if(!existing.duration&&duration)existing.duration=duration;
   }
+  if(tracks.length>0&&rated.size===tracks.length)completeTracklists++;
   if(perfect)tens++;
  }
  let durationMs=0,longest=0;
@@ -75,7 +77,9 @@ export function calculateActivityXP(reviews=[],albums=[]){
  let allocated=0,cumulative=0;
  for(const item of items){cumulative+=item.durationMs;const subtotal=money(cumulative/60000*XP_CONFIG.TRACK_MINUTE);item.tracks=money(subtotal-allocated);allocated=subtotal;item.total=money(item.reviews+item.comments+item.tracks);}
  return {reviews:reviewXp,comments:commentXp,tracks:tracksXp,total:money(reviewXp+commentXp+tracksXp),durationMs,pendingDurations:pending,unknownFormats,items,
-  metrics:{review_count:rows.length,total_tracks_rated:recordings.size,comments_count:comments,tens_count:tens,longest_streak:longestStreak,most_releases_in_day:Math.max(0,...perDay.values()),longest_track_ms:longest,total_duration_ms:durationMs,artists_count:artists.size,genres_count:genreSet.size}};
+  metrics:{review_count:rows.length,total_tracks_rated:recordings.size,comments_count:comments,tens_count:tens,longest_streak:longestStreak,most_releases_in_day:Math.max(0,...perDay.values()),longest_track_ms:longest,total_duration_ms:durationMs,artists_count:artists.size,genres_count:genreSet.size,
+   albums_count:formats.ALBUM,eps_count:formats.EP,collections_count:formats.COMPILACION,soundtracks_count:formats.SOUNDTRACK,live_count:formats['EN VIVO'],singles_count:formats.SENCILLO,
+   comment_coverage:rows.length>=5?Math.floor(comments/rows.length*100):0,tracklist_coverage:rows.length>=5?Math.floor(completeTracklists/rows.length*100):0}};
 }
 
 // A club recap may contain several authors reviewing the same release.

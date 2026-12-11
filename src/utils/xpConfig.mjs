@@ -18,5 +18,5 @@ const aliases={ALBUM:'ALBUM',ALBUMS:'ALBUM',EP:'EP',EPS:'EP',SINGLE_EP:'EP',COMP
 export function releaseXPType(type){return aliases[String(type||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[\s-]+/g,'_')]||null;}
 export function releaseXP(type){return RELEASE_XP_RULES.find(r=>r.type===releaseXPType(type))?.xp||0;}
 export function reviewXPLabel(release={}){const base=releaseXP(release.release_type||release.releaseType);return base?`+${base} XP base al publicar`:'XP según el formato al publicar';}
-export function formatXP(value){return (Number.isFinite(Number(value))?Math.max(0,Number(value)):0).toLocaleString('es-MX',{maximumFractionDigits:2});}
+export function formatXP(value){return Math.round(Number.isFinite(Number(value))?Math.max(0,Number(value)):0).toLocaleString('es-MX',{maximumFractionDigits:0});}
 export const ANNUAL_2026_PLACEMENT_XP=Object.freeze({1:5000,2:2500,3:1000,4:500,5:500});
