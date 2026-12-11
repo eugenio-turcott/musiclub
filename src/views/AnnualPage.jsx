@@ -49,20 +49,26 @@ function Motion({children,paused,onChapter}){
     const copy='h1,h2,h3,h4,p,strong,small,blockquote,dt,dd,time,figcaption,[data-annual-reveal],[data-annual-text],[data-activity-months] i,[data-annual-appear],article:not([data-rank]),[data-podium-rank],[data-personal-months] i,[class*="distribution"] i';
     const watched=new WeakSet(),watch=el=>{if(watched.has(el))return;watched.add(el);el.dataset.annualCopy='true';observer.observe(el);};
     scroller.querySelectorAll(copy).forEach(watch);
-    const additions=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(el=>{if(el.nodeType!==1)return;if(el.matches(copy))watch(el);el.querySelectorAll(copy).forEach(watch);})));additions.observe(scroller,{childList:true,subtree:true});
-    const scenes=[...scroller.querySelectorAll('[data-annual-scene]')],progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='',lastFusion=-1;
-    const progress=()=>{
-      frame=0;const max=scroller.scrollHeight-scroller.clientHeight,progress=max>0?scroller.scrollTop/max:0;
-      const marker=scroller.getBoundingClientRect().top+scroller.clientHeight*.35;
-      const scene=scenes.find(el=>{const bounds=el.getBoundingClientRect();return bounds.top<=marker&&bounds.bottom>marker;});
-      const current=scene?.dataset.chapter||scene?.id;
-      if(progressBar)progressBar.style.transform=`scaleX(${progress})`;
-      if(current&&current!==lastChapter){lastChapter=current;onChapter(current);}
-      const welcome=scroller.querySelector('#bienvenida'),root=scroller.parentElement;
-      if(welcome){const origin=welcome.querySelector('img')?.getBoundingClientRect(),destination=root.querySelector('header a[aria-label="Volver a Musiclub"] i')?.getBoundingClientRect();if(origin&&destination){const dy=origin.top+origin.height/2-destination.top-destination.height/2,p=Math.max(0,Math.min(1,1-(dy-10)/(scroller.clientHeight*.32)));if(Math.abs(p-lastFusion)>.004){lastFusion=p;root.style.setProperty('--brand-fusion',String(p));root.style.setProperty('--brand-dx',`${(origin.left+origin.width/2-destination.left-destination.width/2)*(1-p)}px`);root.style.setProperty('--brand-dy',`${dy*(1-p)}px`);root.dataset.brandMerging=String(p>0&&p<1);root.dataset.brandFused=String(p>=.98);}}}
+    const additions=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(el=>{if(el.nodeType!==1)return;if(el.matches(copy))watch(el);el.querySelectorAll(copy).forEach(watch);needsMeasure=true;schedule();})));additions.observe(scroller,{childList:true,subtree:true});
+    const progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='',lastFusion=-1,needsMeasure=true,measurements=[],fusion=null,viewportHeight=1;
+    const still=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:760px)');
+    const measure=()=>{
+      const box=scroller.getBoundingClientRect(),scroll=scroller.scrollTop;viewportHeight=scroller.clientHeight;
+      measurements=[...scroller.querySelectorAll('[data-annual-scene]')].map(el=>{const b=el.getBoundingClientRect();resize.observe(el);return {el,top:b.top-box.top+scroll,bottom:b.bottom-box.top+scroll};});
+      const origin=scroller.querySelector('#bienvenida img')?.getBoundingClientRect(),destination=frameRoot.querySelector('header a[aria-label="Volver a Musiclub"] i')?.getBoundingClientRect();
+      fusion=origin&&destination?{y:origin.top+origin.height/2+scroll-destination.top-destination.height/2,x:origin.left+origin.width/2-destination.left-destination.width/2}:null;
+      needsMeasure=false;
     };
-    const schedule=()=>{if(!frame)frame=requestAnimationFrame(progress);};
-    const resize=new ResizeObserver(schedule);resize.observe(scroller);scroller.addEventListener('scroll',schedule,{passive:true});progress();
+    const progress=()=>{
+      frame=0;if(document.hidden)return;if(needsMeasure)measure();
+      const scroll=scroller.scrollTop,max=scroller.scrollHeight-viewportHeight,p=max>0?scroll/max:0,marker=scroll+viewportHeight*.35;
+      const scene=measurements.find(item=>item.top<=marker&&item.bottom>marker)?.el,current=scene?.dataset.chapter||scene?.id;
+      if(progressBar)progressBar.style.transform=`scaleX(${p})`;
+      if(current&&current!==lastChapter){lastChapter=current;onChapter(current);}
+      if(fusion&&!phone.matches&&!still.matches){const dy=fusion.y-scroll,amount=Math.max(0,Math.min(1,1-(dy-10)/(viewportHeight*.32)));if(Math.abs(amount-lastFusion)>.008){lastFusion=amount;frameRoot.style.setProperty('--brand-fusion',String(amount));frameRoot.style.setProperty('--brand-dx',`${fusion.x*(1-amount)}px`);frameRoot.style.setProperty('--brand-dy',`${dy*(1-amount)}px`);frameRoot.dataset.brandMerging=String(amount>0&&amount<1);frameRoot.dataset.brandFused=String(amount>=.98);}}
+    };
+    const schedule=()=>{if(!frame&&!document.hidden)frame=requestAnimationFrame(progress);};
+    const resize=new ResizeObserver(()=>{needsMeasure=true;schedule();});resize.observe(scroller);scroller.addEventListener('scroll',schedule,{passive:true});schedule();
     const hash=window.location.hash.slice(1);if(hash)scroller?.querySelector(`#${CSS.escape(hash)}`)?.scrollIntoView({behavior:'instant',block:'start'});
     const jump=e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const id=a.getAttribute('href').slice(1);if(!id)return;const target=scroller.querySelector(`#${CSS.escape(id)}`);if(!target)return;e.preventDefault();target.scrollIntoView({behavior:'instant',block:'start'});history.replaceState(null,'','#'+id);};frameRoot.addEventListener('click',jump);
     const visibility=()=>{if(ref.current)ref.current.dataset.hidden=String(document.hidden);};visibility();document.addEventListener('visibilitychange',visibility);

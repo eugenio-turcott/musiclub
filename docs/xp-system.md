@@ -44,7 +44,7 @@ Por decisión del usuario, se conservan **todos los requisitos de actividad y bo
 
 ## RYM y eventos
 
-Las importaciones pendientes permanecen privadas en `rym_reviews` y no generan XP. Las reseñas completadas y publicadas en Musiclub sí cuentan, también cuando conservan su origen histórico; ese origen sigue excluyéndolas de la actividad anual de 2026. El total del club y el subtotal de actividad anual tienen ámbitos distintos y se identifican como tales.
+Las importaciones pendientes permanecen privadas en `rym_reviews` y no generan XP. Las reseñas completadas y publicadas en Musiclub sí cuentan, también cuando conservan su origen histórico; desde V.12.9.0 participan en la actividad anual si se publicaron en ese año. El total del club y el subtotal de actividad anual tienen ámbitos distintos y se identifican como tales.
 
 Grammy mantiene **100 / 200 / 500 XP** por acierto normal / nuevo / Campo General, sin bonos adicionales por sus insignias. Los premios de Musiclub 2026 siguen pendientes de concesión: **5,000 / 2,500 / 1,000 / 500 / 500 XP** para los cinco primeros lugares. Esta versión no concede esos premios anticipadamente.
 

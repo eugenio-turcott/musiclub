@@ -210,3 +210,7 @@
 @media(max-width:760px){.root[data-admin=true]{--admin-height:115px}.adminBar{min-height:115px}.adminBar>div{width:100%}.memberPreview{flex-basis:100%;justify-content:space-between}.memberPreview select{flex:1;max-width:none;min-width:0}.adminBar>small{max-width:100%}}
 
 .personalXP>small{grid-column:2;color:var(--p-muted);font-size:10px;line-height:1.6;margin-top:6px}
+
+/* Static reading layout on phones, with no nested full-screen panels. */
+.artOpening[data-art-visible=false] *{animation-play-state:paused!important}
+@media(max-width:760px){.experience{scroll-behavior:auto;overscroll-behavior-y:auto}.welcome{min-height:0;padding:38px 24px}.welcome h2{font-size:clamp(36px,10vw,52px);line-height:1.08}.welcome p{font-size:16px;line-height:1.7}.brandEcho,.brandMark>b,.brandMark>em{display:none!important}.brandMark{transform:none!important}.personalLayout{display:block;margin-top:25px}.personalControls nav{display:flex;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:8px;scroll-snap-type:x proximity}.personalControls nav button{min-width:140px;flex:none;scroll-snap-align:start}.personalPoster{margin-top:25px;aspect-ratio:auto;min-height:620px;padding:25px}.personalSlide{min-height:470px}.personalControls h3{font-size:30px}.personalMini{gap:12px}.personal .sectionHeading h2{font-size:40px}}

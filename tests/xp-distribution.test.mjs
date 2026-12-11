@@ -83,7 +83,7 @@ test('historical completions count, private imports/drafts do not, and annual ac
  const old=review('old','ALBUM',{is_historical:true}),current=review('current');
  const pending={id:'pending',rating:9},draft=review('draft','ALBUM',{status:'draft'});
  assert.equal(calculateActivityXP([old,current,pending,draft]).total,1021);
- const personal=buildPersonalAnnual([old,current],[],{now:Date.parse('2026-12-11')});assert.equal(personal.reviewCount,1);assert.equal(personal.activityXP,511);
+ const personal=buildPersonalAnnual([old,current],[],{now:Date.parse('2026-12-11')});assert.equal(personal.reviewCount,2);assert.equal(personal.activityXP,1021);
  const two=[{...current,reviewer_name:'A'},{...current,id:'other',reviewer_name:'B'}];assert.equal(communityActivityXP(two).total,1022);
 });
 

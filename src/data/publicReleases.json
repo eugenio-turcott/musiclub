@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.8.1",
+    "latestVersion": "V.12.9.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-11",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "La edición anual",
+        "changes": [
+          {
+            "title": "Pendientes bajo tu control",
+            "description": "Las valoraciones de RYM se pueden archivar y restaurar sin borrar sus notas. Las reseñas ya publicadas salen de pendientes automáticamente. Las completadas en 2026 participan en la edición anual; importar por sí solo no suma XP ni actividad.",
+            "type": "feature"
+          },
+          {
+            "title": "Una edición que cabe en tu pantalla",
+            "description": "En móvil, tu ranking usa tarjetas navegables y el del club una lista desplegable. La bienvenida calcula menos posiciones al desplazar y el mural se pausa fuera de pantalla.",
+            "type": "design"
+          },
+          {
+            "title": "Historias para ver y compartir",
+            "description": "Todas las historias amplían sus letras, reservan espacio para sus portadas y muestran completo el encabezado y el pie en los cinco formatos. Tus épocas utiliza portadas de formatos distintos de sencillos.",
+            "type": "design"
+          },
+          {
+            "title": "Veinte discos desde la crítica",
+            "description": "El panorama estrena una biblioteca editorial ordenada por consenso de listas anuales de crítica, con fuente y fecha de corte. Doce meses de música se organiza en cuatro trimestres con lanzamientos verificados; diciembre cierra con NITROUS.",
+            "type": "improvement"
+          },
+          {
+            "title": "El mismo XP, con su contexto",
+            "description": "Tu edición incluye el XP total del club, con actividad, insignias, récords y Grammy, y distingue el subtotal de actividad de 2026. El podio y tu puntuación parten del mismo cálculo, también en la vista administrativa.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Mejoras del club",
         "changes": [
@@ -127,36 +157,6 @@
             "title": "Verificar cada grabación y cada disco",
             "description": "Se contrastan las 56 fichas vacías antiguas con las fuentes disponibles. La evidencia identifica por separado las recuperaciones, los tracklists anunciados de próximos estrenos y las obras cuya división de audio aún no puede verificarse. Los libretos digitales no se cuentan como canciones.",
             "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "La edición anual",
-        "changes": [
-          {
-            "title": "El mismo XP, con su contexto",
-            "description": "Tu edición incluye el XP total del club, con actividad, insignias, récords y Grammy, y distingue el subtotal de actividad de 2026. El podio y tu puntuación parten del mismo cálculo, también en la vista administrativa.",
-            "type": "fix"
-          },
-          {
-            "title": "Portadas que llegan a tu historia",
-            "description": "Las portadas de Deezer se cargan desde su fuente oficial para compartir; las cargas fallidas pueden volver a intentarse. Si una imagen no está disponible, su funda conserva el título del release.",
-            "type": "fix"
-          },
-          {
-            "title": "Un diseño para cada recuerdo",
-            "description": "La primera reseña se convierte en una funda de disco; la firma musical abre un mapa de portadas; las décadas recorren una línea del tiempo; el artista ocupa su primera fila; las emociones giran entre discos y la racha sigue una secuencia de escuchas. Las imágenes para compartir también cambian de composición.",
-            "type": "design"
-          },
-          {
-            "title": "Portadas con contexto",
-            "description": "Las historias seleccionan releases que reseñaste de cada género, década, artista, emoción o día de tu racha. Las portadas no se rellenan con los mismos discos mejor calificados cuando no corresponden.",
-            "type": "improvement"
-          },
-          {
-            "title": "Más aire en el panorama global",
-            "description": "El texto del álbum elegido se separa de la portada y su vinilo, conservando la distribución móvil.",
-            "type": "design"
           }
         ]
       },

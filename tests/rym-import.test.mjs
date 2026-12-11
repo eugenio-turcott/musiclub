@@ -7,7 +7,7 @@ import {validateRYMChoices,boundedImportBody,rymAccountMatches} from '../src/ser
 import {resolveRYMContext,rymRPCContext} from '../src/server/rymImportAccess.mjs';
 import {buildPersonalAnnual} from '../src/utils/annualRecap.mjs';
 import {calculateUserGamification} from '../src/utils/badgeSystem.js';
-import {rymPendingReviews,rymDraftSeed,mergeRYMDraft} from '../src/utils/rymPending.mjs';
+import {rymPendingReviews,rymDraftSeed,mergeRYMDraft,rymHistoryPage} from '../src/utils/rymPending.mjs';
 const header='RYM Album, First Name,Last Name,First Name localized, Last Name localized,Title,Release_Date,Rating,Ownership,Purchase Date,Media Type, Review, Review Title';
 const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 const csv=rows=>'\uFEFF'+header+'\r\n'+rows.map(r=>r.map(quote).join(',')).join('\r\n');
@@ -170,7 +170,7 @@ test('the pending migration closes public RYM history, retains owner access and 
  await db.exec('reset role;set role anon');await assert.rejects(db.query('select id from rym_reviews'),/permission denied/);await assert.rejects(db.query('select * from public_rym_reviews'),/permission denied/);
  }finally{await db.close();}
 });
-test('explicit completion retains historical origin, earns published-review XP and stays outside annual listening activity',async()=>{
+test('explicit completion retains historical origin, earns published-review XP and counts in its Musiclub publication year',async()=>{
  const db=await pendingSetup();try{
  await asUser(db,two);const entries=parseRYMCSV(csv([input('1')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:alias,skip:false}]);
  await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,rating_general,track_ratings,created_at,is_historical) values($1,$2,'beto@example.test','Beto',9,'{"t":8}','2026-12-08',false)`,[two,base]);
@@ -180,10 +180,31 @@ test('explicit completion retains historical origin, earns published-review XP a
  const before=calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).totalXp;
  assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).activityXp,34);
  assert.ok(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).totalXp>before);
- assert.equal(buildPersonalAnnual([row],[],{now:Date.parse('2026-12-09')}).reviewCount,0);
+ assert.equal(buildPersonalAnnual([row],[],{now:Date.parse('2026-12-09')}).reviewCount,1);
  const release=album(base,'Disco',{edition_member_ids:[base,alias]});assert.equal(rymPendingReviews((await db.query('select * from rym_reviews')).rows,[release],[row]).pending.length,0);
  await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,is_historical) values($1,$2,'beto@example.test','Beto',true)`,[other,other]);
  const fresh=(await db.query('select * from reviews where id=$1',[other])).rows[0];assert.equal(fresh.is_historical,false);
  await db.query('update reviews set is_historical=true where id=$1',[other]);assert.equal((await db.query('select is_historical from reviews where id=$1',[other])).rows[0].is_historical,false);
  }finally{await db.close();}
+});
+
+
+test('archiving is reversible, private to the owner, and preserves source ratings and published reviews',async()=>{
+ const db=await pendingSetup();try{
+ await db.exec(await readFile(new URL('../supabase/migrations/20261211170000_v1290_rym_archive.sql',import.meta.url),'utf8'));
+ await asUser(db,two);const entries=parseRYMCSV(csv([input('1')])).entries,id=await batch(db,entries);await confirm(db,id,[{sourceId:'1',albumId:alias,skip:false}]);
+ const before=(await db.query('select * from rym_reviews')).rows[0],native=(await db.query('select * from reviews')).rows;
+ await db.query('update rym_reviews set archived_at=now() where id=$1',[before.id]);const archived=(await db.query('select * from rym_reviews')).rows[0];assert.ok(archived.archived_at);assert.equal(archived.rating,before.rating);
+ assert.equal(rymPendingReviews([archived],[album(alias)],[]).pending.length,0);
+ await asUser(db,one);assert.equal((await db.query('select * from rym_reviews where id=$1',[before.id])).rows.length,0);assert.equal((await db.query('update rym_reviews set archived_at=null where id=$1 returning id',[before.id])).rows.length,0);
+ await asUser(db,two);await db.query('update rym_reviews set archived_at=null where id=$1',[before.id]);assert.deepEqual((await db.query('select * from rym_reviews')).rows[0],before);assert.deepEqual((await db.query('select * from reviews')).rows,native);
+ }finally{await db.close();}
+});
+
+
+test('private history filters before pagination, retains unlinked entries and recovers a page after archiving its last item',()=>{
+ const entries=Array.from({length:28},(_,i)=>({id:String(i).padStart(2,'0'),rating:8,album_id:i?base:null,imported_at:'2026-12-01',archived_at:i===1?'2026-12-11':null})),completed=new Set(['02']);
+ const first=rymHistoryPage(entries,completed);assert.equal(first.total,26);assert.equal(first.entries.length,25);assert.equal(first.entries[0].album_id,null);assert.ok(!first.entries.some(r=>['01','02'].includes(r.id)));
+ const last=rymHistoryPage(entries,completed,{page:1});assert.equal(last.entries.length,1);last.entries[0].archived_at='2026-12-11';const next=rymHistoryPage(entries,completed,{page:1});assert.equal(next.page,0);assert.equal(next.entries.length,25);
+ assert.equal(rymHistoryPage(entries,completed,{view:'archived'}).total,2);assert.equal(rymHistoryPage(entries,completed,{view:'all'}).total,28);assert.ok(entries.every(r=>r.rating===8));
 });

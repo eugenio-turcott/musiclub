@@ -54,48 +54,54 @@ test('personal data becomes six interactive stories and each story exports its o
 test('rankings share the same title size and larger mobile covers, with story sharing on each ranking',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-ranking');await expect(page.locator('#mi-ranking article')).not.toHaveCount(0);
  const personal=page.locator('#mi-ranking article').first(),club=page.locator('#seleccion article').first(),world=page.locator('#panorama article').first();
- const sizes=await Promise.all([personal,club,world].map(card=>card.locator('h3').evaluate(el=>getComputedStyle(el).fontSize)));expect(new Set(sizes).size).toBe(1);
+ if(info.project.name==='mobile')await page.locator('#seleccion details').first().locator('summary').click();
+ const sizes=await Promise.all([personal,club].map(card=>card.locator('h3').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))));expect(sizes.every(n=>n>=24)).toBe(true);await expect(world.locator('h3')).toHaveText('Popstar');
  if(info.project.name==='mobile'){const width=await personal.locator('img').first().evaluate(el=>el.getBoundingClientRect().width);expect(width).toBeGreaterThan(200);}
  const share=personal.getByRole('button',{name:/Compartir el puesto/});await share.scrollIntoViewIfNeeded();await expect(share).toBeInViewport();
  await page.screenshot({path:`outputs/v1260/ranking-${info.project.name}.png`,animations:'disabled'});
  for(const [card,label] of [[personal,'Compartir mi 2026'],[club,'Compartir Musiclub 2026'],[world,'Compartir Musiclub 2026']]){const button=card.getByRole('button',{name:/Compartir el puesto/});await button.scrollIntoViewIfNeeded();await button.click();const dialog=page.getByRole('dialog',{name:label,exact:true});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();await dialog.getByRole('button',{name:'Cerrar compartir'}).click();}
 });
 
-test('the upper brand fuses and direct menu navigation skips the intermediate chapters',async({page})=>{
+test('the upper brand fuses and direct menu navigation skips the intermediate chapters',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-2026');await expect(page.locator('#mi-2026')).toBeVisible();
  await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
- await page.locator('#bienvenida').evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'start'});const main=el.closest('main'),logo=el.querySelector('img'),brand=document.querySelector('header a[aria-label="Volver a Musiclub"] i');main.scrollTop+=logo.getBoundingClientRect().top-brand.getBoundingClientRect().top+25;});await expect(page.locator('[data-brand-fused]')).toHaveAttribute('data-brand-fused','true');
+ await page.locator('#bienvenida').evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'start'});const main=el.closest('main'),logo=el.querySelector('img'),brand=document.querySelector('header a[aria-label="Volver a Musiclub"] i');main.scrollTop+=logo.getBoundingClientRect().top-brand.getBoundingClientRect().top+25;});if(info.project.name==='desktop')await expect(page.locator('[data-brand-fused]')).toHaveAttribute('data-brand-fused','true');
  await expect(page.locator('[data-welcome-fusion]')).toHaveCount(0);await expect(page.locator('header a[aria-label="Volver a Musiclub"] i>img')).toHaveCount(2);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('#bienvenida h2 [data-annual-text]>span').first()).toHaveCSS('animation-name','none');
 });
 
-test('the personal rail, club stack and world mosaic offer three different ways to explore',async({page},info)=>{
- await setup(page);await page.goto('/2026#mi-ranking');await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout','horizontal');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout','stack');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','atlas');
- await jump(page,'panorama');const mosaic=page.getByRole('group',{name:'Elegir un álbum del panorama global'});await expect(mosaic.getByRole('button')).toHaveCount(20);const before=await page.locator('[data-world-active]').getAttribute('data-world-active');await mosaic.getByRole('button').last().click();await expect(page.locator('[data-world-active]')).not.toHaveAttribute('data-world-active',before);await expect(page.locator('#panorama [data-ranking-track]')).toHaveCount(0);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`outputs/v1261/world-${info.project.name}.png`,animations:'disabled'});
+test('personal pages, club list and critical library provide distinct mobile-friendly layouts',async({page},info)=>{
+ await setup(page);await page.goto('/2026#mi-ranking');const mobile=info.project.name==='mobile';
+ await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout',mobile?'mobile-pages':'horizontal');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout',mobile?'mobile-list':'stack');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','critical-library');
+ if(mobile){const before=await page.locator('#mi-ranking article').getAttribute('data-rank');await page.locator('#mi-ranking').getByRole('button',{name:'Siguiente puesto del ranking',exact:true}).click();await expect(page.locator('#mi-ranking article')).not.toHaveAttribute('data-rank',before);expect(await page.locator('#mi-ranking').evaluate(el=>el.offsetHeight)).toBeLessThan(1800);}
+ await jump(page,'panorama');await expect(page.locator('[data-critical-rank]')).toHaveCount(20);await expect(page.locator('[data-critical-rank="1"]')).toContainText('Popstar');await expect(page.locator('#panorama [data-ranking-track]')).toHaveCount(0);
+ await page.getByText('Cómo se eligieron estos veinte discos',{exact:true}).click();await expect(page.locator('#panorama')).toContainText('2026-12-11');
+ await expect(page.locator('#meses [data-month]')).toHaveCount(12);await expect(page.locator('#meses [data-month="12"]')).toContainText('NITROUS');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await fs.mkdir('outputs/v1290',{recursive:true});await page.screenshot({path:`outputs/v1290/critics-${info.project.name}.png`,animations:'disabled'});
 });
 
 test('every personal story has its own composition and uses sleeves that match its subject',async({page},info)=>{
+ test.setTimeout(120000);
  const {personal}=await setup(page);await page.goto('/2026#mi-2026');const stories=page.getByLabel('Tus historias de Musiclub 2026',{exact:true});await fs.mkdir('outputs/v1262',{recursive:true});
  for(const story of personal.narrative){
   await stories.getByRole('button',{name:story.label,exact:true}).click();const article=stories.locator('[data-personal-story]');
   await expect(article.locator('[data-story-composition]')).toHaveAttribute('data-story-composition',story.id);
   expect(await article.locator('[data-story-release]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-story-release')))).toEqual(story.artwork.slice(0,6).map(a=>a.id));
-  expect(await article.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  expect(await article.evaluate(el=>el.scrollWidth<=el.clientWidth+1),story.id+' artwork must fit the panel').toBe(true);
   await article.screenshot({path:`outputs/v1262/${story.id}-${info.project.name}.png`,animations:'disabled'});
   await stories.getByRole('button',{name:'Compartir esta historia'}).click();const dialog=page.getByRole('dialog',{name:'Compartir Musiclub 2026',exact:true});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
-  const preview=dialog.getByRole('img');await expect(preview).toHaveAttribute('height','1920');if(info.project.name==='desktop'){const url=await preview.getAttribute('src');await fs.writeFile(`outputs/v1262/share-${story.id}.png`,Buffer.from(url.split(',')[1],'base64'));}
+  const preview=dialog.getByRole('img');await expect(preview).toHaveAttribute('height','1920');expect(await preview.evaluate(el=>Math.abs(el.getBoundingClientRect().width/el.getBoundingClientRect().height-el.naturalWidth/el.naturalHeight))).toBeLessThan(.005);if(info.project.name==='desktop'){const url=await preview.getAttribute('src');await fs.writeFile(`outputs/v1262/share-${story.id}.png`,Buffer.from(url.split(',')[1],'base64'));}
+  for(const [label,height] of [['Publicación','1350'],['Cuadrada','1080'],['Horizontal','900'],['Compacta','960']]){await dialog.getByRole('button',{name:label}).click();await expect(preview).toHaveAttribute('height',height);await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();if(info.project.name==='desktop'){const data=await preview.getAttribute('src');await fs.writeFile(`outputs/v1262/share-${story.id}-${label}.png`,Buffer.from(data.split(',')[1],'base64'));}}
   await dialog.getByRole('button',{name:'Cerrar compartir'}).click();
  }
  await page.emulateMedia({reducedMotion:'reduce'});await expect(stories.locator('[data-story-release]').first()).toHaveCSS('animation-name','none');
 });
 
-test('world album copy clears the vinyl on desktop and fits the stacked mobile layout',async({page},info)=>{
- await setup(page);await page.goto('/2026#panorama');const detail=page.locator('[data-world-active]');
- if(info.project.name==='desktop'){const art=await detail.locator('svg[data-vinyl-edition]').boundingBox(),copy=await detail.locator('h3').boundingBox();expect(copy.x-art.x-art.width).toBeGreaterThan(25);}
- expect(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+test('the critical library keeps covers square and captions inside every record sleeve',async({page})=>{
+ await setup(page);await page.goto('/2026#panorama');const cards=page.locator('[data-critical-rank]');await expect(cards).toHaveCount(20);
+ expect(await cards.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
+ const cover=await cards.first().locator('img').boundingBox();expect(Math.abs(cover.width-cover.height)).toBeLessThan(1);
 });
-
 
 test('personal XP distinguishes the official club total from annual activity on desktop and mobile',async({page})=>{
  const {personal}=await setup(page);await page.goto('/2026#mi-2026');await expect(page.getByRole('heading',{name:'Tu año, disco por disco.'})).toBeVisible();

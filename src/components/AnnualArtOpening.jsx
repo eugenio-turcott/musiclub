@@ -25,9 +25,10 @@ export function AnnualArtOpening({next='adelanto',children}){
       const next=bands.map(band=>Math.max(2,Math.ceil(scene.clientWidth/band.querySelector('[data-art-run]').scrollWidth)+1));
       setCopies(previous=>next.every((count,i)=>count===previous[i])?previous:next);
     };
+    const visible=new IntersectionObserver(entries=>{scene.dataset.artVisible=String(entries[0].isIntersecting);},{root:scene.closest('main'),rootMargin:'80px'});visible.observe(scene);
     const resize=new ResizeObserver(measure);resize.observe(scene);
     bands.forEach(band=>resize.observe(band.querySelector('[data-art-run]')));measure();
-    return()=>resize.disconnect();
+    return()=>{resize.disconnect();visible.disconnect();};
   },[]);
   useEffect(()=>{
     const scene=ref.current,scroller=scene?.closest('main');

@@ -22,7 +22,7 @@ test('genre selections come from club activity, use one principal genre and neve
 
 test('every displayed global release has a real catalog destination, recognized genres and source-size artwork',async()=>{
  for(const release of snapshot.releases.filter(r=>r.available!==false)){
-  assert.match(release.catalogId,/^[0-9a-f-]{36}$/);assert.match(release.catalogPath,/^\/(albumes|eps|sencillos|compilaciones|remixes)\//);assert.ok(release.genres.length);assert.ok(release.imageWidth>=(snapshot.groups.albums.includes(release.id)?600:500));
+  if(release.catalogId){assert.match(release.catalogId,/^[0-9a-f-]{36}$/);assert.match(release.catalogPath,/^\/(albumes|eps|sencillos|compilaciones|remixes)\//);}else assert.match(release.catalogPath,/^https:\/\/music\.apple\.com\/us\/album\//);assert.ok(release.genres.length);assert.ok(release.imageWidth>=(snapshot.groups.albums.includes(release.id)||snapshot.groups.criticalAlbums.includes(release.id)?600:500));
   const metadata=await sharp(new URL('../public'+release.image,import.meta.url).pathname.replace(/^\/([A-Z]:)/,'$1')).metadata();assert.equal(metadata.width,release.imageWidth);
  }
  const result=buildAnnualYearbook(null,snapshot,{now});assert.ok(result.upcoming.every(r=>r.available!==false&&r.catalogId));
@@ -40,12 +40,22 @@ test('the club ranks by its own annual score while global notes and scales remai
 test('global sections retain the reference sequence, their observed source and real metadata',async()=>{
  for(const key of ['albums','eps','singles','popular','critics','live','soundtracks','compilations','upcoming'])assert.ok(snapshot.groups[key]?.length,`${key} needs verified releases`);
  assert.equal(snapshot.source,'AOTY');assert.equal(snapshot.asOf,'2026-11-19');assert.equal(new Set(snapshot.releases.map(r=>r.id)).size,snapshot.releases.length);
- for(const r of snapshot.releases){assert.match(r.sourceUrl,/^https:\/\/www\.albumoftheyear\.org\/album\/\d+/);assert.ok(r.title&&r.artist);assert.match(r.releaseDate,/^202[67]-\d{2}-\d{2}$/);if(r.image)await fs.access(new URL('../public'+r.image,import.meta.url));for(const rating of Object.values(r.global)){assert.ok(rating.score>=0&&rating.score<=100);assert.ok(rating.count>=0);}}
- const view=await fs.readFile(new URL('../src/components/AnnualWorld.jsx',import.meta.url),'utf8');const ids=['<AnnualWorldAtlas','id="eps"','id="sencillos"','id="meses"','<Reviews voices=','id="listas"','id="generos"','id="categorias"','id="proximo-2027"'];assert.ok(ids.every((id,i)=>!i||view.indexOf(id)>view.indexOf(ids[i-1])));
+ for(const r of snapshot.releases){assert.match(r.sourceUrl,/^https:\/\/(www\.albumoftheyear\.org\/album\/\d+|record\.club\/2026\/critics\/releases\/albums$)/);assert.ok(r.title&&r.artist);assert.match(r.releaseDate,/^202[67]-\d{2}-\d{2}$/);if(r.image)await fs.access(new URL('../public'+r.image,import.meta.url));for(const rating of Object.values(r.global)){assert.ok(rating.score>=0&&rating.score<=100);assert.ok(rating.count>=0);}}
+ const view=await fs.readFile(new URL('../src/components/AnnualWorld.jsx',import.meta.url),'utf8');const ids=['<AnnualWorldAtlas','id="eps"','id="sencillos"','<AnnualMonthly','<Reviews voices=','id="listas"','id="generos"','id="categorias"','id="proximo-2027"'];assert.ok(ids.every((id,i)=>!i||view.indexOf(id)>view.indexOf(ids[i-1])));
 });
 test('the main club ranking excludes singles, EPs, compilations and albums from other years',()=>{
  const albums=[album('album','Álbum de 2026'),{...album('single','Sencillo'),release_type:'SENCILLO'},{...album('ep','EP'),release_type:'EP'},{...album('compilation','Recopilación'),release_type:'COMPILACION'},{...album('old','Otro año'),release_year:2025}];
  const reviews=albums.map(a=>review(a.id,'Persona',a.id,{rating_general:a.id==='album'?8:10}));
  const result=buildAnnualYearbook({albums,reviews},snapshot,{now});assert.deepEqual(result.clubRanking.map(r=>r.id),['album']);assert.equal(result.clubRanking[0].rank,1);assert.equal(result.clubRanking[0].stats.reviewCount,1);
  assert.equal(result.voices.contributorCount,1,'Other release types remain part of club activity');
+});
+
+
+test('the twenty-album critic consensus is independent of user scores and every monthly choice belongs to its month',()=>{
+ const y=buildAnnualYearbook(null,snapshot,{now:Date.parse('2026-12-11')});assert.equal(y.albums.length,20);assert.deepEqual(y.albums.map(r=>r.id),snapshot.groups.criticalAlbums);
+ assert.equal(y.albums[0].title,'Popstar');assert.equal(y.albums[0].rank,1);assert.equal(y.criticalResearch.asOf,'2026-12-11');
+ assert.ok(y.albums.every(r=>r.releaseDate.startsWith('2026-')&&r.type==='lp'));
+ for(const m of y.monthly){assert.ok(m.release);assert.equal(Number(m.release.releaseDate.slice(5,7)),m.month);}
+ assert.equal(y.monthly[11].release.title,'NITROUS');
+ const modified=structuredClone(snapshot);modified.releases.forEach(r=>{if(r.global.user)r.global.user.score=100-r.global.user.score;});assert.deepEqual(buildAnnualYearbook(null,modified,{now:Date.parse('2026-12-11')}).albums.map(r=>r.id),y.albums.map(r=>r.id));
 });

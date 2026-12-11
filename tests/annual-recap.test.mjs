@@ -76,7 +76,7 @@ test('releases are grouped by canonical genre and ordered by release date within
 const album={id:'a',album_name:'Uno',artist_name:'Artista Uno & Artista Dos',genres:['Pop','Rock'],release_year:2026,release_type:'ALBUM',tracks:[{id:'t',name:'Canción real'}]};
 const review=(id,day,extra={})=>({id,album_id:'a',reviewer_name:'Persona '+id,created_at:day,rating_general:8,track_ratings:{t:9},comment:'Una reseña.',...extra});
 test('annual boundaries use Mexico City time and never include future reviews',()=>{
-  const rows=['2026-01-01T05:59:59Z','2026-01-01T06:00:00Z','2026-11-19T00:00:00Z','2027-01-01T05:59:59Z','2027-01-01T06:00:00Z'].map((created_at,id)=>({id,created_at}));
+  const rows=['2026-01-01T05:59:59Z','2026-01-01T06:00:00Z','2026-11-19T00:00:00Z','2027-01-01T05:59:59Z','2027-01-01T06:00:00Z'].map((created_at,id)=>({id,created_at,rating_general:8}));
   assert.deepEqual(reviewsInYear(rows,2026,now).map(r=>r.id),[1]);
   assert.deepEqual(reviewsInYear(rows,2026,Date.parse('2027-01-02')).map(r=>r.id),[1,2,3]);
 });
@@ -163,4 +163,10 @@ test('a release counts its tracklist once regardless of how many people rate it'
   assert.equal(buildReleaseAnnual({reviews:[]},{...album,tracks:tracks.slice(0,2),total_tracks:'12'},{now}).trackCount,12);
   assert.equal(buildReleaseAnnual({reviews:[]},{...album,tracks,total_tracks:-1},{now}).trackCount,12);
   assert.equal(buildReleaseAnnual({reviews},{...album,tracks:[]},{now}).trackCount,null);
+});
+
+
+test('RYM completions count by their Musiclub publication date while private and future drafts stay out',()=>{
+ const rows=[review('completed','2026-12-08',{is_historical:true}),review('old','2025-12-08',{is_historical:true}),review('pending','2026-12-08',{is_historical:true,is_pending:true}),review('draft','2026-12-08',{status:'draft'}),review('future','2027-12-08',{is_historical:true})];
+ const p=buildPersonalAnnual(rows,[album],{now:Date.parse('2026-12-11')});assert.equal(p.reviewCount,1);assert.equal(p.topReleases[0].id,album.id);
 });

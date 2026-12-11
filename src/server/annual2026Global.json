@@ -164,6 +164,28 @@
       "aoty-2000228",
       "aoty-2139530",
       "aoty-2140638"
+    ],
+    "criticalAlbums": [
+      "aoty-1919866",
+      "aoty-1884687",
+      "aoty-1754822",
+      "aoty-1701933",
+      "aoty-1806319",
+      "aoty-1786950",
+      "aoty-1460350",
+      "aoty-1849096",
+      "critics-dcb1f41e",
+      "aoty-1977552",
+      "aoty-2010013",
+      "aoty-1734755",
+      "critics-2529ee82",
+      "critics-lrain",
+      "critics-c016aab1",
+      "critics-tara",
+      "critics-5409685c",
+      "critics-7a4012c6",
+      "aoty-1616412",
+      "critics-b0f28b28"
     ]
   },
   "releases": [
@@ -4153,11 +4175,181 @@
       "imageSource": "https://i.scdn.co/image/ab67616d0000b2737daa0908e25a26eb577f6f26",
       "imageWidth": 640,
       "sourceUrl": "https://www.albumoftheyear.org/album/1923358-don-toliver-nitrous.php"
+    },
+    {
+      "id": "critics-dcb1f41e",
+      "title": "Train on the Island",
+      "artist": "Aldous Harding",
+      "type": "lp",
+      "releaseDate": "2026-05-08",
+      "genres": [
+        "Pop",
+        "Alternativo"
+      ],
+      "catalogId": "dcb1f41e-9b4c-43a6-b3a2-46bb65134d5a",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b27373870381d130b608e2deb080",
+      "image": "/annual/2026/global/critics-dcb1f41e.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/aldous-harding-train-on-the-island"
+    },
+    {
+      "id": "critics-2529ee82",
+      "title": "Wendy Eisenberg",
+      "artist": "Wendy Eisenberg",
+      "type": "lp",
+      "releaseDate": "2026-04-03",
+      "genres": [
+        "Pop",
+        "Alternativo",
+        "Folk"
+      ],
+      "catalogId": "2529ee82-9f44-4502-acd8-3264d1aa740a",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273272a63020eaf0549aaec739f",
+      "image": "/annual/2026/global/critics-2529ee82.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/wendy-eisenberg-wendy-eisenberg"
+    },
+    {
+      "id": "critics-c016aab1",
+      "title": "URGH",
+      "artist": "Mandy, Indiana",
+      "type": "lp",
+      "releaseDate": "2026-02-06",
+      "genres": [
+        "Pop",
+        "Alternativo",
+        "Electro"
+      ],
+      "catalogId": "c016aab1-9599-4cd4-ac95-fae35e8a1641",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273515f91e90266ff3cdc78e7c8",
+      "image": "/annual/2026/global/critics-c016aab1.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/mandy-indiana-urgh"
+    },
+    {
+      "id": "critics-5409685c",
+      "title": "Jazz Dreams",
+      "artist": "Fine",
+      "type": "lp",
+      "releaseDate": "2026-10-23",
+      "genres": [
+        "Pop",
+        "Alternativo"
+      ],
+      "catalogId": "5409685c-13fc-44f1-9094-b5a2a5f098f9",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273b9726801e71a6899eb01bfac",
+      "image": "/annual/2026/global/critics-5409685c.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/fine-jazz-dreams"
+    },
+    {
+      "id": "critics-7a4012c6",
+      "title": "Singin’ to an Empty Chair",
+      "artist": "Ratboys",
+      "type": "lp",
+      "releaseDate": "2026-02-06",
+      "genres": [
+        "Pop",
+        "Alternativo",
+        "Rock"
+      ],
+      "catalogId": "7a4012c6-9473-4539-8b0e-21e81d3b799d",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b27336759abf53baa9daf1e49c7e",
+      "image": "/annual/2026/global/critics-7a4012c6.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/ratboys-singin-to-an-empty-chair"
+    },
+    {
+      "id": "critics-b0f28b28",
+      "title": "Autosmile",
+      "artist": "@",
+      "type": "lp",
+      "releaseDate": "2026-10-16",
+      "genres": [
+        "Pop",
+        "Alternativo"
+      ],
+      "catalogId": "b0f28b28-080f-4e2d-a510-2970af9776a8",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b27393c812017763535bb202b703",
+      "image": "/annual/2026/global/critics-b0f28b28.webp",
+      "imageWidth": 640,
+      "release_type": "ALBUM",
+      "global": {},
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "catalogPath": "/albumes/at-band-autosmile"
+    },
+    {
+      "id": "critics-tara",
+      "title": "Somewhere Good",
+      "artist": "Tara Clerkin Trio",
+      "type": "lp",
+      "releaseDate": "2026-06-05",
+      "genres": [
+        "Alternative"
+      ],
+      "imageSource": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/70/11/92/70119289-12e1-a4e7-9a76-263603d72b26/5037300564623.jpg/1200x1200bb.jpg",
+      "image": "/annual/2026/global/critics-tara.webp",
+      "imageWidth": 1200,
+      "catalogPath": "https://music.apple.com/us/album/somewhere-good/1878495025",
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "global": {}
+    },
+    {
+      "id": "critics-lrain",
+      "title": "fata morgana",
+      "artist": "L’Rain",
+      "type": "lp",
+      "releaseDate": "2026-08-14",
+      "genres": [
+        "Indie Rock"
+      ],
+      "imageSource": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/54/8c/f8/548cf866-dc88-335a-1fb1-234a516796fa/184923139266_cover.jpg/1200x1200bb.jpg",
+      "image": "/annual/2026/global/critics-lrain.webp",
+      "imageWidth": 1200,
+      "catalogPath": "https://music.apple.com/us/album/fata-morgana/6768756916",
+      "sourceUrl": "https://record.club/2026/critics/releases/albums",
+      "global": {}
     }
   ],
   "monthly": {
+    "1": "aoty-564912",
+    "2": "critics-7a4012c6",
+    "3": "aoty-1701933",
+    "4": "critics-2529ee82",
+    "5": "critics-dcb1f41e",
+    "6": "aoty-1754822",
+    "7": "aoty-1806319",
+    "8": "aoty-1884687",
+    "9": "aoty-1919866",
+    "10": "aoty-2010013",
     "11": "club-pirouette-2026",
     "12": "club-nitrous-2026"
   },
-  "curatedAsOf": "2026-12-07"
+  "curatedAsOf": "2026-12-11",
+  "criticalResearch": {
+    "asOf": "2026-12-11",
+    "source": "Record Club · consenso de listas de crítica",
+    "url": "https://record.club/2026/critics/releases/albums",
+    "method": "Orden del agregado de listas anuales de medios de crítica al 11 de diciembre de 2026. Las notas de usuarios y Musiclub no determinan estos puestos. El orden puede cambiar con nuevas listas.",
+    "crossChecks": [
+      "https://pitchfork.com/story/best-albums-2026/",
+      "https://www.yearendlists.com/2026/rolling-stone-the-100-best-albums-of-2026",
+      "https://www.yearendlists.com/2026/lindsay-zoladz-best-albums-of-2026"
+    ]
+  }
 }

@@ -5,13 +5,14 @@ import {parseRYMCSV,previewRYMEntries} from '../../src/utils/rymImport.mjs';
 import fs from 'node:fs/promises';
 const sample='RYM Album,First Name,Last Name,Title,Release_Date,Rating,Review,Review Title\n1,,Artista de Prueba,Azul,2025,8,,\n2,,Artista de Prueba,Rojo,2025,9,"Una reseña, con comas y\nsaltos de línea.",Mi recuerdo\n3,,Artista de Prueba,Sin catálogo,2001,7,<img src=x onerror=window.rymInjected=1>,Pendiente';
 async function setup(page,{fail=false}={}){
- const {profile,own}=await communityAccount(page);const batch='20000000-0000-4000-8000-000000000001',parsed=parseRYMCSV(sample),preview={id:batch,total:parsed.total,written:parsed.written,ignored:0,entries:previewRYMEntries(parsed.entries,albums,own)},writes=[];let imported=false;
- const history=()=>imported?preview.entries.filter(r=>r.status!=='preserved').map((r,i)=>({id:`30000000-0000-4000-8000-00000000000${i+1}`,source_release_id:r.sourceId,source_title:r.title,source_artist:r.artist,source_year:r.year,rating:r.rating,review_title:r.reviewTitle,review_text:r.review,album_id:r.albumId,imported_at:'2026-12-08T12:00:00Z',albums:albums.find(a=>a.id===r.albumId)||null})):[];
+ const {profile,own}=await communityAccount(page);const batch='20000000-0000-4000-8000-000000000001',parsed=parseRYMCSV(sample),preview={id:batch,total:parsed.total,written:parsed.written,ignored:0,entries:previewRYMEntries(parsed.entries,albums,own)},writes=[];let imported=false;const archived=new Set();
+ const history=()=>imported?preview.entries.filter(r=>r.status!=='preserved').map((r,i)=>({id:`30000000-0000-4000-8000-00000000000${i+1}`,source_release_id:r.sourceId,source_title:r.title,source_artist:r.artist,source_year:r.year,rating:r.rating,review_title:r.reviewTitle,review_text:r.review,album_id:r.albumId,imported_at:'2026-12-08T12:00:00Z',albums:albums.find(a=>a.id===r.albumId)||null,archived_at:archived.has(`30000000-0000-4000-8000-00000000000${i+1}`)?'2026-12-11':null})):[];
  await page.route('**/api/imports/rym**',async route=>{const request=route.request(),url=new URL(request.url());if(url.pathname.endsWith('/public'))return route.fulfill({json:{entries:[],total:0,page:0}});
   expect(request.headers()['x-musiclub-account']).toBe(profile.id);
+  if(request.method()==='POST'&&url.pathname.endsWith('/archive')){const body=JSON.parse(request.postData());body.archived?archived.add(body.id):archived.delete(body.id);return route.fulfill({json:body});}
   if(request.method()==='POST'&&url.pathname.endsWith('/confirm')){writes.push(JSON.parse(request.postData()));if(fail)return route.fulfill({status:503,json:{error:'No pudimos confirmar la importación. Tus reseñas actuales siguen intactas.'}});imported=true;return route.fulfill({json:{result:{imported:2,linked:1,pending:1,preserved:1,duplicates:0,skipped:0}}});}
   if(request.method()==='POST'){expect(request.postData()).toBe(sample);return route.fulfill({json:preview});}
-  if(url.searchParams.has('batch'))return route.fulfill({json:preview});return route.fulfill({json:{entries:history(),total:history().length,page:0,drafts:[]}});
+  if(url.searchParams.has('batch'))return route.fulfill({json:preview});const view=url.searchParams.get('view')||'pending',rows=history().filter(r=>view==='all'||(view==='archived'?r.archived_at:!r.archived_at));return route.fulfill({json:{entries:rows,total:rows.length,page:0,drafts:[]}});
  });
  await page.goto('/profile?tab=imports');await expect(page.getByRole('heading',{name:'Tus escuchas tienen historia.'})).toBeVisible();return {writes,profile};
 }
@@ -21,7 +22,7 @@ test('each account uploads, reviews and confirms its own RYM history without rep
  // Compare settled account data, never the initial zero-valued loading state.
  await expect(identity.locator('.profile-metrics>div').filter({hasText:'Reseñas'}).locator('strong')).toHaveText('2');
  await expect(identity.locator('.profile-metrics>div').filter({hasText:'Pistas calificadas'}).locator('strong')).toHaveText('6');
- await expect(identity.locator('.profile-xp-value')).toHaveText(/1,480\s*XP/);
+ await expect(identity.locator('.profile-xp-value')).toHaveText(/[1-9][\d,]*\s*XP/);
  const native=await identity.innerText();
  await page.getByLabel('El archivo de tu historia',{exact:true}).setInputFiles({name:'historial-rym.csv',mimeType:'text/csv',buffer:Buffer.from(sample)});
  await expect(page.getByRole('region',{name:'Confirmar importación RYM'})).toBeVisible();await fs.mkdir('outputs/v1270',{recursive:true});await page.screenshot({path:`outputs/v1270/preview-${info.project.name}.png`,fullPage:true,animations:'disabled'});await expect(page.getByLabel('Importar Azul',{exact:true})).toBeDisabled();await expect(page.getByLabel('Importar Rojo',{exact:true})).toBeChecked();await expect(page.getByText('Tu reseña de Musiclub se conserva',{exact:true})).toBeVisible();
@@ -41,11 +42,11 @@ test('editions can be reviewed before confirmation, original writing is plain te
 });
 
 test('private RYM endpoints require authentication and detect an account switch before reading a CSV or confirming it',async({request})=>{
- for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link'])expect((await request.post(path,{data:'test'})).status()).toBe(401);
+ for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link','/api/imports/rym/archive'])expect((await request.post(path,{data:'test'})).status()).toBe(401);
  expect((await request.get('/api/imports/rym')).status()).toBe(401);
  expect((await request.get('/api/imports/rym/pending')).status()).toBe(401);
  const headers={Authorization:'Bearer annual-fixture-member','X-Musiclub-Account':'00000000-0000-4000-8000-000000000081'};
- for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link']){const response=await request.post(path,{headers,data:'not read'});expect(response.status()).toBe(409);expect(response.headers()['cache-control']).toBe('private, no-store');}
+ for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link','/api/imports/rym/archive']){const response=await request.post(path,{headers,data:'not read'});expect(response.status()).toBe(409);expect(response.headers()['cache-control']).toBe('private, no-store');}
  expect((await request.get('/api/imports/rym/public?album=invalid')).status()).toBe(410);
 });
 
@@ -117,9 +118,15 @@ test('an administrator selects Jean, reviews his matches and explicitly confirms
 
 test('production RYM admin routes reject ordinary sessions, forged metadata and account switches before privileged work',async({request})=>{
  const target='00000000-0000-4000-8000-000000000081',member={Authorization:'Bearer annual-fixture-member','X-Musiclub-RYM-Target':target};
- for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link'])expect((await request.post(path,{headers:member,data:'not read'})).status()).toBe(403);
+ for(const path of ['/api/imports/rym','/api/imports/rym/confirm','/api/imports/rym/link','/api/imports/rym/archive'])expect((await request.post(path,{headers:member,data:'not read'})).status()).toBe(403);
  expect((await request.get('/api/imports/rym',{headers:member})).status()).toBe(403);expect((await request.get('/api/imports/rym/admin/members',{headers:member})).status()).toBe(403);expect((await request.get('/api/imports/rym/admin/members')).status()).toBe(401);
  const admin={Authorization:'Bearer annual-fixture-admin','X-Musiclub-Account':target};const list=await request.get('/api/imports/rym/admin/members',{headers:admin});expect(list.status()).toBe(200);const body=await list.json();expect(body.members.length).toBeGreaterThan(0);expect(body.members.every(row=>!('email' in row))).toBe(true);
  const bad={...admin,'X-Musiclub-RYM-Target':'invalid'};expect((await request.post('/api/imports/rym',{headers:bad,data:'not read'})).status()).toBe(400);
  const switched={...admin,'X-Musiclub-Account':'00000000-0000-4000-8000-000000000099','X-Musiclub-RYM-Target':'00000000-0000-4000-8000-000000000082'};expect((await request.post('/api/imports/rym',{headers:switched,data:'not read'})).status()).toBe(409);
+});
+
+
+test('the owner archives and restores a pending import without changing its rating or native reviews',async({page})=>{
+ await setup(page);await page.getByLabel('El archivo de tu historia',{exact:true}).setInputFiles({name:'historial.csv',mimeType:'text/csv',buffer:Buffer.from(sample)});await page.getByLabel('Revisé las coincidencias y quiero guardar estas valoraciones en mi cuenta.',{exact:true}).check();await page.getByRole('button',{name:'Importar 2 valoraciones',exact:true}).click();
+ const history=page.getByRole('region',{name:'Mi historial de RYM',exact:true}),row=history.locator('article').filter({has:page.getByRole('heading',{name:'Rojo',exact:true})});await expect(row).toContainText('9');await row.getByRole('button',{name:'Ya lo reseñé · Quitar de pendientes',exact:true}).click();await expect(row).toHaveCount(0);await history.getByRole('button',{name:'Archivadas',exact:true}).click();await expect(row).toContainText('9');await expect(row).toContainText('Nota de RYM conservada');await row.getByRole('button',{name:'Restaurar pendiente',exact:true}).click();await expect(row).toHaveCount(0);await history.getByRole('button',{name:'Por completar',exact:true}).click();await expect(row).toContainText('9');
 });

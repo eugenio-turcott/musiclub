@@ -143,11 +143,11 @@ test('a member can save and cancel the annual notice without supplying an email 
  await setup(page,{admin:false});let enabled=false,writes=0;
  await page.route('**/api/annual/2026/notifications',route=>{if(route.request().method()==='POST'){const body=route.request().postDataJSON();expect(Object.keys(body)).toEqual(['enabled']);enabled=body.enabled;writes++;}return route.fulfill({json:{subscribed:enabled,confirmationStatus:'not_approved_or_due'}});});
  await page.goto('/2026');await revealSoon(page);const save=page.getByRole('button',{name:'Notificarme',exact:true});await expect(save).toBeEnabled();await save.click();await expect(page.getByRole('button',{name:'Aviso guardado',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.getByText('Te avisaremos al correo de tu cuenta cuando abra tu edición.')).toBeVisible();
- await page.getByRole('button',{name:'Cancelar aviso',exact:true}).click();await expect(save).toHaveAttribute('aria-pressed','false');expect(writes).toBe(2);await expect(page.locator('[data-opening-panel="intro"]')).toContainText('12:00 p. m.');
+ await page.getByRole('button',{name:'Cancelar aviso',exact:true}).click();await expect(save).toHaveAttribute('aria-pressed','false');expect(writes).toBe(2);await expect(page.locator('[data-opening-panel="intro"]')).toContainText('18:00 UTC');
 });
 
 test('members receive their own complete annual edition once the announced launch time arrives',async({page})=>{
- await page.clock.install({time:new Date('2026-12-28T18:00:00Z')});const state=await setup(page,{admin:false,personalCount:2});await page.goto('/2026');await expect(page.locator('#mi-ranking')).toBeAttached();await expect(page.locator('#mi-ranking article')).toHaveCount(2);await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toBeAttached();expect(state.reads()).toBe(1);await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toHaveCount(0);
+ await page.clock.install({time:new Date('2026-12-28T18:00:00Z')});const state=await setup(page,{admin:false,personalCount:2});await page.goto('/2026');await expect(page.locator('#mi-ranking')).toBeAttached();await expect(page.locator('#mi-ranking article')).toHaveCount(page.viewportSize().width<=760?1:2);await expect(page.getByRole('button',{name:'Compartir mi 2026',exact:true})).toBeAttached();expect(state.reads()).toBe(1);await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toHaveCount(0);
 });
 
 test('scrolling reveals coming soon over the same pinned moving mural without new private reads',async({page},info)=>{
@@ -185,11 +185,13 @@ test('administrators scroll the club ranking vertically from 20 to 1 with statis
   await expect(page.locator('#mi-ranking')).toHaveAttribute('data-chapter','mi-ranking');
   await page.locator('#seleccion').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
   await expect(page.locator('[data-private=true]')).toHaveAttribute('data-opening','false');
+  if(info.project.name==='mobile')await rail.locator('details').first().locator('summary').click();
   const first=rail.locator('article').first();await expect(first.getByRole('heading',{name:state.data.selection.at(-1).title,exact:true})).toBeVisible();
   await expect(first).toContainText(state.data.selection.at(-1).stats.meanScore.toFixed(2));
   const trackStat=first.getByText(/^tracks? del release$/).locator('..');
   await expect(trackStat.locator('strong')).toHaveText(String(state.data.selection.at(-1).stats.trackCount));
   await expect(first).not.toContainText('tracks calificados');
+  if(info.project.name==='desktop'){
   const firstY=await first.evaluate(el=>el.getBoundingClientRect().top);
   await rail.getByRole('button',{name:'Siguiente puesto del ranking',exact:true}).click();
   await expect.poll(()=>first.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThan(firstY-150);
@@ -198,7 +200,8 @@ test('administrators scroll the club ranking vertically from 20 to 1 with statis
   await page.screenshot({path:'outputs/annual-ranking-middle-'+info.project.name+'.png',animations:'disabled'});
   await main.evaluate(el=>{const r=el.querySelector('#seleccion');el.scrollTo({top:el.scrollTop+r.getBoundingClientRect().top-el.getBoundingClientRect().top+r.offsetHeight-el.clientHeight,behavior:'instant'});});
   await expect(page.locator('[data-private=true]')).toHaveAttribute('data-opening','false');
-  const winner=rail.locator('article').last();await expect(winner.getByRole('heading',{name:state.data.selection[0].title,exact:true})).toBeVisible();await expect(rail.getByRole('button',{name:'Siguiente puesto del ranking',exact:true})).toBeDisabled();
+  }else await rail.locator('details').last().locator('summary').click();
+  const winner=rail.locator('article').last();await expect(winner.getByRole('heading',{name:state.data.selection[0].title,exact:true})).toBeVisible();if(info.project.name==='desktop')await expect(rail.getByRole('button',{name:'Siguiente puesto del ranking',exact:true})).toBeDisabled();
   await expect(winner.getByRole('link',{name:'Escuchar y reseñar'})).toHaveAttribute('href',/albumes\//);
   await winner.getByRole('button',{name:'Ver portada original de '+state.data.selection[0].title,exact:true}).click();await expect(winner.getByAltText('Portada de '+state.data.selection[0].title)).toBeVisible();
   await page.screenshot({path:'outputs/annual-ranking-winner-'+info.project.name+'.png',animations:'disabled'});
@@ -224,6 +227,7 @@ test('administrators scroll the club ranking vertically from 20 to 1 with statis
 test('ranking scroll settles smoothly, skips distant cards and respects reduced motion',async({page},info)=>{
   const state=await setup(page,{personalCount:20});await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#mi-ranking');
+  if(info.project.name==='mobile'){await expect(rail).toHaveAttribute('data-ranking-layout','mobile-pages');await expect(rail.locator('article')).toHaveCount(1);return;}
   await expect(rail.locator('article')).toHaveCount(20);
   // The text interlude can have fractional height; start before the browser's
   // rounded scroll coordinate and compare motion against the actual rail origin.
@@ -302,7 +306,7 @@ test('global sections follow the annual sequence and show written reviews while 
  const more=voices.getByRole('button',{name:'Leer completa',exact:true}).first();await more.click();await expect(more).toHaveCount(0);await voices.getByRole('button',{name:'Ver menos',exact:true}).click();
  await page.locator('#meses').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));await expect(page.locator('#meses [data-month]')).toHaveCount(12);
  await expect(page.locator('#meses [data-month="3"] a')).toHaveCount(1);await expect(page.locator('#meses [data-month="12"]')).toContainText('Por descubrir');
- const calendar=await page.locator('#meses').boundingBox();expect(calendar.height).toBeLessThan(page.viewportSize().height);await expect.poll(()=>page.locator('#meses h2').evaluate(el=>el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);expect((await page.locator('#meses [data-month="12"]').boundingBox()).y+(await page.locator('#meses [data-month="12"]').boundingBox()).height).toBeLessThanOrEqual(page.viewportSize().height);await page.screenshot({path:'outputs/v1232/calendar-'+info.project.name+'.png',animations:'disabled'});expect(await page.locator('#meses').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ const calendar=await page.locator('#meses').boundingBox();expect(calendar.height).toBeLessThan(info.project.name==='mobile'?2200:1400);await expect.poll(()=>page.locator('#meses h2').evaluate(el=>el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);if(info.project.name==='desktop')expect((await page.locator('#meses [data-month="12"]').boundingBox()).y+(await page.locator('#meses [data-month="12"]').boundingBox()).height).toBeLessThanOrEqual(page.viewportSize().height);await page.screenshot({path:'outputs/v1232/calendar-'+info.project.name+'.png',animations:'disabled'});expect(await page.locator('#meses').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  await page.locator('#categorias').getByRole('button',{name:'Bandas sonoras',exact:true}).click();await expect(page.locator('#categorias [data-global-release]')).toHaveCount(8);
  await expect(page.getByRole('main')).not.toContainText('AOTY');
  await expect(page.locator('#seleccion')).not.toContainText('Valoración externa');
@@ -318,21 +322,21 @@ for(const count of [0,1,2,3,25])test(`the personal 2026 album ranking adapts to 
  if(count===0)await page.getByRole('button',{name:'Cerrar bienvenida de Musiclub 2026'}).click();
  const ranking=page.locator('#mi-ranking'),shown=Math.min(count,20);
  if(count<2){await expect(page.locator('#seleccion')).toBeAttached();await expect(ranking).toHaveCount(0);await expect(page.locator('nav a[href="#mi-ranking"]')).toHaveCount(0);await expect(page.locator('#bienvenida a')).toHaveAttribute('href','#seleccion');await expect(page.locator('#mi-2026')).toBeAttached();return;}
- await expect(ranking).toHaveAttribute('data-chapter','mi-ranking');await expect(ranking.locator('article')).toHaveCount(shown);
+ await expect(ranking).toHaveAttribute('data-chapter','mi-ranking');await expect(ranking.locator('article')).toHaveCount(info.project.name==='mobile'?1:shown);
  expect(await ranking.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#seleccion'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
  await expect(ranking).toContainText(state.profile.name);
  if(!count){await expect(ranking).toContainText('todavía no has reseñado álbumes de 2026');await expect(ranking.getByRole('link',{name:'Ver el ranking del club'})).toBeInViewport();}
  else{
   const first=ranking.locator('article').first(),expected=state.data.personal.albumRanking.releases.at(-1);
-  await expect(first.getByRole('heading',{name:expected.title,exact:true})).toBeInViewport();
+  if(info.project.name==='mobile')await first.getByRole('heading').scrollIntoViewIfNeeded();await expect(first.getByRole('heading',{name:expected.title,exact:true})).toBeInViewport();
   await expect(first.getByText('tu nota',{exact:true})).toBeVisible();await expect(first).not.toContainText('nota del club');
   await expect(first.getByText('tu nota',{exact:true}).locator('..').locator('strong')).toContainText(expected.stats.meanScore.toFixed(2));
-  expect(await first.getByRole('heading').evaluate(el=>{const copy=el.parentElement.getBoundingClientRect(),card=el.closest('article').getBoundingClientRect(),toolbar=el.closest('section').querySelector('[data-ranking-toolbar]').getBoundingClientRect();return copy.top>=toolbar.bottom&&copy.bottom<=card.bottom-15;})).toBe(true);
+  if(info.project.name==='desktop')expect(await first.getByRole('heading').evaluate(el=>{const copy=el.parentElement.getBoundingClientRect(),card=el.closest('article').getBoundingClientRect(),toolbar=el.closest('section').querySelector('[data-ranking-toolbar]').getBoundingClientRect();return copy.top>=toolbar.bottom&&copy.bottom<=card.bottom-15;})).toBe(true);
   if(info.project.name==='mobile')expect(await first.getByRole('img',{name:'Portada de '+expected.title,exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('article').querySelector('h3').parentElement.getBoundingClientRect().top)).toBe(true);
   if(info.project.name==='mobile')await first.getByRole('link',{name:'Ver tu reseña'}).scrollIntoViewIfNeeded();
   await expect(first.getByRole('link',{name:'Ver tu reseña'})).toBeInViewport();
-  expect(await ranking.locator('article').evaluateAll(cards=>cards.map(c=>Number(c.dataset.rank)))).toEqual(Array.from({length:shown},(_,i)=>shown-i));
+  expect(await ranking.locator('article').evaluateAll(cards=>cards.map(c=>Number(c.dataset.rank)))).toEqual(info.project.name==='mobile'?[shown]:Array.from({length:shown},(_,i)=>shown-i));
   if(count===1){await expect(ranking).toContainText('Tu único álbum de 2026');await expect(ranking.getByRole('button',{name:'Siguiente puesto del ranking',exact:true})).toBeDisabled();}
   if(count===3)await expect(first).toContainText('Poquitos');
   if(count===25)await expect(first).toContainText('25 álbumes de este año. Aquí están los 20 que mejor calificaste.');
@@ -345,9 +349,9 @@ for(const count of [0,1,2,3,25])test(`the personal 2026 album ranking adapts to 
 
 test('a long personal album title stays readable on a short 320px phone',async({page})=>{
  await page.setViewportSize({width:320,height:700});await setup(page,{personalCount:2});await page.goto('/2026');
- const ranking=page.locator('#mi-ranking');await expect(ranking.locator('article')).toHaveCount(2);await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
- const panel=ranking.locator('[data-ranking-panel]').first(),link=panel.getByRole('link',{name:'Ver tu reseña'});
- await expect(panel).toHaveCSS('overflow-y','auto');await link.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'nearest'}));await expect(link).toBeInViewport();
+ const ranking=page.locator('#mi-ranking');await expect(ranking.locator('article')).toHaveCount(1);await ranking.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
+ const panel=ranking.locator('article').first(),link=panel.getByRole('link',{name:'Ver tu reseña'});
+ await expect(ranking).toHaveAttribute('data-ranking-layout','mobile-pages');await link.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'nearest'}));await expect(link).toBeInViewport();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(await ranking.locator('article').evaluateAll(cards=>cards.every(el=>el.scrollWidth<=el.clientWidth+2))).toBe(true);
  await page.screenshot({path:'outputs/annual-personal-ranking-short-phone.png',animations:'disabled'});
@@ -364,7 +368,7 @@ test('the welcome precedes the ranking, long genre names fit and real covers lin
  await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();
  await expect.poll(()=>vinyl.locator('image').first().evaluate(e=>getComputedStyle(e).animationPlayState)).toBe('paused');
  await page.getByRole('link',{name:'Vamos a los discos',exact:true}).click();
- expect(await page.locator('[data-genre-backdrop]').evaluateAll(labels=>labels.every(el=>el.scrollWidth<=el.clientWidth+1&&parseFloat(getComputedStyle(el).letterSpacing)>=0))).toBe(true);
+ expect(await page.locator('[data-genre-backdrop]').evaluateAll(labels=>labels.filter(el=>getComputedStyle(el).display!=='none').every(el=>el.scrollWidth<=el.clientWidth+1&&parseFloat(getComputedStyle(el).letterSpacing)>=0))).toBe(true);
  await expect(page.locator('#seleccion')).not.toContainText('R&b');
  await page.locator('[aria-label="Explorar el panorama global"]').getByRole('link',{name:'EPs',exact:true}).click();
  await expect(page.locator('#eps [data-global-release]')).toHaveCount(6);

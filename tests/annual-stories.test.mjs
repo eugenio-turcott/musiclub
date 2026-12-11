@@ -45,3 +45,11 @@ test('stories with missing artwork do not fill the gap with unrelated highly rat
  const data=albums.map(a=>({...a,image_url:null})),p=buildPersonalAnnual(reviews,data,{now});
  assert.ok(p.narrative.every(s=>s.artwork.length===0));assert.deepEqual(annualMomentArtwork(p,annualChapterMoment(p,2)),[]);
 });
+
+
+test('era artwork excludes singles without removing them from annual contribution totals',()=>{
+ const a=[{...albums[0],id:'single',release_type:'SENCILLO',release_year:1974,image_url:'/single.webp'},{...albums[1],id:'record',release_type:'EP',release_year:1974,image_url:'/record.webp'}];
+ const rows=a.map((x,i)=>({...reviews[i],album_id:x.id,rating_general:i?8:10}));const p=buildPersonalAnnual(rows,a,{now});
+ assert.equal(p.reviewCount,2);assert.deepEqual(p.visuals.eras.map(x=>x.id),['record']);
+ const only=buildPersonalAnnual([rows[0]],[a[0]],{now});assert.equal(only.reviewCount,1);assert.deepEqual(only.visuals.eras,[]);
+});

@@ -19,3 +19,16 @@ En V.12.6.2 cada historia tiene su propia composición en pantalla y en la expor
 En V.12.6.3 el XP total del club usa exactamente el cálculo del perfil y el Leaderboard (actividad, insignias, récords y Grammy), consultado en una sola instantánea con el podio. Se distingue del subtotal de actividad de 2026, que sigue contando únicamente las reseñas del año. La respuesta privada sólo añade el desglose de la persona autenticada o de la cuenta resuelta por la vista administrativa; no envía la clasificación completa ni reseñas ajenas. Si la puntuación no está disponible, no se inventa un total a partir del subtotal anual.
 
 Las portadas públicas del CDN de Deezer se cargan directamente con CORS anónimo; si fallan, se intenta el proxy existente. Los errores no se guardan permanentemente. Las fuentes locales y privadas conservan su ruta directa, y una portada inaccesible muestra una funda de Musiclub con el título correcto.
+
+
+## V.12.9.0 · Biblioteca crítica y recorrido móvil
+
+La [revisión del 11 de diciembre](data/annual-2026-critics-20261211.json) conserva el orden del [consenso de listas anuales de crítica de Record Club](https://record.club/2026/critics/releases/albums). Se contrastaron listas de Pitchfork, Rolling Stone y Lindsay Zoladz; no se contaron agregadores dos veces ni se usaron notas de usuarios para determinar puestos. Es una instantánea provisional, con fuente y método desplegables. Las notas de Musiclub se muestran separadas. Dieciocho destinos están en el catálogo; fata morgana y Somewhere Good enlazan a sus ediciones oficiales en Apple Music mientras no tengan ficha de Musiclub, sin inventar IDs ni tracklists. Las nuevas portadas tienen 640 o 1200 píxeles reales. El script de actualización reaplica ambas revisiones en orden.
+
+El calendario es una selección editorial de doce álbumes, uno por mes, no un premio mensual. Cada fecha coincide con su mes, incluye noviembre y diciembre y conserva NITROUS. Se presenta en cuatro trimestres de portadas.
+
+Móvil usa páginas nativas para el ranking personal y listas desplegables para el club; no convierte veinte discos en una sección de muchas alturas de pantalla. Las posiciones de escenas se miden al cambiar el tamaño/contenido, no en cada frame de scroll; la fusión compleja se reserva al escritorio y el mural se pausa cuando no se ve. El movimiento reducido se respeta.
+
+Las composiciones personales reservan margen para rotaciones, vinilos y sellos. Tus épocas excluye sencillos de las portadas, conservándolos en las cifras de actividad. Las cinco proporciones de exportación (historia, publicación, cuadrada, horizontal y compacta) comparten zonas de composición y tipografía de mayor tamaño. La vista previa conserva su proporción completa: no recorta encabezado ni pie.
+
+Las reseñas completadas desde RYM se incluyen por su fecha de publicación en Musiclub, también en las estadísticas, voces y ranking. Los pendientes privados, borradores, reseñas de otro año y publicaciones futuras no entran. No se reescriben sus notas ni fechas. El XP total del club conserva su ámbito y cálculo compartido.

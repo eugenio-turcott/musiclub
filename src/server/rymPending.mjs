@@ -11,8 +11,8 @@ export async function ownRows(db,table,fields,key,value){
 
 export async function readRYMPending(db,user,albums){
  const [entries,reviews]=await Promise.all([
-  ownRows(db,'rym_reviews','id,album_id,rating,review_title,review_text','user_id',user.id),
+  ownRows(db,'rym_reviews','id,album_id,rating,review_title,review_text,archived_at,source_release_id,source_title,source_artist,source_year,imported_at','user_id',user.id),
   ownRows(db,'reviews','id,album_id','reviewer_email',user.email),
  ]);
- return rymPendingReviews(entries,albums,reviews);
+ return {...rymPendingReviews(entries,albums,reviews),entries};
 }
