@@ -1,5 +1,6 @@
 
 import {displayScore} from '../utils/displayScore.mjs';
+import {reviewXPLabel} from '../utils/xpConfig.mjs';
 import { InterfaceText } from './UiIcon';
 import { MusiclubVinyl } from './MusiclubVinyl';
 // src/components/GashaponMachine.jsx
@@ -1295,7 +1296,7 @@ export function GashaponMachine({
                       </span>
                     ) : (
                       <span className="text-xs font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
-                        <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendiente por Calificar (+120 XP)
+                        <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendiente por Calificar · {reviewXPLabel(currentCapsule.album)}
                       </span>
                     )}
                   </div>
@@ -1622,7 +1623,7 @@ export function GashaponMachine({
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs font-black px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                            <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendiente por Calificar (+120 XP)
+                            <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendiente por Calificar · {reviewXPLabel(currentCapsule.album)}
                           </span>
                         )}
                       </div>

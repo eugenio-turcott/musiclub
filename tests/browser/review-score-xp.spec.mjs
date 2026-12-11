@@ -30,8 +30,10 @@ test('weighted score is also calculated for the public release snapshot',async({
  await expect(card.getByLabel('General: 8 de 10',{exact:true})).toBeVisible();
 });
 
-test('FAQ explains five XP for each rated track',async({page})=>{
+test('FAQ explains release formats and three XP per rated minute',async({page})=>{
  await page.goto('/faq');await page.getByRole('button',{name:/¿Cómo funciona el Leaderboard y el Sistema de Puntuación XP\?/}).click();
- await expect(page.locator('#faq-answer-como-funciona-leaderboard')).toContainText('+5 XP');
- await expect(page.locator('#faq-answer-como-funciona-leaderboard')).not.toContainText('+2 XP');
+ await expect(page.locator('#faq-answer-como-funciona-leaderboard')).toContainText('+3 XP');
+ await expect(page.locator('#faq-answer-como-funciona-leaderboard')).not.toContainText('+5 XP');
+ await expect(page.locator('#faq-answer-como-funciona-leaderboard')).toContainText('Álbumes: +500 XP');
+ await expect(page.locator('#faq-answer-como-funciona-leaderboard')).toContainText('Cada récord #1');
 });

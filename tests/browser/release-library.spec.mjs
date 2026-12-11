@@ -50,6 +50,8 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   await page.getByRole('button', { name: '¡GIRAR GASHAPON!', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Tu próxima escucha', exact: true })).toBeVisible();
+  await expect(dialog).toContainText('+500 XP base al publicar');
+  await expect(dialog).not.toContainText('+120 XP');
   for (const name of ['Spotify', 'Apple Music', 'YouTube Music', 'Deezer']) await expect(dialog.getByRole('link', { name, exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Descartar del Gashapon', exact: true }).click();
   await expect(dialog).toHaveCount(0);

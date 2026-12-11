@@ -3,6 +3,7 @@ import {displayScore} from './displayScore.mjs';
 // src/utils/badgeSystem.js
 import {GRAMMY_BADGES,grammyGamification} from './grammyRewards.mjs';
 import {XP_CONFIG} from './xpConfig.mjs';
+import {calculateActivityXP} from './activityXP.mjs';
 export {XP_CONFIG};
 
 /**
@@ -134,7 +135,7 @@ export const PROGRESSION_BADGES = {
     categoryName: 'Explorador Musical',
     icon: '🎧',
     description:
-      'Cantidad acumulada de álbumes completos reseñados en el club.',
+      'Cantidad acumulada de releases reseñados en el club.',
     metricKey: 'review_count',
     tiers: [
       {
@@ -452,6 +453,12 @@ export const RECORD_BADGES_CONFIG = [
     desc: 'Récord #1 en calificaciones perfectas (10 ⭐) otorgadas.',
     xp: XP_CONFIG.RECORD_CROWN_BONUS,
   },
+  {"id":"longest_streak","metricKey":"longest_streak","label":"Constancia imparable","iconName":"flame","desc":"Mayor racha histórica de días consecutivos con reseñas publicadas.","color":"from-orange-500 to-red-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"daily_marathon","metricKey":"most_releases_in_day","label":"Maratón del club","iconName":"calendar","desc":"Más releases distintos reseñados en un día de Ciudad de México.","color":"from-violet-600 to-fuchsia-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"longest_recording","metricKey":"longest_track_ms","label":"Escucha sin límites","iconName":"wave","desc":"Grabación con duración verificada más larga calificada; no acredita escucha comprobada.","color":"from-sky-400 to-blue-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"rated_minutes","metricKey":"total_duration_ms","label":"Archivo sonoro","iconName":"hourglass","desc":"Mayor duración acumulada de grabaciones únicas calificadas, sin repetirlas entre ediciones.","color":"from-teal-400 to-emerald-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"artist_radar","metricKey":"artists_count","label":"Radar de artistas","iconName":"users","desc":"Más artistas distintos con reseñas publicadas.","color":"from-pink-500 to-purple-700 text-white",xp:XP_CONFIG.RECORD_CROWN_BONUS},
+  {"id":"genre_explorer","metricKey":"genres_count","label":"Sin fronteras","iconName":"globe","desc":"Más géneros distintos presentes en releases reseñados.","color":"from-lime-300 to-green-600 text-slate-950",xp:XP_CONFIG.RECORD_CROWN_BONUS},
 ];
 
 /**
@@ -462,45 +469,11 @@ export const RECORD_BADGES_CONFIG = [
  * @returns {Object} { totalXp, activityXp, badgesXp, recordXp, badges, allBadgesProgress }
  */
 export function calculateUserGamification(u, communityMaxes = {}) {
-  // Publishing a completed review earns the same XP regardless of its origin.
-  // A CSV import alone never enters this published-review calculation.
   const reviews = u.reviews || [];
-  const reviewCount = u.review_count || 0;
-  const tracksRatedCount = u.total_tracks_rated || 0;
-  const avgScore = u.avg_score || 0;
-
-  // 1. Métricas complementarias
-  let commentsCount = 0;
-  let tensCount = 0;
-
-  reviews.forEach((r) => {
-    if (
-      r.comment &&
-      typeof r.comment === 'string' &&
-      r.comment.trim().length > 0
-    ) {
-      commentsCount += 1;
-    }
-    // Considerar 10 en calificación general o en tracks
-    const gen10 = Number(r.rating_general) === 10;
-    const track10 =
-      r.track_ratings &&
-      typeof r.track_ratings === 'object' &&
-      Object.values(r.track_ratings).some((v) => Number(v) === 10);
-    if (gen10 || track10) {
-      tensCount += 1;
-    }
-  });
-
-  // Guardar métricas en el objeto usuario
-  u.comments_count = commentsCount;
-  u.tens_count = tensCount;
-
-  // 2. XP por Actividad Base
-  const activityXp =
-    reviewCount * XP_CONFIG.REVIEW_BASE +
-    commentsCount * XP_CONFIG.REVIEW_COMMENT_BONUS +
-    tracksRatedCount * XP_CONFIG.TRACK_RATED;
+  const activity = calculateActivityXP(reviews);
+  Object.assign(u,activity.metrics);
+  const reviewCount=activity.metrics.review_count,tracksRatedCount=activity.metrics.total_tracks_rated,avgScore=u.avg_score||0;
+  const activityXp=activity.total;
 
   let badgesXp = 0;
   let recordXp = 0;
@@ -666,7 +639,8 @@ export function calculateUserGamification(u, communityMaxes = {}) {
 
     if (userVal > 0 && userVal === maxVal) {
       recordXp += rec.xp;
-      const recTooltip = `${rec.label} • Récord #1 del Club: ${rec.desc} (${userVal} actuales • +${rec.xp} XP)`;
+      const value=rec.metricKey.endsWith('_ms')?`${(userVal/60000).toLocaleString('es-MX',{maximumFractionDigits:2})} minutos`:userVal.toLocaleString('es-MX');
+      const recTooltip = `${rec.label} • Récord #1 del Club: ${rec.desc} (${value} • +${rec.xp} XP)`;
       activeBadges.unshift({
         id: rec.id,
         badgeKey: rec.id,
@@ -683,11 +657,12 @@ export function calculateUserGamification(u, communityMaxes = {}) {
 
   const grammy=grammyGamification(u.grammy_progress);
   activeBadges.unshift(...grammy.badges);
-  const totalXp = activityXp + badgesXp + recordXp + grammy.xp;
+  const totalXp = Math.round((activityXp + badgesXp + recordXp + grammy.xp)*100)/100;
 
   return {
     totalXp,
     activityXp,
+    activityBreakdown:activity,
     badgesXp,
     recordXp,
     grammyXp:grammy.xp,
@@ -706,7 +681,7 @@ export const BADGES_GUIDE_DATA = [
     category: 'Récords #1 Dinámicos (Coronas)',
     icon: '👑',
     description:
-      'Distinciones exclusivas para el miembro que ostenta el puesto número 1 absoluto en cada métrica. Otorgan +300 XP mientras se conserve la corona.',
+      'Distinciones exclusivas para el miembro que ostenta el puesto número 1 absoluto en cada métrica. Otorgan +500 XP por récord mientras se conserve la corona. Los empates comparten el reconocimiento; no se acumula por día.',
     items: RECORD_BADGES_CONFIG.map((r) => ({
       title: r.label,
       badgeClass: r.color,
@@ -728,7 +703,7 @@ export const BADGES_GUIDE_DATA = [
         tierRoman: TIER_STYLES[`tier_${t.tier}`]?.tierRoman || `T${t.tier}`,
         tierName: TIER_STYLES[`tier_${t.tier}`]?.tierName || '',
         name: t.name,
-        req: `${t.req} ${b.id === 'tracks' ? 'canciones' : b.id === 'reviews' ? 'álbumes' : b.id === 'comments' ? 'comentarios' : 'dieces'}`,
+        req: `${t.req} ${b.id === 'tracks' ? 'canciones' : b.id === 'reviews' ? 'reseñas' : b.id === 'comments' ? 'comentarios' : 'dieces'}`,
         xp: `+${t.xp} XP`,
         color: t.color,
       })),
@@ -738,7 +713,7 @@ export const BADGES_GUIDE_DATA = [
     category: 'Personalidad y Estilo Crítico',
     icon: '⚖️',
     description:
-      'Reconocen tu rigor evaluativo o entusiasmo musical. Requieren un mínimo de 5 reseñas publicadas para activarse.',
+      'Reconocen tu rigor evaluativo o entusiasmo musical. Requieren un mínimo de 10 reseñas publicadas para activarse.',
     groups: [
       {
         name: PERSONALITY_BADGES.strict_critic.categoryName,
@@ -856,6 +831,16 @@ export const MELOMANO_LEVELS = [
   {level:15,title:'Horizonte Infinito',minXp:200000,maxXp:299999,icon:'disc',color:'from-cyan-400 via-purple-500 to-pink-400',desc:'Sigue descubriendo, compartiendo y construyendo la memoria musical del club.'},
   {level:16,title:'Archivo Eterno',minXp:300000,maxXp:Infinity,icon:'headphones',color:'from-cyan-400 via-purple-500 to-pink-400',desc:'Sigue descubriendo, compartiendo y construyendo la memoria musical del club.'},
 ];
+
+// Recalibrated XP levels only. Contribution thresholds and badge bonuses stay intact.
+for(let i=0;i<MELOMANO_LEVELS.length;i++){
+ MELOMANO_LEVELS[i].minXp*=XP_CONFIG.LEVEL_THRESHOLD_MULTIPLIER;
+ MELOMANO_LEVELS[i].maxXp=MELOMANO_LEVELS[i+1]?MELOMANO_LEVELS[i+1].minXp*XP_CONFIG.LEVEL_THRESHOLD_MULTIPLIER-1:Infinity;
+}
+
+export function communityRecordMaxes(users=[]){
+ return Object.fromEntries(RECORD_BADGES_CONFIG.map(r=>[r.metricKey,Math.max(0,...users.map(u=>Number(u[r.metricKey])||0))]));
+}
 
 export function getMelomanoLevel(xp) {
   const totalXp = Math.max(0, Number(xp) || 0);

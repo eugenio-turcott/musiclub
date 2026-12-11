@@ -1,6 +1,6 @@
 import {isActivityReview} from './rymPending.mjs';
 import {getWeightedReviewScore,getTrackDisplayName,getReviewFavoriteTrack,splitArtists} from './ratingUtils.js';
-import {XP_CONFIG} from './xpConfig.mjs';
+import {calculateActivityXP,communityActivityXP} from './activityXP.mjs';
 import genreCatalog from './genreCatalog.cjs';
 import editions from './releaseEditions.cjs';
 import {buildAnnualNarrative} from './annualStories.mjs';
@@ -39,7 +39,7 @@ export function annualActivityStats(rows,albums=[]){
   }
   const peakMonth=[...months].sort((a,b)=>b.count-a.count||a.month-b.month)[0];
   const ordered=[...scores].sort((a,b)=>a-b),mid=Math.floor(ordered.length/2);
-  return {trackCount:trackScores.length,trackMean:mean(trackScores),commentCount,wordCount,artistCount:artists.size,genreCount:genres.size,genres:rankedCounts(genres).slice(0,6),meanScore:mean(scores),medianScore:ordered.length?(ordered.length%2?ordered[mid]:mean([ordered[mid-1],ordered[mid]])):null,perfectCount:scores.filter(v=>v>=9.995).length,activeDays:days.size,longestStreak:streak(days),months,peakMonth:peakMonth?.count?peakMonth:null,firstDay:[...days].sort()[0]||null,lastDay:[...days].sort().at(-1)||null,favoriteTracks:rankedCounts(favorites).slice(0,3),scoreDistribution:[[9,10,'9–10'],[8,9,'8–8.99'],[7,8,'7–7.99'],[5,7,'5–6.99'],[0,5,'0–4.99']].map(([min,max,label],i)=>({label,count:scores.filter(v=>v>=min&&(i===0?v<=max:v<max)).length})),xpBreakdown:{reviews:rows.length*XP_CONFIG.REVIEW_BASE,comments:commentCount*XP_CONFIG.REVIEW_COMMENT_BONUS,tracks:trackScores.length*XP_CONFIG.TRACK_RATED}};
+  return {trackCount:trackScores.length,trackMean:mean(trackScores),commentCount,wordCount,artistCount:artists.size,genreCount:genres.size,genres:rankedCounts(genres).slice(0,6),meanScore:mean(scores),medianScore:ordered.length?(ordered.length%2?ordered[mid]:mean([ordered[mid-1],ordered[mid]])):null,perfectCount:scores.filter(v=>v>=9.995).length,activeDays:days.size,longestStreak:streak(days),months,peakMonth:peakMonth?.count?peakMonth:null,firstDay:[...days].sort()[0]||null,lastDay:[...days].sort().at(-1)||null,favoriteTracks:rankedCounts(favorites).slice(0,3),scoreDistribution:[[9,10,'9–10'],[8,9,'8–8.99'],[7,8,'7–7.99'],[5,7,'5–6.99'],[0,5,'0–4.99']].map(([min,max,label],i)=>({label,count:scores.filter(v=>v>=min&&(i===0?v<=max:v<max)).length})),xpBreakdown:communityActivityXP(rows,albums)};
 }
 export function buildReleaseAnnual(catalog,album,{year=ANNUAL_YEAR,now=Date.now()}={}){
   const ids=new Set(album?.edition_member_ids||[album?.id]);
@@ -73,7 +73,7 @@ export function buildPersonalAnnual(reviews,albums=[],{year=ANNUAL_YEAR,now=Date
   const albumRanking={total:rankedAlbums.length,releases:rankedAlbums.slice(0,20).map((r,i)=>({...r,rank:i+1}))};
   const ranked=map=>[...map].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
   const albumRows=rows.filter(r=>String(albumFor(r,byId).release_type||'ALBUM').toUpperCase()==='ALBUM'),topAlbums=albumRows.map(r=>{const a=albumFor(r,byId);return {id:a.id||r.album_id,title:a.album_name,artist:a.artist_name,image:a.image_url,score:annualScore(r),genres:a.genres||[]};}).filter(a=>a.score!==null).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'es')).slice(0,10);
-  const personal={...annualActivityStats(rows,albums),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:rows.length*XP_CONFIG.REVIEW_BASE+comments*XP_CONFIG.REVIEW_COMMENT_BONUS+tracks*XP_CONFIG.TRACK_RATED,genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,topAlbums,albumCount:albumRows.length,albumRanking,favorites:favorites.slice(0,5)};
+  const personal={...annualActivityStats(rows,albums),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:calculateActivityXP(rows,albums).total,xpBreakdown:calculateActivityXP(rows,albums),genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,topAlbums,albumCount:albumRows.length,albumRanking,favorites:favorites.slice(0,5)};
   personal.visuals=buildAnnualStoryVisuals(rows,albums,personal);
   return {...personal,narrative:buildAnnualNarrative(rows,albums,personal,{firstReview:[...all].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)))[0]})};
 }
@@ -81,5 +81,5 @@ export function buildClubAnnual(catalog,{year=ANNUAL_YEAR,now=Date.now(),minimum
   const rows=reviewsInYear(catalog.reviews||[],year,now),albums=catalog.albums||[],byId=new Map(albums.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a]))),groups=new Map(),members=new Set();
   for(const r of rows){const a=albumFor(r,byId),key=releaseKey(a,r.album_id);if(!groups.has(key))groups.set(key,{album:a,reviews:[]});groups.get(key).reviews.push(r);members.add(r.reviewer_name||r.id);}
   const top=[...groups.values()].filter(({album,reviews})=>Number(album.release_year)===year&&reviews.length>=minimumReviews).map(({album,reviews})=>({id:album.id,title:album.album_name,artist:album.artist_name,image:album.image_url,genres:album.genres||[],reviewCount:reviews.length,score:mean(reviews.map(annualScore).filter(v=>v!==null)),release_type:album.release_type||'ALBUM'})).filter(a=>a.score!==null).sort((a,b)=>b.score-a.score||b.reviewCount-a.reviewCount||a.title.localeCompare(b.title));
-  return {...annualActivityStats(rows,albums),reviewCount:rows.length,releaseCount:groups.size,memberCount:members.size,minimumReviews,topReleases:top.slice(0,16),topAlbums:top.filter(r=>String(r.release_type).toUpperCase()==='ALBUM').slice(0,16)};
+  return {...annualActivityStats(rows,albums),xpBreakdown:communityActivityXP(rows,albums),reviewCount:rows.length,releaseCount:groups.size,memberCount:members.size,minimumReviews,topReleases:top.slice(0,16),topAlbums:top.filter(r=>String(r.release_type).toUpperCase()==='ALBUM').slice(0,16)};
 }

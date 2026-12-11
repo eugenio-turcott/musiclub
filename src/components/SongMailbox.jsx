@@ -183,7 +183,7 @@ export function SongMailbox({ user, onOpenSendModal }) {
             onClick={() => onOpenSendModal && onOpenSendModal()}
             className="w-full md:w-auto px-5 py-3 rounded-2xl bg-linear-to-r from-[#f5576c] via-[#f093fb] to-cyan-400 hover:brightness-110 active:scale-95 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-[#f5576c]/30 flex items-center justify-center gap-2 transition-all"
           >
-            <span><InterfaceText>{"✨"}</InterfaceText></span> Recomendar una Canción (+50 XP)
+            <span><InterfaceText>{"✨"}</InterfaceText></span> Recomendar una Canción
           </button>
         </div>
       </div>

@@ -12,7 +12,7 @@ test('annual total XP uses the official profile and leaderboard calculation, sep
  const user={id:'me',name:'Miembro',review_count:reviews.length,total_tracks_rated:40,avg_score:9,reviews},g=calculateUserGamification(user,{review_count:20,total_tracks_rated:40,comments_count:20,tens_count:20});
  const row={...user,total_xp:g.totalXp,activity_xp:g.activityXp,badges_xp:g.badgesXp,record_xp:g.recordXp,grammy_xp:g.grammyXp};
  const result=annualXPSnapshot([row],'me');assert.equal(result.xp.total,g.totalXp);assert.equal(result.leaders[0].xp,g.totalXp);assert.equal(result.xp.total,result.xp.activity+result.xp.badges+result.xp.records+result.xp.grammys);assert.ok(result.xp.total>result.xp.activity);
- const personal=buildPersonalAnnual([{id:'r',album_id:'a',created_at:'2026-08-01T12:00:00Z',track_ratings:{t:9},comment:'Este año'}],[],{now:Date.parse('2026-12-08')});assert.equal(personal.activityXP,80);assert.notEqual(personal.activityXP,result.xp.total);
+ const personal=buildPersonalAnnual([{id:'r',album_id:'a',rating_general:9,albums:{id:'a',release_type:'SENCILLO',tracks:[{id:'t',name:'Tema',duration_ms:180000}]},created_at:'2026-08-01T12:00:00Z',track_ratings:{t:9},comment:'Este año'}],[],{now:Date.parse('2026-12-08')});assert.equal(personal.activityXP,84);assert.notEqual(personal.activityXP,result.xp.total);
 });
 
 test('annual XP resolves the requested member outside the top five and never sends the full leaderboard or private fields',()=>{
@@ -80,10 +80,10 @@ test('annual boundaries use Mexico City time and never include future reviews',(
   assert.deepEqual(reviewsInYear(rows,2026,now).map(r=>r.id),[1]);
   assert.deepEqual(reviewsInYear(rows,2026,Date.parse('2027-01-02')).map(r=>r.id),[1,2,3]);
 });
-test('personal statistics deduplicate releases, resolve real tracks, split credits and use five XP per track',()=>{
+test('personal statistics deduplicate releases, resolve real tracks, split credits and keep missing durations pending',()=>{
   const rows=[review('old','2026-01-05T12:00:00Z'),review('new','2026-01-06T12:00:00Z',{favorite_track:'t'}),review('b','2026-01-07T12:00:00Z',{album_id:'b',comment:'',track_ratings:{x:8,y:0,z:null}})];
   const r=buildPersonalAnnual(rows,[album,{...album,id:'b',album_name:'Dos',release_year:2000}],{now,name:'Miembro'});
-  assert.equal(r.reviewCount,2);assert.equal(r.trackCount,2);assert.equal(r.artistCount,2);assert.equal(r.activityXP,135);assert.equal(r.commentCount,1);assert.equal(r.longestStreak,2);assert.equal(r.activeDays,2);assert.equal(r.months[0].count,2);assert.equal(r.favorites[0].title,'Canción real');assert.equal(r.artists[0].name,'Artista Dos');assert.equal(r.genres[0].count,2);
+  assert.equal(r.reviewCount,2);assert.equal(r.trackCount,2);assert.equal(r.artistCount,2);assert.equal(r.activityXP,1050);assert.equal(r.commentCount,1);assert.equal(r.longestStreak,2);assert.equal(r.activeDays,2);assert.equal(r.months[0].count,2);assert.equal(r.favorites[0].title,'Canción real');assert.equal(r.artists[0].name,'Artista Dos');assert.equal(r.genres[0].count,2);
   assert.equal(r.topReleases.length,2);assert.equal(r.year,2026);assert.equal('minutesListened' in r,false);
 });
 test('club rankings require eligible 2026 releases and the minimum annual review count',()=>{
@@ -143,7 +143,7 @@ test('the public route cannot serialize the editorial collection and the API req
 
 test('expanded activity stats count valid votes, words, distribution, dates and XP without inventing empty values',()=>{
   const rows=[review('1','2026-03-01T12:00:00Z',{rating_general:10,comment:'Muy buen disco',track_ratings:{t:10,x:null,y:0,z:11},favorite_track:'t'}),review('2','2026-03-02T12:00:00Z',{rating_general:8,comment:'',track_ratings:{t:8},favorite_track:'t'})];
-  const stats=annualActivityStats(rows,[album]);assert.equal(stats.trackCount,2);assert.equal(stats.trackMean,9);assert.equal(stats.meanScore,9);assert.equal(stats.medianScore,9);assert.equal(stats.perfectCount,1);assert.equal(stats.genreCount,2);assert.equal(stats.genres[0].count,1);assert.equal(stats.commentCount,1);assert.equal(stats.wordCount,3);assert.equal(stats.activeDays,2);assert.equal(stats.longestStreak,2);assert.deepEqual(stats.peakMonth,{month:3,count:2});assert.equal(stats.firstDay,'2026-03-01');assert.equal(stats.lastDay,'2026-03-02');assert.equal(stats.scoreDistribution.reduce((n,b)=>n+b.count,0),2);assert.deepEqual(stats.xpBreakdown,{reviews:100,comments:25,tracks:10});assert.deepEqual(stats.favoriteTracks,[{name:'Canción real',count:2}]);
+  const stats=annualActivityStats(rows,[{...album,tracks:[{...album.tracks[0],duration_ms:180000}]}]);assert.equal(stats.trackCount,2);assert.equal(stats.trackMean,9);assert.equal(stats.meanScore,9);assert.equal(stats.medianScore,9);assert.equal(stats.perfectCount,1);assert.equal(stats.genreCount,2);assert.equal(stats.genres[0].count,1);assert.equal(stats.commentCount,1);assert.equal(stats.wordCount,3);assert.equal(stats.activeDays,2);assert.equal(stats.longestStreak,2);assert.deepEqual(stats.peakMonth,{month:3,count:2});assert.equal(stats.firstDay,'2026-03-01');assert.equal(stats.lastDay,'2026-03-02');assert.equal(stats.scoreDistribution.reduce((n,b)=>n+b.count,0),2);assert.deepEqual(stats.xpBreakdown,{reviews:1000,comments:50,tracks:18,total:1068});assert.deepEqual(stats.favoriteTracks,[{name:'Canción real',count:2}]);
   const empty=annualActivityStats([]);assert.equal(empty.meanScore,null);assert.equal(empty.trackMean,null);assert.equal(empty.medianScore,null);assert.equal(empty.peakMonth,null);
 });
 

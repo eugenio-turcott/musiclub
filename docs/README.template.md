@@ -16,7 +16,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
-**Tu año.** Grammy 2027 conecta cada nominado con su música, con portadas contrastadas con su edición, y reconoce tus aciertos con dos familias de insignias: conservas el nivel más alto de cada una. Musiclub 2026 reúne historias personales para compartir, el podio de la comunidad y veinte portadas del año.
+**Tu año.** Grammy 2027 conecta cada nominado con su música y reconoce tus aciertos con dos familias de insignias. Musiclub 2026 reúne historias personales, el podio de la comunidad y veinte portadas del año. La XP reconoce el formato de tus reseñas y los minutos únicos calificados de todo tu historial; diez coronas y niveles más graduales acompañan tu progreso. Cápsulas, guías, perfiles y tarjetas comparten las reglas actuales. [Cómo se calcula](docs/xp-system.md).
 
 ---
 

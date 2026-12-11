@@ -12,7 +12,9 @@ import {
   findAlbumBySlug,
   slugifyArtist,
 } from '../utils/ratingUtils.js';
-import { calculateUserGamification } from '../utils/badgeSystem.js';
+import { calculateUserGamification,communityRecordMaxes } from '../utils/badgeSystem.js';
+import {calculateActivityXP} from '../utils/activityXP.mjs';
+import {readLeaderboardRows} from './leaderboardRows.mjs';
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -1562,22 +1564,14 @@ export const supabaseService = {
 
   getDetailedLeaderboard: async () => {
     try {
-      const [profilesRes, reviewsRes,grammyRes] = await Promise.all([
-        supabase.from('public_profiles').select('*'),
-        supabase
-          .from('public_reviews')
-          .select('*, albums(id, album_name, artist_name, image_url, release_type, release_year, tracks)'),
-        supabase.from('public_grammy_progress').select('*'),
+      const [profiles,reviews,grammyRows]=await Promise.all([
+        readLeaderboardRows(supabase,'public_profiles'),
+        readLeaderboardRows(supabase,'public_reviews','*, albums(id, album_name, artist_name, image_url, release_type, release_year, canonical_album_id, genres, tracks)'),
+        readLeaderboardRows(supabase,'public_grammy_progress'),
       ]);
-
-      if(profilesRes.error||reviewsRes.error||grammyRes.error)throw profilesRes.error||reviewsRes.error||grammyRes.error;
-      const grammyByUser=new Map((grammyRes.data||[]).map(row=>[row.user_id,row]));
-
-      const profiles = profilesRes.data || [];
-      // Only published Musiclub reviews are read here. Historical origin does not
-      // exclude a review the member has explicitly completed from totals or XP.
-      // Pending RYM ratings remain private in rym_reviews, outside this query.
-      const reviews = reviewsRes.data || [];
+      const grammyByUser=new Map(grammyRows.map(row=>[row.user_id,row]));
+      // Pending RYM imports are private and never enter published XP. Completed
+      // historical reviews are included, regardless of their original year.
 
       const userMap = new Map();
 
@@ -1729,42 +1723,17 @@ export const supabaseService = {
         };
       });
 
-      // Calcular métricas previas y máximos comunitarios para Récords #1
-      leaderboardList.forEach((u) => {
-        const reviews = u.reviews || [];
-        let commentsCount = 0;
-        let tensCount = 0;
-
-        reviews.forEach((r) => {
-          if (r.comment && typeof r.comment === 'string' && r.comment.trim().length > 0) {
-            commentsCount += 1;
-          }
-          const gen10 = Number(r.rating_general) === 10;
-          const track10 =
-            r.track_ratings &&
-            typeof r.track_ratings === 'object' &&
-            Object.values(r.track_ratings).some((v) => Number(v) === 10);
-          if (gen10 || track10) {
-            tensCount += 1;
-          }
-        });
-
-        u.comments_count = commentsCount;
-        u.tens_count = tensCount;
-      });
-
-      const communityMaxes = {
-        review_count: Math.max(...leaderboardList.map((u) => u.review_count), 0),
-        total_tracks_rated: Math.max(...leaderboardList.map((u) => u.total_tracks_rated), 0),
-        comments_count: Math.max(...leaderboardList.map((u) => u.comments_count), 0),
-        tens_count: Math.max(...leaderboardList.map((u) => u.tens_count), 0),
-      };
+      // Calculate every member before comparing dynamic crowns, using the same
+      // historical facts as profiles and annual XP (pending imports are not read).
+      for(const u of leaderboardList)Object.assign(u,calculateActivityXP(u.reviews).metrics);
+      const communityMaxes=communityRecordMaxes(leaderboardList);
 
       // Aplicar sistema de insignias multinivel y cálculo de XP
       leaderboardList.forEach((u) => {
         const gamification = calculateUserGamification(u, communityMaxes);
         u.total_xp = gamification.totalXp;
         u.activity_xp = gamification.activityXp;
+        u.activity_breakdown = gamification.activityBreakdown;
         u.badges_xp = gamification.badgesXp;
         u.record_xp = gamification.recordXp;
         u.grammy_xp=gamification.grammyXp;

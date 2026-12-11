@@ -1,4 +1,5 @@
 'use client';
+import {XPRules} from './XPRules';
 import {displayScore} from '../utils/displayScore.mjs';
 
 import {MusiclubEditions} from './MusiclubEditions';
@@ -15,7 +16,7 @@ import {LandingTurntable} from './LandingTurntable';
 import {GashaponReveal} from './GashaponReveal';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {getReleaseUrl, getWeightedReviewScore, getEmotionFromReview, getTrackDisplayName, EMOTIONS} from '../utils/ratingUtils';
-import {XP_CONFIG, MELOMANO_LEVELS} from '../utils/badgeSystem';
+import {MELOMANO_LEVELS} from '../utils/badgeSystem';
 import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
 import {landingSelection, discoverySelection, discoveryBatch, displayRelease, seededRandom} from '../utils/landingExperience.mjs';
 import genreRoutes from '../utils/genreRoutes.cjs';
@@ -173,7 +174,7 @@ function BadgeShowcase() {
      {badges.map((badge,index)=><div className={styles.badgeMotionMount} data-badge-mount="" key={badge.id}><div className={styles.badgeFloat} style={{'--badge-delay':`${-(index%5)*1.4}s`,'--badge-angle':`${index%3===0?-3:index%3===1?3:0}deg`}}><AchievementBadge badge={badge}/></div></div>)}
     </div>)}
    </div>
-   <div className={styles.xpRules} aria-label="Cómo ganar XP en Musiclub">{[['review','Publica una reseña',XP_CONFIG.REVIEW_BASE],['message','Añade tu comentario',XP_CONFIG.REVIEW_COMMENT_BONUS],['music','Califica una canción',XP_CONFIG.TRACK_RATED],['crown','Conserva un récord #1',XP_CONFIG.RECORD_CROWN_BONUS]].map(([figure,title,xp])=><div key={figure}>{icon(figure,29)}<strong>+{xp}<small> XP</small></strong><b>{title}</b></div>)}</div>
+   <div className={styles.xpRulesPanel} aria-label="Cómo ganar XP en Musiclub"><XPRules/></div>
    <p className={styles.xpExample}>{icon('sparkles',22)}<span>Tu actividad suma XP. Cada nuevo nivel de insignia añade su bono y te acerca al siguiente de los <strong>{MELOMANO_LEVELS.length} niveles del club</strong>.</span></p>
  </section>;
 }

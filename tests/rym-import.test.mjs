@@ -176,8 +176,9 @@ test('explicit completion retains historical origin, earns published-review XP a
  await db.query(`insert into reviews(id,album_id,reviewer_email,reviewer_name,rating_general,track_ratings,created_at,is_historical) values($1,$2,'beto@example.test','Beto',9,'{"t":8}','2026-12-08',false)`,[two,base]);
  let row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);
  await db.query('update reviews set is_historical=false,rating_general=8 where id=$1',[two]);row=(await db.query('select * from reviews')).rows[0];assert.equal(row.is_historical,true);assert.equal(row.rating_general,8);
+ row.albums={id:row.album_id,release_type:'SENCILLO',tracks:[{id:'t',name:'Tema',duration_ms:180000}]};
  const before=calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).totalXp;
- assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).activityXp,55);
+ assert.equal(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).activityXp,34);
  assert.ok(calculateUserGamification({reviews:[row],review_count:1,total_tracks_rated:1,avg_score:8}).totalXp>before);
  assert.equal(buildPersonalAnnual([row],[],{now:Date.parse('2026-12-09')}).reviewCount,0);
  const release=album(base,'Disco',{edition_member_ids:[base,alias]});assert.equal(rymPendingReviews((await db.query('select * from rym_reviews')).rows,[release],[row]).pending.length,0);

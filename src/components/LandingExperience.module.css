@@ -71,3 +71,4 @@
 @media(max-width:740px){.badgeMotionRow{height:112px;gap:24px;padding:24px 28px}.badgeMotionMount{flex-basis:64px;width:64px;height:64px}.badgeMotionMount :global(.achievement-badge){--badge-size:64px}}
 @media(prefers-reduced-motion:reduce){.badgeFloat{animation:none}.badgeMotionMount{transition:none}.badgeMotionMount :global(.achievement-badge){transform:none}}
 .root[data-motion-paused=true] .badgeMotionMount :global(.achievement-badge){transform:none}
+.xpRulesPanel{margin:25px 0}

@@ -279,7 +279,7 @@ export function AlbumSearch({ onAlbumCreated, user }) {
                   ¿Tienes un álbum en mente?
                 </h4>
                 <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 whitespace-nowrap">
-                  +50 XP
+                  XP al publicar la reseña
                 </span>
               </div>
               <p className="text-white/60 text-xs mt-1 leading-relaxed">

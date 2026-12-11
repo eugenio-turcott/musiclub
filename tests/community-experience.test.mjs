@@ -6,13 +6,14 @@ import {TOUR_SECTIONS,FAQ_TOUR_ANCHORS} from '../src/data/musiclubTour.js';
 import {profileCardLayout,tierBoardLayout} from '../src/utils/shareCardLayout.mjs';
 import {DEFAULT_TIERS} from '../src/utils/tierList.mjs';
 
-test('rated tracks award five XP across the existing history without changing review, comment or badge rewards',()=>{
- assert.equal(XP_CONFIG.TRACK_RATED,5);
- const history={review_count:1,total_tracks_rated:8,avg_score:9.03,reviews:[{created_at:'2025-01-01',comment:'Una reseña anterior',rating_general:10,track_ratings:Object.fromEntries(Array.from({length:8},(_,i)=>['track-'+i,9]))}]};
+test('new XP rates apply to existing history using known duration rather than a flat track award',()=>{
+ assert.equal(XP_CONFIG.TRACK_MINUTE,3);
+ const tracks=Array.from({length:8},(_,i)=>({id:'track-'+i,name:'Tema '+i,duration_ms:180000}));
+ const history={avg_score:9.03,reviews:[{id:'r',album_id:'a',created_at:'2025-01-01',comment:'Una reseña anterior',rating_general:10,track_ratings:Object.fromEntries(tracks.map(t=>[t.id,9])),albums:{id:'a',release_type:'ALBUM',tracks}}]};
  const result=calculateUserGamification(history);
- assert.equal(result.activityXp,115); // 50 por reseña + 25 comentario + 8 × 5.
+ assert.equal(result.activityXp,622);
  assert.equal(result.totalXp,result.activityXp+result.badgesXp+result.recordXp+result.grammyXp);
- assert.equal(calculateUserGamification({...history,total_tracks_rated:0}).activityXp,75);
+ assert.equal(calculateUserGamification({...history,reviews:[{...history.reviews[0],track_ratings:{}}]}).activityXp,550);
 });
 
 const intersects=(a,b)=>Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)+.01&&Math.min(a.y+a.h,b.y+b.h)>Math.max(a.y,b.y)+.01;
@@ -37,11 +38,11 @@ test('a complete tier sheet preserves six tiers and up to sixty distinct covers 
  }
 });
 
-test('progression has continuous boundaries, preserves existing starting levels and gives a next goal above 12,829 XP',()=>{
+test('progression has continuous boundaries, recalibrates starting levels and gives a next goal above 12,829 XP',()=>{
  assert.ok(MELOMANO_LEVELS.length>=16);
- assert.equal(getMelomanoLevel(0).level,1);assert.equal(getMelomanoLevel(249).level,1);assert.equal(getMelomanoLevel(250).level,2);
+ assert.equal(getMelomanoLevel(0).level,1);assert.equal(getMelomanoLevel(1999).level,1);assert.equal(getMelomanoLevel(2000).level,2);
  const level=getMelomanoLevel(12829),next=MELOMANO_LEVELS.find(item=>item.minXp>12829);
- assert.equal(level.level,8);assert.ok(next);assert.ok(next.minXp>level.minXp);
+ assert.equal(level.level,4);assert.ok(next);assert.ok(next.minXp>level.minXp);
  for(let i=1;i<MELOMANO_LEVELS.length;i++){
   assert.equal(MELOMANO_LEVELS[i-1].maxXp+1,MELOMANO_LEVELS[i].minXp);
   assert.equal(getMelomanoLevel(MELOMANO_LEVELS[i].minXp).level,MELOMANO_LEVELS[i].level);
@@ -50,8 +51,8 @@ test('progression has continuous boundaries, preserves existing starting levels 
   assert.ok(badge.tiers.length>=9);
   for(let i=1;i<badge.tiers.length;i++){assert.ok(badge.tiers[i].req>badge.tiers[i-1].req);assert.ok(TIER_STYLES[`tier_${badge.tiers[i].tier}`]);}
  }
- const user={review_count:1,total_tracks_rated:0,avg_score:8,reviews:[{rating_general:8}]};
- assert.equal(calculateUserGamification(user).activityXp,50);
+ const user={review_count:1,total_tracks_rated:0,avg_score:8,reviews:[{id:'r',rating_general:8,albums:{release_type:'ALBUM'}}]};
+ assert.equal(calculateUserGamification(user).activityXp,500);
 });
 test('export formats retain their aspect ratios and long text is bounded even without spaces',()=>{
  const sizes=new Map(SHARE_FORMATS.map(f=>[f.id,[f.width,f.height]]));

@@ -46,7 +46,7 @@ El resumen personal se consulta exclusivamente para el correo y el ID verificado
 - Reseñas creadas durante 2026 según la hora de Ciudad de México, hasta el momento actual. Se incluyen releases de cualquier año.
 - Un release por edición equivalente: se conserva la reseña más reciente para no duplicar su actividad.
 - Tracks válidamente calificados, artistas de los créditos separados, géneros normalizados, promedio ponderado, favoritos resolubles, actividad por mes, días activos y mejor racha.
-- XP de actividad: 50 por release, 25 por comentario de reseña y 5 por track calificado. Se etiqueta como XP de reseñas; no pretende reconstruir insignias o coronas históricas sin un registro de eventos.
+- XP de actividad: desde V.12.8.0, se calcula por formato de reseña, 50 por comentario y 3 por minuto de grabaciones únicas calificadas, con fracciones y duraciones confirmadas. Comparte las reglas del perfil y del Leaderboard. El subtotal anual excluye importaciones históricas, y se distingue del total actual del club con insignias, coronas y Grammy. [Reglas completas](xp-system.md).
 - No hay minutos reproducidos, reproducciones ni comparaciones percentiles inventadas.
 
 Las imágenes de compartir sólo se crean para el resumen propio autorizado. Hay cinco formatos y tres temas; las acciones descargan o abren el menú del dispositivo, sin publicación automática. No incluyen correos, IDs, buzón ni datos de otros miembros.

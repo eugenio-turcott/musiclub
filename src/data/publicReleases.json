@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.7.8",
+    "latestVersion": "V.12.8.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-11",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,96 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "XP por formato y minutos calificados",
+            "description": "Álbumes: 500; EPs: 250; compilaciones y remixes: 100; soundtracks y obras narradas: 75; En Vivo y comedia: 50; sencillos: 25. Cada comentario suma 50 y cada minuto de grabaciones únicas calificadas, 3 XP. Los datos faltantes quedan pendientes, sin estimaciones.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tus reseñas publicadas, sin exclusiones por origen",
+            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
+            "type": "fix"
+          },
+          {
+            "title": "La sesión y las reseñas conservan su dueño",
+            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tres, tres y General",
+            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
+            "type": "design"
+          },
+          {
+            "title": "Las canciones, con su lugar en el disco",
+            "description": "Las notas de tu reseña registrada se ordenan de mayor a menor. Los empates respetan el tracklist, mostrando el número de pista y el disco cuando hay más de uno; se conservan la favorita y las referencias entre plataformas.",
+            "type": "improvement"
+          }
+        ]
+      },
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Diez formas de conservar una corona",
+            "description": "Los récords suman 500 XP mientras se conserven y reconocen también rachas, releases reseñados en un día, grabaciones largas, minutos únicos, artistas y géneros. Los empates comparten el reconocimiento.",
+            "type": "feature"
+          },
+          {
+            "title": "Un mismo cálculo para todos",
+            "description": "Perfil, Leaderboard y Musiclub 2026 recalculan las contribuciones publicadas, incluidas las anteriores y las completadas desde RYM. Importar por sí solo sigue sin dar XP. Las notas y fechas se conservan.",
+            "type": "improvement"
+          },
+          {
+            "title": "Importar sigue sin dar XP",
+            "description": "Las valoraciones del CSV permanecen privadas y pendientes hasta completar y confirmar el formulario. No se convierten automáticamente en reseñas ni generan XP por subir el archivo.",
+            "type": "improvement"
+          },
+          {
+            "title": "El historial no inventa escuchas del año",
+            "description": "Las reseñas completadas conservan su origen histórico y quedan fuera de los conteos de escuchas, rankings personales y actividad nueva de Musiclub 2026.",
+            "type": "improvement"
+          },
+          {
+            "title": "Vista previa de sólo lectura",
+            "description": "Desde el historial administrativo, abre una pendiente para ver su General importado, los seis criterios sin completar, el tracklist por disco y las palabras originales. Los releases de una canción muestran la nota en su único track.",
+            "type": "feature"
+          }
+        ]
+      },
+      {
+        "title": "Perfiles, diseño y comunidad",
+        "changes": [
+          {
+            "title": "Niveles con un recorrido más largo",
+            "description": "Los umbrales de los niveles de perfil aumentan ocho veces. Las metas y bonos de las insignias progresivas, las recompensas Grammy y los premios pendientes de Musiclub 2026 se conservan.",
+            "type": "improvement"
+          },
+          {
+            "title": "El menú, debajo de la navbar",
+            "description": "El recorrido mide la navegación principal y adapta su posición al cambiar de tamaño. Sus tres pasos quedan visibles sin ocultarse detrás del encabezado.",
+            "type": "fix"
+          },
+          {
+            "title": "Cada paso comienza arriba",
+            "description": "Los textos de Reseñar, Descubrir y Compartir se alinean al inicio de su demostración en lugar de centrarse verticalmente.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tres filas, un mismo ritmo",
+            "description": "Las ilustraciones de Musiclub 2026 conservan una separación uniforme, incluso en la fila con menos releases y en las uniones del movimiento. Las veinte obras siguen disponibles en su galería.",
+            "type": "fix"
+          },
+          {
+            "title": "Cada insignia, a la misma escala",
+            "description": "Reducimos ligeramente las piezas y normalizamos los márgenes de sus dibujos. Al pasar el cursor o enfocarlas aparece su nombre y nivel; al pulsarlas se mantienen los detalles completos.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "Catálogo y descubrimiento",
         "changes": [
@@ -41,66 +131,6 @@
         ]
       },
       {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "Tus reseñas publicadas, sin exclusiones por origen",
-            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
-            "type": "fix"
-          },
-          {
-            "title": "La sesión y las reseñas conservan su dueño",
-            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tres, tres y General",
-            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
-            "type": "design"
-          },
-          {
-            "title": "Las canciones, con su lugar en el disco",
-            "description": "Las notas de tu reseña registrada se ordenan de mayor a menor. Los empates respetan el tracklist, mostrando el número de pista y el disco cuando hay más de uno; se conservan la favorita y las referencias entre plataformas.",
-            "type": "improvement"
-          },
-          {
-            "title": "Un diez sin decimales",
-            "description": "Las calificaciones perfectas se muestran como 10 en las fichas, catálogo, perfiles, rankings, resumen anual y tarjetas para compartir. Los cálculos y la precisión del resto de las notas se mantienen.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "Importar sigue sin dar XP",
-            "description": "Las valoraciones del CSV permanecen privadas y pendientes hasta completar y confirmar el formulario. No se convierten automáticamente en reseñas ni generan XP por subir el archivo.",
-            "type": "improvement"
-          },
-          {
-            "title": "El historial no inventa escuchas del año",
-            "description": "Las reseñas completadas conservan su origen histórico y quedan fuera de los conteos de escuchas, rankings personales y actividad nueva de Musiclub 2026.",
-            "type": "improvement"
-          },
-          {
-            "title": "Vista previa de sólo lectura",
-            "description": "Desde el historial administrativo, abre una pendiente para ver su General importado, los seis criterios sin completar, el tracklist por disco y las palabras originales. Los releases de una canción muestran la nota en su único track.",
-            "type": "feature"
-          },
-          {
-            "title": "Consulta privada y segura",
-            "description": "La vista verifica al administrador y al integrante seleccionado, no abre el editor ni crea borradores, y carece de controles de edición o guardado. Las reseñas existentes, el XP y la actividad anual se conservan.",
-            "type": "improvement"
-          },
-          {
-            "title": "La nota se aplica donde corresponde",
-            "description": "La nota importada precarga sólo Calificación General; si hay una única canción verificada, se aplica a ese track. Los demás criterios y canciones quedan por calificar y se respetan avances guardados.",
-            "type": "fix"
-          }
-        ]
-      },
-      {
         "title": "La edición anual",
         "changes": [
           {
@@ -127,36 +157,6 @@
             "title": "Más aire en el panorama global",
             "description": "El texto del álbum elegido se separa de la portada y su vinilo, conservando la distribución móvil.",
             "type": "design"
-          }
-        ]
-      },
-      {
-        "title": "Perfiles, diseño y comunidad",
-        "changes": [
-          {
-            "title": "El menú, debajo de la navbar",
-            "description": "El recorrido mide la navegación principal y adapta su posición al cambiar de tamaño. Sus tres pasos quedan visibles sin ocultarse detrás del encabezado.",
-            "type": "fix"
-          },
-          {
-            "title": "Cada paso comienza arriba",
-            "description": "Los textos de Reseñar, Descubrir y Compartir se alinean al inicio de su demostración en lugar de centrarse verticalmente.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tres filas, un mismo ritmo",
-            "description": "Las ilustraciones de Musiclub 2026 conservan una separación uniforme, incluso en la fila con menos releases y en las uniones del movimiento. Las veinte obras siguen disponibles en su galería.",
-            "type": "fix"
-          },
-          {
-            "title": "Cada insignia, a la misma escala",
-            "description": "Reducimos ligeramente las piezas y normalizamos los márgenes de sus dibujos. Al pasar el cursor o enfocarlas aparece su nombre y nivel; al pulsarlas se mantienen los detalles completos.",
-            "type": "improvement"
-          },
-          {
-            "title": "Una colección en movimiento",
-            "description": "La Homepage recorre las insignias en filas animadas. La pieza más cercana al cursor crece y las demás ceden espacio. El movimiento se pausa al interactuar, fuera de pantalla y al activar movimiento reducido; puedes explorarlas con teclado o deslizando en móvil.",
-            "type": "improvement"
           }
         ]
       },
@@ -221,6 +221,11 @@
         "type": "improvement",
         "title": "Versiones más claras",
         "description": "Las novedades se consolidan por versión mayor; el repositorio reúne documentación visual y controles de publicación."
+      },
+      {
+        "type": "improvement",
+        "title": "XP para todo tu historial",
+        "description": "La XP reconoce el formato de las reseñas y los minutos únicos calificados. Diez coronas, niveles más graduales y un desglose común conectan Perfil, Leaderboard y Musiclub 2026; las metas de las insignias se conservan."
       }
     ]
   },

@@ -1,4 +1,5 @@
 'use client';
+import {formatXP} from '../utils/xpConfig.mjs';
 import {displayScore} from '../utils/displayScore.mjs';
 
 import {ProfileAchievements} from './ProfileAchievements';
@@ -30,7 +31,7 @@ import {
   getReviewFavoriteTrack,
   getReleaseUrl,
 } from '../utils/ratingUtils';
-import { calculateUserGamification } from '../utils/badgeSystem';
+import { calculateUserGamification,communityRecordMaxes } from '../utils/badgeSystem';
 import { Recommendations } from './Recommendations';
 import { SongMailbox } from './SongMailbox';
 import { SendSongRecommendationModal } from './SendSongRecommendationModal';
@@ -254,12 +255,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
   // Global community max metrics to determine dynamic #1 record crowns
   const communityMaxes = useMemo(() => {
     if (!leaderboardList || leaderboardList.length === 0) return {};
-    return {
-      review_count: Math.max(...leaderboardList.map((u) => u.review_count || 0), 0),
-      total_tracks_rated: Math.max(...leaderboardList.map((u) => u.total_tracks_rated || 0), 0),
-      comments_count: Math.max(...leaderboardList.map((u) => u.comments_count || 0), 0),
-      tens_count: Math.max(...leaderboardList.map((u) => u.tens_count || 0), 0),
-    };
+    return communityRecordMaxes(leaderboardList);
   }, [leaderboardList]);
 
   // Gamification & Badges synchronized with Leaderboard records
@@ -283,6 +279,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
         return {
           totalXp: matched.total_xp || 0,
           activityXp: matched.activity_xp || 0,
+          activityBreakdown:matched.activity_breakdown,
           badgesXp: matched.badges_xp || 0,
           recordXp: matched.record_xp || 0,
           grammyXp:matched.grammy_xp||0,
@@ -1007,7 +1004,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-xs sm:text-sm font-black text-transparent bg-clip-text bg-linear-to-r from-[#f5576c] to-[#f093fb]">
-                      {currentMelomanoLevel.currentXp.toLocaleString()} XP
+                      {formatXP(currentMelomanoLevel.currentXp)} XP
                     </span>
                     <p className="text-[9px] text-white/40 uppercase tracking-wider font-bold">
                       Puntos Totales
@@ -1023,7 +1020,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
                         Siguiente: <strong className="text-pink-300 font-bold"><InterfaceText>{currentMelomanoLevel.next.title}</InterfaceText></strong>
                       </span>
                       <span className="text-white font-semibold shrink-0">
-                        +{currentMelomanoLevel.xpRemaining} XP ({currentMelomanoLevel.progressPercent}%)
+                        +{formatXP(currentMelomanoLevel.xpRemaining)} XP ({currentMelomanoLevel.progressPercent}%)
                       </span>
                     </div>
                     <div className="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">

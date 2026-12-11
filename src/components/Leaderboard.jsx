@@ -1,4 +1,6 @@
 'use client';
+import {formatXP} from '../utils/xpConfig.mjs';
+import {XPRules} from './XPRules';
 import {displayScore} from '../utils/displayScore.mjs';
 
 import {SectionHeader} from './SectionHeader';
@@ -14,7 +16,7 @@ import {AdsterraAdvertising} from './AdsterraAdvertising';
 import { Footer } from './Footer';
 import { supabaseService } from '../services/supabaseClient';
 import { useAuth } from '../hooks/useAuth';
-import { BADGES_GUIDE_DATA, XP_CONFIG } from '../utils/badgeSystem';
+import { BADGES_GUIDE_DATA } from '../utils/badgeSystem';
 import { SendSongRecommendationModal } from './SendSongRecommendationModal';
 import { MemberProfileModal } from './MemberProfileModal';
 import {
@@ -325,7 +327,7 @@ export function Leaderboard({ isPage = false }) {
         {/* Universal Standard App Header */}
         <AppHeader showTitle={false} />
 
-        <SectionHeader title="Leaderboard de Miembros" description="Tu música, tu actividad y tus logros en el club." stats={[["miembros",globalMetrics.totalUsers],["reseñas",globalMetrics.totalReviews],["XP del club",globalMetrics.totalXp.toLocaleString('es-MX')],["tracks",globalMetrics.totalTracksRated]]}><button type="button" onClick={()=>setShowBadgesGuide(true)}><UiIcon name="award" size={20}/> ¿Cómo funciona el Score XP y las Insignias? Ver Guía</button></SectionHeader>
+        <SectionHeader title="Leaderboard de Miembros" description="Tu música, tu actividad y tus logros en el club." stats={[["miembros",globalMetrics.totalUsers],["reseñas",globalMetrics.totalReviews],["XP del club",formatXP(globalMetrics.totalXp)],["tracks",globalMetrics.totalTracksRated]]}><button type="button" onClick={()=>setShowBadgesGuide(true)}><UiIcon name="award" size={20}/> ¿Cómo funciona el Score XP y las Insignias? Ver Guía</button></SectionHeader>
 
         {/* Podium Top 3 */}
         {isPage&&!loading&&<AdsterraAdvertising variant="inline" slot="leaderboard-ranking"/>}
@@ -377,7 +379,7 @@ export function Leaderboard({ isPage = false }) {
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-linear-to-r from-slate-400/20 to-slate-200/20 border border-slate-300/40 text-slate-200 text-xs font-black mb-2.5">
                     <span><UiIcon name="sparkles" size={19} tone="inherit"/></span>
                     <span>
-                      {(podiumUsers[0].total_xp || 0).toLocaleString()} XP
+                      {formatXP(podiumUsers[0].total_xp)} XP
                     </span>
                   </div>
 
@@ -432,7 +434,7 @@ export function Leaderboard({ isPage = false }) {
                   <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-linear-to-r from-amber-400/20 via-yellow-400/30 to-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black mb-2.5 shadow-[0_0_12px_rgba(251,191,36,0.3)]">
                     <span><UiIcon name="sparkles" size={19} tone="inherit"/></span>
                     <span>
-                      {(podiumUsers[1].total_xp || 0).toLocaleString()} XP
+                      {formatXP(podiumUsers[1].total_xp)} XP
                     </span>
                   </div>
 
@@ -484,7 +486,7 @@ export function Leaderboard({ isPage = false }) {
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-linear-to-r from-amber-700/20 to-amber-600/20 border border-amber-600/40 text-amber-200 text-xs font-black mb-2.5">
                     <span><UiIcon name="sparkles" size={19} tone="inherit"/></span>
                     <span>
-                      {(podiumUsers[2].total_xp || 0).toLocaleString()} XP
+                      {formatXP(podiumUsers[2].total_xp)} XP
                     </span>
                   </div>
 
@@ -687,7 +689,7 @@ export function Leaderboard({ isPage = false }) {
                           <p className="text-[9px] text-amber-300/80 font-bold uppercase tracking-wider leading-tight">
                             Score XP
                           </p>
-                          <p className="leaderboard-xp-score inline-flex items-center gap-1.5 text-sm sm:text-base font-black text-amber-300 leading-tight"><UiIcon name="sparkles" size={19} tone="inherit"/>{(itemUser.total_xp || 0).toLocaleString()}
+                          <p className="leaderboard-xp-score inline-flex items-center gap-1.5 text-sm sm:text-base font-black text-amber-300 leading-tight"><UiIcon name="sparkles" size={19} tone="inherit"/>{formatXP(itemUser.total_xp)}
                           </p>
                         </div>
 
@@ -956,44 +958,7 @@ export function Leaderboard({ isPage = false }) {
               <h3 className="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-2">
                 <span><InterfaceText>{"⚡"}</InterfaceText></span> ¿Cómo ganar Puntos XP de Club?
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                <div className="bg-black/40 border border-white/5 p-2.5 sm:p-3 rounded-xl text-center">
-                  <span className="text-base sm:text-lg"><InterfaceText>{"🎧"}</InterfaceText></span>
-                  <p className="text-[11px] sm:text-xs font-bold text-white mt-1">
-                    Álbum Reseñado
-                  </p>
-                  <p className="text-xs sm:text-sm font-black text-amber-400">
-                    +{XP_CONFIG.REVIEW_BASE} XP
-                  </p>
-                </div>
-                <div className="bg-black/40 border border-white/5 p-2.5 sm:p-3 rounded-xl text-center">
-                  <span className="text-base sm:text-lg"><InterfaceText>{"✍️"}</InterfaceText></span>
-                  <p className="text-[11px] sm:text-xs font-bold text-white mt-1">
-                    Con Comentario
-                  </p>
-                  <p className="text-xs sm:text-sm font-black text-amber-400">
-                    +{XP_CONFIG.REVIEW_COMMENT_BONUS} XP extra
-                  </p>
-                </div>
-                <div className="bg-black/40 border border-white/5 p-2.5 sm:p-3 rounded-xl text-center">
-                  <span className="text-base sm:text-lg"><InterfaceText>{"🎚️"}</InterfaceText></span>
-                  <p className="text-[11px] sm:text-xs font-bold text-white mt-1">
-                    Pista Calificada
-                  </p>
-                  <p className="text-xs sm:text-sm font-black text-amber-400">
-                    +{XP_CONFIG.TRACK_RATED} XP / track
-                  </p>
-                </div>
-                <div className="bg-black/40 border border-white/5 p-2.5 sm:p-3 rounded-xl text-center">
-                  <span className="text-base sm:text-lg"><InterfaceText>{"👑"}</InterfaceText></span>
-                  <p className="text-[11px] sm:text-xs font-bold text-white mt-1">
-                    Récord #1 del Club
-                  </p>
-                  <p className="text-xs sm:text-sm font-black text-amber-400">
-                    +{XP_CONFIG.RECORD_CROWN_BONUS} XP
-                  </p>
-                </div>
-              </div>
+              <XPRules/>
             </div>
 
             {/* Categories List */}
