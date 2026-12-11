@@ -4,7 +4,7 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.7.7** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.7.8** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
@@ -12,7 +12,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Tu borrador recuerda dónde te quedaste.
+**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Los audiolibros muestran capítulos oficiales y los especiales continuos, una nota general para la obra completa. Tu borrador recuerda dónde te quedaste.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 9f3956d2c8afa9c6 -->
+<!-- Musiclub documentation revision: 6c4878a4ab2cfafb -->

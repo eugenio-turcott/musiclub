@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.7.7",
+    "latestVersion": "V.12.7.8",
     "date": "2026-11-11",
     "updatedAt": "2026-12-11",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "Catálogo y descubrimiento",
         "changes": [
           {
+            "title": "Ocho fichas con contenido verificado",
+            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
+            "type": "fix"
+          },
+          {
+            "title": "Reseñar según el formato",
+            "description": "Los capítulos conservan el orden y duración de su edición. Las obras narradas usan criterios de voz, texto y estructura; los especiales continuos tienen una sola nota general, sin favorita ni criterios.",
+            "type": "improvement"
+          },
+          {
+            "title": "Fuentes y ediciones claras",
+            "description": "Las páginas enlazan a Audible o Netflix y distinguen audiolibros, experiencias sonoras y comedia del catálogo musical. La revisión no hizo consultas a Spotify.",
+            "type": "improvement"
+          },
+          {
             "title": "Un enlace propio para «?»",
             "description": "El álbum de XXXTENTACION conserva sus 18 canciones y se abre desde su discografía y su enlace anterior. Los títulos formados por símbolos distintos mantienen identidades distintas.",
             "type": "fix"
@@ -22,21 +37,6 @@
             "title": "Verificar cada grabación y cada disco",
             "description": "Se contrastan las 56 fichas vacías antiguas con las fuentes disponibles. La evidencia identifica por separado las recuperaciones, los tracklists anunciados de próximos estrenos y las obras cuya división de audio aún no puede verificarse. Los libretos digitales no se cuentan como canciones.",
             "type": "improvement"
-          },
-          {
-            "title": "El catálogo puede seguir creciendo",
-            "description": "La caché guarda el catálogo en páginas acotadas, conservando todas las grabaciones, portadas y reseñas sin rebasar el límite de una sola entrada.",
-            "type": "fix"
-          },
-          {
-            "title": "Tres géneros y todos los demás",
-            "description": "Las tarjetas muestran hasta tres vinilos de género y un +N para los restantes. Un degradado inferior compartido mantiene legibles el año, las canciones y el contador de reseñas de Musiclub.",
-            "type": "improvement"
-          },
-          {
-            "title": "Completar las fichas sin canciones",
-            "description": "Cuando una consulta verificada encuentra las canciones de una ficha vacía, se completa ese mismo release, conservando su identidad y sus reseñas. Las nuevas altas y los planes de nominaciones no aceptan tracklists vacíos.",
-            "type": "fix"
           }
         ]
       },

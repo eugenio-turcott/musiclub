@@ -3,8 +3,10 @@ import {UiIcon} from './UiIcon';
 import discs from '../utils/trackDiscs.cjs';
 import styles from './ReviewComposer.module.css';
 import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
+import content from '../utils/releaseContent.cjs';
 
 export function ReviewTrackNavigator({tracks, index, onSelect, getName, getKey, getRating, isFavorite}) {
+  const units=content.releaseContent({tracks});
   const listRef = useRef(null);
   useEffect(() => {
     const list = listRef.current, active = list?.querySelector('[aria-current="step"]');
@@ -16,9 +18,9 @@ export function ReviewTrackNavigator({tracks, index, onSelect, getName, getKey, 
   const sections = discs.trackDiscSections(tracks);
   const multiple = sections.length > 1;
   const optionLabel = (track, i) => `${multiple ? `Disco ${track.disc_number} · ` : ''}${track.track_number || i + 1}. ${getName(track, i)}${getRating(track, i) !== undefined ? ` · ${getRating(track, i)}/10` : ''}`;
-  return <aside className={styles.trackNavigator} aria-label="Canciones del release">
+  return <aside className={styles.trackNavigator} aria-label={units.nonMusic?`${units.plural} del release`:'Canciones del release'}>
     <label className={styles.mobilePicker}>
-      <span>Elegir canción</span>
+      <span>Elegir {units.singular}</span>
       <select value={index} onChange={event => onSelect(Number(event.target.value))}>
         {sections.map(section => <optgroup key={section.disc} label={`Disco ${section.disc}`}>
           {section.tracks.map(track => <option key={getKey(track, track.global_index)} value={track.global_index}>{optionLabel(track, track.global_index)}</option>)}
@@ -26,8 +28,8 @@ export function ReviewTrackNavigator({tracks, index, onSelect, getName, getKey, 
       </select>
     </label>
     <div className={styles.trackList} ref={listRef}>
-      {sections.map(section => <section key={section.disc} aria-label={multiple ? `Disco ${section.disc}` : 'Lista de canciones'}>
-        <h5 className={styles.discLabel}><UiIcon name="disc" size={16}/>{multiple ? `Disco ${section.disc}` : 'Canciones'}</h5>
+      {sections.map(section => <section key={section.disc} aria-label={multiple ? `Disco ${section.disc}` : `Lista de ${units.plural}`}>
+        <h5 className={styles.discLabel}><UiIcon name={units.icon} size={16}/>{multiple ? `Disco ${section.disc}` : units.nonMusic?units.plural:'Canciones'}</h5>
         {section.tracks.map(track => {
           const i = track.global_index, score = getRating(track, i), favorite = isFavorite(track, i);
           return <button key={getKey(track, i)} type="button" aria-label={`Ir a ${getName(track, i)}${multiple ? `, Disco ${section.disc}` : ''}`} aria-current={index === i ? 'step' : undefined} onClick={() => onSelect(i)} className={styles.trackItem} data-rated={score !== undefined}>
@@ -64,7 +66,7 @@ export function ReviewCriteriaNavigator({criteria, index, ratings, onSelect}) {
 }
 
 // Presentation only: all answers, validation, navigation and persistence stay in ReviewSystem.
-export function ReviewRatingStep({title, eyebrow, description, icon, accent='#f472b6', score, max, onChange, scoreLabel, navigation, favorite, onToggleFavorite, onPrevious, previousDisabled, onNext, nextDisabled, nextLabel, position}) {
+export function ReviewRatingStep({title, eyebrow, description, icon, accent='#f472b6', score, max, onChange, scoreLabel, navigation, favorite, onToggleFavorite, onPrevious, previousDisabled, onNext, nextDisabled, nextLabel, position,favoriteLabel='Canción Favorita'}) {
   const titleId = useId();
   return <div className={styles.workspace} data-has-navigation={Boolean(navigation)}>
     {navigation}
@@ -77,7 +79,7 @@ export function ReviewRatingStep({title, eyebrow, description, icon, accent='#f4
         </div>
         <div className={styles.scoreReadout} data-rated={score !== undefined} aria-label={score === undefined ? 'Sin calificar' : `${score} de ${max}`}><strong>{score ?? '—'}</strong><span>/ {max}</span></div>
       </header>
-      {onToggleFavorite && <button type="button" aria-pressed={favorite} className={styles.favoriteButton} onClick={onToggleFavorite}><UiIcon name="star" size={18}/>{favorite ? 'Canción Favorita' : 'Favorita'}</button>}
+      {onToggleFavorite && <button type="button" aria-pressed={favorite} className={styles.favoriteButton} onClick={onToggleFavorite}><UiIcon name="star" size={18}/>{favorite ? favoriteLabel : 'Favorita'}</button>}
       <fieldset className={styles.scoreField}>
         <legend>Tu calificación <span>{score === undefined ? 'Elige una nota para continuar' : 'Puedes cambiarla cuando quieras'}</span></legend>
         <div className={styles.scoreGrid} data-scale={max}>

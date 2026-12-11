@@ -8,6 +8,13 @@ import { tables } from './fixtures.mjs';
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
   response.setHeader('Access-Control-Allow-Origin','*');
+  if(request.url==='/__fixture/spoken-releases'&&['POST','DELETE'].includes(request.method)) {
+    const audit=JSON.parse(await fs.readFile('docs/data/spoken-contents-20261211.json','utf8'));
+    const selected=audit.patches.filter(p=>['Dolly Parton','Wanda Sykes'].includes(p.artist_name));
+    tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>!selected.some(p=>p.id===a.id)));
+    if(request.method==='POST')for(const p of selected)tables.albums.push({...tables.albums[0],...p,spotify_link:null,apple_music_link:null,youtube_link:null,other_link:null,release_year:2025,release_date:'2025-11-11',genres:[p.artist_name==='Dolly Parton'?'Spoken Word':'Comedy'],reviews_enabled:true});
+    response.end('{"success":true}');return;
+  }
   if(request.url==='/__fixture/symbol-title'&&['POST','DELETE'].includes(request.method)) {
     const id='d24cc3df-43a4-495c-855a-a2457626d3bf';
     tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));

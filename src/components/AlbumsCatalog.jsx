@@ -1,5 +1,6 @@
 
 import {displayScore} from '../utils/displayScore.mjs';
+import releaseContents from '../utils/releaseContent.cjs';
 import {DetailLoading} from './DetailLoading';
 import catalogStyles from './CatalogPresentation.module.css';
 import { InterfaceText, UiIcon } from './UiIcon';
@@ -37,7 +38,7 @@ import editions from '../utils/releaseEditions.cjs';
 
 const getCatalogReleaseLabel = (type) => {
   const key = String(type || 'ALBUM').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[ -]+/g, '_');
-  return ({ ALBUM: 'Álbum', EP: 'EP', SINGLE: 'Sencillo', SENCILLO: 'Sencillo', TRACK: 'Canción', CANCION: 'Canción', COMPILACION: 'Compilación', COMPILATION: 'Compilación', EN_VIVO: 'Álbum en vivo', LIVE: 'Álbum en vivo', SOUNDTRACK: 'Banda sonora', REMIX: 'Remix', REMIXES: 'Remixes' })[key] || 'Release';
+  return ({ AUDIOLIBRO:'Audiolibro',COMEDIA:'Especial',EXPERIENCIA_SONORA:'Experiencia sonora',ALBUM: 'Álbum', EP: 'EP', SINGLE: 'Sencillo', SENCILLO: 'Sencillo', TRACK: 'Canción', CANCION: 'Canción', COMPILACION: 'Compilación', COMPILATION: 'Compilación', EN_VIVO: 'Álbum en vivo', LIVE: 'Álbum en vivo', SOUNDTRACK: 'Banda sonora', REMIX: 'Remix', REMIXES: 'Remixes' })[key] || 'Release';
 };
 
 const ITEMS_PER_PAGE = 20;
@@ -1573,6 +1574,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
                         {/* Info Body */}
                         <div className="p-3 sm:p-4 space-y-2 flex-1 flex flex-col justify-between">
                           <div>
+                            {releaseContents.releaseContent(album).nonMusic&&<p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-cyan-300">{releaseContents.releaseContent(album).label}</p>}
                             <h3
                               translate="no"
                               className="notranslate font-bold text-white text-sm sm:text-base group-hover:text-cyan-300 transition-colors line-clamp-1"

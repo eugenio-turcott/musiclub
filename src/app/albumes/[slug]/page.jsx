@@ -10,6 +10,8 @@ import {
   getWeightedReviewScore,
 } from '../../../utils/ratingUtils';
 import { AlbumDetail } from '../../../components/AlbumDetail';
+import releaseContents from '../../../utils/releaseContent.cjs';
+import {adaptSpokenSchema} from '../../../utils/spokenSchema.mjs';
 
 export const revalidate = 3600; // Incremental Static Regeneration (1 hora)
 
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }) {
   if (!album) notFound();
 
   const name = album.album_name;
+  const content=releaseContents.releaseContent(album);
   const artist = album.artist_name;
   const category = getReleaseTypeCategory(album.release_type);
   const canonicalUrl = `https://www.musiclub.org${getReleaseUrl(album)}`;
@@ -33,7 +36,7 @@ export async function generateMetadata({ params }) {
       ? ` con ${album.review_count} reseña${album.review_count > 1 ? 's' : ''}`
       : '';
 
-  const title = `${name} de ${artist} - ${album.review_count > 0 ? 'Reseña, Calificación y Tracklist' : 'Ficha y canciones'}`;
+  const title = `${name} de ${artist} - ${content.nonMusic?(content.narrated?'Ficha y capítulos oficiales':'Especial completo y calificación'):album.review_count > 0 ? 'Reseña, Calificación y Tracklist' : 'Ficha y canciones'}`;
   const description = `Califica y lee opiniones del ${category.singularLabel.toLowerCase()} "${name}" de ${artist} (${album.release_year || 'Música'}). Calificación comunitaria: ${scoreText}${reviewsCountText}.`;
   const imageUrl =
     album.image_url || 'https://www.musiclub.org/musiclub_logo_corchea.png';
@@ -66,7 +69,7 @@ export async function generateMetadata({ params }) {
       description,
       url: canonicalUrl,
       siteName: 'Musiclub',
-      type: 'music.album',
+      type: content.nonMusic?'website':'music.album',
       images: [
         {
           url: imageUrl,
@@ -94,7 +97,7 @@ export default async function AlbumPage({ params }) {
   const currentPath = (await headers()).get('x-musiclub-pathname') || `/albumes/${slug}`;
   if (decodeURI(currentPath) !== canonicalPath) permanentRedirect(encodeURI(canonicalPath));
 
-  const schemaData = album
+  const schemaData = adaptSpokenSchema(album
     ? {
         '@context': 'https://schema.org',
         '@type': 'MusicAlbum',
@@ -145,7 +148,7 @@ export default async function AlbumPage({ params }) {
             }
           : {}),
       }
-    : null;
+    : null,album);
 
   return (
     <>

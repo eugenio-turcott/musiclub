@@ -35,6 +35,9 @@ function tracklistIssues(release, today = new Date().toISOString().slice(0,10)) 
 // A secondary catalogue may describe a physical/expanded edition under the same
 // title. More songs alone are not evidence that a complete released list is wrong.
 function shouldRefreshTracklist(existing, incoming, today = new Date().toISOString().slice(0,10)) {
+  // A continuous special or official audiobook is not a musical single waiting
+  // to be expanded into an album by a secondary music catalogue.
+  if(require('./releaseContent.cjs').releaseContent(existing).nonMusic && tracklistIssues(existing,today).length===0)return false;
   const count=Number(existing.total_tracks)||existing.tracks?.length||0;
   const incomingCount=Number(incoming.total_tracks)||incoming.tracks?.length||0;
   const graduating=(String(incoming.release_type).toUpperCase()==='ALBUM'||incomingCount>=3) && (String(existing.release_type).toUpperCase()==='SENCILLO'||count<=1) && incomingCount>1;

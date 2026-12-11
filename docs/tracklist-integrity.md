@@ -1,4 +1,4 @@
-# Integridad de tracklists · V.12.7.7
+# Integridad de tracklists · V.12.7.8
 
 La auditoría del 10 de diciembre de 2026 partió de 1,694 releases: 103 tenían `tracks: []`. No se utilizaron contadores supuestos ni canciones de otras ediciones para rellenarlos.
 
@@ -19,6 +19,16 @@ Spotify devolvió HTTP 429 durante esta revisión. Se detuvieron inmediatamente 
 El álbum *?* de XXXTENTACION ya tenía sus 18 grabaciones. La pérdida del signo en el slug producía un enlace con sólo el artista: ahora tiene `/albumes/xxxtentacion-question-mark`, mantiene el UUID y acepta el enlace antiguo sólo cuando es inequívoco. Otros títulos de símbolos no se agrupan entre sí.
 
 El catálogo público comprimido ya superaba 2 MB antes de estas recuperaciones. La lectura se guarda ahora por páginas de 250 filas comprimidas y se ensambla por petición; las rutas comparten esas páginas y su invalidación `catalog`. No se elimina contenido para reducir el tamaño. La colección ligera sigue usando sus tarjetas sin tracklists ni cuerpos de reseñas.
+
+## Obras narradas y especiales · V.12.7.8
+
+Los ocho títulos publicados que quedaban pendientes ya tienen contenido verificable. El [manifiesto de esta revisión](data/spoken-contents-20261211.json) conserva la fuente, edición, narradores, títulos, orden y duraciones oficiales de Audible: *Star of the Show* (12 capítulos), *Future Boy* (27), *The Look* (17), *Vagabond* (25) y *The Man on the Run* (7). Son 88 unidades, incluidos los créditos publicados por la fuente; no se mezclan narraciones, idiomas ni ediciones abreviadas.
+
+Netflix publica *The Unstoppable...*, *Joy in The Trenches* y *Legacy* como especiales completos, sin desglose oficial por segmentos en sus fichas. Cada uno se representa explícitamente como una sola obra continua, con su enlace oficial y una calificación general, sin favorita ni criterios. Los clips de tráiler no se convierten en pistas y la duración desconocida no se presenta como confirmada.
+
+Las páginas distinguen capítulos, audiolibros, experiencias sonoras y comedia. Los criterios de las obras narradas se adaptan a voz, texto y estructura, conservando las escalas y el cálculo de notas. Estos formatos no entran en el ranking musical de álbumes ni se reemplazan automáticamente por resultados de otras ediciones.
+
+La actualización guardó únicamente contenido, clasificación y fechas oficiales faltantes de esas ocho fichas. Las firmas de las 730 reseñas y 452 importaciones coincidieron antes y después; también la ficha completa de *Life is Beautiful*, la única pendiente. Se hicieron cero consultas a la API de Spotify. Las 416 pruebas de lógica y 12 comprobaciones de escritorio/celular pasaron.
 
 ## Causa y prevención
 

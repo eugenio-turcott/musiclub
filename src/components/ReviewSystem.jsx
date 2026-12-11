@@ -8,7 +8,8 @@ import {ReviewReceipt} from './ReviewReceipt';
 import composer from './ReviewComposer.module.css';
 import trackDiscs from '../utils/trackDiscs.cjs';
 import {CompactReviewCard} from './CompactReviewCard';
-import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
+import {reviewCriteriaFor} from '../utils/reviewCriteria.mjs';
+import releaseContents from '../utils/releaseContent.cjs';
 import {DetailLoading} from './DetailLoading';
 import {createRequestCache} from '../services/requestCache.mjs';
 import { InterfaceText, UiIcon } from './UiIcon';
@@ -36,7 +37,7 @@ import { registerUntranslatableEntities } from '../utils/translateCrashGuard';
 
 const reviewSnapshots=createRequestCache({ttl:300000,maxEntries:24});
 
-const CRITERIOS = [
+const MUSIC_CRITERIOS = [
   {
     id: 'produccion',
     label: '🎛️ Producción',
@@ -98,6 +99,10 @@ export function ReviewSystem({
   onCancelEdit = null,
 }) {
   const auth = useAuth();
+  const content=releaseContents.releaseContent(album);
+  const REVIEW_CRITERIA=reviewCriteriaFor(album);
+  const spokenDescriptions=['Evalúa la claridad de la voz, mezcla y diseño sonoro.','Evalúa la interpretación, expresión y ritmo de la narración.','Evalúa la escritura, el contenido y la narrativa.','Evalúa la propuesta y su personalidad.','Evalúa la estructura y la continuidad de la obra.','¿Qué ganas te deja de volver a escucharlo?','Tu valoración global de la obra.'];
+  const CRITERIOS=content.nonMusic?MUSIC_CRITERIOS.map((c,i)=>({...c,label:`${c.label.split(' ')[0]} ${REVIEW_CRITERIA[i][1]}`,desc:spokenDescriptions[i]})):MUSIC_CRITERIOS;
   const user = propUser || auth.user;
   const reviewAccess = useReviewAccess(album?.id, user?.id);
   const loginWithGoogle = auth.loginWithGoogle;
@@ -524,7 +529,7 @@ export function ReviewSystem({
       );
       if (missingTracks.length > 0) {
         setError(
-          `Por favor califica todas las canciones (faltan ${missingTracks.length})`
+          `Por favor califica ${content.nonMusic?'los '+content.plural:'todas las canciones'} (faltan ${missingTracks.length})`
         );
         setIsSubmitting(false);
         return;
@@ -851,19 +856,19 @@ export function ReviewSystem({
                   {restoredDraft.migrated ? 'Recuperamos tu borrador anterior. Los criterios con notas automáticas quedan pendientes de confirmar.' : 'Retomaste tu borrador en el paso donde lo dejaste. Conservamos tus avances guardados.'}
                 </p>}
                 <nav className={composer.steps} aria-label="Pasos de tu reseña">
-                  {shouldShowTracks && effectiveTracks.length > 0 && <button type="button" onClick={()=>setWizardStep('tracks')} aria-current={wizardStep==='tracks'?'step':undefined} aria-label={singleTrackRelease?'1. Calificación':`1. Canciones (${trackProgress}/${effectiveTracks.length})`}>
-                    <UiIcon name="music" size={18}/><span>{singleTrackRelease?'1. Calificación':'1. Canciones'}{!singleTrackRelease && <small> ({trackProgress}/{effectiveTracks.length})</small>}</span>
+                  {shouldShowTracks && effectiveTracks.length > 0 && <button type="button" onClick={()=>setWizardStep('tracks')} aria-current={wizardStep==='tracks'?'step':undefined} aria-label={singleTrackRelease?'1. Calificación':`1. ${content.nonMusic?content.plural:'Canciones'} (${trackProgress}/${effectiveTracks.length})`}>
+                    <UiIcon name="music" size={18}/><span>{singleTrackRelease?'1. Calificación':`1. ${content.nonMusic?content.plural:'Canciones'}`}{!singleTrackRelease && <small> ({trackProgress}/{effectiveTracks.length})</small>}</span>
                   </button>}
                   {!singleTrackRelease && <button type="button" onClick={()=>setWizardStep('criteria')} aria-current={wizardStep==='criteria'?'step':undefined}><UiIcon name="sliders" size={18}/><span>{shouldShowTracks&&effectiveTracks.length>0?'2. Criterios':'1. Criterios'}</span></button>}
                   <button type="button" onClick={()=>setWizardStep('summary')} aria-current={wizardStep==='summary'?'step':undefined}><UiIcon name="edit" size={18}/><span>{shouldShowTracks&&effectiveTracks.length>0?(singleTrackRelease?'2. Resumen':'3. Resumen'):'2. Resumen'}</span></button>
                 </nav>
                 {wizardStep==='tracks' && shouldShowTracks && effectiveTracks.length>0 && currentTrack && <>
                   <ReviewContinuation albumId={album.id} enabled={!!user?.id && !existingUserReview && !loading} onApply={incoming=>setTrackRatings(old=>({...incoming,...old}))}/>
-                  <div className={composer.progress}><span>{trackProgress} / {effectiveTracks.length} {effectiveTracks.length===1?'calificada':'calificadas'}</span><div className={composer.progressBar} role="progressbar" aria-label="Canciones calificadas" aria-valuemin={0} aria-valuemax={effectiveTracks.length} aria-valuenow={trackProgress}><i style={{width:`${trackProgress/effectiveTracks.length*100}%`}}/></div></div>
+                  <div className={composer.progress}><span>{trackProgress} / {effectiveTracks.length} {content.nonMusic?'con nota':effectiveTracks.length===1?'calificada':'calificadas'}</span><div className={composer.progressBar} role="progressbar" aria-label={content.nonMusic?`${content.plural} con nota`:'Canciones calificadas'} aria-valuemin={0} aria-valuemax={effectiveTracks.length} aria-valuenow={trackProgress}><i style={{width:`${trackProgress/effectiveTracks.length*100}%`}}/></div></div>
                   <ReviewRatingStep
                     title={getTrackName(currentTrack,safeTrackIndex)}
-                    eyebrow={`${new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`Disco ${currentTrack.disc_number} · `:''}Pista #${currentTrack.track_number||safeTrackIndex+1}${formatDuration(currentTrack.duration_ms)?` · ${formatDuration(currentTrack.duration_ms)}`:''}`}
-                    icon="music" score={getTrackRating(currentTrack,safeTrackIndex)} max={10}
+                    eyebrow={`${new Set(effectiveTracks.map(t=>t.disc_number)).size>1?`Disco ${currentTrack.disc_number} · `:''}${content.narrated?'Capítulo':content.continuous?'Grabación':'Pista'} #${currentTrack.track_number||safeTrackIndex+1}${formatDuration(currentTrack.duration_ms)?` · ${formatDuration(currentTrack.duration_ms)}`:''}`}
+                    favoriteLabel={content.narrated?'Capítulo favorito':'Canción Favorita'} icon={content.icon} score={getTrackRating(currentTrack,safeTrackIndex)} max={10}
                     onChange={score=>handleTrackRatingChange(getTrackKey(currentTrack,safeTrackIndex),score)}
                     navigation={!singleTrackRelease && <ReviewTrackNavigator tracks={effectiveTracks} index={safeTrackIndex} onSelect={setCurrentTrackIndex} getName={getTrackName} getKey={getTrackKey} getRating={getTrackRating} isFavorite={(track,index)=>isFavoriteTrackMatch(track,favoriteTrack,effectiveTracks,index)||favoriteTrack===getTrackKey(track,index)}/>}
                     favorite={isFavoriteTrackMatch(currentTrack,favoriteTrack,effectiveTracks,safeTrackIndex)||favoriteTrack===getTrackKey(currentTrack,safeTrackIndex)}
@@ -931,7 +936,7 @@ export function ReviewSystem({
             className="w-full py-4 bg-linear-to-r from-[#f5576c]/20 via-[#f093fb]/20 to-[#f5576c]/20 hover:from-[#f5576c]/30 hover:via-[#f093fb]/30 hover:to-[#f5576c]/30 border border-[#f5576c]/40 hover:border-[#f5576c]/70 rounded-2xl text-white hover:shadow-xl hover:shadow-[#f5576c]/15 transition-all text-sm font-bold flex items-center justify-center gap-2.5 group"
           >
             <span className="text-lg group-hover:scale-125 transition-transform"><InterfaceText>{" ✍️ "}</InterfaceText></span>
-            <span>Dejar tu Review para este Álbum</span>
+            <span>{content.nonMusic?'Reseñar esta obra':'Dejar tu Review para este Álbum'}</span>
           </button>
         )}
       </div>

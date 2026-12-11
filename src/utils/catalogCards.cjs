@@ -4,6 +4,8 @@ function catalogCard(album) {
  const card = {};
  for (const key of fields) if (album[key] !== undefined) card[key] = album[key];
  if (album.best_track) card.best_track = {name:album.best_track.name,avg_rating:album.best_track.avg_rating};
+ const content=require('./releaseContent.cjs').releaseContent(album);
+ if(content.nonMusic){card.content_kind=content.kind;card.content_structure=content.continuous?'continuous':'chapters';}
  return card;
 }
 module.exports = { catalogCard, catalogCards: albums => albums.map(catalogCard) };

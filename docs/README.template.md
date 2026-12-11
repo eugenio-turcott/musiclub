@@ -12,7 +12,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Tu borrador recuerda dónde te quedaste.
+**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Los audiolibros muestran capítulos oficiales y los especiales continuos, una nota general para la obra completa. Tu borrador recuerda dónde te quedaste.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 

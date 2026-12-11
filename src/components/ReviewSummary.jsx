@@ -6,8 +6,10 @@ import MoodIcon from './MoodIcon';
 import {EMOTIONS, getEmotionForScore, isFavoriteTrackMatch} from '../utils/ratingUtils';
 import styles from './ReviewSummary.module.css';
 import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
+import releaseContents from '../utils/releaseContent.cjs';
 
 export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, criteria, score, favorite, getKey, getName, getRating, onFavorite, selectedFeeling, onFeeling, comment, onComment, onEditTrack, onEditCriterion, onBack, onSubmit, submitDisabled, submitting, editing, onCancel, onReset, error, success, onShare}) {
+  const content=releaseContents.releaseContent(album);
   const [showAllTracks, setShowAllTracks] = useState(false);
   const commentId = useId();
   const missingTracks = showTracks ? tracks.map((track,index)=>getRating(track,index)===undefined?index:-1).filter(index=>index!==-1) : [];
@@ -29,19 +31,19 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
         <h4>{complete?'Revisa tu reseña.':'Completa tu reseña.'}</h4>
         <p>Tus notas, tu favorita y cómo te hizo sentir.</p>
         <div className={styles.completion}>
-          {showTracks && <span data-complete={!missingTracks.length}><UiIcon name={!missingTracks.length?'check':'music'} size={15}/>{tracks.length-missingTracks.length}/{tracks.length} {tracks.length===1?'canción':'canciones'}</span>}
+          {showTracks && <span data-complete={!missingTracks.length}><UiIcon name={!missingTracks.length?'check':'music'} size={15}/>{tracks.length-missingTracks.length}/{tracks.length} {tracks.length===1?content.singular:content.plural}</span>}
           {!singleTrack && <span data-complete={!missingCriteria.length}><UiIcon name={!missingCriteria.length?'check':'sliders'} size={15}/>{criteria.length-missingCriteria.length}/{criteria.length} criterios</span>}
         </div>
       </div>
       <div className={styles.finalScore} aria-label={singleTrack?'Calificación de tu reseña':'Promedio ponderado de tu reseña'}>
         <span>{complete?'Tu nota final':'Nota provisional'}</span>
         <div><strong>{hasScore?displayScore(Number(score).toFixed(2)):'—'}</strong><small> / 10</small></div>
-        <p>{singleTrack?'La nota de tu canción.':'Promedio ponderado'}</p>
+        <p>{singleTrack?(content.continuous?'La nota del especial completo.':'La nota de tu canción.'):'Promedio ponderado'}</p>
       </div>
     </header>
 
     {!complete && <div className={styles.pending} role="status"><UiIcon name="edit" size={18}/><span>Antes de publicar, completa lo que falta:</span>
-      {missingTracks.length>0 && <button type="button" onClick={()=>onEditTrack(missingTracks[0])}>{missingTracks.length} {missingTracks.length===1?'canción':'canciones'}<UiIcon name="arrow" size={14}/></button>}
+      {missingTracks.length>0 && <button type="button" onClick={()=>onEditTrack(missingTracks[0])}>{missingTracks.length} {missingTracks.length===1?content.singular:content.plural}<UiIcon name="arrow" size={14}/></button>}
       {missingCriteria.length>0 && <button type="button" onClick={()=>onEditCriterion(missingCriteria[0])}>{missingCriteria.length} {missingCriteria.length===1?'criterio':'criterios'}<UiIcon name="arrow" size={14}/></button>}
     </div>}
 
@@ -67,8 +69,8 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
 
     <div className={styles.columns}>
       <div className={styles.listening}>
-        {showTracks && tracks.length>0 && <section className={styles.card} aria-label="Tus canciones calificadas">
-          <div className={styles.sectionHeading}><h5><UiIcon name="music" size={28}/>{singleTrack?'Tu canción':'Tus canciones'}</h5><button type="button" onClick={()=>onEditTrack(missingTracks[0]??0)}>Editar notas<UiIcon name="edit" size={15}/></button></div>
+        {showTracks && tracks.length>0 && <section className={styles.card} aria-label={`Tus ${content.plural} con nota`}>
+          <div className={styles.sectionHeading}><h5><UiIcon name="music" size={28}/>{content.nonMusic?(content.continuous?'Tu especial':`Tus ${content.plural}`):singleTrack?'Tu canción':'Tus canciones'}</h5><button type="button" onClick={()=>onEditTrack(missingTracks[0]??0)}>Editar notas<UiIcon name="edit" size={15}/></button></div>
           {!singleTrack && <p className={styles.help}>Pulsa la estrella de tu favorita. Toca una nota para cambiarla.</p>}
           {!singleTrack && favoriteIndex!==-1 && <div className={styles.favorite}><UiIcon name="star" size={24} tone="inherit"/><span>Tu favorita</span><strong translate="no">{getName(tracks[favoriteIndex],favoriteIndex)}</strong></div>}
           <div className={styles.trackList}>
@@ -82,7 +84,7 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
               </div>;
             })}
           </div>
-          {tracks.length>3 && <button type="button" className={styles.showTracks} aria-expanded={showAllTracks} onClick={()=>setShowAllTracks(previous=>!previous)}>{showAllTracks?'Ver menos':`Ver las ${tracks.length} canciones`}<UiIcon name={showAllTracks?'arrowUp':'arrowDown'} size={16}/></button>}
+          {tracks.length>3 && <button type="button" className={styles.showTracks} aria-expanded={showAllTracks} onClick={()=>setShowAllTracks(previous=>!previous)}>{showAllTracks?'Ver menos':`Ver ${tracks.length} ${content.plural}`}<UiIcon name={showAllTracks?'arrowUp':'arrowDown'} size={16}/></button>}
         </section>}
 
 
@@ -92,7 +94,7 @@ export function ReviewSummary({album, singleTrack, showTracks, tracks, ratings, 
         <div className={styles.comment}>
           <label htmlFor={commentId}>Ponlo en palabras.<span>Opcional</span></label>
           <p>¿Qué destacarías de esta escucha?</p>
-          <textarea id={commentId} value={comment} onChange={event=>onComment(event.target.value)} rows={4} placeholder={singleTrack?'Escribe tus impresiones de la canción...':'Escribe tus impresiones del álbum...'}/>
+          <textarea id={commentId} value={comment} onChange={event=>onComment(event.target.value)} rows={4} placeholder={content.nonMusic?'Escribe tus impresiones de esta obra...':singleTrack?'Escribe tus impresiones de la canción...':'Escribe tus impresiones del álbum...'}/>
           <small>Tu comentario acompañará la reseña en el club.</small>
         </div>
       </section>

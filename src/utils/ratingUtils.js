@@ -574,6 +574,8 @@ export function slugifyRelease(artistName, albumName) {
  */
 export function getReleaseTypeCategory(rawType = '') {
   const t = String(rawType || '').trim().toUpperCase();
+  const spoken={AUDIOLIBRO:['Audiolibros','Audiolibro'],COMEDIA:['Especiales de comedia','Especial de comedia'],EXPERIENCIA_SONORA:['Experiencias sonoras','Experiencia sonora']}[t];
+  if(spoken)return {type:t,routePrefix:'albumes',label:spoken[0],singularLabel:spoken[1],catalogFilter:t};
 
   if (t === 'EP' || t === 'SINGLE_EP' || t === 'EPS') {
     return {

@@ -33,7 +33,7 @@ async function allRows(db, table, fields, cached = true) {
       const result = await db.from(table).select(fields).order('id').range(from,to);
       if (result.error) throw new Error(`No se pudo leer el catálogo público (${table})`);
       return result.data;
-    },cached ? (from,read) => unstable_cache(read,['public-catalog-pages-v1277',publicDatabaseURL,table,fields,String(from)],{revalidate:300,tags:['catalog']})() : null);
+    },cached ? (from,read) => unstable_cache(read,['public-catalog-pages-v1278',publicDatabaseURL,table,fields,String(from)],{revalidate:300,tags:['catalog']})() : null);
 }
 // Share cached public pages across routes without the 2 MB single-entry limit.
 async function buildPublicCatalog() {
@@ -68,7 +68,7 @@ async function buildPublicCatalog() {
 export const getPublicCatalog=cache(buildPublicCatalog);
 
 const INDEX_FIELDS='id,album_name,artist_name,release_type,total_tracks,canonical_album_id';
-const getReleaseIndex=unstable_cache(()=>allRows(client(),'albums',INDEX_FIELDS,false),['release-index-v1223',publicDatabaseURL],{revalidate:300,tags:['catalog']});
+const getReleaseIndex=unstable_cache(()=>allRows(client(),'albums',INDEX_FIELDS,false),['release-index-v1278',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 const getPublicProfiles=unstable_cache(()=>allRows(client(),'public_profiles','id,name,avatar_url',false),['public-profiles-v1060',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 const getReleaseDetails=unstable_cache(async ids=>{
   const db=client();
@@ -81,9 +81,9 @@ const getReleaseDetails=unstable_cache(async ids=>{
     ...buildAlbumWithFullStats(album,reviews.filter(r=>(album.edition_member_ids || [album.id]).includes(r.album_id)),profiles),
     reviews_enabled:album.reviews_enabled,album:album.album_name,artista:album.artist_name,imagen:album.image_url,
   }));
-},['release-details-v1223',publicDatabaseURL],{revalidate:60,tags:['catalog']});
+},['release-details-v1278',publicDatabaseURL],{revalidate:60,tags:['catalog']});
 
-export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1277', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
+export const getPublicCollection = unstable_cache(async () => cards.catalogCards((await getPublicCatalog()).albums), ['public-collection-cards-v1278', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
 
 // Musical metadata only: suggestions do not read reviews or user preferences.
 export const getPublicRelatedReleases=unstable_cache(async id=>{

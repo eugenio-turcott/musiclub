@@ -2,7 +2,8 @@
 import {displayScore} from '../utils/displayScore.mjs';
 import {UiIcon} from './UiIcon';
 import MoodIcon from './MoodIcon';
-import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
+import {reviewCriteriaFor} from '../utils/reviewCriteria.mjs';
+import releaseContents from '../utils/releaseContent.cjs';
 import {getWeightedReviewScore, getEmotionFromReview, getReviewFavoriteTrack, getTrackDisplayName, getSortedTrackRatings} from '../utils/ratingUtils';
 import trackDiscs from '../utils/trackDiscs.cjs';
 import {isSingleTrackRelease} from '../utils/releaseScoring.cjs';
@@ -10,6 +11,7 @@ import styles from './ReviewReceipt.module.css';
 
 // Saved-review presentation only. Editing and sharing stay in ReviewSystem.
 export function ReviewReceipt({album, review, user, tracks, onEdit, onShare}) {
+  const content=releaseContents.releaseContent(album),REVIEW_CRITERIA=reviewCriteriaFor(album);
   const mood=getEmotionFromReview(review),score=getWeightedReviewScore(review);
   const single=isSingleTrackRelease(album),favorite=getReviewFavoriteTrack(review,album);
   const name=review.reviewer_name||user?.name||'Tu reseña';
@@ -30,8 +32,8 @@ export function ReviewReceipt({album, review, user, tracks, onEdit, onShare}) {
     </div>
     {!single&&<div className={styles.criteria} aria-label="Criterios de la reseña">{REVIEW_CRITERIA.map(([key,label,icon,max,color])=><div key={key} className={styles.criterion} style={{'--criterion-color':color}} aria-label={`${label}: ${review[key]??'sin calificar'} de ${max}`}><UiIcon name={icon} size={32} tone="inherit" style={{color}}/><span>{label}</span><strong>{review[key]??'—'}<small>/{max}</small></strong></div>)}</div>}
     {review.comment&&<blockquote className={styles.comment}><UiIcon name="review" size={26}/><div><span>Tu comentario</span><p>“{review.comment}”</p></div></blockquote>}
-    {favorite&&<div className={styles.favorite}><UiIcon name="star" size={24} tone="inherit"/><span>Canción Favorita:</span><strong translate="no">{getTrackDisplayName(favorite,tracks)}</strong></div>}
-    {notes.length>0&&<details className={styles.tracks}><summary><UiIcon name="music" size={24}/><strong>{notes.length} {notes.length===1?'canción calificada':'canciones calificadas'}</strong><span>Ver notas<UiIcon name="arrowDown" size={18}/></span></summary><ol className={styles.trackList} aria-label="Canciones ordenadas por calificación, después por tracklist">{notes.map(row=>{
+    {favorite&&<div className={styles.favorite}><UiIcon name="star" size={24} tone="inherit"/><span>{content.narrated?'Capítulo favorito:':'Canción Favorita:'}</span><strong translate="no">{getTrackDisplayName(favorite,tracks)}</strong></div>}
+    {notes.length>0&&<details className={styles.tracks}><summary><UiIcon name="music" size={24}/><strong>{notes.length} {content.nonMusic?(notes.length===1?content.singular:content.plural)+' con nota':notes.length===1?'canción calificada':'canciones calificadas'}</strong><span>Ver notas<UiIcon name="arrowDown" size={18}/></span></summary><ol className={styles.trackList} aria-label={content.nonMusic?`${content.plural} por calificación, después por orden original`:'Canciones ordenadas por calificación, después por tracklist'}>{notes.map(row=>{
       const fav=!single&&row.isFavorite,track=numberedTracks[row.index];
       return <li key={row.key} data-favorite={fav}><span className={styles.trackNumber}>{track?`${multipleDiscs?`D${track.disc_number} · `:''}#${track.track_number}`:'—'}</span><UiIcon name={fav?'star':'music'} size={21} tone="inherit"/><span translate="no">{row.name}</span><strong>{row.score}<small>/10</small></strong></li>;
     })}</ol></details>}

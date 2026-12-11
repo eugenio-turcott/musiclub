@@ -1,5 +1,9 @@
 'use client';
 import {displayScore} from '../utils/displayScore.mjs';
+import releaseContents from '../utils/releaseContent.cjs';
+import {reviewCriteriaFor} from '../utils/reviewCriteria.mjs';
+import {OfficialContentsNotice,OfficialContentsLink} from './OfficialContentsNotice';
+import {adaptSpokenSchema} from '../utils/spokenSchema.mjs';
 
 import {SuggestedReleases} from './SuggestedReleases';
 import {isSingleTrackRelease} from '../utils/releaseScoring.cjs';
@@ -239,6 +243,8 @@ export function AlbumDetail({
 
   const [artworkOpen, setArtworkOpen] = useState(false);
   const [album, setAlbum] = useState(() => normalizeAlbumData(preloadedAlbum));
+  const content=releaseContents.releaseContent(album);
+  const criteriaMetrics=content.nonMusic?CRITERIA_METRICS.map((c,i)=>({...c,label:reviewCriteriaFor(album)[i][1],desc:['Claridad y diseño sonoro','Voz, expresión e interpretación','Contenido y narrativa','Propuesta y personalidad','Continuidad de la obra','Ganas de volver a escucharlo','Valoración global'][i]})):CRITERIA_METRICS;
   const reviewGate = usePoolReviewGate(album?.id, user?.id);
   const reviewAccess = reviewGate.allowed;
   const [confirmationKey, setConfirmationKey] = useState(null);
@@ -676,6 +682,7 @@ export function AlbumDetail({
   useEffect(() => {
     if (!album) return;
     // Si el álbum ya cuenta con año, géneros y tipo, evitamos peticiones de red redundantes
+    if(releaseContents.releaseContent(album).nonMusic)return;
     if (
       album.release_year &&
       album.genres &&
@@ -939,7 +946,7 @@ export function AlbumDetail({
       schema.review = userReviewsSchema;
     }
 
-    return schema;
+    return adaptSpokenSchema(schema,album);
   }, [album, spotifyMeta]);
 
   const releaseTypeCategory = useMemo(() => {
@@ -1041,7 +1048,7 @@ export function AlbumDetail({
         description={metaDescription}
         image={pageImage}
         url={canonicalUrl}
-        type="music.album"
+        type={content.nonMusic?'website':'music.album'}
         keywords={pageKeywords}
         schemaData={propPreloadedAlbum ? null : schemaData}
       />
@@ -1120,7 +1127,8 @@ export function AlbumDetail({
               </div>
 
               {/* Streaming Links below cover */}
-              <div className="flex grid grid-cols-2  items-center justify-center gap-2.5 w-full mt-4 flex-wrap">
+              {content.nonMusic&&<OfficialContentsLink album={album}/>}
+              {!content.nonMusic&&<div className="flex grid grid-cols-2  items-center justify-center gap-2.5 w-full mt-4 flex-wrap">
                 {(album.spotify_link || (album.album_name && album.artist_name)) && (
                   <a
                     href={
@@ -1191,7 +1199,7 @@ export function AlbumDetail({
                     <span>Deezer</span>
                   </a>
                 )}
-              </div>
+              </div>}
             </div>
 
             {/* RIGHT / BOTTOM: Title, Artist, Ratings, Top Track, Actions */}
@@ -1236,7 +1244,7 @@ export function AlbumDetail({
                       cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
                     },
                   };
-                  const badge = badgeMap[type] || badgeMap.ALBUM;
+                  const badge = content.nonMusic?{label:content.label,cls:badgeMap.SOUNDTRACK.cls}:badgeMap[type] || badgeMap.ALBUM;
                   return (
                     <span
                       className={`font-black text-[11px] px-2.5 py-0.5 rounded-full border shadow-sm uppercase tracking-wider ${badge.cls}`}
@@ -1270,7 +1278,7 @@ export function AlbumDetail({
                     <span><InterfaceText>{"🎵"}</InterfaceText></span>
                     <span>
                       {album.tracks.length}{' '}
-                      {album.tracks.length === 1 ? 'Canción' : 'Canciones'}
+                      {content.nonMusic?(album.tracks.length === 1 ? content.singular : content.plural):album.tracks.length===1?'Canción':'Canciones'}
                     </span>
                   </span>
                 )}
@@ -1355,7 +1363,7 @@ export function AlbumDetail({
                 <div className="min-w-0 bg-[#14111d]/90 backdrop-blur-md border border-amber-400/40 rounded-2xl p-3 sm:p-4 text-center md:text-left flex flex-col justify-between shadow-xl">
                   <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] sm:text-xs font-bold text-amber-400 uppercase tracking-wider">
                     <span><InterfaceText>{"👑"}</InterfaceText></span>
-                    <span>Canción Top</span>
+                    <span>{content.narrated?'Capítulo Top':content.continuous?'Tu valoración':'Canción Top'}</span>
                   </div>
                   <div className="mt-1">
                     {topTrack ? (
@@ -1390,7 +1398,7 @@ export function AlbumDetail({
                 {/* Total Tracks & Status */}
                 <div className="min-w-0 bg-black/40 border border-white/10 rounded-2xl p-3 sm:p-4 text-center md:text-left flex flex-col justify-between">
                   <span className="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Pistas
+                    {content.nonMusic?content.plural:'Pistas'}
                   </span>
                   <div className="text-2xl sm:text-3xl font-black text-white mt-1">
                     {(() => {
@@ -1705,7 +1713,7 @@ export function AlbumDetail({
           </div>
 
           <div className="criteria-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {CRITERIA_METRICS.map((crit) => {
+            {criteriaMetrics.map((crit) => {
               const avg = album.criteria_averages?.[crit.key];
               const pct = avg ? (avg / crit.max) * 100 : 0;
 
@@ -1752,11 +1760,10 @@ export function AlbumDetail({
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
                 <span><InterfaceText>{"🎵"}</InterfaceText></span>
-                <span>Tracklist y Puntuación por Canción</span>
+                <span>{content.listTitle}</span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Evaluación canción por canción basada en las calificaciones del
-                club.
+                {content.narrated?'Evaluación de los capítulos de esta edición narrada.':content.continuous?'Valoración del especial completo, sin divisiones inventadas.':'Evaluación canción por canción basada en las calificaciones del club.'}
               </p>
             </div>
             {topTrack && (
@@ -1769,6 +1776,7 @@ export function AlbumDetail({
           </div>
 
           <div className="bg-[#121422]/90 border border-white/5 rounded-3xl p-3.5 sm:p-5 shadow-xl overflow-hidden">
+            <OfficialContentsNotice album={album}/>
             {(() => {
               const renderedTracks =
                 album.track_stats && album.track_stats.length > 0
@@ -1797,7 +1805,7 @@ export function AlbumDetail({
                     </div>
                   )}
                   <div className="divide-y divide-white/5 space-y-1">
-                    <TrackDiscs tracks={renderedTracks}>{(t, idx) => {
+                    <TrackDiscs tracks={renderedTracks} album={album}>{(t, idx) => {
                       const isTop =
                         topTrack &&
                         (t.id === topTrack.id ||
@@ -2003,7 +2011,7 @@ export function AlbumDetail({
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-sm"><InterfaceText>{"⭐"}</InterfaceText></span>
                           <span className="text-amber-400/80 font-bold text-[10px] uppercase tracking-wider">
-                            Canción Favorita:
+                            {content.narrated?'Capítulo favorito:':'Canción Favorita:'}
                           </span>
                         </div>
                         <span
@@ -2016,8 +2024,8 @@ export function AlbumDetail({
                       </div>
                     )}
 
-                    <ReviewCriteria review={rev}/>
-                    <ReviewTrackRatings review={rev} tracks={album.tracks}/>
+                    <ReviewCriteria review={rev} album={album}/>
+                    <ReviewTrackRatings review={rev} tracks={album.tracks} album={album}/>
 
                     {/* Interacciones de la Comunidad: Reacciones y Comentarios */}
                     <ReviewInteractions
