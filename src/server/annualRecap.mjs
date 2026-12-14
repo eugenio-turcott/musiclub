@@ -1,5 +1,5 @@
 import {buildPersonalAnnual} from '../utils/annualRecap.mjs';
-import {PUBLIC_REVIEW_FIELDS} from '../utils/publicData.js';
+import {PRIVATE_REVIEW_FIELDS} from '../utils/publicData.js';
 
 // Available before launch, but limited to a yes/no answer about the verified viewer.
 export async function readAnnualParticipation(db,user,{now=Date.now()}={}){
@@ -16,7 +16,7 @@ export async function readPersonalAnnual(db,user,{now=Date.now()}={}){
   // Normally session-scoped; admin previews resolve the account on the server first.
   for(let offset=0;;offset+=500){
     const result=await db.from('reviews')
-      .select(`${PUBLIC_REVIEW_FIELDS},albums(id,album_name,artist_name,image_url,genres,tracks,total_tracks,release_type,release_year,release_date)`)
+      .select(`${PRIVATE_REVIEW_FIELDS},albums(id,album_name,artist_name,image_url,genres,tracks,total_tracks,release_type,release_year,release_date)`)
       .eq('reviewer_email',user.email).gte('created_at','2026-01-01T06:00:00Z').lt('created_at','2027-01-01T06:00:00Z')
       .order('created_at').order('id').range(offset,offset+499);
     if(result.error)throw new Error('No pudimos consultar tus reseñas de 2026');

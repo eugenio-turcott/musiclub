@@ -12,6 +12,8 @@ La migración `v1291_public_review_identity` añade a la proyección pública de
 
 El Leaderboard ya admite ese ID; así no depende de que el alias actual coincida con el nombre histórico de la reseña. La migración no cambia reseñas, notas, cuentas ni reglas de XP. La recuperación puntual de un perfil debe usar evidencia de la información anterior y conservar todos sus demás campos.
 
+El resumen personal consulta la tabla privada con `PRIVATE_REVIEW_FIELDS`, sin el `user_id` calculado exclusivo de la vista pública. Ambas proyecciones se comprueban contra PostgreSQL para que la atribución pública no interrumpa la edición personal.
+
 ## Móvil
 
 Por debajo de 761 px, mural, adelanto y tarjeta personal usan flujo vertical. El alto del texto no depende de una transición entre capas absolutas. Los controles conservan espacio, los capítulos tienen anclas reales y las animaciones decorativas no bloquean el desplazamiento.

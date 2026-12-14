@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
+import {PRIVATE_REVIEW_FIELDS, PUBLIC_REVIEW_FIELDS} from '../src/utils/publicData.js';
 test('public attribution survives renames while contacts and private base tables stay inaccessible',async()=>{
  const db=new PGlite();
  try {
@@ -12,6 +13,11 @@ test('public attribution survives renames while contacts and private base tables
    insert into reviews(id,reviewer_name,reviewer_email,rating_general) values('00000000-0000-4000-8000-000000000002','Nombre anterior',' alias@example.test ',9);
    alter table profiles enable row level security;alter table reviews enable row level security;`);
   await db.exec(await fs.readFile(new URL('../supabase/migrations/20261214134203_v1291_public_review_identity.sql',import.meta.url),'utf8'));
+  const privateRows=(await db.query(`select ${PRIVATE_REVIEW_FIELDS} from reviews`)).rows;
+  assert.equal(Number(privateRows[0].rating_general),9);
+  assert.equal('user_id' in privateRows[0],false);
+  assert.equal('reviewer_email' in privateRows[0],false);
+  assert.equal((await db.query(`select ${PUBLIC_REVIEW_FIELDS} from public_reviews`)).rows[0].user_id,'00000000-0000-4000-8000-000000000001');
   await db.exec(`set request.method='POST';set request.headers='{"prefer":"resolution=merge-duplicates,return=representation"}';`);
   await assert.rejects(db.exec("update profiles set name='Google fallback'"),/actualización explícita/);
   await db.exec(`set request.method='PATCH';update profiles set name='Mi alias guardado';reset request.method;reset request.headers;`);

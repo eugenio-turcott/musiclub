@@ -131,6 +131,9 @@ test('the external selection has twenty unique releases with traceable, differen
 test('the private read paginates and constrains every query to the verified session, without exposing account fields',async()=>{
   const calls=[];const db={from(table){let range=[0,499];const q={select(fields){calls.push({table,fields});return q;},eq(key,value){calls.push({key,value});return q;},gte(){return q;},lt(){return q;},order(){return q;},range(a,b){range=[a,b];calls.push({range});return q;},maybeSingle(){return q;},then(resolve){if(table==='profiles')return Promise.resolve({data:{name:'Miembro'},error:null}).then(resolve);return Promise.resolve({data:range[0]===0?Array.from({length:500},(_,id)=>({...review(String(id),'2026-03-01'),albums:album})):[],error:null}).then(resolve);}};return q;}};
   const result=await readPersonalAnnual(db,{id:'viewer',email:'viewer@example.test'},{now});
+  for(const {fields} of calls.filter(c=>c.table==='reviews')){
+    assert.equal(fields.split(',albums(')[0].split(',').includes('user_id'),false,'private reviews cannot select a public-view computed column');
+  }
   assert.deepEqual(calls.filter(c=>c.key==='reviewer_email'),[{key:'reviewer_email',value:'viewer@example.test'},{key:'reviewer_email',value:'viewer@example.test'}]);assert.deepEqual(calls.filter(c=>c.range).map(c=>c.range),[[0,499],[500,999]]);assert.ok(calls.some(c=>c.key==='id'&&c.value==='viewer'));assert.equal(JSON.stringify(result).includes('viewer@example.test'),false);assert.equal(result.albumRanking.total,1);assert.ok(calls.filter(c=>c.table==='reviews').every(c=>c.fields.includes('release_year,release_date')));
 });
 test('the public route cannot serialize the editorial collection and the API requires server-side administrator authorization',async()=>{
