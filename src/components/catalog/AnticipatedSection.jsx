@@ -1,7 +1,7 @@
 import { InterfaceText } from '../UiIcon';
 import { ListenLaterButton } from '../ListenLaterButton';
 import { CoverImage } from '../CoverImage';
-import editions from '../../utils/releaseEditions.cjs';
+import discovery from '../../utils/releaseDiscovery.cjs';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArtistLinks } from '../common/ArtistLinks';
@@ -20,7 +20,7 @@ export function AnticipatedSection({
   anticipatedReleases: rawReleases = [],
   loading = false,
 }) {
-  const anticipatedReleases=useMemo(()=>editions.groupReleaseEditions(rawReleases),[rawReleases]);
+  const anticipatedReleases=useMemo(()=>discovery.collapseReleaseDiscovery(rawReleases),[rawReleases]);
   const sectionRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(1);
   const totalCount = anticipatedReleases.length;

@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import {getPublicCollection} from '../../../server/catalog';
+import discovery from '../../../utils/releaseDiscovery.cjs';
+import visibility from '../../../utils/catalogVisibility.cjs';
 import {
   getTrendingReleases,
   getMonthlyTrendingReleases,
@@ -26,6 +29,11 @@ export async function GET(request) {
       result = await getTrendingReleases({ forceRefresh, limit });
     }
 
+    let canonical=[];
+    if((result.releases||[]).some(row=>!visibility.isCatalogListed(row))){
+      try{canonical=await getPublicCollection();}catch{ /* Keep the excluded edition out if the canonical record cannot be verified. */ }
+    }
+    result={...result,releases:discovery.presentTrendingReleases(result.releases||[],canonical)};
     return NextResponse.json(
       {
         ...result,

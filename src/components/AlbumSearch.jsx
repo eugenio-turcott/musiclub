@@ -1,4 +1,5 @@
 import { InterfaceText } from './UiIcon';
+import discovery from '../utils/releaseDiscovery.cjs';
 import { GenreLabel } from './GenreLabel';
 import React, { useState, useEffect } from 'react';
 import { searchAlbum, getAlbumDetails } from '../services/spotifyApi';
@@ -75,7 +76,7 @@ export function AlbumSearch({ onAlbumCreated, user }) {
     try {
       const res = await searchAlbum(searchQuery, { provider: searchProvider });
       if (res?.success && Array.isArray(res.albums) && res.albums.length > 0) {
-        setSearchResults(res.albums);
+        setSearchResults(discovery.collapseReleaseDiscovery(res.albums));
       } else {
         setError('No se encontraron álbumes para esta búsqueda.');
       }

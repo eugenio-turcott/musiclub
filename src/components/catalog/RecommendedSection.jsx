@@ -1,5 +1,6 @@
 
 import {displayScore} from '../../utils/displayScore.mjs';
+import discovery from '../../utils/releaseDiscovery.cjs';
 import { InterfaceText } from '../UiIcon';
 import { ListenLaterButton } from '../ListenLaterButton';
 import { useOnScreen } from '../../hooks/useOnScreen';
@@ -23,7 +24,7 @@ export function RecommendedSection({ albums = [] }) {
 
   // Filtrar los álbumes que tienen calificación comunitaria y ordenarlos estrictamente de mayor a menor
   const topRecommended = useMemo(() => {
-    return (albums || [])
+    return discovery.collapseReleaseDiscovery(albums || [])
       .filter((a) => {
         const rating = Number(a.final_rating || a.weighted_score || a.puntuacion || 0);
         const reviewsCount = Number(a.review_count || (a.reviews && a.reviews.length) || 0);

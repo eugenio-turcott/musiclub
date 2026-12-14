@@ -1,7 +1,7 @@
 
 import {displayScore} from '../utils/displayScore.mjs';
 import { InterfaceText, UiIcon } from './UiIcon';
-import editions from '../utils/releaseEditions.cjs';
+import discovery from '../utils/releaseDiscovery.cjs';
 import { MusiclubVinyl } from './MusiclubVinyl';
 // src/components/HeaderAlbumSearch.jsx
 import React, {
@@ -42,6 +42,7 @@ export function HeaderAlbumSearch({ isMobileMode = false, onAlbumReviewed, user,
   const debounceTimerRef = useRef(null);
   const clubLoadStarted = useRef(false);
   const selectionVersion = useRef(0);
+  const previousPath=useRef(location.pathname);
 
   const resetSelection = () => {
     selectionVersion.current++;
@@ -53,6 +54,8 @@ export function HeaderAlbumSearch({ isMobileMode = false, onAlbumReviewed, user,
 
   // Cerrar buscador al navegar entre rutas
   useEffect(() => {
+    if(previousPath.current===location.pathname)return;
+    previousPath.current=location.pathname;
     setIsOpen(false);
     setQuery('');
     setSelectingAlbumId(null);
@@ -156,90 +159,7 @@ export function HeaderAlbumSearch({ isMobileMode = false, onAlbumReviewed, user,
   }, [isOpen]);
 
   // Lista unificada y enriquecida de resultados (Club + Spotify/Deezer)
-  const combinedResults = useMemo(() => {
-    const results = [];
-    const seenKeys = new Set();
-
-    // 1. Coincidencias existentes en el Club (Máxima Prioridad - Ya tienen reviews/historial)
-    clubMatches.forEach((ca) => {
-      const normName = (ca.album_name || ca.album || '').trim().toLowerCase();
-      const normArtist = (ca.artist_name || ca.artista || '')
-        .trim()
-        .toLowerCase();
-      const key = editions.editionKey({name:normName,artist:normArtist,releaseType:ca.release_type || ca.releaseType});
-      seenKeys.add(key);
-      for(const alias of ca.artist_aliases || []) seenKeys.add(editions.editionKey({name:normName,artist:alias,releaseType:ca.release_type || ca.releaseType}));
-
-      results.push({
-        type: 'CLUB',
-        id: ca.id,
-        name: ca.album_name || ca.album,
-        artist: ca.artist_name || ca.artista,
-        image: ca.image_url || ca.imagen,
-        status: ca.status,
-        rating: ca.final_rating,
-        reviewCount: ca.review_count || ca.total_reviews || 0,
-        releaseType: ca.release_type || ca.releaseType || 'ALBUM',
-        rawClubAlbum: ca,
-      });
-    });
-
-    // 2. Resultados de Spotify / Deezer
-    remoteResults.forEach((remote) => {
-      const normName = (remote.name || '').trim().toLowerCase();
-      const artistDisplay = Array.isArray(remote.artists)
-        ? remote.artists.join(', ')
-        : remote.artist || '';
-      const normArtist = artistDisplay.trim().toLowerCase();
-      const key = editions.editionKey({name:normName,artist:normArtist,releaseType:remote.release_type || remote.releaseType});
-
-      if (seenKeys.has(key)) return;
-
-      const existingClub = clubAlbums.find((ca) => {
-        const cName = (ca.album_name || ca.album || '').trim().toLowerCase();
-        const cArtist = (ca.artist_name || ca.artista || '')
-          .trim()
-          .toLowerCase();
-        return (
-          (cName === normName && (cArtist === normArtist || (ca.artist_aliases || []).some(alias=>alias.trim().toLowerCase()===normArtist))) ||
-          (cName === normName && (!cArtist || !normArtist))
-        );
-      });
-
-      if (existingClub) {
-        seenKeys.add(key);
-        results.push({
-          type: 'CLUB',
-          id: existingClub.id,
-          name: existingClub.album_name || existingClub.album,
-          artist: existingClub.artist_name || existingClub.artista,
-          image: existingClub.image_url || existingClub.imagen || remote.image,
-          status: existingClub.status,
-          rating: existingClub.final_rating,
-          reviewCount:
-            existingClub.review_count || existingClub.total_reviews || 0,
-          releaseType: existingClub.release_type || existingClub.releaseType || 'ALBUM',
-          rawClubAlbum: existingClub,
-        });
-      } else {
-        seenKeys.add(key);
-        results.push({
-          type: remote.source === 'DEEZER' ? 'DEEZER' : 'SPOTIFY',
-          source: remote.source || 'SPOTIFY',
-          id: remote.id,
-          name: remote.name,
-          artist: artistDisplay,
-          image: remote.image,
-          releaseDate: remote.releaseDate,
-          releaseYear: remote.releaseYear,
-          releaseType: remote.release_type || remote.releaseType || 'ALBUM',
-          rawRemoteAlbum: remote,
-        });
-      }
-    });
-
-    return editions.groupReleaseEditions(results).slice(0, 16);
-  }, [clubMatches, remoteResults, clubAlbums]);
+  const combinedResults = useMemo(() => discovery.combineSearchReleases(clubMatches,remoteResults,clubAlbums).slice(0,16),[clubMatches,remoteResults,clubAlbums]);
 
   // Blindaje universal contra traducción de resultados buscados (V.8.11)
   useEffect(() => {

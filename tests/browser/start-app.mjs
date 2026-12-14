@@ -7,6 +7,22 @@ import { tables } from './fixtures.mjs';
 
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
+  if(request.url==='/__fixture/discovery-editions'&&['POST','DELETE'].includes(request.method)){
+    const ids=['00000000-0000-4000-8000-000000000061','00000000-0000-4000-8000-000000000062','cb28a97e-7c3d-43fc-94d6-b0f0211442b3'];
+    tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>!ids.includes(a.id)));
+    tables.public_reviews.splice(0,tables.public_reviews.length,...tables.public_reviews.filter(r=>!ids.includes(r.album_id)));
+    tables.record_club_releases=(tables.record_club_releases||[]).filter(r=>r.id!=='discovery-record-club-nine');
+    if(request.method==='POST'){
+      const base=tables.albums[0];
+      for(const [index,id] of ids.entries()){
+        const total=index===2?23:index+1;
+        tables.albums.push({...base,id,album_name:index===2?'WOR$T GIRL IN AMERICA / wor$t man in america':'Release compartido',artist_name:index===2?'Slayyyter':'Artista Duplicado',release_type:index===0?'SENCILLO':index===1?'EP':'ALBUM',total_tracks:total,tracks:Array.from({length:total},(_,i)=>({id:`discovery-${index}-${i}`,name:`Grabación ${i+1}`,isrc:`ISRC-${i}`,track_number:i+1})),release_year:2026,release_date:'2026-12-04'});
+        tables.public_reviews.push({...tables.public_reviews[0],id:`discovery-review-${index}`,album_id:id,rating_general:index===0?7:9});
+      }
+      tables.record_club_releases.push({id:'discovery-record-club-nine',album_name:'wor$t man in america',artist_name:'Slayyyter',release_type:'ALBUM',total_tracks:9,trending_rank:3,release_date:'2026-12-04',image_url:'/musiclub_logo.png',slug:'slayyyter-wor-t-man-in-america'});
+    }
+    response.setHeader('Content-Type','application/json');response.end('{"success":true}');return;
+  }
   response.setHeader('Access-Control-Allow-Origin','*');
   if(request.url==='/__fixture/spoken-releases'&&['POST','DELETE'].includes(request.method)) {
     const audit=JSON.parse(await fs.readFile('docs/data/spoken-contents-20261211.json','utf8'));

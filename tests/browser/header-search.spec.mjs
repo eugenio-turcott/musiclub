@@ -48,6 +48,7 @@ async function setup(page,{genres=['R&B'],holdDetail}={}){
   return route.fulfill({json:[]});
  });
  await page.goto('/');
+ await expect(page.getByRole('button',{name:/Camila de Prueba/}).filter({visible:true})).toBeVisible();
  // The header search is available in the mobile menu too.
  const toggle=page.getByRole('button',{name:'Buscar álbum',exact:true}).filter({visible:true});
  await toggle.click();

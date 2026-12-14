@@ -3,7 +3,7 @@ import {displayScore} from '../../utils/displayScore.mjs';
 import { InterfaceText } from '../UiIcon';
 import { ListenLaterButton } from '../ListenLaterButton';
 import { CoverImage } from '../CoverImage';
-import editions from '../../utils/releaseEditions.cjs';
+import discovery from '../../utils/releaseDiscovery.cjs';
 import { GenreLabel } from '../GenreLabel';
 import { GenreIconStrip } from '../GenreIconStrip';
 import { ReleaseCoverFooter } from '../ReleaseCoverFooter';
@@ -28,7 +28,7 @@ export function TrendingMonthlySection({
   onQuickPropose,
   proposingId = null,
 }) {
-  const releases = useMemo(()=>editions.groupReleaseEditions(trendingData?.releases || []),[trendingData?.releases]);
+  const releases = useMemo(()=>discovery.presentTrendingReleases(trendingData?.releases || [],clubAlbums),[trendingData?.releases,clubAlbums]);
   const monthLabel = trendingData?.monthLabel || 'Tendencias de la Semana';
 
   const sectionRef = useRef(null);
@@ -253,6 +253,7 @@ export function TrendingMonthlySection({
               return (
                 <div
                   key={item.id || item.slug}
+                  data-trending-release={item.id || item.slug}
                   className={`bg-[#11131E]/95 rounded-2xl overflow-hidden border shadow-lg transition-all duration-300 flex flex-col group relative ${
                     isProposing
                       ? 'border-pink-500 ring-2 ring-pink-500/40 shadow-pink-500/20'
@@ -333,7 +334,7 @@ export function TrendingMonthlySection({
 
                     {/* Action */}
                     <div className="release-card-actions pt-2 border-t border-white/5 mt-auto grid grid-cols-2 gap-2">
-                      {onQuickPropose ? (
+                      {!clubMatch && onQuickPropose ? (
                         <button
                           type="button"
                           onClick={(e) => {

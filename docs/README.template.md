@@ -8,7 +8,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las discografías abren en Álbumes y muestran una tarjeta por título idéntico, conservando la de más pistas sin borrar reseñas. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Recuperamos tracklists por edición y conservamos las reseñas; el catálogo se guarda en páginas pequeñas para seguir creciendo.
+**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las discografías abren en Álbumes. Catálogo y buscadores evitan tarjetas duplicadas y eligen la de más pistas, conservando las reseñas y las ediciones distintas. Tendencias conecta la promoción de Slayyyter con su edición de 23 canciones. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Recuperamos tracklists por edición; el catálogo se guarda en páginas pequeñas para seguir creciendo.
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 

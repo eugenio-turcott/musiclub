@@ -1,5 +1,6 @@
 
 import {displayScore} from '../utils/displayScore.mjs';
+import discovery from '../utils/releaseDiscovery.cjs';
 import releaseContents from '../utils/releaseContent.cjs';
 import {DetailLoading} from './DetailLoading';
 import catalogStyles from './CatalogPresentation.module.css';
@@ -34,7 +35,6 @@ const CatalogArtistsView = dynamic(()=>import('./catalog/CatalogArtistsView').th
 const CatalogGenresView = dynamic(()=>import('./catalog/CatalogGenresView').then(module=>module.CatalogGenresView), {loading:()=> <DetailLoading fullScreen={false} label="Cargando géneros…"/>});
 import { LoginModal } from './LoginModal';
 import { matchesCatalogQuery, searchSpotifyCatalog } from '../services/catalogSpotifySearch.mjs';
-import editions from '../utils/releaseEditions.cjs';
 
 const getCatalogReleaseLabel = (type) => {
   const key = String(type || 'ALBUM').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[ -]+/g, '_');
@@ -225,15 +225,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
   // Ingesta On-Demand al vuelo al hacer click en cualquier release en tendencia
   const handleQuickPropose = async (release) => {
     // 1. Si ya existe en la lista de álbumes del club, navegar de inmediato sin esperar
-    const existingAlbum = (albums || []).find((a) => {
-      const matchName =
-        a.album_name?.trim().toLowerCase() ===
-        release.album_name?.trim().toLowerCase();
-      const matchArtist =
-        a.artist_name?.trim().toLowerCase() ===
-        release.artist_name?.trim().toLowerCase();
-      return matchName && matchArtist;
-    });
+    const existingAlbum = discovery.findDiscoveryClubRelease(release,albums || []);
 
     if (existingAlbum) {
       const targetUrl = getReleaseUrl(
@@ -505,7 +497,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
       )
     );
 
-    return (albums || []).map((alb) => {
+    return discovery.collapseReleaseDiscovery(albums || []).map((alb) => {
       const key = `${(alb.album_name || '').toLowerCase().trim()}|${(alb.artist_name || '').toLowerCase().trim()}`;
       const isTrending = trendingSet.has(key);
       const isReviewed =
@@ -634,7 +626,7 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
       };
     }
     const totalAlbums = unifiedAlbums.length;
-    const totalClub = albums.length;
+    const totalClub = unifiedAlbums.length;
     const totalTrending = trendingReleases.length;
     const totalReviews = albums.reduce(
       (sum, a) => sum + (a.review_count || 0),
@@ -691,13 +683,13 @@ export function AlbumsCatalog({ isPage = false, initialAlbums = [], initialPage 
     setSpotifySearch(previous=>({...previous,status:'more',pageError:null}));
     try {
       const result=await searchSpotifyCatalog(query,{offset:nextOffset});
-      setSpotifySearch(previous=>previous.query!==query?previous:{...previous,status:'ready',albums:editions.groupReleaseEditions([...previous.albums,...result.albums]),nextOffset:result.nextOffset});
+      setSpotifySearch(previous=>previous.query!==query?previous:{...previous,status:'ready',albums:discovery.collapseReleaseDiscovery([...previous.albums,...result.albums]),nextOffset:result.nextOffset});
     } catch(error) {setSpotifySearch(previous=>previous.query!==query?previous:{...previous,status:'ready',pageError:error.message});}
   };
 
   // Álbumes filtrados y ordenados (Musiclub Hybrid Browse)
   const filteredAlbums = useMemo(() => {
-    let result = showingSpotify ? [...spotifySearch.albums] : [...unifiedAlbums];
+    let result = discovery.collapseReleaseDiscovery(showingSpotify ? spotifySearch.albums : unifiedAlbums);
 
     // Musiclub Collection Filter (ALL | TRENDING | REVIEWED)
     if (browseFilter === 'TRENDING') {

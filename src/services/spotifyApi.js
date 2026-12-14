@@ -4,6 +4,7 @@ import { searchDeezerAlbums, getDeezerAlbumDetails } from './deezerApi.js';
 import { slugifyArtist } from '../utils/ratingUtils.js';
 import { spotifyFetch as fetch } from '../utils/spotifyFetch.js';
 import appleGenres from '../utils/appleMusicGenres.cjs';
+import discovery from '../utils/releaseDiscovery.cjs';
 
 
 
@@ -266,40 +267,8 @@ export const searchAlbum = async (query, options = {}) => {
 
   await Promise.allSettled(promises);
 
-  // Mezclar y desduplicar resultados
-  const seenKeys = new Set();
-  const mergedAlbums = [];
-
-  // Priorizar Spotify si está disponible para este álbum (ordenando para preferir álbum completo sobre sencillo)
-  const sortedSpotify = [...spotifyAlbums].sort((a, b) => {
-    const aType = (a.album_type || a.release_type || '').toLowerCase();
-    const bType = (b.album_type || b.release_type || '').toLowerCase();
-    const aIsAlb = aType === 'album' || aType === 'compilation' ? 2 : (aType === 'ep' ? 1 : 0);
-    const bIsAlb = bType === 'album' || bType === 'compilation' ? 2 : (bType === 'ep' ? 1 : 0);
-    if (bIsAlb !== aIsAlb) return bIsAlb - aIsAlb;
-    return (b.totalTracks || 0) - (a.totalTracks || 0);
-  });
-
-  for (const alb of sortedSpotify) {
-    const key = `${(alb.artist || '').toLowerCase().trim()}:::${(alb.name || '').toLowerCase().trim()}`;
-    if (!seenKeys.has(key)) {
-      seenKeys.add(key);
-      mergedAlbums.push(alb);
-    }
-  }
-
-  // Complementar con Deezer
-  for (const alb of deezerAlbums) {
-    const key = `${(alb.artist || '').toLowerCase().trim()}:::${(alb.name || '').toLowerCase().trim()}`;
-    if (!seenKeys.has(key)) {
-      seenKeys.add(key);
-      mergedAlbums.push(alb);
-    }
-  }
-
-  if (mergedAlbums.length > 0) {
-    return { success: true, albums: mergedAlbums };
-  }
+  const mergedAlbums=discovery.collapseReleaseDiscovery([...spotifyAlbums,...deezerAlbums]);
+  if(mergedAlbums.length)return {success:true,albums:mergedAlbums};
 
   // 4. FALLBACK FINAL: iTunes Search API
   try {
@@ -310,7 +279,7 @@ export const searchAlbum = async (query, options = {}) => {
       if (data.results && data.results.length > 0) {
         return {
           success: true,
-          albums: data.results.map((item) => {
+          albums: discovery.collapseReleaseDiscovery(data.results.map((item) => {
             const rawYear = item.releaseDate ? parseInt(item.releaseDate.substring(0, 4), 10) : null;
             const releaseYear = !isNaN(rawYear) && rawYear >= 1900 && rawYear <= 2100 ? rawYear : null;
             const totalTracks = item.trackCount || 0;
@@ -343,7 +312,7 @@ export const searchAlbum = async (query, options = {}) => {
                 itunes: item.collectionViewUrl,
               },
             };
-          }),
+          })),
         };
       }
     }

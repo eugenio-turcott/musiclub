@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.9.2",
+    "latestVersion": "V.12.9.3",
     "date": "2026-11-11",
     "updatedAt": "2026-12-14",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "Duplicados bajo la misma regla",
+            "description": "Los títulos y artistas coincidentes muestran la ficha con más pistas. Deluxe, remasterizaciones, grabaciones distintas y otros artistas siguen separados. Las fichas, reseñas, notas y cálculos de XP originales se conservan.",
+            "type": "fix"
+          },
+          {
+            "title": "Slayyyter también en Tendencias",
+            "description": "La referencia semanal de nueve pistas se resuelve a WOR$T GIRL IN AMERICA / wor$t man in america, con sus 23 canciones, portada y enlace correctos. La edición Sony sigue fuera del descubrimiento aunque un proveedor vuelva a enviarla.",
+            "type": "fix"
+          },
+          {
+            "title": "Búsqueda coherente entre plataformas",
+            "description": "Los resultados de Musiclub, Spotify, Deezer y Apple se comparan antes de mostrarse; una ficha pequeña ya guardada no oculta un release externo con más canciones ni recibe sus reseñas por error.",
+            "type": "improvement"
+          },
+          {
+            "title": "Ocho fichas con contenido verificado",
+            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
+            "type": "fix"
+          },
+          {
+            "title": "Reseñar según el formato",
+            "description": "Los capítulos conservan el orden y duración de su edición. Las obras narradas usan criterios de voz, texto y estructura; los especiales continuos tienen una sola nota general, sin favorita ni criterios.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "Reseñas y canciones",
         "changes": [
@@ -126,36 +156,6 @@
           {
             "title": "Cada insignia, a la misma escala",
             "description": "Reducimos ligeramente las piezas y normalizamos los márgenes de sus dibujos. Al pasar el cursor o enfocarlas aparece su nombre y nivel; al pulsarlas se mantienen los detalles completos.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Catálogo y descubrimiento",
-        "changes": [
-          {
-            "title": "Ocho fichas con contenido verificado",
-            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
-            "type": "fix"
-          },
-          {
-            "title": "Reseñar según el formato",
-            "description": "Los capítulos conservan el orden y duración de su edición. Las obras narradas usan criterios de voz, texto y estructura; los especiales continuos tienen una sola nota general, sin favorita ni criterios.",
-            "type": "improvement"
-          },
-          {
-            "title": "Fuentes y ediciones claras",
-            "description": "Las páginas enlazan a Audible o Netflix y distinguen audiolibros, experiencias sonoras y comedia del catálogo musical. La revisión no hizo consultas a Spotify.",
-            "type": "improvement"
-          },
-          {
-            "title": "Un enlace propio para «?»",
-            "description": "El álbum de XXXTENTACION conserva sus 18 canciones y se abre desde su discografía y su enlace anterior. Los títulos formados por símbolos distintos mantienen identidades distintas.",
-            "type": "fix"
-          },
-          {
-            "title": "Verificar cada grabación y cada disco",
-            "description": "Se contrastan las 56 fichas vacías antiguas con las fuentes disponibles. La evidencia identifica por separado las recuperaciones, los tracklists anunciados de próximos estrenos y las obras cuya división de audio aún no puede verificarse. Los libretos digitales no se cuentan como canciones.",
             "type": "improvement"
           }
         ]

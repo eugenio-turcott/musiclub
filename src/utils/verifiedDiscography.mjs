@@ -1,4 +1,5 @@
 import visibility from './catalogVisibility.cjs';
+import discovery from './releaseDiscovery.cjs';
 const known=new Set(['SPOTIFY','APPLE','DEEZER','YOUTUBE_MUSIC','MUSICBRAINZ','TIDAL']);
 export const PLATFORM_WEIGHTS=Object.freeze({SPOTIFY:70,APPLE:6,DEEZER:6,YOUTUBE_MUSIC:6,MUSICBRAINZ:6,TIDAL:6});
 export function platformFromReleaseURL(value){
@@ -23,20 +24,10 @@ export function verifiedPlatforms(release){
  return [...platforms];
 }
 export function releaseRelevance(release){return verifiedPlatforms(release).reduce((total,provider)=>total+PLATFORM_WEIGHTS[provider],0);}
-const discographyTrackCount=release=>Math.max(0,...[release.totalTracks,release.total_tracks,Array.isArray(release.tracks)?release.tracks.length:0].map(value=>Number.isSafeInteger(Number(value))&&Number(value)>0?Number(value):0));
 // Presentation within one verified artist only. Never merge database identities,
 // votes, provider links or tracklists from the smaller release into the winner.
 export function collapseDiscographyTitles(releases=[]){
- const titles=new Map(),untitled=[];
- for(const release of releases){
-  const name=String(release.name||release.album_name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
-  if(!name){untitled.push(release);continue;}
-  const previous=titles.get(name);
-  if(!previous||discographyTrackCount(release)>discographyTrackCount(previous)||
-    discographyTrackCount(release)===discographyTrackCount(previous)&&
-    (releaseRelevance(release)>releaseRelevance(previous)||releaseRelevance(release)===releaseRelevance(previous)&&Boolean(release.clubAlbumId||release.clubUrl)&&!Boolean(previous.clubAlbumId||previous.clubUrl)))titles.set(name,release);
- }
- return [...titles.values(),...untitled];
+ return discovery.collapseReleaseDiscovery(releases.map(release=>({...release,discovery_artist_key:'verified-artist-catalog'})));
 }
 export function commonDiscography(releases=[]){
  const eligible=visibility.listedReleases(releases).map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl);
