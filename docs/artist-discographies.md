@@ -17,6 +17,8 @@ La migración `20261020_artist_discographies.sql` crea una tabla de metadatos p�
 
 La interfaz conserva los tags EN MUSICLUB en la edición correspondiente y presenta 48 tarjetas por bloque, sin limitar el buscador ni eliminar releases del catálogo.
 
+La presentación de cada artista muestra una sola tarjeta por nombre idéntico, ignorando mayúsculas y espacios sobrantes: gana el release con más pistas. En empate se prefiere la verificación de Spotify y después la ficha del club. Los calificadores del título, como Deluxe, Remaster, + y los nombres de remixes, permanecen en la comparación. La regla se aplica tanto a las copias guardadas como a los artistas nuevos, sin consultas adicionales a proveedores. No fusiona IDs, tracklists, enlaces ni reseñas de fichas diferentes. La página abre en Álbumes y muestra Todos al final de las categorías.
+
 ## Reparación y auditoría
 
 El mantenimiento repara primero las copias guardadas con conteos o portadas faltantes, consultando únicamente los IDs de Deezer ya verificados (hasta cuatro solicitudes simultáneas, ocho segundos por solicitud). La escritura comprueba `updated_at` para conservar una actualización concurrente. El informe público del trabajo enumera recuperaciones, fuentes no disponibles y conflictos. La opción manual `repair_only` permite ejecutar esta fase sin iniciar descubrimientos nuevos.

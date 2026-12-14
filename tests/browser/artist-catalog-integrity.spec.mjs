@@ -1,15 +1,18 @@
 import {test,expect} from '@playwright/test';
 import {communityAccount} from './community-session.mjs';
 
-test('artist cards reconcile a type-only duplicate while preserving a real single and remaster',async({page,request},info)=>{
+test('artist cards keep the largest identical title and open Albums first with All last',async({page,request},info)=>{
  const response=await request.get('/api/artists/formatos-verificados');expect(response.ok()).toBe(true);
- const {profile}=await response.json();expect(profile.discography).toHaveLength(3);
+ const {profile}=await response.json();expect(profile.discography).toHaveLength(2);
  const ep=profile.discography.find(r=>r.release_type==='EP');expect(ep.totalTracks).toBe(7);expect(ep.sources.map(s=>s.provider).sort()).toEqual(['APPLE','SPOTIFY']);
- expect(profile.discography.find(r=>r.release_type==='SENCILLO').totalTracks).toBe(1);
+ expect(profile.discography.some(r=>r.release_type==='SENCILLO')).toBe(false);
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/artista/formatos-verificados');
- await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(2);
+ await expect(page.getByRole('button',{name:/^Álbumes\s*1$/})).toHaveClass(/from-cyan/);
+ const labels=await page.getByRole('button').allTextContents();const categories=labels.map(text=>text.trim()).filter(text=>/^(Álbumes|EPs|Sencillos|Compilaciones|Todos)\s*\d+$/.test(text));expect(categories.map(text=>text.replace(/\s*\d+$/,''))).toEqual(['Álbumes','EPs','Sencillos','Compilaciones','Todos']);
+ await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Una misma obra (2026 Remaster)',exact:true})).toHaveCount(1);
  await page.getByRole('button',{name:/^EPs\s*1$/}).click();await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(1);
+ await page.getByRole('button',{name:/^Todos\s*2$/}).click();await expect(page.getByRole('heading',{name:'Una misma obra',exact:true})).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:`outputs/v1253-artist-formats-${info.project.name}.png`,animations:'disabled'});
 });

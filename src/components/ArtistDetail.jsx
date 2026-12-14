@@ -39,10 +39,11 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
   const [clubAlbums, setClubAlbums] = useState(() => initialClubAlbums || []);
   const [loading, setLoading] = useState(() => !initialProfileData);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('ALL'); // 'ALL' | 'ALBUM' | 'EP' | 'SENCILLO' | 'COMPILACION'
+  const [activeTab, setActiveTab] = useState('ALBUM'); // 'ALBUM' | 'EP' | 'SENCILLO' | 'COMPILACION' | 'ALL'
   const [searchFilter, setSearchFilter] = useState('');
   const [visibleReleases,setVisibleReleases]=useState(48);
   useEffect(()=>setVisibleReleases(48),[slug,activeTab,searchFilter]);
+  useEffect(()=>{setActiveTab('ALBUM');setSearchFilter('');},[slug]);
   const [proposingId, setProposingId] = useState(null);
   const [proposeMessage, setProposeMessage] = useState(null);
 
@@ -370,12 +371,6 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
               <div className="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
                 <InterfaceText>{[
                   {
-                    id: 'ALL',
-                    label: 'Todos',
-                    count: profileData.discography?.length || 0,
-                    icon: '🌟',
-                  },
-                  {
                     id: 'ALBUM',
                     label: 'Álbumes',
                     count: profileData.albums?.length || 0,
@@ -398,6 +393,12 @@ export function ArtistDetail({ initialProfileData, initialClubAlbums, initialSlu
                     label: 'Compilaciones',
                     count: profileData.compilations?.length || 0,
                     icon: '📦',
+                  },
+                  {
+                    id: 'ALL',
+                    label: 'Todos',
+                    count: profileData.discography?.length || 0,
+                    icon: '🌟',
                   },
                 ].map((tab) => {
                   const isActive = activeTab === tab.id;

@@ -23,7 +23,25 @@ export function verifiedPlatforms(release){
  return [...platforms];
 }
 export function releaseRelevance(release){return verifiedPlatforms(release).reduce((total,provider)=>total+PLATFORM_WEIGHTS[provider],0);}
-export function commonDiscography(releases=[]){return visibility.listedReleases(releases).map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl).sort((a,b)=>String(b.releaseDate||b.release_date||b.releaseYear||b.release_year||'').localeCompare(String(a.releaseDate||a.release_date||a.releaseYear||a.release_year||''))||b.relevance-a.relevance||String(a.id).localeCompare(String(b.id)));}
+const discographyTrackCount=release=>Math.max(0,...[release.totalTracks,release.total_tracks,Array.isArray(release.tracks)?release.tracks.length:0].map(value=>Number.isSafeInteger(Number(value))&&Number(value)>0?Number(value):0));
+// Presentation within one verified artist only. Never merge database identities,
+// votes, provider links or tracklists from the smaller release into the winner.
+export function collapseDiscographyTitles(releases=[]){
+ const titles=new Map(),untitled=[];
+ for(const release of releases){
+  const name=String(release.name||release.album_name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  if(!name){untitled.push(release);continue;}
+  const previous=titles.get(name);
+  if(!previous||discographyTrackCount(release)>discographyTrackCount(previous)||
+    discographyTrackCount(release)===discographyTrackCount(previous)&&
+    (releaseRelevance(release)>releaseRelevance(previous)||releaseRelevance(release)===releaseRelevance(previous)&&Boolean(release.clubAlbumId||release.clubUrl)&&!Boolean(previous.clubAlbumId||previous.clubUrl)))titles.set(name,release);
+ }
+ return [...titles.values(),...untitled];
+}
+export function commonDiscography(releases=[]){
+ const eligible=visibility.listedReleases(releases).map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl);
+ return collapseDiscographyTitles(eligible).sort((a,b)=>String(b.releaseDate||b.release_date||b.releaseYear||b.release_year||'').localeCompare(String(a.releaseDate||a.release_date||a.releaseYear||a.release_year||''))||b.relevance-a.relevance||String(a.id).localeCompare(String(b.id)));
+}
 export function verifiedArtistProfile(profile){
  if(!profile)return profile;
  const discography=commonDiscography(profile.discography||[]);

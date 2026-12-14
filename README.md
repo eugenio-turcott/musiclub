@@ -4,11 +4,11 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y tres formas de recorrer el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM, archiva pendientes sin perder sus notas y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.9.1** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.9.2** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Recuperamos tracklists por edición y conservamos las reseñas; el catálogo se guarda en páginas pequeñas para seguir creciendo.
+**Descubre.** Explora el catálogo, abre cápsulas en Gashapon o participa en la escucha de un Pool. Las discografías abren en Álbumes y muestran una tarjeta por título idéntico, conservando la de más pistas sin borrar reseñas. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Recuperamos tracklists por edición y conservamos las reseñas; el catálogo se guarda en páginas pequeñas para seguir creciendo.
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: d4bee15661622b4b -->
+<!-- Musiclub documentation revision: 4e8b3e377a9caf42 -->

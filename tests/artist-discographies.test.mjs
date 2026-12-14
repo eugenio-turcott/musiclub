@@ -6,7 +6,30 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { mergeOfficialReleases, collectOfficialArtist, selectOfficialArtist, repairOfficialMetadata } from '../src/services/officialArtistCatalog.mjs';
 import { refreshStoredArtist, readStoredArtist, loadStoredArtist } from '../src/services/artistDiscographyStore.mjs';
-const release=(name,provider='DEEZER',id=name,extra={})=>({name,release_type:'ALBUM',totalTracks:10,releaseYear:2025,sources:[{provider,id,url:'https://example.test/album/'+id}],...extra});
+import {commonDiscography,verifiedArtistProfile} from '../src/utils/verifiedDiscography.mjs';
+const release=(name,provider='DEEZER',id=name,extra={})=>({id,name,release_type:'ALBUM',totalTracks:10,releaseYear:2025,sources:[{provider,id,url:'https://example.test/album/'+id}],...extra});
+
+test('every artist presents the release with the most tracks for an identical title without moving its reviews or source links',()=>{
+ for(const artist of ['Magdalena Bay','Tinashe','Un artista nuevo']){
+  const smaller=release('Image (Grimes Special)','SPOTIFY','one',{artists:[artist],release_type:'SENCILLO',totalTracks:1,clubAlbumId:'reviewed-single',reviews:[{id:'review',rating_general:9}],tracks:[{id:'one'}]});
+  const larger=release('Image (Grimes Special)','DEEZER','two',{artists:[artist],release_type:'SENCILLO',totalTracks:2,sources:[{provider:'APPLE',id:'two'},{provider:'DEEZER',id:'two'}],tracks:[{id:'one'},{id:'two'}]});
+  const input=[smaller,larger],before=structuredClone(input);
+  for(const order of [input,[...input].reverse()]){
+   const profile=verifiedArtistProfile({discography:order});assert.equal(profile.discography.length,1);assert.equal(profile.singles.length,1);
+   const selected=profile.discography[0];assert.equal(selected.id,'two');assert.equal(selected.totalTracks,2);assert.deepEqual(selected.tracks,larger.tracks);assert.deepEqual(selected.sources,larger.sources);assert.equal(selected.clubAlbumId,undefined);
+  }
+  assert.deepEqual(input,before);
+ }
+});
+
+test('presentation retains title qualifiers, prefers Spotify on equal counts and never lets unverified candidates hide an eligible release',()=>{
+ const spotify=release('Blue','SPOTIFY','spotify',{totalTracks:7}),club=release('  BLUE  ','APPLE','club',{totalTracks:7,clubAlbumId:'club'});
+ const names=['Blue (Deluxe)','Blue (2026 Remaster)','Blue +','Blue (Remix)'];
+ const rows=commonDiscography([club,spotify,...names.map(name=>release(name,'SPOTIFY',name)),release('Blue','APPLE','unverified',{totalTracks:30})]);
+ assert.equal(rows.length,5);assert.equal(rows.find(r=>r.name==='Blue').id,'spotify');for(const name of names)assert.ok(rows.some(r=>r.name===name));
+ assert.equal(commonDiscography([release('Blue','SPOTIFY','single',{totalTracks:1,release_type:'SENCILLO'}),spotify]).length,1);
+ assert.deepEqual(commonDiscography(rows),rows);
+});
 test('official union keeps plus, deluxe and distinct live works while grouping listening variants and provider links',()=>{
  const rows=mergeOfficialReleases([release('Blue')],[release('Blue','SPOTIFY','2'),release('Blue (Deluxe)'),release('Blue +'),release('Blue Live'),release('Blue','APPLE','3',{explicit:true}),release('Blue','APPLE','4',{explicit:false})]);
  assert.equal(rows.length,4);assert.equal(rows[0].sources.length,4);

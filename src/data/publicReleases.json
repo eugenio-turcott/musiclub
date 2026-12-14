@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.9.1",
+    "latestVersion": "V.12.9.2",
     "date": "2026-11-11",
     "updatedAt": "2026-12-14",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,66 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "El release con más pistas",
+            "description": "Al combinar las fuentes oficiales y Musiclub, los títulos idénticos se presentan una sola vez, eligiendo el de más canciones y manteniendo intactas las fichas, enlaces y reseñas originales. Los nombres de ediciones diferentes siguen separados.",
+            "type": "fix"
+          },
+          {
+            "title": "XP por formato y minutos calificados",
+            "description": "Álbumes: 500; EPs: 250; compilaciones y remixes: 100; soundtracks y obras narradas: 75; En Vivo y comedia: 50; sencillos: 25. Cada comentario suma 50 y cada minuto de grabaciones únicas calificadas, 3 XP. Los datos faltantes quedan pendientes, sin estimaciones.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tus reseñas publicadas, sin exclusiones por origen",
+            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
+            "type": "fix"
+          },
+          {
+            "title": "La sesión y las reseñas conservan su dueño",
+            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tres, tres y General",
+            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
+            "type": "design"
+          }
+        ]
+      },
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Primero, los álbumes",
+            "description": "Las páginas de artista abren con Álbumes seleccionado. Después aparecen EPs, Sencillos y Compilaciones; Todos queda al final y el buscador conserva su espacio en celular.",
+            "type": "design"
+          },
+          {
+            "title": "Tu actividad, de un vistazo",
+            "description": "La distribución de XP estrena tarjetas compactas por formato, con colores, vinilos e información desplegable. El total se redondea al entero más cercano y los desgloses coinciden en perfiles, Leaderboard e historias.",
+            "type": "design"
+          },
+          {
+            "title": "Dieciocho coronas para el club",
+            "description": "Se añaden seis récords por formato y dos por porcentaje de comentarios y tracklists completos, desde cinco reseñas. Todas las personas empatadas comparten la corona y su bono, sin condiciones por nombre.",
+            "type": "feature"
+          },
+          {
+            "title": "Un club global",
+            "description": "Se retiran las referencias visibles a una ciudad y se muestran los horarios de eventos en UTC. Las fechas de apertura y envío aprobadas se conservan.",
+            "type": "improvement"
+          },
+          {
+            "title": "Diez formas de conservar una corona",
+            "description": "Los récords suman 500 XP mientras se conserven y reconocen también rachas, releases reseñados en un día, grabaciones largas, minutos únicos, artistas y géneros. Los empates comparten el reconocimiento.",
+            "type": "feature"
+          }
+        ]
+      },
       {
         "title": "La edición anual",
         "changes": [
@@ -37,66 +97,6 @@
             "title": "Una edición que cabe en tu pantalla",
             "description": "En móvil, tu ranking usa tarjetas navegables y el del club una lista desplegable. La bienvenida calcula menos posiciones al desplazar y el mural se pausa fuera de pantalla.",
             "type": "design"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "Tu actividad, de un vistazo",
-            "description": "La distribución de XP estrena tarjetas compactas por formato, con colores, vinilos e información desplegable. El total se redondea al entero más cercano y los desgloses coinciden en perfiles, Leaderboard e historias.",
-            "type": "design"
-          },
-          {
-            "title": "Dieciocho coronas para el club",
-            "description": "Se añaden seis récords por formato y dos por porcentaje de comentarios y tracklists completos, desde cinco reseñas. Todas las personas empatadas comparten la corona y su bono, sin condiciones por nombre.",
-            "type": "feature"
-          },
-          {
-            "title": "Un club global",
-            "description": "Se retiran las referencias visibles a una ciudad y se muestran los horarios de eventos en UTC. Las fechas de apertura y envío aprobadas se conservan.",
-            "type": "improvement"
-          },
-          {
-            "title": "Diez formas de conservar una corona",
-            "description": "Los récords suman 500 XP mientras se conserven y reconocen también rachas, releases reseñados en un día, grabaciones largas, minutos únicos, artistas y géneros. Los empates comparten el reconocimiento.",
-            "type": "feature"
-          },
-          {
-            "title": "Un mismo cálculo para todos",
-            "description": "Perfil, Leaderboard y Musiclub 2026 recalculan las contribuciones publicadas, incluidas las anteriores y las completadas desde RYM. Importar por sí solo sigue sin dar XP. Las notas y fechas se conservan.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "XP por formato y minutos calificados",
-            "description": "Álbumes: 500; EPs: 250; compilaciones y remixes: 100; soundtracks y obras narradas: 75; En Vivo y comedia: 50; sencillos: 25. Cada comentario suma 50 y cada minuto de grabaciones únicas calificadas, 3 XP. Los datos faltantes quedan pendientes, sin estimaciones.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tus reseñas publicadas, sin exclusiones por origen",
-            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
-            "type": "fix"
-          },
-          {
-            "title": "La sesión y las reseñas conservan su dueño",
-            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tres, tres y General",
-            "description": "En pantallas compactas, los seis criterios ocupan dos filas de tres. General tiene una fila completa debajo, tanto en el resumen como en tu reseña registrada. La nota ponderada queda alineada a la derecha.",
-            "type": "design"
-          },
-          {
-            "title": "Las canciones, con su lugar en el disco",
-            "description": "Las notas de tu reseña registrada se ordenan de mayor a menor. Los empates respetan el tracklist, mostrando el número de pista y el disco cuando hay más de uno; se conservan la favorita y las referencias entre plataformas.",
-            "type": "improvement"
           }
         ]
       },
