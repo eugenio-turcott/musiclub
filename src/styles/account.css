@@ -191,3 +191,6 @@ html:has(.account-page), body:has(.account-page) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .account-primary-action:hover, .account-secondary-action:hover { transform: none; } }
 
 .podium-place .ui-icon{color:inherit;--ui-icon-color:currentColor;width:15px;height:15px}.podium-place-silver{color:#3c4a5e}.podium-place-gold{color:#704400}.podium-place-bronze{color:#431e08}.podium-place>span{color:inherit}
+#musiclub-auth-return-status{display:none}
+html[data-musiclub-auth-return="pending"] [data-musiclub-app]{display:none}
+html[data-musiclub-auth-return="pending"] #musiclub-auth-return-status{display:flex;min-height:100svh;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:#111126;color:#f7f2fb;font-weight:700}

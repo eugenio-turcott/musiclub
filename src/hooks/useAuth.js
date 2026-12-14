@@ -1,7 +1,8 @@
 import {createRequestCache} from '../services/requestCache.mjs';
 import {readAuthProfile,profileForSession,cachedAuthProfile} from '../services/authProfile.mjs';
 import {rememberAuthReturn,consumeAuthReturn} from '../services/authReturn.mjs';
-import {useState,useEffect,useCallback,useRef,createContext,useContext,createElement} from 'react';
+import {useState,useEffect,useLayoutEffect,useCallback,useRef,createContext,useContext,createElement} from 'react';
+import {useRouter,usePathname} from 'next/navigation';
 import {supabase} from '../services/supabaseClient';
 
 const AuthContext=createContext(null);
@@ -19,9 +20,10 @@ export function useAuth() {
   return auth;
 }
 function useAuthState() {
+  const router=useRouter(),pathname=usePathname();
   const [user,setUser]=useState(null),[session,setSession]=useState(null),[loading,setLoading]=useState(true);
   const [isAdmin,setIsAdmin]=useState(false),[isRedirecting,setIsRedirecting]=useState(false),[profileError,setProfileError]=useState(false);
-  const account=useRef(null),revision=useRef(0),currentUser=useRef(null),mounted=useRef(false),handleSession=useRef(null);
+  const account=useRef(null),revision=useRef(0),currentUser=useRef(null),mounted=useRef(false),handleSession=useRef(null),returnTarget=useRef(null);
   const [reads]=useState(()=>createRequestCache({ttl:60000,maxEntries:2}));
   const publish=useCallback(data=>{
     currentUser.current=data;setUser(data);
@@ -48,11 +50,19 @@ function useAuthState() {
     }
   },[reads,publish]);
   handleSession.current=load;
+  useLayoutEffect(()=>{
+    if(pathname!=='/'){
+      returnTarget.current=null;
+      document.documentElement.removeAttribute('data-musiclub-auth-return');
+      setIsRedirecting(false);
+    }
+  },[pathname]);
   useEffect(()=>{
     mounted.current=true;
     const clear=()=>{
-      revision.current++;account.current=null;reads.clear();currentUser.current=null;
+      revision.current++;account.current=null;reads.clear();currentUser.current=null;returnTarget.current=null;
       setSession(null);setUser(null);setIsAdmin(false);setProfileError(false);setLoading(false);
+      document.documentElement.removeAttribute('data-musiclub-auth-return');
       try{localStorage.removeItem('maquina_musical_user');}catch{}
     };
     const accept=async(nextSession,force=false)=>{
@@ -62,16 +72,21 @@ function useAuthState() {
         const cached=cachedAuthProfile(localStorage,nextSession.user);
         publish(cached||{id:nextSession.user.id,email:nextSession.user.email,name:'Mi cuenta',avatar:null,profilePending:true});
       }
-      setSession(nextSession);setIsAdmin(adminEmail(nextSession.user.email));setIsRedirecting(false);
+      setSession(nextSession);setIsAdmin(adminEmail(nextSession.user.email));
+      // Restore the route as soon as Supabase accepts the session. Profile reads
+      // run on that destination and never hold navigation or reload the document.
+      let path=null;
+      if(window.location.pathname==='/')try{path=consumeAuthReturn(sessionStorage,window.location.origin);}catch{}
+      if(path&&path!==window.location.pathname+window.location.search+window.location.hash){
+        returnTarget.current=path.split(/[?#]/)[0]==='/'?null:path;
+        setIsRedirecting(!!returnTarget.current);router.replace(path);
+      }else if(!returnTarget.current){
+        setIsRedirecting(false);document.documentElement.removeAttribute('data-musiclub-auth-return');
+      }
       const result=await handleSession.current(nextSession,force);
       if(!mounted.current||account.current!==nextSession.user.id)return;
       if(!result.success&&!result.error)return; // Superseded by a newer profile read.
       setLoading(false);
-      let path=null;
-      // A token refresh on the original page must not consume an OAuth return
-      // while the browser is still leaving for Google. Our callback is root.
-      if(window.location.pathname==='/')try{path=consumeAuthReturn(sessionStorage,window.location.origin);}catch{}
-      if(path&&path!==window.location.pathname+window.location.search+window.location.hash)window.location.replace(path);
     };
     // Auth callbacks cannot await database work while Supabase holds its lock.
     const {data:{subscription}}=supabase.auth.onAuthStateChange((event,nextSession)=>{
@@ -90,7 +105,7 @@ function useAuthState() {
     const retry=()=>{if(mounted.current&&account.current)supabase.auth.getSession().then(({data})=>{if(data.session?.user&&account.current===data.session.user.id)handleSession.current(data.session,true);});};
     window.addEventListener('online',retry);
     return()=>{mounted.current=false;revision.current++;subscription.unsubscribe();window.removeEventListener('online',retry);};
-  },[reads,publish]);
+  },[reads,publish,router]);
   const refreshProfile=useCallback(()=>session?.user?load(session,true):Promise.resolve({success:false}),[session,load]);
   const loginWithGoogle=useCallback(async()=>{
     try {

@@ -6,6 +6,8 @@ La caché visual se acepta después de confirmar la sesión y únicamente para s
 
 El regreso de OAuth guarda temporalmente ruta, filtros y ancla en `sessionStorage`. El callback continúa en la raíz ya admitida por Supabase. Se consume una sola vez al volver, caduca en quince minutos y acepta exclusivamente rutas del mismo origen. Una renovación de token en otra página no lo consume antes de salir hacia Google.
 
+Al regresar se muestra un aviso breve antes del primer pintado, evitando el destello de Inicio. En cuanto Supabase acepta la sesión, Next restaura la ruta sin recargar el documento ni esperar el perfil. La lectura del perfil sigue en segundo plano con las mismas protecciones; un segundo evento de sesión no retira el aviso mientras navega. Sin destino válido o sin sesión, Inicio se muestra normalmente.
+
 ## Atribución pública
 
 La migración `v1291_public_review_identity` añade a la proyección pública de reseñas el ID público del perfil, resolviendo el correo en el servidor. El correo sigue siendo nulo y las tablas privadas conservan sus permisos. La vista mantiene el modelo de proyección pública de V9.6 y su barrera de seguridad: intencionalmente permite leer sólo sus columnas públicas mediante el propietario, sin permitir escrituras ni dar acceso a las tablas base. Una coincidencia ambigua no asigna un ID. Un trigger también rechaza las actualizaciones por POST con fusión de duplicados de clientes antiguos; los guardados explícitos por PATCH siguen funcionando, sin cambiar los permisos de las cuentas.

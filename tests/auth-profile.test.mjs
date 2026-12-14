@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readAuthProfile,profileForSession,cachedAuthProfile} from '../src/services/authProfile.mjs';
-import {rememberAuthReturn,consumeAuthReturn,internalAuthPath} from '../src/services/authReturn.mjs';
+import {rememberAuthReturn,consumeAuthReturn,internalAuthPath,AUTH_RETURN_BOOTSTRAP} from '../src/services/authReturn.mjs';
+import vm from 'node:vm';
 const account={id:'owner',email:'owner@example.test',user_metadata:{full_name:'Google Name',picture:'google.jpg'}};
 const profile={id:'owner',email:account.email,name:'Mi alias',avatar_url:'musiclub.jpg',bio:'Mi bio',favorite_genres:['Rock']};
 function fixture(responses){const calls=[];return {calls,from(table){assert.equal(table,'profiles');return {select(){return this;},eq(key,id){calls.push({read:key,id});return this;},async maybeSingle(){return responses.shift();},async upsert(data,options){calls.push({write:data,options});return {error:null};}};}};}
@@ -33,4 +34,19 @@ test('expired, external and malformed login destinations never redirect',()=>{
  for(const bad of ['//evil.test','/\\evil.test','https://evil.test','/\n/evil.test','javascript:alert(1)'])assert.equal(internalAuthPath(bad,origin),null);
  const s=storage();rememberAuthReturn(s,new URL('/catalogo',origin),1000);assert.equal(consumeAuthReturn(s,origin,1000+16*60000),null);
  s.setItem('musiclub_login_return','broken');assert.equal(consumeAuthReturn(s,origin),null);
+});
+
+test('the pre-paint return screen never exposes Home during a valid callback or consumes its destination',()=>{
+ const origin='https://www.musiclub.org',s=storage(),attributes=new Map();
+ rememberAuthReturn(s,new URL('/catalogo?view=artistas#mi-lista',origin));
+ const context={URL,document:{documentElement:{setAttribute:(key,value)=>attributes.set(key,value)}},sessionStorage:s,location:new URL('/',origin)};
+ vm.runInNewContext(AUTH_RETURN_BOOTSTRAP,context);
+ assert.equal(attributes.get('data-musiclub-auth-return'),'pending');
+ assert.equal(consumeAuthReturn(s,origin),'/catalogo?view=artistas#mi-lista');
+ for(const path of ['/artista/tinashe','/?view=home#section']){
+  attributes.clear();rememberAuthReturn(s,new URL(path,origin));context.location=new URL(path.startsWith('/artista')?path:'/',origin);
+  vm.runInNewContext(AUTH_RETURN_BOOTSTRAP,context);assert.equal(attributes.size,0);
+ }
+ attributes.clear();s.setItem('musiclub_login_return',JSON.stringify({path:'//evil.test',at:Date.now()}));context.location=new URL('/',origin);
+ vm.runInNewContext(AUTH_RETURN_BOOTSTRAP,context);assert.equal(attributes.size,0);
 });

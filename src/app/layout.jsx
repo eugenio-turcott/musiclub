@@ -8,6 +8,7 @@ import '../styles/content-icons.css';
 import '../styles/navigation.css';
 import localFont from 'next/font/local';
 import { ClientProviders } from './ClientProviders';
+import {AUTH_RETURN_BOOTSTRAP} from '../services/authReturn.mjs';
 
 const gabarito = localFont({
   src: [
@@ -87,12 +88,17 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={gabarito.variable}>
+    <html lang="es" className={gabarito.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{__html:AUTH_RETURN_BOOTSTRAP}} />
         <link rel="preconnect" href="https://i.scdn.co" />
       </head>
       <body className={`${gabarito.className} bg-[#0a0a12] text-white antialiased min-h-screen font-sans`}>
-        <ClientProviders>{children}</ClientProviders>
+        <div id="musiclub-auth-return-status" role="status" aria-live="polite">
+          <img src="/musiclub_logo_corchea.png" alt="" width="64" height="64" />
+          <p>Volviendo a tu página…</p>
+        </div>
+        <div data-musiclub-app=""><ClientProviders>{children}</ClientProviders></div>
       </body>
     </html>
   );

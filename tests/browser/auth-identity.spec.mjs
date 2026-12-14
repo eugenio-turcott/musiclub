@@ -39,3 +39,21 @@ for(const path of ['/catalogo?view=artistas#mi-lista','/2026#tu-2026','/pool?joi
  await page.goto('/');await expect(page).toHaveURL('http://127.0.0.1:3101'+path);
  expect(await page.evaluate(()=>sessionStorage.getItem('musiclub_login_return'))).toBeNull();
 });
+
+test('callback leaves Home before a slow profile read, without a second document load or Home flash',async({page})=>{
+ const {profile}=await communityAccount(page);let releaseProfile;const profileReady=new Promise(resolve=>releaseProfile=resolve);let documents=0;
+ await page.route('**/rest/v1/profiles*',async route=>{await profileReady;await route.fulfill({json:profile});});
+ page.on('request',request=>{if(request.isNavigationRequest()&&request.frame()===page.mainFrame())documents++;});
+ await page.addInitScript(()=>{
+  if(!sessionStorage.getItem('callback-seeded')){sessionStorage.setItem('callback-seeded','true');sessionStorage.setItem('musiclub_login_return',JSON.stringify({path:'/catalogo?view=artistas#mi-lista',at:Date.now()}));}
+  window.homePaints=0;const observe=()=>{
+   if(location.pathname==='/'&&document.querySelector('[data-musiclub-app]')&&getComputedStyle(document.querySelector('[data-musiclub-app]')).display!=='none')window.homePaints++;
+   requestAnimationFrame(observe);
+  };requestAnimationFrame(observe);
+ });
+ try {
+  await page.goto('/');await expect(page).toHaveURL(/\/catalogo\?view=artistas#mi-lista$/);
+  expect(documents).toBe(1);expect(await page.evaluate(()=>window.homePaints)).toBe(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-musiclub-auth-return','pending');
+ }finally{releaseProfile();}
+});

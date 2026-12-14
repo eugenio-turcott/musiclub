@@ -3,10 +3,12 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyn
 import { supabase } from '../services/supabaseClient';
 import { createReleaseLibraryStore } from '../services/releaseLibraryStore.mjs';
 import { LoginModal } from './LoginModal';
+import {useAuth} from '../hooks/useAuth';
 
 const Context = createContext(null);
 
 export function ReleaseLibraryProvider({ children }) {
+  const {loginWithGoogle}=useAuth();
   const [store] = useState(() => createReleaseLibraryStore(supabase));
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const channel = useRef(null);
@@ -55,8 +57,7 @@ export function ReleaseLibraryProvider({ children }) {
     <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} zIndex={10000010} loading={loginBusy} onLogin={async () => {
       setLoginBusy(true);
       try {
-        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}` } });
-        return error ? { success: false, error: error.message } : { success: true, redirecting: true };
+        return await loginWithGoogle();
       } finally { setLoginBusy(false); }
     }} />
   </Context.Provider>;
