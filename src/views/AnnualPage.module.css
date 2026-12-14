@@ -214,3 +214,49 @@
 /* Static reading layout on phones, with no nested full-screen panels. */
 .artOpening[data-art-visible=false] *{animation-play-state:paused!important}
 @media(max-width:760px){.experience{scroll-behavior:auto;overscroll-behavior-y:auto}.welcome{min-height:0;padding:38px 24px}.welcome h2{font-size:clamp(36px,10vw,52px);line-height:1.08}.welcome p{font-size:16px;line-height:1.7}.brandEcho,.brandMark>b,.brandMark>em{display:none!important}.brandMark{transform:none!important}.personalLayout{display:block;margin-top:25px}.personalControls nav{display:flex;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:8px;scroll-snap-type:x proximity}.personalControls nav button{min-width:140px;flex:none;scroll-snap-align:start}.personalPoster{margin-top:25px;aspect-ratio:auto;min-height:620px;padding:25px}.personalSlide{min-height:470px}.personalControls h3{font-size:30px}.personalMini{gap:12px}.personal .sectionHeading h2{font-size:40px}}
+
+/* On a phone the opening is a real vertical story, not three overlapping
+   viewport layers. Keep the same chrome and touch behavior across chapters. */
+@media(max-width:760px){
+ .root .experience{padding-top:var(--annual-chrome);box-sizing:border-box;scroll-snap-type:none;scroll-behavior:auto;container-type:size}
+ .experience:before{display:none}
+ .root[data-opening=true] .editionNav{background:var(--paper);color:var(--ink);border-color:var(--line)}
+ .root[data-opening=true] .editionNav>.brand{position:relative;left:auto;top:auto;transform:none}
+ .root[data-opening=true] .brandMark{width:30px;height:30px}
+ .root[data-opening=true] .editionNav>.brand img{width:30px;height:30px;filter:none}
+ .root[data-opening=true] .editionTools{background:transparent;padding:0;border:0;backdrop-filter:none}
+ .root[data-opening=true] .editionTools :global(.ui-icon){color:var(--ink)}
+ .root[data-opening=true] .adminBar{opacity:1;pointer-events:auto}
+ .artOpening:not(.artSequence){height:var(--scene-height);min-height:400px}
+ .artSequence{height:auto;min-height:0;overflow:visible}
+ .artSequence .artViewport{position:relative;top:auto;height:auto;overflow:visible}
+ .artSequence .artBackground{position:relative;height:var(--scene-height);min-height:400px;filter:none;transform:none;will-change:auto}
+ .artSequence .artReveal{position:relative;inset:auto;visibility:visible!important;opacity:1;transform:none;background:#292334;overflow:visible}
+ .artSequence .artContinue{top:calc(max(400px,var(--scene-height)) - 62px);bottom:auto;opacity:1}
+ .artReveal .soonIntro,.artReveal .soonPersonal{position:relative;inset:auto;height:auto;min-height:0;opacity:1;transform:none;overflow:visible;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:30px;padding:38px 24px 42px}
+ .artReveal .soonPersonal{background:#d0bde7;color:var(--ink)}
+ .artReveal .soonPersonalCopy>p{color:var(--ink)}
+ .artReveal .soonPersonal .soonEyebrow{color:#563351}
+ .artReveal .soonPersonalCopy h2 em{color:#963561}
+ .artReveal .soonActions>a:last-child{color:var(--ink)}
+ .artReveal .soonIntroCopy h2,.artReveal .soonPersonalCopy h2{font-size:clamp(40px,12vw,60px);line-height:1.08;overflow-wrap:anywhere}
+ .artReveal .soonIntroCopy>p,.artReveal .soonPersonalCopy>p{font-size:16px;line-height:1.65;max-width:none;margin:18px 0 24px}
+ .artReveal .soonIntro .yearTicket{max-width:285px;width:100%;justify-self:center;padding:22px;transform:rotate(2deg);margin:12px 0}
+ .artReveal .soonIntro .ticketBrand>span{display:block}
+ .artReveal .soonIntro .ticketFeatures{display:flex;padding-block:12px}
+ .artReveal .soonIntro .ticketYear{font-size:88px}
+ .artReveal .soonIntro .ticketFoot{font-size:7px}
+ .artReveal .yearPreviewStack{width:100%;max-width:300px;justify-self:center;margin:8px 0}
+ .artReveal .soonHighlights{gap:14px}
+ .artReveal .soonHighlights>span{font-size:12px}
+ .artReveal .soonMainLink{font-size:14px;min-height:46px}
+ .artReveal .soonEyebrow{font-size:11px}
+ .artReveal .previewGenreChoices button{font-size:12px;min-height:38px}
+ .root .welcome{padding:38px 24px;min-height:0}
+ .root .welcomeRecords{gap:14px}
+ .root .welcomeRecords>svg{width:72px;height:72px}
+ .root .welcomeRecords>img{width:40px;height:40px}
+ .root .sectionHeading{gap:18px}
+ .root .sectionHeading h2{font-size:clamp(32px,9vw,44px)}
+ .root [data-annual-scene]{scroll-margin-top:var(--annual-chrome)}
+}

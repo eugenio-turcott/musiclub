@@ -21,7 +21,7 @@ async function account(page,{failSave=false,reviewCount=2}={}) {
     if(route.request().method()==='PATCH'){
       const body=route.request().postDataJSON();writes.push(body);
       if(failSave)return route.fulfill({status:400,json:{message:'No se pudo guardar el perfil de prueba.'}});
-      Object.assign(profile,body);return route.fulfill({json:[]});
+      Object.assign(profile,body);return route.fulfill({json:profile});
     }
     return route.fulfill({json:profile});
   });

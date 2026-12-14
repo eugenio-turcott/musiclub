@@ -33,8 +33,10 @@ function Brand(){return <Link href="/" className={styles.brand} aria-label="Volv
 function Label({icon='disc',children}){return <span className={styles.label}><UiIcon name={icon} size={30} tone="accent"/>{children}</span>;}
 function EditionNav({preview,paused,onToggle,chapter,onPreview,publicPreview,personalRankingVisible=true}){
   const [open,setOpen]=useState(false);
+  const [phone,setPhone]=useState(false);
+  useEffect(()=>{const media=matchMedia('(max-width:760px)'),update=()=>setPhone(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
   const chapters=preview?[['inicio','Inicio'],...(personalRankingVisible?[['mi-ranking','Tu ranking']]:[]),['seleccion','Ranking del club'],['club','El club'],['panorama','El mundo'],['voces','Reseñas'],['mi-2026','Mi 2026']]:[['inicio','Inicio'],['adelanto','El adelanto'],['tu-2026','Tu 2026']];
-  return <header className={styles.editionNav} data-annual-icons={!preview||chapter==='inicio'?'dark':'light'}>
+  return <header className={styles.editionNav} data-annual-icons={phone?'light':!preview||chapter==='inicio'?'dark':'light'}>
     <Brand/>
     <nav data-annual-icons="light" className={styles.editionLinks} aria-label={preview?'Capítulos del año':'Adelanto de la edición anual'} data-open={open}>{chapters.map(([id,label],i)=><a href={`#${id}`} key={id} aria-current={chapter===id?'location':undefined} onClick={()=>setOpen(false)}><span>0{i+1}</span>{label}</a>)}</nav>
     <div className={styles.editionTools}><button type="button" aria-label={paused?'Activar movimiento':'Pausar movimiento'} aria-pressed={paused} onClick={onToggle}><UiIcon name={paused?'play':'pause'}/></button>{onPreview&&<button type="button" aria-label={publicPreview?'Mostrar edición de administrador':'Mostrar adelanto público'} onClick={onPreview}><UiIcon name={publicPreview?'shield':'eye'}/></button>}<button type="button" className={styles.menuToggle} aria-label="Abrir capítulos" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><UiIcon name={open?'close':'list'}/></button><Link href="/catalogo" className={styles.editionExit} aria-label="Volver al club"><span>Volver al club</span><UiIcon name="arrow"/></Link></div>

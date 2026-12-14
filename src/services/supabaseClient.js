@@ -148,6 +148,7 @@ async function getTopReviewersManual() {
 export function buildAlbumWithFullStats(alb, rawAlbumReviews = [], profiles = []) {
   if (!alb) return null;
 
+  const profileMapById = new Map((profiles||[]).map(p=>[p.id,p]));
   const profileMapByEmail = new Map();
   const profileMapByName = new Map();
   (profiles || []).forEach((p) => {
@@ -157,6 +158,7 @@ export function buildAlbumWithFullStats(alb, rawAlbumReviews = [], profiles = []
 
   const albumReviews = (rawAlbumReviews || []).map((r) => {
     const prof =
+      (r.user_id && profileMapById.get(r.user_id)) ||
       (r.reviewer_email &&
         profileMapByEmail.get(r.reviewer_email.toLowerCase().trim())) ||
       (r.reviewer_name &&
@@ -167,7 +169,8 @@ export function buildAlbumWithFullStats(alb, rawAlbumReviews = [], profiles = []
 
     return {
       ...r,
-      reviewer_avatar: r.reviewer_avatar || prof?.avatar_url || null,
+      reviewer_name: prof?.name || r.reviewer_name,
+      reviewer_avatar: prof?.avatar_url ?? r.reviewer_avatar ?? null,
       avatar_url: prof?.avatar_url || null,
       weighted_score:
         weightedScore !== null && weightedScore !== undefined && !isNaN(weightedScore)
@@ -1090,25 +1093,6 @@ export const supabaseService = {
 
   updateUserProfile: async (userId, profileData) => {
     try {
-      // 1. Metadata de auth
-      try {
-        await supabase.auth.updateUser({
-          data: {
-            full_name: profileData.name,
-            name: profileData.name,
-            avatar_url: profileData.avatar_url,
-            bio: profileData.bio,
-            favorite_artist: profileData.favorite_artist,
-            favorite_album: profileData.favorite_album,
-            favorite_genres: profileData.favorite_genres,
-            spotify_url: profileData.spotify_url,
-            instagram_url: profileData.instagram_url,
-          },
-        });
-      } catch (authErr) {
-        console.warn('Advertencia en auth.updateUser:', authErr);
-      }
-
       // 2. Tabla profiles
       const upsertPayload = {
         id: userId,
@@ -1127,14 +1111,14 @@ export const supabaseService = {
 
       const { data, error } = await supabase
         .from('profiles')
-        .upsert([upsertPayload], { onConflict: 'id' })
+        .update(upsertPayload)
+        .eq('id', userId)
         .select()
         .single();
 
-      if (error) {
-        console.warn('Advertencia en upsert profiles:', error);
-      }
-      return { success: true, data: data || profileData };
+      if (error) throw error;
+      if (!data) throw new Error('No se guardaron los cambios de perfil.');
+      return { success: true, data };
     } catch (err) {
       console.error('Error en updateUserProfile:', err);
       return { success: false, error: err.message };

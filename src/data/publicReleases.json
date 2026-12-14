@@ -2,9 +2,9 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.9.0",
+    "latestVersion": "V.12.9.1",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-11",
+    "updatedAt": "2026-12-14",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
@@ -14,6 +14,21 @@
         "title": "La edición anual",
         "changes": [
           {
+            "title": "Un perfil que se conserva",
+            "description": "Los errores al consultar tu perfil ya no permiten sobrescribirlo con datos de Google. El Leaderboard identifica a cada integrante por su cuenta, aunque cambie su nombre, sin publicar correos.",
+            "type": "fix"
+          },
+          {
+            "title": "Vuelve a donde estabas",
+            "description": "El inicio de sesión conserva la página, sus filtros y la sección abierta, también en Catálogo, Pool y Musiclub 2026.",
+            "type": "fix"
+          },
+          {
+            "title": "El adelanto, paso a paso",
+            "description": "En celular el mural, el adelanto y la edición personal se presentan en secciones verticales separadas, con navegación visible y sin capas superpuestas al deslizar.",
+            "type": "design"
+          },
+          {
             "title": "Pendientes bajo tu control",
             "description": "Las valoraciones de RYM se pueden archivar y restaurar sin borrar sus notas. Las reseñas ya publicadas salen de pendientes automáticamente. Las completadas en 2026 participan en la edición anual; importar por sí solo no suma XP ni actividad.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Una edición que cabe en tu pantalla",
             "description": "En móvil, tu ranking usa tarjetas navegables y el del club una lista desplegable. La bienvenida calcula menos posiciones al desplazar y el mural se pausa fuera de pantalla.",
             "type": "design"
-          },
-          {
-            "title": "Historias para ver y compartir",
-            "description": "Todas las historias amplían sus letras, reservan espacio para sus portadas y muestran completo el encabezado y el pie en los cinco formatos. Tus épocas utiliza portadas de formatos distintos de sencillos.",
-            "type": "design"
-          },
-          {
-            "title": "Veinte discos desde la crítica",
-            "description": "El panorama estrena una biblioteca editorial ordenada por consenso de listas anuales de crítica, con fuente y fecha de corte. Doce meses de música se organiza en cuatro trimestres con lanzamientos verificados; diciembre cierra con NITROUS.",
-            "type": "improvement"
-          },
-          {
-            "title": "El mismo XP, con su contexto",
-            "description": "Tu edición incluye el XP total del club, con actividad, insignias, récords y Grammy, y distingue el subtotal de actividad de 2026. El podio y tu puntuación parten del mismo cálculo, también en la vista administrativa.",
-            "type": "fix"
           }
         ]
       },

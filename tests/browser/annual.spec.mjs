@@ -46,7 +46,8 @@ test('visitors see only the coming-soon presentation and never request the priva
   await page.route('**/api/annual/2026',r=>{reads++;return r.fulfill({status:403,json:{error:'private'}});});
   const response=await page.goto('/2026?preview=true');expect(await response.text()).not.toContain(ANNUAL_SOURCES[0].note);
   await expect(page.getByRole('heading',{level:1})).toContainText('Musiclub');
-  await expect(page.locator('[data-opening-content]')).toHaveCSS('opacity','0');
+  await expect(page.locator('[data-opening-content]')).toHaveCSS('opacity',info.project.name==='mobile'?'1':'0');
+  if(info.project.name==='mobile')await expect(page.locator('#adelanto[data-opening-panel]')).not.toBeInViewport();
   await expect(page.getByRole('navigation',{name:'Capítulos del año'})).toHaveCount(0);expect(reads).toBe(0);
   await expect(page.getByRole('link',{name:'Volver al club',exact:true})).toHaveAttribute('href','/catalogo');
   await expect(page.getByRole('link',{name:'Pool Musical',exact:true})).toHaveCount(0);
@@ -59,9 +60,9 @@ test('both public panels stay over the same mural and contain no foreground rele
   await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'});
   await expect(main).toHaveCSS('scroll-snap-type','none');
-  await expect(main).toHaveAttribute('data-opening-story','true');
+  if(info.project.name==='desktop')await expect(main).toHaveAttribute('data-opening-story','true');
   await revealSoon(page);
-  await expect.poll(()=>page.locator('#adelanto').evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.closest('main').getBoundingClientRect().top))).toBeLessThan(3);
+  await expect.poll(()=>page.locator('#adelanto').evaluate((el,mobile)=>Math.abs(el.getBoundingClientRect().top-(mobile?document.querySelector('header').getBoundingClientRect().bottom:el.closest('main').getBoundingClientRect().top)),info.project.name==='mobile')).toBeLessThan(3);
   await expect(page.getByRole('region',{name:'Musiclub 2026 · Próximamente'})).toBeVisible();
   await expect(page.locator('[aria-label="Edición anual de Musiclub"] [data-vinyl-edition]')).toHaveCount(2);
   await expect(page.locator('[data-opening-content] img')).toHaveCount(2);
@@ -69,17 +70,18 @@ test('both public panels stay over the same mural and contain no foreground rele
   await expect(page.getByRole('button',{name:/Sacar vinilo/})).toHaveCount(0);
   await page.screenshot({path:`outputs/annual-cubist-coming-soon-${info.project.name}.png`,animations:'disabled'});
   await page.getByRole('link',{name:'Y tu propio 2026'}).click();
-  await expect.poll(()=>page.locator('#tu-2026').evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.closest('main').getBoundingClientRect().top))).toBeLessThan(3);
+  await expect.poll(()=>page.locator('#tu-2026').evaluate((el,mobile)=>Math.abs(el.getBoundingClientRect().top-(mobile?document.querySelector('header').getBoundingClientRect().bottom:el.closest('main').getBoundingClientRect().top)),info.project.name==='mobile')).toBeLessThan(3);
   await page.getByRole('button',{name:'Hip-Hop',exact:true}).click();await expect(page.getByRole('button',{name:'Hip-Hop',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('region',{name:'Tu resumen personal de 2026 · Próximamente'})).toHaveAttribute('aria-hidden','false');
-  expect(await page.locator('#inicio > div').first().evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(3);
+  if(info.project.name==='desktop')expect(await page.locator('#inicio > div').first().evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(3);
+  else await expect(page.locator('#tu-2026')).toHaveCSS('position','relative');
   await page.screenshot({path:`outputs/annual-cubist-personal-soon-${info.project.name}.png`,animations:'disabled'});
   await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();await expect(page.getByRole('button',{name:'Activar movimiento',exact:true})).toHaveAttribute('aria-pressed','true');
   expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2)).toBe(true);
   if(info.project.name==='mobile'){
     await page.getByRole('button',{name:'Abrir capítulos',exact:true}).click();await page.getByRole('link',{name:/01\s*Inicio/}).click();
     await expect(page.getByRole('button',{name:'Abrir capítulos',exact:true})).toHaveAttribute('aria-expanded','false');
-    await expect.poll(()=>page.locator('#inicio').evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.closest('main').getBoundingClientRect().top))).toBeLessThan(3);
+    await expect.poll(()=>page.locator('#inicio').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(3);
   }
   await page.getByRole('link',{name:'Volver al club',exact:true}).click();await expect(page).toHaveURL(/\/catalogo/);await expect(page.locator('.musiclub-site-header')).toBeVisible();await expect(page.getByRole('complementary',{name:'Grammy 2027 en Musiclub'})).toHaveCount(0);
 });
@@ -107,7 +109,8 @@ test('the opening is an illustrated mural without visible copy, with an accessib
   expect(await mural.locator('[data-release-id] img').evaluateAll(images=>images.every(img=>Math.abs(img.getBoundingClientRect().width-img.getBoundingClientRect().height)<1))).toBe(true);
   await expect(page.getByRole('link',{name:/02\s*El adelanto/})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Abrir capítulos',exact:true})).toBeVisible();
-  await expect(page.getByText('MUSICLUB / 2026',{exact:true})).not.toBeVisible();
+  if(original.width<=760)await expect(page.getByText('MUSICLUB / 2026',{exact:true})).not.toBeInViewport();
+  else await expect(page.getByText('MUSICLUB / 2026',{exact:true})).not.toBeVisible();
   await page.screenshot({path:`outputs/annual-art-mural-${info.project.name}.png`,animations:'disabled'});
   const print=mural.getByRole('button',{name:'Ver ilustración: THIS MUSIC MAY CONTAIN HOPE.',exact:true}).first();await print.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Ilustraciones de Musiclub 2026'});await expect(dialog).toBeVisible();
@@ -134,7 +137,9 @@ test('the public notice remains readable and within a short phone viewport',asyn
  for(const [width,height] of [[320,600],[390,700],[768,600]]){
   await page.setViewportSize({width,height});await page.goto('/2026');await revealSoon(page);
   const button=page.getByRole('button',{name:'Notificarme',exact:true});await expect(button).toBeInViewport();await expectReadableIcons(button);
-  const bounds=await button.boundingBox(),ticket=await page.locator('[aria-label="Edición anual de Musiclub"]').boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);expect(bounds.y+bounds.height).toBeLessThan(height);expect(bounds.x+bounds.width).toBeLessThanOrEqual(ticket.x+3);
+  const bounds=await button.boundingBox(),ticket=await page.locator('[aria-label="Edición anual de Musiclub"]').boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);expect(bounds.y+bounds.height).toBeLessThan(height);
+  if(width<=760)expect(bounds.y+bounds.height).toBeLessThanOrEqual(ticket.y);
+  else expect(bounds.x+bounds.width).toBeLessThanOrEqual(ticket.x+3);
   await page.screenshot({path:`outputs/v1232/notice-${width}-${info.project.name}.png`,animations:'disabled'});
  }
 });
@@ -156,6 +161,14 @@ test('scrolling reveals coming soon over the same pinned moving mural without ne
   await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),viewport=page.locator('#inicio > div').first(),content=page.locator('[data-opening-content]');
   const top=await viewport.evaluate(el=>el.getBoundingClientRect().top);
+  if(info.project.name==='mobile'){
+    await main.evaluate(el=>el.scrollTo({top:el.clientHeight*.55,behavior:'instant'}));
+    await expect(content).toHaveCSS('opacity','1');
+    expect(await viewport.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThan(top);
+    await expect(page.locator('[data-opening-bands]')).not.toHaveAttribute('inert','');
+    await expect(page.locator('#adelanto')).toHaveCSS('position','relative');
+    expect(privateReads).toBe(0);return;
+  }
   await main.evaluate(el=>el.scrollTo({top:el.clientHeight*.55,behavior:'instant'}));
   await expect.poll(()=>content.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeGreaterThan(.4);
   expect(await content.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThan(1);

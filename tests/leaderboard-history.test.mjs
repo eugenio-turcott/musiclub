@@ -33,3 +33,12 @@ test('opening a General-only import draft does not create published activity or 
  assert.deepEqual(seed.ratings,{general:8});assert.deepEqual(seed.trackRatings,{});
  assert.equal(calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).activityXp,0);
 });
+
+test('public account IDs retain reviews and XP after a rename, with all emails redacted',async()=>{
+ const from=supabase.from;
+ try {
+  supabase.from=table=>({select:async()=>({data:table==='public_profiles'?[{id:'jean',name:'Un alias nuevo',email:null}]:table==='public_reviews'?[{...makeReview(1,false),reviewer_name:'Nombre anterior',reviewer_email:null}]:[],error:null})});
+  const row=(await supabaseService.getDetailedLeaderboard())[0];
+  assert.equal(row.name,'Un alias nuevo');assert.equal(row.review_count,1);assert.ok(row.activity_xp>=500);assert.equal(row.total_tracks_rated,2);
+ }finally{supabase.from=from;}
+});

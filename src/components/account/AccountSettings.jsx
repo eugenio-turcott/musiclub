@@ -33,7 +33,8 @@ export function AccountSettings() {
   const hasChanges=signature(form)!==signature(baseline);
 
   useEffect(()=>{
-    if(!user || !draftKey){setInitializedKey(null);return;}
+    if(authLoading)return;
+    if(!user || user.profilePending || !draftKey){setInitializedKey(null);return;}
     if(initializedKey===draftKey)return;
     const current=userFields(user);
     let restored={};
@@ -47,7 +48,7 @@ export function AccountSettings() {
       }
     } catch { /* A broken draft must never prevent editing a profile. */ }
     setBaseline(current);setForm({...current,...restored});setError('');setSuccess('');setInitializedKey(draftKey);
-  },[user,draftKey,initializedKey]);
+  },[user,draftKey,initializedKey,authLoading]);
 
   useEffect(()=>{
     if(!draftKey || initializedKey!==draftKey || saving)return;
@@ -82,7 +83,7 @@ export function AccountSettings() {
     finally {setSaving(false);}
   };
 
-  if(!user&&authLoading)return <NavigationLoading label="Cargando tu configuración…"/>;
+  if((!user&&authLoading)||user?.profilePending)return <NavigationLoading label="Cargando tu configuración…"/>;
   if(!user) return <div className="account-page w-full max-w-7xl mx-auto space-y-6"><AppHeader showTitle={false}/><section className="account-access-state"><UiIcon name="settings" size={44}/><h1>Configuración de perfil</h1><p>{authLoading?'Cargando tu cuenta…':'Inicia sesión para personalizar tu perfil y tus gustos musicales.'}</p><Link className="account-primary-action" to="/">Ir a Musiclub<UiIcon name="arrow" tone="inherit"/></Link></section><Footer/></div>;
   if(initializedKey!==draftKey)return <NavigationLoading label="Preparando tu perfil…"/>;
   return <AccountPage className="w-full max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-12">

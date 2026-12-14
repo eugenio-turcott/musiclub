@@ -12,11 +12,11 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
-**Participa.** Reseña con los colores del club y un resumen que se adapta a tu pantalla. Consulta tus canciones numeradas por calificación, ajusta tus notas y comparte tu escucha. Los audiolibros muestran capítulos oficiales y los especiales continuos, una nota general para la obra completa. Tu borrador recuerda dónde te quedaste.
+**Participa.** Tu alias y foto se conservan al iniciar sesión, y vuelves a la página donde estabas. Tus reseñas mantienen su vínculo con tu cuenta aunque cambies de nombre. Reseña con los colores del club, consulta tus canciones numeradas por calificación y comparte tu escucha. Tu borrador recuerda dónde te quedaste.
 
 <a href="https://www.musiclub.org/leaderboard"><img src="public/readme/badges.png" alt="La colección de insignias de Musiclub: íconos grandes, degradados y niveles" width="100%" /></a>
 
-**Tu año.** Grammy 2027 conecta cada nominado con su música y reconoce tus aciertos con dos familias de insignias. Musiclub 2026 adapta su recorrido al móvil, amplía las historias para compartir y reúne veinte álbumes según el consenso anual de crítica. Tus importaciones cuentan al completar y publicar la reseña en su año correspondiente. La XP reconoce el formato de tus reseñas y los minutos únicos calificados de todo tu historial; XP en enteros, dieciocho coronas por cantidad, formato y constancia, y niveles más graduales acompañan tu progreso. Cápsulas, guías, perfiles y tarjetas comparten las reglas actuales. [Cómo se calcula](docs/xp-system.md).
+**Tu año.** Grammy 2027 conecta cada nominado con su música y reconoce tus aciertos con dos familias de insignias. Musiclub 2026 presenta un adelanto vertical en celular, historias para compartir y veinte álbumes según el consenso anual de crítica. Tus importaciones cuentan al completar y publicar la reseña en su año correspondiente. La XP reconoce el formato de tus reseñas y los minutos únicos calificados de todo tu historial; XP en enteros, dieciocho coronas por cantidad, formato y constancia, y niveles más graduales acompañan tu progreso. Cápsulas, guías, perfiles y tarjetas comparten las reglas actuales. [Cómo se calcula](docs/xp-system.md).
 
 ---
 
