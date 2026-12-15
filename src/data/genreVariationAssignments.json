@@ -4781,6 +4781,12 @@
         "metronome"
       ]
     },
+    "fourth world": {
+      "figure": "world",
+      "details": [
+        "adjustments"
+      ]
+    },
     "foxtrot": {
       "figure": "star",
       "details": [
@@ -13805,6 +13811,13 @@
       "details": [
         "volume",
         "moon-stars"
+      ]
+    },
+    "unblack metal": {
+      "figure": "bolt",
+      "details": [
+        "moon-stars",
+        "flame"
       ]
     },
     "underground hip hop": {
