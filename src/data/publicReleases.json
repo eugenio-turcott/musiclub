@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.10.0",
+    "latestVersion": "V.12.10.1",
     "date": "2026-11-11",
     "updatedAt": "2026-12-15",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Perfiles, diseño y comunidad",
+        "changes": [
+          {
+            "title": "Sólo se mueve lo que cambia",
+            "description": "El encabezado, la identidad del release y el autor se mantienen estables entre páginas y criterios. Los cambios enlazan su contenido y los íconos se integran en la tarjeta final sin reiniciar toda la composición.",
+            "type": "improvement"
+          },
+          {
+            "title": "Espacio para cada proporción",
+            "description": "Historia, publicación, cuadrada, horizontal y compacta ajustan las letras y los espacios según sus dimensiones. Los títulos extensos conservan una zona propia para que artista, favorita, calificaciones y criterios se mantengan separados.",
+            "type": "fix"
+          },
+          {
+            "title": "Tus notas, en tres actos",
+            "description": "El vídeo presenta todas las canciones calificadas, muestra cada criterio por su nombre y termina en tu tarjeta con el vinilo girando. Los releases de una pista conservan su lógica sin criterios ni favorita.",
+            "type": "feature"
+          },
+          {
+            "title": "Prepara, revisa y comparte",
+            "description": "Vista previa animada, exportación nativa a MP4 cuando el navegador lo permite o WebM como alternativa, progreso y cancelación. Se conservan las opciones PNG y copiar imagen, sin cámara, micrófono ni publicaciones automáticas.",
+            "type": "feature"
+          },
+          {
+            "title": "Niveles con un recorrido más largo",
+            "description": "Los umbrales de los niveles de perfil aumentan ocho veces. Las metas y bonos de las insignias progresivas, las recompensas Grammy y los premios pendientes de Musiclub 2026 se conservan.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "Reseñas y canciones",
         "changes": [
@@ -37,36 +67,6 @@
             "title": "Tus reseñas publicadas, sin exclusiones por origen",
             "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
             "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Perfiles, diseño y comunidad",
-        "changes": [
-          {
-            "title": "Tus notas, en tres actos",
-            "description": "El vídeo presenta todas las canciones calificadas, muestra cada criterio por su nombre y termina en tu tarjeta con el vinilo girando. Los releases de una pista conservan su lógica sin criterios ni favorita.",
-            "type": "feature"
-          },
-          {
-            "title": "Prepara, revisa y comparte",
-            "description": "Vista previa animada, exportación nativa a MP4 cuando el navegador lo permite o WebM como alternativa, progreso y cancelación. Se conservan las opciones PNG y copiar imagen, sin cámara, micrófono ni publicaciones automáticas.",
-            "type": "feature"
-          },
-          {
-            "title": "Niveles con un recorrido más largo",
-            "description": "Los umbrales de los niveles de perfil aumentan ocho veces. Las metas y bonos de las insignias progresivas, las recompensas Grammy y los premios pendientes de Musiclub 2026 se conservan.",
-            "type": "improvement"
-          },
-          {
-            "title": "El menú, debajo de la navbar",
-            "description": "El recorrido mide la navegación principal y adapta su posición al cambiar de tamaño. Sus tres pasos quedan visibles sin ocultarse detrás del encabezado.",
-            "type": "fix"
-          },
-          {
-            "title": "Cada paso comienza arriba",
-            "description": "Los textos de Reseñar, Descubrir y Compartir se alinean al inicio de su demostración en lugar de centrarse verticalmente.",
-            "type": "improvement"
           }
         ]
       },

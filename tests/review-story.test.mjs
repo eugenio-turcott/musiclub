@@ -33,6 +33,17 @@ test('one-track releases have no invented criteria or favourite; unrated tracks 
  assert.equal(sparse.tracks.length,0);assert.equal(sparse.criteria.length,1);
  assert.equal(reviewStoryTimeline(sparse).segments[0].kind,'criterion');
 });
+test('scene boundaries retain the actual outgoing content for local transitions',()=>{
+ const timeline=reviewStoryTimeline(reviewStoryModel(review,album));
+ assert.equal(reviewStoryFrame(timeline,0).previous,null);
+ for(let i=1;i<timeline.segments.length;i++){
+  const frame=reviewStoryFrame(timeline,timeline.segments[i].start);
+  assert.equal(frame.elapsed,0);assert.equal(frame.progress,0);
+  assert.deepEqual(frame.previous,timeline.segments[i-1]);
+ }
+ const collapse=timeline.segments.find(s=>s.kind==='collapse');
+ assert.equal(reviewStoryFrame(timeline,collapse.start).previous.criterion.label,'General');
+});
 test('all export formats retain the complete card and a large consistent criterion row',()=>{
  for(const [W,H] of [[1080,1920],[1080,1350],[1080,1080],[1600,900],[720,960]]){
   const L=reviewCardLayout(W,H);

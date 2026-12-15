@@ -103,9 +103,9 @@ export async function prepareReviewScene({review={},album={},profile={},format='
  const b=background.getContext('2d'),W=f.width,H=f.height,p=W*.075;
  const gradient=b.createLinearGradient(0,0,W,H);gradient.addColorStop(0,t.bg);gradient.addColorStop(1,t.surface);b.fillStyle=gradient;b.fillRect(0,0,W,H);
  b.strokeStyle=t.muted+'0b';b.lineWidth=1;for(let x=0;x<W;x+=W/20){b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke();}
- b.musiclubFont=ctx.musiclubFont;const top=H*.055,size=W*.072;
+ b.musiclubFont=ctx.musiclubFont;const top=H*.05,size=Math.min(W*.066,H*.072);
  if(logo)b.drawImage(logo,p,top,size,size);
- type(b,'MUSICLUB',p+size*1.18,top+size*.65,W*.032,t.ink,900);
+ type(b,'MUSICLUB',p+size*1.18,top+size*.65,size*.49,t.ink,900);
  const model=reviewStoryModel(review,album,profile),assets={cover,disc,background};
  const scene={canvas,model,width:W,height:H,draw:frame=>drawReviewStory({ctx,W,H,t,model,assets,helpers:{box,type,line,title,photo},includeQuote},frame)};
  scene.draw();return scene;
