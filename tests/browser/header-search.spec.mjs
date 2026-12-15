@@ -11,6 +11,7 @@ test('a verified alternate artist credit shows the existing release once and ope
   return route.fulfill({contentType:'application/javascript',body:`${callback}(${JSON.stringify({data:[]})});`});
  });
  await page.goto('/');
+ await expect(page.getByRole('button',{name:/Camila de Prueba/}).filter({visible:true})).toBeVisible();
  await page.getByRole('button',{name:'Buscar álbum',exact:true}).filter({visible:true}).click();
  const input=page.getByPlaceholder('Escribe el nombre del álbum o artista...', {exact:true});
  const dialog=page.getByRole('dialog',{name:'Buscador Universal de Álbumes'});
@@ -28,7 +29,7 @@ async function setup(page,{genres=['R&B'],holdDetail}={}){
  await communityAccount(page);
  const metrics={details:0,spotifyDetails:0,writes:[]};
  const record={id:123,title:'Before The World Blows',artist:{name:'Erykah Badu'},contributors:[{name:'Erykah Badu',role:'Main'},{name:'The Alchemist',role:'Main'}],record_type:'album',nb_tracks:8,cover_xl:'/musiclub_logo.png',release_date:'2026-11-01',genres:{data:genres.map(name=>({name}))},tracks:{data:[{id:111,title:'Canción real de prueba',duration:180,track_position:1}]}};
- const spotify={id:'1234567890123456789012',name:record.title,artists:[{name:'Erykah Badu'},{name:'The Alchemist'}],album_type:'album',total_tracks:8,images:[{url:'/musiclub_logo.png'}],tracks:{items:[{id:'sp-track',name:'Canción real de prueba',track_number:1,duration_ms:180000}]}};
+ const spotify={id:'1234567890123456789012',name:record.title,artists:[{name:'Erykah Badu'},{name:'The Alchemist'}],album_type:'album',total_tracks:8,images:[{url:'/musiclub_logo.png'}],tracks:{items:Array.from({length:8},(_,i)=>({id:i?`sp-track-${i}`:'sp-track',name:i?`Grabación de prueba ${i+1}`:'Canción real de prueba',track_number:i+1,disc_number:1,duration_ms:180000}))}};
  await page.route('**/api/spotify?*',async route=>{
   const resource=new URL(route.request().url()).searchParams.get('path');
   if(resource.startsWith('/v1/albums/')){metrics.spotifyDetails++;if(holdDetail)await holdDetail;return route.fulfill({json:spotify});}

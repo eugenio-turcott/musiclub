@@ -1,3 +1,4 @@
+import {collectSpotifyAlbumTracks,spotifyTrackRows} from '../src/utils/spotifyAlbumTracks.cjs';
 import tracklists from '../src/utils/releaseTracks.cjs';
 import { deliverNotificationOnce } from '../src/services/notificationDelivery.js';
 import 'dotenv/config';
@@ -165,13 +166,7 @@ async function fetchSpotifyAlbumDetails(artistName, albumName) {
     }
 
     const fullAlbum = await detailRes.json();
-    const tracks = (fullAlbum.tracks?.items || []).map((t, idx) => ({
-      id: t.id || `sp-${idx + 1}`,
-      name: t.name,
-      duration_ms: t.duration_ms || 0,
-      track_number: t.track_number || idx + 1,
-      disc_number: t.disc_number || 1,
-    }));
+    const tracks = spotifyTrackRows(await collectSpotifyAlbumTracks(fullAlbum.id,fullAlbum.tracks,{total:fullAlbum.total_tracks,options:{headers:{Authorization:`Bearer ${token}`}}}));
 
     return {
       id: fullAlbum.id,

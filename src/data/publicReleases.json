@@ -14,6 +14,11 @@
         "title": "Reseñas y canciones",
         "changes": [
           {
+            "title": "Tracklists completos, también después de la pista 50",
+            "description": "House of LION BABE (Deluxe) recupera sus 59 canciones y cinco discos desde la edición exacta de Spotify. Las importaciones y sincronizaciones leen las páginas restantes y no aceptan un tracklist parcial; se conservan las pistas y reseñas existentes.",
+            "type": "fix"
+          },
+          {
             "title": "Una tarjeta con más presencia",
             "description": "Portada, texto, nota e íconos más grandes, con los colores originales del club y el diseño completo en cinco proporciones.",
             "type": "improvement"
@@ -32,11 +37,6 @@
             "title": "Tus reseñas publicadas, sin exclusiones por origen",
             "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
             "type": "fix"
-          },
-          {
-            "title": "La sesión y las reseñas conservan su dueño",
-            "description": "La sesión del administrador permanece intacta. Las coincidencias se calculan contra las reseñas del integrante elegido, conservando sus valoraciones actuales y excluyendo el historial importado del XP y Musiclub 2026.",
-            "type": "improvement"
           }
         ]
       },

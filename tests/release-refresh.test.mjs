@@ -47,14 +47,15 @@ test('provider detail lookups must still match the requested edition after a sea
  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='edition_test_only_not_a_credential';
  const {fetchSpotifyDetails,fetchDeezerDetails}=await import('../src/services/albumEnrichmentService.js');
  const previousWindow=globalThis.window;
- const standard={id:'edition-id',name:'LUX',artists:[{name:'ROSALÍA'}],images:[{url:'https://example.test/original.jpg'}],genres:['Pop'],release_date:'2025-11-07',album_type:'album',total_tracks:15,tracks:{items:[]}};
+ const editionId='e'.repeat(22);
+ const standard={id:editionId,name:'LUX',artists:[{name:'ROSALÍA'}],images:[{url:'https://example.test/original.jpg'}],genres:['Pop'],release_date:'2025-11-07',album_type:'album',total_tracks:15,tracks:{items:Array.from({length:15},(_,i)=>({id:`verified-track-${i}`,name:`Grabación verificada ${i+1}`,track_number:i+1,disc_number:1,duration_ms:180000}))}};
  let detailTitle='LUX (Complete Works)';
  t.mock.method(globalThis,'fetch',async input=>{
   const url=new URL(String(input),'https://musiclub.org');
   if(url.pathname==='/api/spotify'){
    const path=url.searchParams.get('path');
    if(path.startsWith('/v1/search?'))return Response.json({albums:{items:[standard]}});
-   if(path==='/v1/albums/edition-id')return Response.json({...standard,name:detailTitle});
+   if(path===`/v1/albums/${editionId}`)return Response.json({...standard,name:detailTitle});
   }
   if(url.hostname==='api.deezer.com'){
    if(url.pathname==='/search/album')return Response.json({data:[{id:1,title:'LUX',artist:{name:'ROSALÍA'},nb_tracks:15}]});
@@ -66,7 +67,7 @@ test('provider detail lookups must still match the requested edition after a sea
   globalThis.window={};
   assert.equal(await fetchSpotifyDetails('ROSALÍA','LUX'),null);
   assert.equal(await fetchDeezerDetails('ROSALÍA','LUX'),null);
-  assert.equal((await fetchSpotifyDetails('ROSALÍA','LUX (Complete Works)','edition-id')).name,'LUX (Complete Works)');
+  assert.equal((await fetchSpotifyDetails('ROSALÍA','LUX (Complete Works)',editionId)).name,'LUX (Complete Works)');
   detailTitle='LUX';
   assert.equal((await fetchSpotifyDetails('ROSALÍA','LUX')).name,'LUX');
   assert.equal((await fetchDeezerDetails('ROSALÍA','LUX')).tracks.length,1);

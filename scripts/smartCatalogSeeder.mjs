@@ -1,3 +1,4 @@
+import {collectSpotifyAlbumTracks} from '../src/utils/spotifyAlbumTracks.cjs';
 import mbIdentity from '../src/utils/musicBrainzIdentity.cjs';
 // scripts/smartCatalogSeeder.mjs
 /**
@@ -246,8 +247,11 @@ async function getFullSpotifyAlbum(albumId, maxRetries = 2) {
         continue;
       }
       if (!res.ok) return null;
-      return await res.json();
+      const album=await res.json();
+      const tracks=await collectSpotifyAlbumTracks(albumId,album.tracks,{total:album.total_tracks,options:{headers:{Authorization:`Bearer ${token}`}}});
+      return {...album,tracks:{...album.tracks,items:tracks,next:null,offset:0}};
     } catch (err) {
+      if(err.code==='INCOMPLETE_SPOTIFY_TRACKLIST')return null;
       if (attempt < maxRetries) {
         await sleep(Math.min(attempt * 1000, 2000));
       }

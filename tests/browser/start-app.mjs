@@ -7,6 +7,14 @@ import { tables } from './fixtures.mjs';
 
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
+  if(request.url==='/__fixture/spotify-long-release'&&['POST','DELETE'].includes(request.method)){
+    const id='00000000-0000-4000-8000-000000000060';tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));
+    if(request.method==='POST'){
+      const tracks=[];for(const [index,count] of [8,14,16,13,8].entries())for(let i=1;i<=count;i++)tracks.push({id:`long-recording-${tracks.length+1}`,name:`Grabación oficial ${tracks.length+1}`,duration_ms:180000,disc_number:index+1,track_number:i});
+      tables.albums.push({...tables.albums[0],id,album_name:'Edición de cinco discos',artist_name:'Artista de Prueba',total_tracks:59,tracks});
+    }
+    response.setHeader('Content-Type','application/json');response.end('{"success":true}');return;
+  }
   if(request.url==='/__fixture/discovery-editions'&&['POST','DELETE'].includes(request.method)){
     const ids=['00000000-0000-4000-8000-000000000061','00000000-0000-4000-8000-000000000062','cb28a97e-7c3d-43fc-94d6-b0f0211442b3'];
     tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>!ids.includes(a.id)));

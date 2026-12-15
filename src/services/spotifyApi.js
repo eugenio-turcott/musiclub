@@ -1,3 +1,4 @@
+import {collectSpotifyAlbumTracks,spotifyTrackRows} from '../utils/spotifyAlbumTracks.cjs';
 // src/services/spotifyApi.js
 import { isAlbumAlreadyInCatalog } from '../utils/albumDeduplication.js';
 import { searchDeezerAlbums, getDeezerAlbumDetails } from './deezerApi.js';
@@ -485,6 +486,8 @@ export const getAlbumDetails = async (albumId) => {
         const album = await response.json();
 
         if (album.id) {
+          if(album.id!==albumId)throw Object.assign(new Error('Spotify edition mismatch'),{code:'INCOMPLETE_SPOTIFY_TRACKLIST'});
+          const fullTracks=await collectSpotifyAlbumTracks(albumId,album.tracks,{total:album.total_tracks,fetcher:fetch,options:{headers:{Authorization:`Bearer ${token}`}}});
           let genres = Array.isArray(album.genres) ? [...album.genres] : [];
 
           // Si el álbum no trae géneros a nivel álbum, obtener géneros del artista principal
@@ -531,18 +534,14 @@ export const getAlbumDetails = async (albumId) => {
               barcode: album.external_ids?.upc || null,
               popularity: album.popularity || null,
               totalTracks: album.total_tracks,
-              tracks: (album.tracks?.items || []).map((track) => ({
-                id: track.id,
-                name: track.name,
-                duration_ms: track.duration_ms,
-                track_number: track.track_number,
-              })),
+              tracks: spotifyTrackRows(fullTracks),
               external_urls: album.external_urls,
             },
           };
         }
       }
     } catch (error) {
+      if(error.code==='INCOMPLETE_SPOTIFY_TRACKLIST')return {success:false,error:'Spotify no entregó el tracklist completo. Intenta de nuevo más tarde.',incomplete:true};
       console.error('Error en getAlbumDetails:', error);
     }
   }
@@ -719,18 +718,12 @@ export const getAlbumTracksById = async (albumId) => {
         const data = await response.json();
 
         if (data.items) {
-          return {
-            success: true,
-            tracks: data.items.map((track) => ({
-              id: track.id,
-              name: track.name,
-              duration_ms: track.duration_ms,
-              track_number: track.track_number,
-            })),
-          };
+          const tracks=await collectSpotifyAlbumTracks(albumId,data,{fetcher:fetch,options:{headers:{Authorization:`Bearer ${token}`}}});
+          return {success:true,tracks:spotifyTrackRows(tracks)};
         }
       }
     } catch (error) {
+      if(error.code==='INCOMPLETE_SPOTIFY_TRACKLIST')return {success:false,error:'Spotify no entregó el tracklist completo. Intenta de nuevo más tarde.',incomplete:true};
       console.error('Error en getAlbumTracksById:', error);
     }
   }
