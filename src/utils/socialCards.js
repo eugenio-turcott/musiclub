@@ -1,9 +1,7 @@
+import {reviewStoryModel} from './reviewStory.mjs';
+import {drawReviewStory} from './drawReviewStory.js';
 
-import {displayScore} from './displayScore.mjs';
-import {isSingleTrackRelease} from './releaseScoring.cjs';
 import {drawUiIcon} from './drawInterfaceText.js';
-import {REVIEW_CRITERIA} from './reviewCriteria.mjs';
-import {getWeightedReviewScore,getReviewFavoriteTrack,getTrackDisplayName} from './ratingUtils.js';
 import {drawProfileCard} from './drawProfileCard.js';
 import genreCatalog from './genreCatalog.cjs';
 import genreFiles from './genreAssetFiles.cjs';
@@ -69,23 +67,8 @@ function background(ctx,W,H,t,logo,story=false){
   line(ctx,'TU MÚSICA. TU CRITERIO.',W-p,headerY+W*.033,W*.48,W*.014,t.muted,700,'right');
   return p;
 }
-function criteria(ctx,review,x,y,width,t){
-  if(REVIEW_CRITERIA.slice(0,6).every(([key])=>review[key]==null))return;
-  const gap=width*.012,cell=(width-gap*6)/7;
-  REVIEW_CRITERIA.forEach(([key,label,icon,max,color],i)=>{
-    const left=x+i*(cell+gap);box(ctx,left,y,cell,cell*1.15,cell*.2,t.surface,t.muted+'22');
-    drawUiIcon(ctx,icon,left+cell*.33,y+cell*.16,cell*.34,color);
-    type(ctx,review[key]??'—',left+cell*.5,y+cell*.88,cell*.31,t.ink,900,'center');
-  });
-}
-function footer(ctx,W,H,t,avatar,name,label,baseline=.91){
-  const p=W*.065,y=H*baseline,size=Math.min(W*.046,58);
-  photo(ctx,avatar,p,y-size*.75,size,size/2);
-  line(ctx,name||'Un miembro del club',p+size*1.3,y,W*.55,W*.027,t.ink,800);
-  line(ctx,label||'Escuchado y compartido en comunidad',p+size*1.3,y+W*.025,W*.5,W*.014,t.muted,500);
-  type(ctx,'musiclub.org',W-p,y+W*.01,W*.022,t.accent,900,'right');
-}
 export async function renderSocialCard({kind='review',review={},album={},profile={},format='story',theme='neon',includeQuote=false,tierGroups={},tier='S',page=0}){
+  if(kind==='review'){const scene=await prepareReviewScene({review,album,profile,format,theme,includeQuote});scene.draw();return scene.canvas;}
   await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2500))]);
   const f=SHARE_FORMATS.find(item=>item.id===format)||SHARE_FORMATS[0],t=SHARE_THEMES.find(item=>item.id===theme)||SHARE_THEMES[0];
   const W=f.width,H=f.height,landscape=W/H>1.2,square=W===H;
@@ -103,30 +86,27 @@ export async function renderSocialCard({kind='review',review={},album={},profile
     const genres=genreCatalog.normalizeGenres(profile.favorite_genres||[],6);
     const genreImages=await Promise.all(genres.map(genre=>loadCardImage(genreFiles.genreAssetPath(genre))));
     drawProfileCard({ctx,W,H,t,profile,avatar,logo,disc,genres,genreImages,p,helpers:{box,type,line,title,photo}});
-  }else{
-    const aName=album.album_name||album.album||'Tu próxima escucha',artist=album.artist_name||album.artista||'Musiclub';
-    const columns=landscape||square;
-    const size=landscape?H*.60:W*(square?.37:format==='story'?.65:format==='portrait'?.43:.52);
-    const x=columns?p:(W-size)/2-W*.04,y=H*(format==='story'?.16:landscape?.18:.145);
-    if(disc)ctx.drawImage(disc,x+size*.30,y-size*.015,size*1.04,size*1.04);
-    ctx.save();ctx.shadowColor='#0006';ctx.shadowBlur=40;photo(ctx,cover,x,y,size,size*.055);ctx.restore();
-    const tx=columns?W*.57:p,ty=H*(landscape?.245:square?.25:format==='story'?.63:format==='portrait'?.565:.62),tw=columns?W*.365:available;
-    const titleSize=W*(landscape?.038:square?.043:format==='story'?.062:format==='portrait'?.056:.058);
-    const textBottom=title(ctx,aName,tx,ty,tw,titleSize,t.ink,columns?3:2);
-    const artistY=textBottom-titleSize*.60+W*.008;
-    line(ctx,artist,tx,artistY,tw,W*(columns?.026:.032),t.muted,600);
-    const fav=getReviewFavoriteTrack(review,album),favorite=fav?getTrackDisplayName(fav,album.tracks||[]):null;
-    if(favorite){const fy=artistY+W*.055;drawUiIcon(ctx,'crown',tx,fy-W*.025,W*.030,t.accent);line(ctx,favorite,tx+W*.044,fy,tw-W*.046,W*.026,t.ink,700);}
-    const score=getWeightedReviewScore({...review,albums:album})??review.rating_general;
-    const sx=columns?tx:x+size*.70,sy=columns?H*(landscape?.565:.48):y+size*.72,sw=W*(columns?.24:.245),sh=landscape?H*.16:W*.145;
-    box(ctx,sx,sy,sw,sh,sh*.26,t.accent);
-    type(ctx,score==null?'—':displayScore(Number(score).toFixed(1)).replace(/\.0$/,''),sx+sw*.44,sy+sh*.73,landscape?H*.105:W*.092,t.bg,900,'center');type(ctx,'/10',sx+sw*.81,sy+sh*.7,W*.023,t.bg,700,'center');
-    const criteriaY=H*(landscape?.78:square?.72:format==='story'?.78:format==='portrait'?.755:.775);
-    const criteriaW=landscape?W*.40:available;
-    if(includeQuote&&review.comment)title(ctx,'“'+String(review.comment).slice(0,140)+'”',landscape?W*.53:p,criteriaY+W*.032,criteriaW,W*.026,t.ink,2);
-    else if(!isSingleTrackRelease(album)) criteria(ctx,review,landscape?W*.53:p,criteriaY,criteriaW,t);
-    footer(ctx,W,H,t,avatar,review.reviewer_name||profile.name,'Una reseña. Un nuevo descubrimiento.',format==='story'||landscape?.91:.95);
   }
 
   return canvas;
+}
+
+// Assets and font metrics are resolved once, then reused by PNG, playback and recording.
+export async function prepareReviewScene({review={},album={},profile={},format='story',theme='neon',includeQuote=false}){
+ await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2500))]);
+ const f=SHARE_FORMATS.find(item=>item.id===format)||SHARE_FORMATS[0],t=SHARE_THEMES.find(item=>item.id===theme)||SHARE_THEMES[0];
+ const canvas=document.createElement('canvas');canvas.width=f.width;canvas.height=f.height;
+ const ctx=canvas.getContext('2d');ctx.musiclubFont=getComputedStyle(document.body).fontFamily;
+ const art=genreArt.genreArtworkSources(album.genres?.[0]||'Pop');
+ const [cover,logo,disc]=await Promise.all([loadCardImage(album.image_url||album.imagen),loadCardImage('/musiclub_logo_corchea.png'),loadCardImage(art.disc)]);
+ const background=document.createElement('canvas');background.width=f.width;background.height=f.height;
+ const b=background.getContext('2d'),W=f.width,H=f.height,p=W*.075;
+ const gradient=b.createLinearGradient(0,0,W,H);gradient.addColorStop(0,t.bg);gradient.addColorStop(1,t.surface);b.fillStyle=gradient;b.fillRect(0,0,W,H);
+ b.strokeStyle=t.muted+'0b';b.lineWidth=1;for(let x=0;x<W;x+=W/20){b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke();}
+ b.musiclubFont=ctx.musiclubFont;const top=H*.055,size=W*.072;
+ if(logo)b.drawImage(logo,p,top,size,size);
+ type(b,'MUSICLUB',p+size*1.18,top+size*.65,W*.032,t.ink,900);
+ const model=reviewStoryModel(review,album,profile),assets={cover,disc,background};
+ const scene={canvas,model,width:W,height:H,draw:frame=>drawReviewStory({ctx,W,H,t,model,assets,helpers:{box,type,line,title,photo},includeQuote},frame)};
+ scene.draw();return scene;
 }

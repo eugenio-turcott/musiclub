@@ -3,6 +3,22 @@
 .annual-share-studio .ui-icon { width: 28px; height: 28px; flex-shrink: 0; }
 
 /* The preview always retains the full export ratio, including header/footer. */
+.review-share-studio .share-preview-frame{width:min(100%,calc(70dvh * var(--share-ratio)));max-width:none;max-height:none;flex:none;border-radius:12px}
+.review-share-studio .share-preview-frame>img,.review-share-studio .share-preview-frame>canvas,.review-share-studio .share-preview-frame>video{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:var(--share-ratio)}
+.share-output-switch{display:flex;gap:6px;padding:5px;border:1px solid #ffffff18;border-radius:15px;background:#070914}
+.share-output-switch button{flex:1;min-height:44px;border-radius:10px;font-size:13px;font-weight:850}
+.share-video-intro{border-left:2px solid #ff83ba;padding-left:16px}
+.share-video-intro>span{color:#ff91c7;font-size:10px;font-weight:900;letter-spacing:.14em}
+.share-video-intro ol{display:grid;gap:8px;margin:14px 0;font-size:12px;color:#d2c9e2;list-style:none;padding:0}
+.share-video-intro b{color:#65e8dc;margin-right:12px;font-size:10px}
+.share-video-intro>button{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;padding:9px 0}
+.share-motion-stage{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#090b20d9;padding:5px 12px;border-radius:20px;font-size:10px;white-space:nowrap}
+.share-video-progress{display:grid;gap:10px;background:linear-gradient(120deg,#ff75b216,#48ded812);border:1px solid #ff75b240;border-radius:16px;padding:16px;font-size:12px}
+.share-video-progress progress{width:100%;height:8px;accent-color:#ff81b7}
+.share-video-progress span{color:#c8bdd5;font-size:11px}.share-video-progress button{justify-self:start;text-decoration:underline;text-underline-offset:4px}
+.share-export-actions .share-video-download{grid-column:1/-1;justify-content:center;border-color:#65e8dc50;color:#83f4e1}
+.review-share-studio fieldset:disabled{opacity:.5}.review-share-studio button:disabled{cursor:default}
+@media(max-width:700px){.review-share-studio .share-preview-frame{width:min(100%,calc(65dvh * var(--share-ratio)))}.review-share-studio .share-canvas-stage{padding:20px 16px}.review-share-studio .share-studio-help{font-size:12px}.share-output-switch button{font-size:14px}}
 .annual-share-studio .share-preview-frame{width:min(100%,calc(68dvh * var(--share-ratio)));max-width:none;max-height:none;aspect-ratio:var(--share-ratio);flex:none;align-self:center;overflow:visible;border-radius:5px}
 .annual-share-studio .share-preview-frame>img{width:100%;height:auto;aspect-ratio:var(--share-ratio);object-fit:contain;border-radius:5px}
 .annual-share-studio .share-canvas-stage{overflow:visible;padding:24px}.annual-share-studio .share-preview-dimensions{bottom:-21px;left:0;font-size:10px;padding:2px 6px}.annual-share-studio .share-studio-heading{position:sticky;top:0;z-index:3;background:#101020}.annual-share-studio .share-studio-controls{padding-top:32px}
