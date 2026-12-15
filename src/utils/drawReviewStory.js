@@ -67,7 +67,7 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
   });
   if(includeQuote&&model.comment){layer(q,0,()=>fitted('“'+model.comment+'”',criteria.x,criteria.y,criteria.w,L.footer-criteria.y-W*.045,W*.035,L.story?3:2,t.ink,650));return;}
   if(!model.criteria.length)return;
-  const cell=criteria.w/7,icon=cell*.62;
+  const cell=criteria.w/7,icon=cell*.70;
   model.criteria.forEach(row=>{
    const i=criterionPosition(row),x=criteria.x+cell*(i+.5),targetY=criteria.y+icon/2;
    // The last large criterion lands in its final slot; other icons unfold from
@@ -83,6 +83,7 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
  const heading=(label,width=M.heading.w,height=M.heading.height)=>fitted(label,p,M.heading.y-M.heading.size*.86,width,height,M.heading.size,2);
  const trackShell=()=>{
   heading('Cada canción cuenta.',M.trackHeadingWidth,M.sideBySide?H*.20:M.heading.height);
+  photo(ctx,assets.cover,M.thumbnail.x,M.thumbnail.y,M.thumbnail.size,M.thumbnail.size*.08);
   if(M.sideBySide){photo(ctx,assets.cover,M.cover.x,M.cover.y,M.cover.size,W*.014);line(ctx,model.artist,p,M.cover.y+M.cover.size+W*.04,W*.31,W*.023,t.muted);}
  };
  const trackRows=(segment,alpha=1,offset=0)=>layer(alpha,offset,()=>{

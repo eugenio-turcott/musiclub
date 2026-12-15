@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.10.1",
+    "latestVersion": "V.12.10.2",
     "date": "2026-11-11",
     "updatedAt": "2026-12-15",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Reseñas y canciones",
+        "changes": [
+          {
+            "title": "La portada, siempre presente",
+            "description": "Una portada pequeña permanece arriba a la derecha al recorrer las canciones, sin reiniciar su entrada entre páginas ni invadir el texto.",
+            "type": "design"
+          },
+          {
+            "title": "Criterios con más presencia",
+            "description": "Los íconos crecen en sus escenas y en la tarjeta final. Las notas bajan conservando su tamaño, con distribución revisada en las cinco proporciones.",
+            "type": "design"
+          },
+          {
+            "title": "Tracklists completos, también después de la pista 50",
+            "description": "House of LION BABE (Deluxe) recupera sus 59 canciones y cinco discos desde la edición exacta de Spotify. Las importaciones y sincronizaciones leen las páginas restantes y no aceptan un tracklist parcial; se conservan las pistas y reseñas existentes.",
+            "type": "fix"
+          },
+          {
+            "title": "Una tarjeta con más presencia",
+            "description": "Portada, texto, nota e íconos más grandes, con los colores originales del club y el diseño completo en cinco proporciones.",
+            "type": "improvement"
+          },
+          {
+            "title": "El release con más pistas",
+            "description": "Al combinar las fuentes oficiales y Musiclub, los títulos idénticos se presentan una sola vez, eligiendo el de más canciones y manteniendo intactas las fichas, enlaces y reseñas originales. Los nombres de ediciones diferentes siguen separados.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Perfiles, diseño y comunidad",
         "changes": [
@@ -37,36 +67,6 @@
             "title": "Niveles con un recorrido más largo",
             "description": "Los umbrales de los niveles de perfil aumentan ocho veces. Las metas y bonos de las insignias progresivas, las recompensas Grammy y los premios pendientes de Musiclub 2026 se conservan.",
             "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Reseñas y canciones",
-        "changes": [
-          {
-            "title": "Tracklists completos, también después de la pista 50",
-            "description": "House of LION BABE (Deluxe) recupera sus 59 canciones y cinco discos desde la edición exacta de Spotify. Las importaciones y sincronizaciones leen las páginas restantes y no aceptan un tracklist parcial; se conservan las pistas y reseñas existentes.",
-            "type": "fix"
-          },
-          {
-            "title": "Una tarjeta con más presencia",
-            "description": "Portada, texto, nota e íconos más grandes, con los colores originales del club y el diseño completo en cinco proporciones.",
-            "type": "improvement"
-          },
-          {
-            "title": "El release con más pistas",
-            "description": "Al combinar las fuentes oficiales y Musiclub, los títulos idénticos se presentan una sola vez, eligiendo el de más canciones y manteniendo intactas las fichas, enlaces y reseñas originales. Los nombres de ediciones diferentes siguen separados.",
-            "type": "fix"
-          },
-          {
-            "title": "XP por formato y minutos calificados",
-            "description": "Álbumes: 500; EPs: 250; compilaciones y remixes: 100; soundtracks y obras narradas: 75; En Vivo y comedia: 50; sencillos: 25. Cada comentario suma 50 y cada minuto de grabaciones únicas calificadas, 3 XP. Los datos faltantes quedan pendientes, sin estimaciones.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tus reseñas publicadas, sin exclusiones por origen",
-            "description": "Se incluyen sus reseñas, tracks, comentarios, promedios, insignias y XP en los cálculos del club. El mismo cambio aplica al perfil y al total de XP mostrado en la edición anual.",
-            "type": "fix"
           }
         ]
       },

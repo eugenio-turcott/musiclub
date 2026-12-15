@@ -20,7 +20,11 @@ test('every format and theme fits long text; only changing content transitions a
   const tracks=Array.from({length:19},(_,i)=>({id:`track-${i}`,name:`Una canción con un título largo para comprobar su acomodo ${i+1}`,track_number:i+1,disc_number:1}));
   const album={album_name:'Una historia interminable sobre todas las canciones que todavía nos quedan por descubrir (Edición especial del club)',artist_name:'Un artista con un nombre que también merece espacio',image_url:'/editorial/lion-babe-house.webp',genres:['Pop'],total_tracks:19,tracks};
   const review={reviewer_name:'Camila de Prueba',rating_produccion:5,rating_composicion:4,rating_letras:3,rating_originalidad:4,rating_cohesion:5,rating_replay:4,rating_general:9,favorite_track:'track-2',track_ratings:Object.fromEntries(tracks.map((t,i)=>[t.id,10-i%5])),comment:'Una reseña con palabras y música que merecen su propio espacio, conservando siempre la legibilidad.'};
-  const original=CanvasRenderingContext2D.prototype.fillText;let current=[];
+  const original=CanvasRenderingContext2D.prototype.fillText,originalImage=CanvasRenderingContext2D.prototype.drawImage;let current=[],covers=[];
+  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+   if(image.src?.endsWith('/editorial/lion-babe-house.webp')&&args.length===8){const matrix=this.getTransform(),[x,y,w,h]=args.slice(4);covers.push({left:x*matrix.a+matrix.e,top:y*matrix.d+matrix.f,right:(x+w)*matrix.a+matrix.e,bottom:(y+h)*matrix.d+matrix.f,alpha:this.globalAlpha});}
+   return originalImage.call(this,image,...args);
+  };
   CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...rest){
    const m=this.measureText(String(text)),matrix=this.getTransform(),w=m.width,align=this.textAlign==='center'?.5:this.textAlign==='right'?1:0;
    const left=matrix.a*(x-w*align)+matrix.e,top=matrix.d*(y-m.actualBoundingBoxAscent)+matrix.f;
@@ -33,7 +37,7 @@ test('every format and theme fits long text; only changing content transitions a
    counts.formats++;
    for(const segment of timeline.segments){
     for(const offset of [0,210,650,segment.end-segment.start-1]){
-     const time=segment.start+offset;current=[];scene.draw(reviewStoryFrame(timeline,time));counts.frames++;
+     const time=segment.start+offset;current=[];covers=[];scene.draw(reviewStoryFrame(timeline,time));counts.frames++;
      const name=`${format.id}/${theme.id}/${segment.kind}:${segment.page??segment.index??''}/${offset}`;
      const out=current.filter(r=>r.alpha>.01&&(r.left< -1||r.right>scene.width+1||r.top< -1||r.bottom>scene.height+1));
      if(out.length)failures.push({name,out});
@@ -42,6 +46,11 @@ test('every format and theme fits long text; only changing content transitions a
      const visible=current.filter(r=>r.alpha>.999&&r.text.trim());
      const overlaps=[];for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){const a=visible[i],b=visible[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)overlaps.push([a.text,b.text]);}
      if(overlaps.length)failures.push({name,overlaps});
+     if(segment.kind==='tracks'){
+      const thumbnail=covers.find(c=>c.alpha===1&&c.left>scene.width*.70&&c.bottom<scene.height*.34);
+      if(!thumbnail)failures.push({name,missingTopRightCover:true});
+      else for(const row of visible)if(Math.min(row.right,thumbnail.right)-Math.max(row.left,thumbnail.left)>2&&Math.min(row.bottom,thumbnail.bottom)-Math.max(row.top,thumbnail.top)>2)failures.push({name,coverTextOverlap:row.text});
+     }
      const footer=current.find(r=>r.text==='Camila de Prueba');
      if(!footer||footer.alpha!==1||Math.abs(footer.bottom-(scene.height*(format.id==='landscape'?.94:format.id==='story'?.945:.955)+2))>20)failures.push({name,footer});
      if(['tracks','criterion'].includes(segment.kind)&&current.find(r=>r.text.startsWith('Una historia'))?.alpha!==1)failures.push({name,contextRestarted:true});
@@ -56,11 +65,11 @@ test('every format and theme fits long text; only changing content transitions a
    // Quote rendering uses the same constrained region in all fifteen layouts.
    const quote=await prepareReviewScene({album,review,format:format.id,theme:theme.id,includeQuote:true});current=[];quote.draw();
    const visible=current.filter(r=>r.alpha>.999);for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){const a=visible[i],b=visible[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)failures.push({name:`${format.id}/${theme.id}/quote`,overlap:[a.text,b.text]});}
-  }}finally{CanvasRenderingContext2D.prototype.fillText=original;}
+  }}finally{CanvasRenderingContext2D.prototype.fillText=original;CanvasRenderingContext2D.prototype.drawImage=originalImage;}
   return {failures,pictures,counts};
  });
  await mkdir('outputs',{recursive:true});
- for(const picture of result.pictures)await writeFile(`outputs/v12101-${picture.name}-${info.project.name}.png`,Buffer.from(picture.data.split(',')[1],'base64'));
- await writeFile(`outputs/v12101-geometry-${info.project.name}.json`,JSON.stringify({counts:result.counts,failures:result.failures},null,2));
+ for(const picture of result.pictures)await writeFile(`outputs/v12102-${picture.name}-${info.project.name}.png`,Buffer.from(picture.data.split(',')[1],'base64'));
+ await writeFile(`outputs/v12102-geometry-${info.project.name}.json`,JSON.stringify({counts:result.counts,failures:result.failures},null,2));
  expect(result.failures).toEqual([]);expect(result.counts.formats).toBe(15);expect(result.counts.frames).toBeGreaterThan(500);
 });

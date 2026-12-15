@@ -27,13 +27,16 @@ export function reviewCardLayout(W,H) {
 export function reviewMotionLayout(W,H) {
  const sideBySide=W>=H,p=W*.075;
  const coverSize=Math.min(W*.28,H*.38);
- return {p,sideBySide,context:{x:p,y:H*.18,w:W-2*p,size:W*(sideBySide?.027:.038)},
+ const thumbnailSize=Math.min(W*.13,H*.17),thumbnail={x:W-p-thumbnailSize,y:H*.14,size:thumbnailSize};
+ const contextWidth=thumbnail.x-p-W*.025;
+ return {p,sideBySide,context:{x:p,y:H*.18,w:contextWidth,size:W*(sideBySide?.027:.038)},
   heading:{x:p,y:H*.27,w:W*.85,size:W*(sideBySide?.051:.072),height:H*.13},
-  trackHeadingWidth:sideBySide?W*.31:W-2*p,
+  trackHeadingWidth:sideBySide?W*.31:contextWidth,
+  thumbnail,
   cover:{x:p,y:H*.43,size:coverSize},
   rows:{x:sideBySide?W*.45:p,y:H*.34,w:sideBySide?W*.475:W-2*p,h:H*.46},
-  icon:{x:W*(sideBySide?.28:.5),y:H*(sideBySide?.52:.44),size:W*(sideBySide?.19:.25)},
-  rating:{x:W*(sideBySide?.70:.5),y:H*(sideBySide?.61:.68),size:W*(sideBySide?.14:.18)},
+  icon:{x:W*(sideBySide?.28:.5),y:H*(sideBySide?.52:.44),size:W*(sideBySide?.23:.31)},
+  rating:{x:W*(sideBySide?.70:.5),y:H*(sideBySide?.66:.715),size:W*(sideBySide?.14:.18)},
   progressY:H*.84};
 }
 

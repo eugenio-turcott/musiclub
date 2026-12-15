@@ -30,7 +30,8 @@ test('a real video shows rated songs, named criteria and the final card, then do
  await expect.poll(()=>video.evaluate(el=>[el.videoWidth,el.videoHeight,el.readyState>=2])).toEqual([1080,1920,true]);
  expect(await video.evaluate(el=>el.duration)).toBeGreaterThan(15);
  const text=await page.evaluate(()=>[...window.storyText]);
- for(const name of ['Cada canción cuenta.','Producción','Composición','Letras','Originalidad','Cohesión','Replay Value','General','Segunda canción','Tercera canción'])expect(text).toContain(name);
+ // Headlines can wrap beside the mini-cover; keep verifying their full words.
+ for(const name of ['Cada canción cuenta.','Producción','Composición','Letras','Originalidad','Cohesión','Replay Value','General','Segunda canción','Tercera canción'])expect(text.join(' ')).toContain(name);
  expect(text.some(value=>value.includes('@example.test'))).toBe(false);
  expect(await page.evaluate(()=>window.stoppedTracks)).toBe(1);
  const downloadButton=dialog.getByRole('button',{name:/^Descargar (MP4|WEBM)$/}),label=await downloadButton.innerText();
