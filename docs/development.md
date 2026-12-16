@@ -23,6 +23,8 @@ Las pruebas de navegador usan datos ficticios en los puertos 3101 y 54329. `PLAY
 
 La publicación real usa Cloudflare Workers con OpenNext, caché R2 y Durable Objects. GitHub Deployments registra esa publicación; no representa otro servidor. Sólo se registra éxito después de comprobar Cloudflare y la versión pública.
 
+En V.12.10.3, el lockfile actualiza únicamente `semver` de 7.8.5 a 7.8.6, dentro del rango admitido por Sharp. Corrige [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6); la auditoría de dependencias vuelve a quedar sin vulnerabilidades.
+
 El mantenimiento de discografías trabaja en lotes de hasta 120 artistas, cuatro veces al día, con un presupuesto de veinte minutos para el refresco. Prioriza los pendientes más antiguos y respeta las reservas y las fechas vigentes; así el siguiente lote continúa donde corresponde sin depender del orden alfabético.
 
 Las fichas públicas se calculan en el servidor. Las preferencias, predicciones y datos propios conservan sus permisos privados. Los cambios de esquema se revisan por separado de la presentación de la web.
