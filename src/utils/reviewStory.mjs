@@ -17,8 +17,8 @@ export function reviewStoryModel(review={},album={},profile={}) {
 
 export function reviewCommentLayout(W,H) {
  const wide=W>=H;
- return {x:W*(wide?.45:.075),y:H*.39,w:W*(wide?.475:.85),h:H*.34,size:W*(wide?.033:.048),lineHeight:1.25,
-  mood:{x:W*.075,y:H*.78,w:W*(wide?.31:.85),h:Math.min(H*.09,W*.11)}};
+ return {x:W*(wide?.45:.075),y:H*(wide?.405:.51),w:W*(wide?.475:.85),h:H*(wide?.37:.29),size:W*(wide?.033:.05),lineHeight:1.25,
+  mood:{x:W*.075,y:H*(wide?.35:.325),w:W*(wide?.31:.85),h:H*(wide?.46:.12),stacked:wide}};
 }
 
 // Actual canvas font metrics are supplied by the prepared scene. All lines are

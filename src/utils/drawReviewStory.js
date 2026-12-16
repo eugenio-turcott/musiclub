@@ -48,20 +48,30 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
  const footer=()=>{line(ctx,model.author,p,L.footer,W*.54,W*(L.wide?.023:.032),t.muted,700);type(ctx,'musiclub.org',W-p,L.footer,W*(L.wide?.022:.028),t.accent,900,'right');};
  const context=()=>line(ctx,model.title,M.context.x,M.context.y,M.context.w,M.context.size,t.muted,750);
  const criterionPosition=row=>['rating_produccion','rating_composicion','rating_letras','rating_originalidad','rating_cohesion','rating_replay','rating_general'].indexOf(row.key);
- const moodBadge=({x,y,w,h})=>{
+ const moodBadge=({x,y,w,h,caption=false,stacked=false})=>{
   if(!model.mood||!assets.mood)return;
-  const color=MOOD_COLORS[model.mood.id],pad=h*.10,icon=h*.85;
-  box(ctx,x,y,w,h,h*.22,t.surface+'ee',color+'88');
-  ctx.drawImage(assets.mood,x+pad,y+(h-icon)/2,icon,icon);
-  const left=x+pad+icon+h*.12;
-  fitted(model.mood.label,left,y+h*.15,w-(left-x)-pad,h*.74,Math.min(W*.026,h*.30),2,color,800);
+  const color=MOOD_COLORS[model.mood.id],pad=stacked?w*.06:h*.055;
+  const radius=Math.min(w,h)*.20;
+  box(ctx,x,y,w,h,radius,t.surface,color+'66');
+  const icon=stacked?Math.min(w*.66,h*.62):h*.96;
+  const ix=stacked?x+(w-icon)/2:x+pad,iy=stacked?y+h*.025:y+(h-icon)/2;
+  const glow=ctx.createRadialGradient(ix+icon/2,iy+icon/2,icon*.1,ix+icon/2,iy+icon/2,icon*.65);
+  glow.addColorStop(0,color+'40');glow.addColorStop(1,color+'00');ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,radius);ctx.clip();ctx.fillStyle=glow;ctx.fillRect(ix-icon*.15,iy-icon*.15,icon*1.3,icon*1.3);ctx.restore();
+  ctx.drawImage(assets.mood,ix,iy,icon,icon);
+  const left=stacked?x+pad:ix+icon+h*.075,width=stacked?w-2*pad:x+w-pad-left;
+  const top=stacked?y+h*.76:caption?y+h*.39:y+h*.10,height=stacked?h*.22:caption?h*.51:h*.80;
+  const labelX=stacked?x+w/2:left,align=stacked?'center':'left';
+  if(caption)type(ctx,'TU ESTADO DE ÁNIMO',labelX,stacked?y+h*.70:y+h*.28,Math.min(W*.021,h*.15),t.muted,800,align);
+  const fit=fitReviewText(ctx,model.mood.label,{width,height,size:Math.min(W*(caption?.042:.038),h*(stacked?.13:.35)),lines:2,weight:850});
+  const start=top+(height-fit.height)/2;
+  fit.rows.forEach((row,i)=>type(ctx,row,labelX,start+fit.size*(.86+i*1.14),fit.size,color,850,align));
  };
  const final=(q=1,source=null)=>{
   const {art,text,score,criteria}=L;
   layer(q,(1-q)*H*.012,()=>{
    spin(art.x+art.size*.38,art.y+art.size*.04,art.size*.85,(frame.time||0)/18000*Math.PI*2);
    ctx.save();ctx.shadowColor='#0006';ctx.shadowBlur=24;photo(ctx,assets.cover,art.x,art.y,art.size,art.size*.035);ctx.restore();
-   moodBadge({x:art.x+art.size*.025,y:art.y+art.size*.80,w:art.size*.63,h:Math.min(W*.09,art.size*.16)});
+   moodBadge({x:art.x+art.size*.025,y:art.y+art.size*.77,w:art.size*.67,h:art.size*.24});
   });
   layer(q,(1-q)*H*.008,()=>{
    const artistSize=W*(L.wide?.026:.034),favoriteSize=W*(L.wide?.024:.030),gap=W*.016;
@@ -122,12 +132,14 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
  const progress=()=>{const step=(W-2*p)/model.criteria.length;model.criteria.forEach((item,i)=>box(ctx,p+i*step,M.progressY,step*.83,H*.007,H*.004,i<=frame.index?item.color:t.muted+'33'));};
  const comment=(segment,{alpha=1,offset=0}={})=>layer(alpha,offset,()=>{
   const C=reviewCommentLayout(W,H);heading('Con tus palabras.');
-  if(M.sideBySide){const size=Math.min(W*.25,H*.32);photo(ctx,assets.cover,p,H*.37,size,W*.015);}
-  drawUiIcon(ctx,'review',C.x,C.y-H*.075,W*.032,t.accent);
-  type(ctx,'TU COMENTARIO',C.x+W*.047,C.y-H*.043,W*.024,t.accent,850);
+  const labelY=C.y-H*(M.sideBySide?.045:.022),labelSize=W*.024;
+  drawUiIcon(ctx,'review',C.x,labelY-labelSize*.88,labelSize*1.15,t.accent);
+  type(ctx,'TU COMENTARIO',C.x+labelSize*1.65,labelY,labelSize,t.accent,850);
   box(ctx,C.x-W*.02,C.y-W*.02,C.w+W*.04,C.h+W*.04,W*.02,t.surface,t.muted+'25');
-  segment.lines.forEach((row,i)=>type(ctx,row,C.x,C.y+C.size*(.86+i*C.lineHeight),C.size,t.ink,650));
-  moodBadge(C.mood);
+  box(ctx,C.x-W*.02,C.y+W*.02,W*.004,C.h-W*.04,W*.002,t.accent);
+  const start=C.y+Math.max(0,(C.h-segment.lines.length*C.size*C.lineHeight)/2);
+  segment.lines.forEach((row,i)=>type(ctx,row,C.x,start+C.size*(.86+i*C.lineHeight),C.size,t.ink,650));
+  moodBadge({...C.mood,caption:true});
   line(ctx,`${segment.page} / ${segment.pages}`,W-p,H*.895,W*.25,W*.025,t.muted,700,'right');
  });
 

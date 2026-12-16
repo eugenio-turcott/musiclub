@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.10.3",
+    "latestVersion": "V.12.10.4",
     "date": "2026-11-11",
     "updatedAt": "2026-12-16",
     "title": "Grammy 2027 y el año del club",
@@ -13,6 +13,16 @@
       {
         "title": "Perfiles, diseño y comunidad",
         "changes": [
+          {
+            "title": "Una expresión que sí se ve",
+            "description": "El rostro y el nombre del estado de ánimo crecen en las imágenes y en el cierre del vídeo, con espacio propio junto a la portada y la nota.",
+            "type": "design"
+          },
+          {
+            "title": "Palabras y emoción en equilibrio",
+            "description": "La escena del comentario organiza el ánimo como protagonista y centra el texto en su área de lectura. Las versiones verticales y horizontales tienen una distribución propia, conservando el comentario completo y sus páginas.",
+            "type": "design"
+          },
           {
             "title": "Un nivel con espacio propio",
             "description": "El ícono y el nombre de tu nivel mantienen una separación clara en Mi Perfil y en las vistas de integrantes, también cuando el nombre ocupa más de una línea.",
@@ -27,16 +37,6 @@
             "title": "Así se sintió tu escucha",
             "description": "El estado de ánimo aparece con las expresiones originales de Musiclub tanto en vídeo como en imagen, junto al comentario y a la portada de la tarjeta final. Se respeta la elección guardada y se conserva el cálculo habitual cuando no hay una selección.",
             "type": "design"
-          },
-          {
-            "title": "Sólo se mueve lo que cambia",
-            "description": "El encabezado, la identidad del release y el autor se mantienen estables entre páginas y criterios. Los cambios enlazan su contenido y los íconos se integran en la tarjeta final sin reiniciar toda la composición.",
-            "type": "improvement"
-          },
-          {
-            "title": "Espacio para cada proporción",
-            "description": "Historia, publicación, cuadrada, horizontal y compacta ajustan las letras y los espacios según sus dimensiones. Los títulos extensos conservan una zona propia para que artista, favorita, calificaciones y criterios se mantengan separados.",
-            "type": "fix"
           }
         ]
       },
