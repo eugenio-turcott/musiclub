@@ -38,8 +38,8 @@ html:has(.account-page), body:has(.account-page) { overflow-x: clip; }
 .profile-level-top .account-eyebrow { color: #e4c978; }
 .profile-xp-value { display: block; margin: 8px 0; font-size: 36px; font-weight: 900; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .profile-xp-value > span { color: #ad9a6d; font-size: 12px; letter-spacing: .04em; }
-.profile-level-name { font-size: 11px; font-weight: 700; color: #f5e2a1; }
-.profile-level-name .ui-icon { --ui-icon-color: currentColor; }
+.profile-level-name { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #f5e2a1; }
+.profile-level-name .ui-icon { flex-shrink: 0; --ui-icon-color: currentColor; }
 .profile-level-progress { margin-top: 16px; height: 5px; border-radius: 99px; background: #ffffff10; overflow: hidden; }
 .profile-level-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#fbbf24,#fef08a); transition: width .4s; }
 .profile-level-caption { color: #b5a98e; font-size: 10px; margin-top: 8px; }

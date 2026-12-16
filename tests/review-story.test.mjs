@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewStoryModel,reviewStoryTimeline,reviewStoryFrame,reviewCardLayout,reviewVideoMime} from '../src/utils/reviewStory.mjs';
+import {reviewStoryModel,reviewStoryTimeline,reviewStoryFrame,reviewCardLayout,reviewVideoMime,reviewCommentPages} from '../src/utils/reviewStory.mjs';
 
 const tracks=Array.from({length:19},(_,i)=>({id:`track-${i}`,name:`Canción ${i+1}`,track_number:i+1}));
 const album={album_name:'Un disco',artist_name:'Su artista',total_tracks:19,tracks};
@@ -57,4 +57,22 @@ test('MP4 is preferred when supported and WebM stays correctly identified as Web
  assert.equal(reviewVideoMime({isTypeSupported:t=>t==='video/mp4'}),'video/mp4');
  assert.equal(reviewVideoMime({isTypeSupported:t=>t==='video/webm;codecs=vp8'}),'video/webm;codecs=vp8');
  assert.equal(reviewVideoMime({isTypeSupported:()=>false}),null);assert.equal(reviewVideoMime({}),null);
+});
+test('the selected mood wins over score inference and comments follow all criteria without losing text',()=>{
+ const model=reviewStoryModel({...review,feeling:'Nostálgico / Melancólico',comment:'  Un disco con historia.  '},album);
+ assert.equal(model.mood.id,'melancolico');assert.equal(model.comment,'Un disco con historia.');
+ const timeline=reviewStoryTimeline(model),kinds=timeline.segments.map(s=>s.kind);
+ assert.ok(kinds.lastIndexOf('criterion')<kinds.indexOf('comment'));
+ assert.ok(kinds.lastIndexOf('comment')<kinds.indexOf('collapse'));
+ assert.equal(timeline.segments.find(s=>s.kind==='comment').lines.join(' '),model.comment);
+ const fallback=reviewStoryModel(review,album);assert.ok(fallback.mood?.id);
+ for(const [width,height] of [[1080,1920],[1080,1350],[1080,1080],[1600,900],[720,960]]){
+  const text=('Una opinión que merece leerse completa. '+ 'Á'.repeat(90)+' ').repeat(20);
+  const pages=reviewCommentPages(text,{width,height});assert.ok(pages.length>1);
+  assert.equal(pages.flat().join('').replace(/\s/g,''),text.replace(/\s/g,''));
+ }
+ const single=reviewStoryModel({...review,feeling:'intrigado',comment:'Mi canción.',track_ratings:{'track-0':9}}, {...album,total_tracks:1,tracks:tracks.slice(0,1)});
+ assert.deepEqual(reviewStoryTimeline(single).segments.map(s=>s.kind),['tracks','comment','collapse','final']);
+ assert.equal(single.mood.id,'intrigado');assert.equal(single.score,9);
+ assert.equal(reviewStoryModel({},{}).mood,null);
 });

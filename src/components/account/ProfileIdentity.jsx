@@ -41,7 +41,7 @@ export function ProfileIdentity({ user, isAdmin, gamification, stats, readOnly=f
       <aside className="profile-level-card" aria-label="Tu progreso en Musiclub">
         <div className="profile-level-top"><span className="account-eyebrow">Score XP</span><UiIcon name="sparkles" size={24} tone="inherit"/></div>
         <strong className="profile-xp-value">{formatXP(xp)}<span> XP</span></strong>
-        <p className="profile-level-name"><UiIcon name={LEVEL_ICONS[level.level]} size={18} tone="inherit"/>{badgeText(level.title)}</p>
+        <p className="profile-level-name"><UiIcon name={LEVEL_ICONS[level.level]} size={18} tone="inherit"/><span>{badgeText(level.title)}</span></p>
         <div className="profile-level-progress" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{width:`${progress}%`}}/></div>
         <p className="profile-level-caption">{next?`${formatXP(next.minXp-xp)} XP para el siguiente nivel`:'Alcanzaste el nivel más alto del club'}</p>
       </aside>

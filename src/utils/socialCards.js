@@ -1,4 +1,5 @@
-import {reviewStoryModel} from './reviewStory.mjs';
+import {reviewStoryModel,reviewCommentLayout,reviewCommentPages} from './reviewStory.mjs';
+import {moodImageSource} from './moodArtwork.mjs';
 import {drawReviewStory} from './drawReviewStory.js';
 
 import {drawUiIcon} from './drawInterfaceText.js';
@@ -97,8 +98,8 @@ export async function prepareReviewScene({review={},album={},profile={},format='
  const f=SHARE_FORMATS.find(item=>item.id===format)||SHARE_FORMATS[0],t=SHARE_THEMES.find(item=>item.id===theme)||SHARE_THEMES[0];
  const canvas=document.createElement('canvas');canvas.width=f.width;canvas.height=f.height;
  const ctx=canvas.getContext('2d');ctx.musiclubFont=getComputedStyle(document.body).fontFamily;
- const art=genreArt.genreArtworkSources(album.genres?.[0]||'Pop');
- const [cover,logo,disc]=await Promise.all([loadCardImage(album.image_url||album.imagen),loadCardImage('/musiclub_logo_corchea.png'),loadCardImage(art.disc)]);
+ const art=genreArt.genreArtworkSources(album.genres?.[0]||'Pop'),model=reviewStoryModel(review,album,profile);
+ const [cover,logo,disc,mood]=await Promise.all([loadCardImage(album.image_url||album.imagen),loadCardImage('/musiclub_logo_corchea.png'),loadCardImage(art.disc),model.mood?loadCardImage(moodImageSource(model.mood.id)):null]);
  const background=document.createElement('canvas');background.width=f.width;background.height=f.height;
  const b=background.getContext('2d'),W=f.width,H=f.height,p=W*.075;
  const gradient=b.createLinearGradient(0,0,W,H);gradient.addColorStop(0,t.bg);gradient.addColorStop(1,t.surface);b.fillStyle=gradient;b.fillRect(0,0,W,H);
@@ -106,7 +107,9 @@ export async function prepareReviewScene({review={},album={},profile={},format='
  b.musiclubFont=ctx.musiclubFont;const top=H*.05,size=Math.min(W*.066,H*.072);
  if(logo)b.drawImage(logo,p,top,size,size);
  type(b,'MUSICLUB',p+size*1.18,top+size*.65,size*.49,t.ink,900);
- const model=reviewStoryModel(review,album,profile),assets={cover,disc,background};
- const scene={canvas,model,width:W,height:H,draw:frame=>drawReviewStory({ctx,W,H,t,model,assets,helpers:{box,type,line,title,photo},includeQuote},frame)};
+ const assets={cover,disc,mood,background},C=reviewCommentLayout(W,H);
+ ctx.font=`650 ${C.size}px ${ctx.musiclubFont}`;
+ const commentPages=reviewCommentPages(model.comment,{width:W,height:H,measure:value=>ctx.measureText(value).width});
+ const scene={canvas,model,commentPages,width:W,height:H,draw:frame=>drawReviewStory({ctx,W,H,t,model,assets,helpers:{box,type,line,title,photo},includeQuote},frame)};
  scene.draw();return scene;
 }

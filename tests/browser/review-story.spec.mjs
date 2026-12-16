@@ -8,7 +8,7 @@ async function openShare(page,index=0){
  await expect(dialog.getByRole('button',{name:'Descargar PNG',exact:true})).toBeEnabled();return dialog;
 }
 test('a real video shows rated songs, named criteria and the final card, then downloads with its actual codec',async({page},info)=>{
- test.setTimeout(90000);await communityAccount(page);
+ test.setTimeout(90000);const {own}=await communityAccount(page);own[0].feeling='melancolico';
  await page.addInitScript(()=>{
   window.storyText=new Set();window.stoppedTracks=0;
   const fill=CanvasRenderingContext2D.prototype.fillText;
@@ -18,7 +18,7 @@ test('a real video shows rated songs, named criteria and the final card, then do
  });
  const dialog=await openShare(page);await mkdir('outputs',{recursive:true});
  const image=dialog.getByRole('img',{name:'Tarjeta de tu reseña',exact:true});
- await writeFile(`outputs/v12100-review-${info.project.name}.png`,Buffer.from((await image.getAttribute('src')).split(',')[1],'base64'));
+ await writeFile(`outputs/v12103-review-${info.project.name}.png`,Buffer.from((await image.getAttribute('src')).split(',')[1],'base64'));
  await dialog.getByRole('button',{name:'Ver animación',exact:true}).click();
  await expect(dialog.getByLabel('Vista previa animada de tu reseña')).toBeVisible();
  await expect(dialog.getByRole('status')).toContainText('Tus canciones');
@@ -31,15 +31,16 @@ test('a real video shows rated songs, named criteria and the final card, then do
  expect(await video.evaluate(el=>el.duration)).toBeGreaterThan(15);
  const text=await page.evaluate(()=>[...window.storyText]);
  // Headlines can wrap beside the mini-cover; keep verifying their full words.
- for(const name of ['Cada canción cuenta.','Producción','Composición','Letras','Originalidad','Cohesión','Replay Value','General','Segunda canción','Tercera canción'])expect(text.join(' ')).toContain(name);
+ for(const name of ['Cada canción cuenta.','Producción','Composición','Letras','Originalidad','Cohesión','Replay Value','General','Segunda canción','Tercera canción','Con tus palabras.','TU COMENTARIO','Un disco para volver a mirar'])expect(text.join(' ')).toContain(name);
+ expect(text.join(' ')).toContain('Nostálgico / Melancólico');
  expect(text.some(value=>value.includes('@example.test'))).toBe(false);
  expect(await page.evaluate(()=>window.stoppedTracks)).toBe(1);
  const downloadButton=dialog.getByRole('button',{name:/^Descargar (MP4|WEBM)$/}),label=await downloadButton.innerText();
  const wait=page.waitForEvent('download');await downloadButton.click();const download=await wait;
  const extension=label.includes('MP4')?'mp4':'webm';expect(download.suggestedFilename()).toMatch(new RegExp(`\\.${extension}$`));
- const path=`outputs/v12100-review-${info.project.name}.${extension}`;await download.saveAs(path);expect((await stat(path)).size).toBeGreaterThan(10000);
+ const path=`outputs/v12103-review-${info.project.name}.${extension}`;await download.saveAs(path);expect((await stat(path)).size).toBeGreaterThan(10000);
  await video.evaluate(el=>{el.currentTime=el.duration-1;});await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(15);
- await video.screenshot({path:`outputs/v12100-review-video-final-${info.project.name}.png`});
+ await video.screenshot({path:`outputs/v12103-review-video-final-${info.project.name}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await dialog.getByRole('button',{name:'Edición en papel',exact:true}).click();await expect(video).toHaveCount(0);
  await expect(dialog.getByRole('button',{name:'Crear vídeo',exact:true})).toBeEnabled();
@@ -79,7 +80,7 @@ test('a single-track review exports real WebM without criteria or a favourite',a
  const video=dialog.getByLabel('Vídeo de tu reseña',{exact:true});await expect.poll(()=>video.evaluate(el=>el.videoWidth)).toBe(1080);
  const text=await page.evaluate(()=>[...window.singleStoryText]);expect(text).toContain('9');expect(text).not.toContain('Producción');expect(text).not.toContain('General');
  const wait=page.waitForEvent('download');await dialog.getByRole('button',{name:'Descargar WEBM',exact:true}).click();const download=await wait;
- expect(download.suggestedFilename()).toMatch(/\.webm$/);const path=`outputs/v12100-single-${info.project.name}.webm`;await download.saveAs(path);expect((await stat(path)).size).toBeGreaterThan(10000);
+ expect(download.suggestedFilename()).toMatch(/\.webm$/);const path=`outputs/v12103-single-${info.project.name}.webm`;await download.saveAs(path);expect((await stat(path)).size).toBeGreaterThan(10000);
 });
 test('hiding the page interrupts recording with an explanation and releases the encoder',async({page})=>{
  await communityAccount(page);const dialog=await openShare(page);

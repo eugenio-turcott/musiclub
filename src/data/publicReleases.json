@@ -2,14 +2,44 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.10.2",
+    "latestVersion": "V.12.10.3",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-15",
+    "updatedAt": "2026-12-16",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Perfiles, diseño y comunidad",
+        "changes": [
+          {
+            "title": "Un nivel con espacio propio",
+            "description": "El ícono y el nombre de tu nivel mantienen una separación clara en Mi Perfil y en las vistas de integrantes, también cuando el nombre ocupa más de una línea.",
+            "type": "fix"
+          },
+          {
+            "title": "Tu comentario entra en escena",
+            "description": "Después de los criterios, el vídeo presenta tu comentario completo en páginas legibles y con tiempo de lectura antes de cerrar con tu tarjeta.",
+            "type": "feature"
+          },
+          {
+            "title": "Así se sintió tu escucha",
+            "description": "El estado de ánimo aparece con las expresiones originales de Musiclub tanto en vídeo como en imagen, junto al comentario y a la portada de la tarjeta final. Se respeta la elección guardada y se conserva el cálculo habitual cuando no hay una selección.",
+            "type": "design"
+          },
+          {
+            "title": "Sólo se mueve lo que cambia",
+            "description": "El encabezado, la identidad del release y el autor se mantienen estables entre páginas y criterios. Los cambios enlazan su contenido y los íconos se integran en la tarjeta final sin reiniciar toda la composición.",
+            "type": "improvement"
+          },
+          {
+            "title": "Espacio para cada proporción",
+            "description": "Historia, publicación, cuadrada, horizontal y compacta ajustan las letras y los espacios según sus dimensiones. Los títulos extensos conservan una zona propia para que artista, favorita, calificaciones y criterios se mantengan separados.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Reseñas y canciones",
         "changes": [
@@ -37,36 +67,6 @@
             "title": "El release con más pistas",
             "description": "Al combinar las fuentes oficiales y Musiclub, los títulos idénticos se presentan una sola vez, eligiendo el de más canciones y manteniendo intactas las fichas, enlaces y reseñas originales. Los nombres de ediciones diferentes siguen separados.",
             "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Perfiles, diseño y comunidad",
-        "changes": [
-          {
-            "title": "Sólo se mueve lo que cambia",
-            "description": "El encabezado, la identidad del release y el autor se mantienen estables entre páginas y criterios. Los cambios enlazan su contenido y los íconos se integran en la tarjeta final sin reiniciar toda la composición.",
-            "type": "improvement"
-          },
-          {
-            "title": "Espacio para cada proporción",
-            "description": "Historia, publicación, cuadrada, horizontal y compacta ajustan las letras y los espacios según sus dimensiones. Los títulos extensos conservan una zona propia para que artista, favorita, calificaciones y criterios se mantengan separados.",
-            "type": "fix"
-          },
-          {
-            "title": "Tus notas, en tres actos",
-            "description": "El vídeo presenta todas las canciones calificadas, muestra cada criterio por su nombre y termina en tu tarjeta con el vinilo girando. Los releases de una pista conservan su lógica sin criterios ni favorita.",
-            "type": "feature"
-          },
-          {
-            "title": "Prepara, revisa y comparte",
-            "description": "Vista previa animada, exportación nativa a MP4 cuando el navegador lo permite o WebM como alternativa, progreso y cancelación. Se conservan las opciones PNG y copiar imagen, sin cámara, micrófono ni publicaciones automáticas.",
-            "type": "feature"
-          },
-          {
-            "title": "Niveles con un recorrido más largo",
-            "description": "Los umbrales de los niveles de perfil aumentan ocho veces. Las metas y bonos de las insignias progresivas, las recompensas Grammy y los premios pendientes de Musiclub 2026 se conservan.",
-            "type": "improvement"
           }
         ]
       },

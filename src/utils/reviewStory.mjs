@@ -1,16 +1,40 @@
-import {getSortedTrackRatings,getReviewFavoriteTrack,getWeightedReviewScore,getTrackDisplayName} from './ratingUtils.js';
+import {getSortedTrackRatings,getReviewFavoriteTrack,getWeightedReviewScore,getTrackDisplayName,getEmotionFromReview} from './ratingUtils.js';
 import {reviewCriteriaFor} from './reviewCriteria.mjs';
 import scoring from './releaseScoring.cjs';
 
 export function reviewStoryModel(review={},album={},profile={}) {
  const single=scoring.isSingleTrackRelease(album),favorite=single?null:getReviewFavoriteTrack(review,album);
  const tracks=getSortedTrackRatings(review.track_ratings||review.trackRatings||{},album.tracks||[],favorite).filter(row=>row.score>=1&&row.score<=10);
+ const score=getWeightedReviewScore({...review,albums:album})??review.rating_general??null;
+ const emotion=score!=null||review.feeling||review.emotion?getEmotionFromReview({...review,albums:album}):null;
  return {title:album.album_name||album.album||'Tu próxima escucha',artist:album.artist_name||album.artista||'Musiclub',
   author:review.reviewer_name||profile.name||'Un miembro del club',single,tracks,
   favorite:favorite?getTrackDisplayName(favorite,album.tracks||[]):null,
-  score:getWeightedReviewScore({...review,albums:album})??review.rating_general??null,
+  score,mood:emotion?{id:emotion.id,label:emotion.label}:null,
   criteria:single?[]:reviewCriteriaFor(album).map(([key,label,icon,max,color])=>({key,label,icon,max,color,score:review[key]??null})).filter(row=>row.score!=null&&Number.isFinite(Number(row.score))&&Number(row.score)>=1&&Number(row.score)<=row.max),
-  comment:String(review.comment||'')};
+  comment:String(review.comment||'').replace(/\s+/g,' ').trim()};
+}
+
+export function reviewCommentLayout(W,H) {
+ const wide=W>=H;
+ return {x:W*(wide?.45:.075),y:H*.39,w:W*(wide?.475:.85),h:H*.34,size:W*(wide?.033:.048),lineHeight:1.25,
+  mood:{x:W*.075,y:H*.78,w:W*(wide?.31:.85),h:Math.min(H*.09,W*.11)}};
+}
+
+// Actual canvas font metrics are supplied by the prepared scene. All lines are
+// retained, including long unbroken words; long comments add readable pages.
+export function reviewCommentPages(text,{width=1080,height=1920,measure}={}) {
+ const L=reviewCommentLayout(width,height),measureText=measure||((s)=>Array.from(s).length*L.size*.62);
+ const lines=[];let line='';
+ for(const word of String(text||'').trim().split(/\s+/).filter(Boolean)){
+  if(line&&measureText(line+' '+word)>L.w){lines.push(line);line='';}
+  for(const c of word){if(line&&measureText(line+c)>L.w){lines.push(line);line='';}line+=c;}
+  line+=' ';
+ }
+ if(line.trim())lines.push(line.trim());
+ const maxLines=Math.max(1,Math.floor(L.h/(L.size*L.lineHeight))),pages=[];
+ for(let i=0;i<lines.length;i+=maxLines)pages.push(lines.slice(i,i+maxLines).map(s=>s.trim()));
+ return pages;
 }
 
 export function reviewCardLayout(W,H) {
@@ -41,11 +65,13 @@ export function reviewMotionLayout(W,H) {
 }
 
 // Every rated recording gets a page. No unreviewed tracks or criteria are invented.
-export function reviewStoryTimeline(model,{width=1080,height=1920}={}) {
+export function reviewStoryTimeline(model,{width=1080,height=1920,commentPages}={}) {
  const perPage=height/width>1.4?8:6,segments=[];let at=0;
  const add=(kind,duration,data={})=>{segments.push({kind,start:at,end:at+duration,...data});at+=duration;};
  if(model.tracks.length)for(let i=0;i<model.tracks.length;i+=perPage)add('tracks',3400,{rows:model.tracks.slice(i,i+perPage),page:Math.floor(i/perPage)+1,pages:Math.ceil(model.tracks.length/perPage)});
  for(const [index,criterion] of model.criteria.entries())add('criterion',1450,{criterion,index});
+ const pages=commentPages||reviewCommentPages(model.comment,{width,height});
+ for(const [index,lines] of pages.entries())add('comment',Math.max(4200,Math.min(9000,lines.join(' ').split(/\s+/).length*260)),{lines,page:index+1,pages:pages.length});
  add('collapse',1000);add('final',5000);
  return {segments,duration:at};
 }

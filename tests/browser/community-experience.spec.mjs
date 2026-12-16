@@ -7,6 +7,7 @@ test('criterion colors remain the same in community reviews and the shared membe
  await communityAccount(page);
  await page.goto('/profile');
  await expect(page.getByRole('heading',{level:1,name:'Camila de Prueba'})).toBeVisible();
+ const levelGap=await page.locator('.profile-level-name').evaluate(el=>el.querySelector(':scope > span').getBoundingClientRect().left-el.querySelector('svg').getBoundingClientRect().right);expect(levelGap).toBeGreaterThanOrEqual(7);
  const criterion=page.locator('.review-criteria').first();
  await expect(criterion.locator('svg')).toHaveCount(7);
  const expected=REVIEW_CRITERIA.map(([,label,icon,max,color])=>color);
@@ -17,6 +18,7 @@ test('criterion colors remain the same in community reviews and the shared membe
  await page.locator('[data-leaderboard-member="00000000-0000-4000-8000-000000000082"]').press('Enter');
  const dialog=page.getByRole('dialog',{name:'Perfil de Mateo del Club',exact:true});
  await expect(dialog.locator('.profile-identity')).toBeVisible();
+ expect(await dialog.locator('.profile-level-name').evaluate(el=>el.querySelector(':scope > span').getBoundingClientRect().left-el.querySelector('svg').getBoundingClientRect().right)).toBeGreaterThanOrEqual(7);
  await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button')).toHaveCount(3);
  await expect(dialog.getByRole('navigation',{name:'Secciones del miembro'}).getByRole('button',{name:'Historial de RYM',exact:true})).toHaveCount(0);
  await expect(dialog.getByRole('button',{name:'Recomendar Canción',exact:true})).toBeVisible();

@@ -19,7 +19,7 @@ test('every format and theme fits long text; only changing content transitions a
   const {prepareReviewScene,SHARE_FORMATS,SHARE_THEMES,reviewStoryTimeline,reviewStoryFrame}=await import('/__fixture/review-renderer.js');
   const tracks=Array.from({length:19},(_,i)=>({id:`track-${i}`,name:`Una canción con un título largo para comprobar su acomodo ${i+1}`,track_number:i+1,disc_number:1}));
   const album={album_name:'Una historia interminable sobre todas las canciones que todavía nos quedan por descubrir (Edición especial del club)',artist_name:'Un artista con un nombre que también merece espacio',image_url:'/editorial/lion-babe-house.webp',genres:['Pop'],total_tracks:19,tracks};
-  const review={reviewer_name:'Camila de Prueba',rating_produccion:5,rating_composicion:4,rating_letras:3,rating_originalidad:4,rating_cohesion:5,rating_replay:4,rating_general:9,favorite_track:'track-2',track_ratings:Object.fromEntries(tracks.map((t,i)=>[t.id,10-i%5])),comment:'Una reseña con palabras y música que merecen su propio espacio, conservando siempre la legibilidad.'};
+  const review={reviewer_name:'Camila de Prueba',rating_produccion:5,rating_composicion:4,rating_letras:3,rating_originalidad:4,rating_cohesion:5,rating_replay:4,rating_general:9,favorite_track:'track-2',track_ratings:Object.fromEntries(tracks.map((t,i)=>[t.id,10-i%5])),feeling:'melancolico',comment:'Una reseña con palabras y música que merecen su propio espacio, conservando siempre la legibilidad.'};
   const original=CanvasRenderingContext2D.prototype.fillText,originalImage=CanvasRenderingContext2D.prototype.drawImage;let current=[],covers=[];
   CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
    if(image.src?.endsWith('/editorial/lion-babe-house.webp')&&args.length===8){const matrix=this.getTransform(),[x,y,w,h]=args.slice(4);covers.push({left:x*matrix.a+matrix.e,top:y*matrix.d+matrix.f,right:(x+w)*matrix.a+matrix.e,bottom:(y+h)*matrix.d+matrix.f,alpha:this.globalAlpha});}
@@ -51,13 +51,14 @@ test('every format and theme fits long text; only changing content transitions a
       if(!thumbnail)failures.push({name,missingTopRightCover:true});
       else for(const row of visible)if(Math.min(row.right,thumbnail.right)-Math.max(row.left,thumbnail.left)>2&&Math.min(row.bottom,thumbnail.bottom)-Math.max(row.top,thumbnail.top)>2)failures.push({name,coverTextOverlap:row.text});
      }
+     if((segment.kind==='final'||segment.kind==='comment')&&offset>=650&&!current.map(r=>r.text).join(' ').includes('Nostálgico / Melancólico'))failures.push({name,missingMood:true});
      const footer=current.find(r=>r.text==='Camila de Prueba');
      if(!footer||footer.alpha!==1||Math.abs(footer.bottom-(scene.height*(format.id==='landscape'?.94:format.id==='story'?.945:.955)+2))>20)failures.push({name,footer});
      if(['tracks','criterion'].includes(segment.kind)&&current.find(r=>r.text.startsWith('Una historia'))?.alpha!==1)failures.push({name,contextRestarted:true});
     }
    }
    if(theme.id==='neon'){
-    for(const [kind,index] of [['tracks',0],['criterion',3],['final',0]]){
+    for(const [kind,index] of [['tracks',0],['criterion',3],['comment',0],['final',0]]){
      const segment=timeline.segments.filter(s=>s.kind===kind)[index];scene.draw(reviewStoryFrame(timeline,segment.start+800));
      pictures.push({name:`${format.id}-${kind}`,data:scene.canvas.toDataURL('image/png')});
     }
@@ -69,7 +70,7 @@ test('every format and theme fits long text; only changing content transitions a
   return {failures,pictures,counts};
  });
  await mkdir('outputs',{recursive:true});
- for(const picture of result.pictures)await writeFile(`outputs/v12102-${picture.name}-${info.project.name}.png`,Buffer.from(picture.data.split(',')[1],'base64'));
- await writeFile(`outputs/v12102-geometry-${info.project.name}.json`,JSON.stringify({counts:result.counts,failures:result.failures},null,2));
+ for(const picture of result.pictures)await writeFile(`outputs/v12103-${picture.name}-${info.project.name}.png`,Buffer.from(picture.data.split(',')[1],'base64'));
+ await writeFile(`outputs/v12103-geometry-${info.project.name}.json`,JSON.stringify({counts:result.counts,failures:result.failures},null,2));
  expect(result.failures).toEqual([]);expect(result.counts.formats).toBe(15);expect(result.counts.frames).toBeGreaterThan(500);
 });

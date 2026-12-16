@@ -20,7 +20,7 @@ export function playReviewScene(scene,{canvas=scene.canvas,signal,onProgress,loo
     try{
      const frame=reviewStoryFrame(timeline,time);scene.draw(frame);target?.drawImage(scene.canvas,0,0);
      const key=`${frame.kind}:${frame.index??frame.page??''}:${Math.floor(time/400)}`;
-     if(key!==phase){phase=key;onProgress?.({progress:time/timeline.duration,stage:frame.kind==='tracks'?'Tus canciones':frame.kind==='criterion'?frame.criterion.label:frame.kind==='collapse'?'Todo conecta':'Tu reseña',duration:timeline.duration});}
+     if(key!==phase){phase=key;onProgress?.({progress:time/timeline.duration,stage:frame.kind==='tracks'?'Tus canciones':frame.kind==='criterion'?frame.criterion.label:frame.kind==='comment'?'Tu comentario':frame.kind==='collapse'?'Todo conecta':'Tu reseña',duration:timeline.duration});}
      last=now;
     }catch(error){fail(error);return;}
    }

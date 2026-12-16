@@ -1,6 +1,7 @@
 import {drawUiIcon} from './drawInterfaceText.js';
 import {displayScore} from './displayScore.mjs';
-import {reviewCardLayout,reviewMotionLayout} from './reviewStory.mjs';
+import {reviewCardLayout,reviewMotionLayout,reviewCommentLayout} from './reviewStory.mjs';
+import {MOOD_COLORS} from './moodArtwork.mjs';
 
 const ease=value=>1-Math.pow(1-Math.max(0,Math.min(1,value)),3);
 const mix=(a,b,q)=>a+(b-a)*q;
@@ -47,11 +48,20 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
  const footer=()=>{line(ctx,model.author,p,L.footer,W*.54,W*(L.wide?.023:.032),t.muted,700);type(ctx,'musiclub.org',W-p,L.footer,W*(L.wide?.022:.028),t.accent,900,'right');};
  const context=()=>line(ctx,model.title,M.context.x,M.context.y,M.context.w,M.context.size,t.muted,750);
  const criterionPosition=row=>['rating_produccion','rating_composicion','rating_letras','rating_originalidad','rating_cohesion','rating_replay','rating_general'].indexOf(row.key);
+ const moodBadge=({x,y,w,h})=>{
+  if(!model.mood||!assets.mood)return;
+  const color=MOOD_COLORS[model.mood.id],pad=h*.10,icon=h*.85;
+  box(ctx,x,y,w,h,h*.22,t.surface+'ee',color+'88');
+  ctx.drawImage(assets.mood,x+pad,y+(h-icon)/2,icon,icon);
+  const left=x+pad+icon+h*.12;
+  fitted(model.mood.label,left,y+h*.15,w-(left-x)-pad,h*.74,Math.min(W*.026,h*.30),2,color,800);
+ };
  const final=(q=1,source=null)=>{
   const {art,text,score,criteria}=L;
   layer(q,(1-q)*H*.012,()=>{
    spin(art.x+art.size*.38,art.y+art.size*.04,art.size*.85,(frame.time||0)/18000*Math.PI*2);
    ctx.save();ctx.shadowColor='#0006';ctx.shadowBlur=24;photo(ctx,assets.cover,art.x,art.y,art.size,art.size*.035);ctx.restore();
+   moodBadge({x:art.x+art.size*.025,y:art.y+art.size*.80,w:art.size*.63,h:Math.min(W*.09,art.size*.16)});
   });
   layer(q,(1-q)*H*.008,()=>{
    const artistSize=W*(L.wide?.026:.034),favoriteSize=W*(L.wide?.024:.030),gap=W*.016;
@@ -72,11 +82,11 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
    const i=criterionPosition(row),x=criteria.x+cell*(i+.5),targetY=criteria.y+icon/2;
    // The last large criterion lands in its final slot; other icons unfold from
    // the progress strip. There is no whole-canvas zoom or fade.
-   const active=source?.kind==='criterion'&&source.criterion.key===row.key;
+   const morph=source?.kind==='criterion',active=morph&&source.criterion.key===row.key;
    const fromX=active?M.icon.x:p+(W-2*p)/model.criteria.length*(model.criteria.indexOf(row)+.415);
    const fromY=active?M.icon.y:M.progressY;
-   const size=source?mix(active?M.icon.size:W*.018,icon,q):icon;
-   drawUiIcon(ctx,row.icon,mix(fromX,x,q)-size/2,mix(fromY,targetY,q)-size/2,size,row.color);
+   const size=morph?mix(active?M.icon.size:W*.018,icon,q):icon;
+   layer(morph?1:q,0,()=>drawUiIcon(ctx,row.icon,(morph?mix(fromX,x,q):x)-size/2,(morph?mix(fromY,targetY,q):targetY)-size/2,size,row.color));
    layer(q,0,()=>type(ctx,note(row.score),x,criteria.y+icon+cell*.43,cell*.39,t.ink,900,'center'));
   });
  };
@@ -110,6 +120,16 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
   type(ctx,`DE ${row.max}`,M.rating.x,M.rating.y+W*.055,W*(M.sideBySide?.027:.034),row.color,850,'center');
  });
  const progress=()=>{const step=(W-2*p)/model.criteria.length;model.criteria.forEach((item,i)=>box(ctx,p+i*step,M.progressY,step*.83,H*.007,H*.004,i<=frame.index?item.color:t.muted+'33'));};
+ const comment=(segment,{alpha=1,offset=0}={})=>layer(alpha,offset,()=>{
+  const C=reviewCommentLayout(W,H);heading('Con tus palabras.');
+  if(M.sideBySide){const size=Math.min(W*.25,H*.32);photo(ctx,assets.cover,p,H*.37,size,W*.015);}
+  drawUiIcon(ctx,'review',C.x,C.y-H*.075,W*.032,t.accent);
+  type(ctx,'TU COMENTARIO',C.x+W*.047,C.y-H*.043,W*.024,t.accent,850);
+  box(ctx,C.x-W*.02,C.y-W*.02,C.w+W*.04,C.h+W*.04,W*.02,t.surface,t.muted+'25');
+  segment.lines.forEach((row,i)=>type(ctx,row,C.x,C.y+C.size*(.86+i*C.lineHeight),C.size,t.ink,650));
+  moodBadge(C.mood);
+  line(ctx,`${segment.page} / ${segment.pages}`,W-p,H*.895,W*.25,W*.025,t.muted,700,'right');
+ });
 
  if(frame.kind==='final'){final();footer();return;}
  if(frame.kind==='collapse'){
@@ -117,6 +137,7 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
   layer(1-q,0,context);
   if(previous?.kind==='criterion')criterion(previous,{alpha:1-q,omitIcon:true});
   else if(previous?.kind==='tracks'){layer(1-q,0,trackShell);trackRows(previous,1-q);}
+  else if(previous?.kind==='comment')comment(previous,{alpha:1-q});
   final(q,previous);footer();return;
  }
  context();
@@ -125,6 +146,11 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
   trackShell();
   if(previous?.kind==='tracks'&&q<1)trackRows(previous,1-q,-q*H*.012);
   trackRows(frame,q,(1-q)*H*.012);
+ }else if(frame.kind==='comment'){
+  if(q<1&&previous?.kind==='criterion')criterion(previous,{alpha:1-q});
+  else if(q<1&&previous?.kind==='comment')comment(previous,{alpha:1-q,offset:-q*H*.012});
+  else if(q<1&&previous?.kind==='tracks'){layer(1-q,0,trackShell);trackRows(previous,1-q);}
+  comment(frame,{alpha:q,offset:(1-q)*H*.012});
  }else{
   if(q<1&&previous?.kind==='criterion')criterion(previous,{alpha:1-q,offset:-q*H*.012});
   else if(q<1&&previous?.kind==='tracks'){layer(1-q,0,trackShell);trackRows(previous,1-q);}
