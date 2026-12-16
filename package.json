@@ -1,6 +1,6 @@
 {
   "name": "musiclub",
-  "version": "12.10.4",
+  "version": "12.10.5",
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.111.0",

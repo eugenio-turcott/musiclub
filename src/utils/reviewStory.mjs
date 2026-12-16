@@ -45,7 +45,8 @@ export function reviewCardLayout(W,H) {
  const criteria={x:wide?W*.56:p,y:H*(wide?.74:square?.74:story?.81:.82),w:wide?W*.365:W-2*p};
  // Bound the whole title/artist/favourite group, not just each text line.
  text.bottom=criteria.y-W*(wide?.035:.045);
- return {p,wide,square,story,art,text,criteria,footer:H*(wide?.94:story?.945:.955),score:{x:art.x+size*.73,y:art.y+size*.80,w:W*(wide?.17:square?.20:.25),h:W*(wide?.085:square?.12:.145)}};
+ const moodSize=Math.min(W*.16,H*.16),mood={x:W-p-moodSize,y:H*(wide?.028:.045),size:moodSize};
+ return {p,wide,square,story,art,text,criteria,mood,footer:H*(wide?.94:story?.945:.955),score:{x:art.x+size*.73,y:art.y+size*.80,w:W*(wide?.17:square?.20:.25),h:W*(wide?.085:square?.12:.145)}};
 }
 
 export function reviewMotionLayout(W,H) {

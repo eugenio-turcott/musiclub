@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.10.4",
+    "latestVersion": "V.12.10.5",
     "date": "2026-11-11",
     "updatedAt": "2026-12-16",
     "title": "Grammy 2027 y el año del club",
@@ -13,6 +13,11 @@
       {
         "title": "Perfiles, diseño y comunidad",
         "changes": [
+          {
+            "title": "El ánimo se distingue por sí solo",
+            "description": "La imagen y el cierre del vídeo colocan una carita grande sin texto ni placa en la esquina superior derecha, separada de la portada, el vinilo, la nota y el resto del contenido en las cinco proporciones. La escena del comentario conserva su composición.",
+            "type": "design"
+          },
           {
             "title": "Una expresión que sí se ve",
             "description": "El rostro y el nombre del estado de ánimo crecen en las imágenes y en el cierre del vídeo, con espacio propio junto a la portada y la nota.",
@@ -32,11 +37,6 @@
             "title": "Tu comentario entra en escena",
             "description": "Después de los criterios, el vídeo presenta tu comentario completo en páginas legibles y con tiempo de lectura antes de cerrar con tu tarjeta.",
             "type": "feature"
-          },
-          {
-            "title": "Así se sintió tu escucha",
-            "description": "El estado de ánimo aparece con las expresiones originales de Musiclub tanto en vídeo como en imagen, junto al comentario y a la portada de la tarjeta final. Se respeta la elección guardada y se conserva el cálculo habitual cuando no hay una selección.",
-            "type": "design"
           }
         ]
       },

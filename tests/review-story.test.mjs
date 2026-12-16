@@ -50,6 +50,9 @@ test('all export formats retain the complete card and a large consistent criteri
   assert.ok(L.art.x+L.art.size<=W);assert.ok(L.art.y+L.art.size<H);
   assert.ok(L.score.x+L.score.w<=W);assert.ok(L.score.y+L.score.h<H);
   assert.ok(L.criteria.x+L.criteria.w<=W);assert.ok(L.criteria.y+L.criteria.w/7*1.05<L.footer);
+  assert.ok(L.mood.x>=0&&L.mood.y>=0&&L.mood.x+L.mood.size<=W&&L.mood.y+L.mood.size<H);
+  const intersects=rect=>Math.min(L.mood.x+L.mood.size,rect.x+rect.w)>Math.max(L.mood.x,rect.x)&&Math.min(L.mood.y+L.mood.size,rect.y+rect.h)>Math.max(L.mood.y,rect.y);
+  for(const rect of [{...L.art,w:L.art.size,h:L.art.size},{x:L.art.x+L.art.size*.38,y:L.art.y+L.art.size*.04,w:L.art.size*.85,h:L.art.size*.85},L.score,{...L.text,y:L.text.y-L.text.size*.86,h:L.text.bottom-L.text.y+L.text.size*.86}])assert.equal(intersects(rect),false,'the standalone mood must not cover the release, vinyl, score or title');
   if(L.wide||L.square)assert.ok(L.art.x+L.art.size*1.23<L.text.x,'the vinyl must not overlap the title column');
  }
 });

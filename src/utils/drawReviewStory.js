@@ -71,8 +71,8 @@ export function drawReviewStory({ctx,W,H,t,model,assets,helpers,includeQuote=fal
   layer(q,(1-q)*H*.012,()=>{
    spin(art.x+art.size*.38,art.y+art.size*.04,art.size*.85,(frame.time||0)/18000*Math.PI*2);
    ctx.save();ctx.shadowColor='#0006';ctx.shadowBlur=24;photo(ctx,assets.cover,art.x,art.y,art.size,art.size*.035);ctx.restore();
-   moodBadge({x:art.x+art.size*.025,y:art.y+art.size*.77,w:art.size*.67,h:art.size*.24});
   });
+  if(model.mood&&assets.mood)layer(q,0,()=>ctx.drawImage(assets.mood,L.mood.x,L.mood.y,L.mood.size,L.mood.size));
   layer(q,(1-q)*H*.008,()=>{
    const artistSize=W*(L.wide?.026:.034),favoriteSize=W*(L.wide?.024:.030),gap=W*.016;
    const reserve=artistSize*1.2+gap+(model.favorite?favoriteSize*1.4+gap:0);
