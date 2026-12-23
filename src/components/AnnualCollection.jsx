@@ -2,11 +2,10 @@
 import {displayScore} from '../utils/displayScore.mjs';
 
 import Link from 'next/link';
-import {Fragment,memo,useCallback,useMemo,useState} from 'react';
+import {memo,useCallback,useMemo,useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {CoverImage} from './CoverImage';
-import {AnnualVideoScene} from './AnnualVideoScene';
 import {AnnualKineticText} from './AnnualMoments';
 import {annualReleaseDateLabel,annualPersonalRankingCopy} from '../utils/annualPresentation.mjs';
 import genres from '../utils/genreCatalog.cjs';
@@ -38,11 +37,11 @@ export function AnnualCollection({selection=[],id='seleccion',scope='club',title
   const chapter=scope==='personal'?'mi-ranking':scope==='global'?'panorama':'seleccion';
   return <section id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-ranking-layout="vertical-journey" className={rail.collection} aria-label={`${title}, del último puesto al primero`}>
     <header id={`${id}-introduccion`} data-annual-stop data-chapter={chapter} data-stop-label={title} className={rail.intro}><UiIcon name={scope==='personal'?'user':'users'} size={42}/><p>LOS ÁLBUMES DE 2026</p><h2><AnnualKineticText>{title}</AnnualKineticText></h2><p>{subtitle}</p><p>{message||'Cada disco tiene su momento. Baja para descubrirlos, del último puesto al primero.'}</p>{ranked.length?<a href={`#${id}-puesto-${ranked[0].rank}`}>Entrar al ranking <UiIcon name="arrowDown"/></a>:<Link href="/catalogo">Encontrar un álbum <UiIcon name="search"/></Link>}</header>
-    {ranked.map((release,i)=>{const nextId=i<ranked.length-1?`${id}-puesto-${ranked[i+1].rank}`:scope==='personal'?'seleccion':'club';return <Fragment key={release.id}><section id={`${id}-puesto-${release.rank}`} data-annual-stop data-chapter={chapter} data-stop-label={`#${release.rank} · ${release.title}`} className={rail.stop} style={{'--scene-color':['#ed9dbe','#a3dfcf','#d0c1eb','#eed47f'][i%4]}}>
+    {ranked.map((release,i)=>{const nextId=i<ranked.length-1?`${id}-puesto-${ranked[i+1].rank}`:scope==='personal'?'seleccion':'club';return <section key={release.id} id={`${id}-puesto-${release.rank}`} data-annual-stop data-chapter={chapter} data-stop-label={`#${release.rank} · ${release.title}`} className={rail.stop} style={{'--scene-color':['#ed9dbe','#a3dfcf','#d0c1eb','#eed47f'][i%4]}}>
       <div className={rail.toolbar} data-ranking-toolbar><span><UiIcon name="disc"/><strong>{title}</strong></span><small>#{release.rank} de {ranked.length}</small></div>
       <ReleaseCard release={release} index={i} scope={scope} collectionId={id} onShare={onShare}/>
-      <a className={rail.next} href={`#${release.video?`${id}-video-${release.rank}`:nextId}`}>{release.video?'Ver vídeo de este disco':i<ranked.length-1?'Siguiente disco':'Continuar el año'} <UiIcon name="arrowDown"/></a>
-    </section>{release.video&&<AnnualVideoScene release={release} id={`${id}-video-${release.rank}`} chapter={chapter} previousId={`${id}-puesto-${release.rank}`} nextId={nextId} scope={scope}/>}</Fragment>;})}
+      <a className={rail.next} href={`#${nextId}`}>{i<ranked.length-1?'Siguiente disco':'Continuar el año'} <UiIcon name="arrowDown"/></a>
+    </section>;})}
   </section>;
 }
 

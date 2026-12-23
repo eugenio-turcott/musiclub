@@ -3,7 +3,6 @@ import {calculateActivityXP,communityActivityXP} from './activityXP.mjs';
 import genreCatalog from './genreCatalog.cjs';
 import editions from './releaseEditions.cjs';
 import {buildAnnualNarrative} from './annualStories.mjs';
-import {annualVideoForRelease} from './annualVideo.mjs';
 import {buildAnnualStoryVisuals} from './annualStoryVisuals.mjs';
 
 export const ANNUAL_YEAR=2026;
@@ -68,7 +67,7 @@ export function buildPersonalAnnual(reviews,albums=[],{year=ANNUAL_YEAR,now=Date
   const top=rows.map(r=>{const a=albumFor(r,byId);return {id:a.id||r.album_id,title:a.album_name||'Release',artist:a.artist_name||'',image:a.image_url||null,score:annualScore(r),genres:a.genres||[],release_type:a.release_type||'ALBUM'};}).filter(r=>r.score!==null).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,10);
   const rankedAlbums=rows.filter(r=>isAnnualAlbum(albumFor(r,byId),year)).map(r=>{
     const a=albumFor(r,byId),stats=buildReleaseAnnual({reviews:[r]},a,{year,now});
-    return {id:a.id||r.album_id,title:a.album_name,artist:a.artist_name,cover:a.image_url||null,releaseDate:a.release_date||null,year,genre:genreCatalog.normalizeGenres(a.genres||[])[0]||'Música',release_type:a.release_type,stats,video:annualVideoForRelease(a,{favorite:stats.favoriteTrack?.name,albums}),catalogId:a.id||r.album_id};
+    return {id:a.id||r.album_id,title:a.album_name,artist:a.artist_name,cover:a.image_url||null,releaseDate:a.release_date||null,year,genre:genreCatalog.normalizeGenres(a.genres||[])[0]||'Música',release_type:a.release_type,stats,catalogId:a.id||r.album_id};
   }).filter(r=>r.stats.meanScore!==null).sort((a,b)=>b.stats.meanScore-a.stats.meanScore||a.title.localeCompare(b.title,'es')||String(a.id).localeCompare(String(b.id)));
   const albumRanking={total:rankedAlbums.length,releases:rankedAlbums.slice(0,20).map((r,i)=>({...r,rank:i+1}))};
   const ranked=map=>[...map].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));

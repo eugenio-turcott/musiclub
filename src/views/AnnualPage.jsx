@@ -30,7 +30,7 @@ const previews=createRequestCache({ttl:60000,maxEntries:2});
 const number=n=>Number(n||0).toLocaleString('es-MX');
 const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
-function Brand(){return <Link href="/" className={styles.brand} aria-label="Volver a Musiclub"><i className={styles.brandMark} aria-hidden="true"><img src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/><img className={styles.brandEcho} src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/><b/>{Array.from({length:6},(_,i)=><em key={i} style={{'--spark-angle':`${i*60}deg`}}/>)}</i><span>MUSICLUB<small>EDICIÓN ANUAL · 2026</small></span></Link>;}
+function Brand(){return <Link href="/" className={styles.brand} aria-label="Volver a Musiclub"><i className={styles.brandMark} aria-hidden="true"><img src="/musiclub_logo_corchea.png" width="34" height="34" alt=""/></i><span>MUSICLUB<small>EDICIÓN ANUAL · 2026</small></span></Link>;}
 
 function Label({icon='disc',children}){return <span className={styles.label}><UiIcon name={icon} size={30} tone="accent"/>{children}</span>;}
 function EditionNav({preview,paused,onToggle,chapter,onAdmin,adminOpen,previewName,personalRankingVisible=true}){
@@ -49,7 +49,7 @@ function EditionNav({preview,paused,onToggle,chapter,onAdmin,adminOpen,previewNa
     <button type="button" className={styles.editionLabel} aria-label="Elegir capítulo del recorrido" aria-expanded={open} aria-controls="annual-chapters" onClick={()=>setOpen(v=>!v)}><span>{preview?chapters.find(([id])=>id===chapter)?.[1]||'Musiclub 2026':'Edición anual 2026'}</span><UiIcon name="arrowDown" size={18}/></button>{previewName&&<span className={styles.previewAccount}>{previewName} · Sólo lectura</span>}
     <Brand/>
     <nav id="annual-chapters" data-annual-icons="light" className={styles.editionLinks} aria-label={preview?'Capítulos del año':'Adelanto de la edición anual'} data-open={open}>{chapters.map(([id,label],i)=><a href={`#${id}`} key={id} aria-current={chapter===id?'location':undefined} onClick={()=>{setOpen(false);toggle.current?.focus();}}><span>{String(i+1).padStart(2,'0')}</span>{label}</a>)}<button type="button" className={styles.menuMotion} aria-pressed={paused} onClick={onToggle}>{paused?'Activar movimiento':'Pausar movimiento'}<UiIcon name={paused?'play':'pause'}/></button><Link href="/catalogo" className={styles.menuExit} aria-label="Volver al club">Volver al club <UiIcon name="arrow"/></Link></nav>
-    <div className={styles.editionTools}>{preview&&<button type="button" aria-label={journey?.music?'Silenciar vídeo del recorrido':'Activar sonido del vídeo'} aria-pressed={journey?.music||false} disabled={!journey?.canPlay} onClick={journey?.toggleMusic}><UiIcon name={journey?.music?'volume':'headphones'}/></button>}<button type="button" className={styles.motionToggle} aria-label={paused?'Activar movimiento':'Pausar movimiento'} aria-pressed={paused} onClick={onToggle}><UiIcon name={paused?'play':'pause'}/></button>{onAdmin&&<button type="button" aria-label="Abrir vista de administrador" aria-haspopup="dialog" aria-expanded={adminOpen} onClick={()=>{setOpen(false);onAdmin();}}><UiIcon name="shield"/></button>}<button ref={toggle} type="button" className={styles.menuToggle} aria-label="Abrir capítulos" aria-controls="annual-chapters" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><UiIcon name={open?'close':'list'}/></button><Link href="/catalogo" className={styles.editionExit} aria-label="Volver al club"><UiIcon name="arrow"/></Link></div>
+    <div className={styles.editionTools}><button type="button" data-annual-audio-control aria-label={journey?.music?'Pausar música de fondo':'Reproducir música de fondo'} title={journey?.track?`${journey.track.title} · ${journey.track.artist}`:'Música del recorrido'} aria-pressed={journey?.music||false} onClick={journey?.toggleMusic}><UiIcon name={journey?.music?'volume':'headphones'}/></button><button type="button" className={styles.motionToggle} aria-label={paused?'Activar movimiento':'Pausar movimiento'} aria-pressed={paused} onClick={onToggle}><UiIcon name={paused?'play':'pause'}/></button>{onAdmin&&<button type="button" aria-label="Abrir vista de administrador" aria-haspopup="dialog" aria-expanded={adminOpen} onClick={()=>{setOpen(false);onAdmin();}}><UiIcon name="shield"/></button>}<button ref={toggle} type="button" className={styles.menuToggle} aria-label="Abrir capítulos" aria-controls="annual-chapters" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><UiIcon name={open?'close':'list'}/></button><Link href="/catalogo" className={styles.editionExit} aria-label="Volver al club"><UiIcon name="arrow"/></Link></div>
     <div className={styles.editionProgress} data-annual-progress aria-hidden="true"/>
   </header>;
 }
@@ -61,27 +61,24 @@ function Motion({children,paused,onChapter}){
   const ref=useRef(null);
   useEffect(()=>{
     const scroller=ref.current,frameRoot=scroller.parentElement;
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.dataset.revealed='true';entry.target.dataset.visible=String(entry.isIntersecting);}),{root:scroller,threshold:.08});
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.dataset.revealed='true';if(!entry.target.matches('[data-annual-reveal],article,[data-podium-rank]'))observer.unobserve(entry.target);}entry.target.dataset.visible=String(entry.isIntersecting);}),{root:scroller,threshold:.08});
     const copy='h1,h2,h3,h4,p,strong,small,blockquote,dt,dd,time,figcaption,[data-annual-reveal],[data-annual-text],[data-activity-months] i,[data-annual-appear],article:not([data-rank]),[data-podium-rank],[data-personal-months] i,[class*="distribution"] i';
     const watched=new WeakSet(),watch=el=>{if(watched.has(el))return;watched.add(el);el.dataset.annualCopy='true';observer.observe(el);};
     scroller.querySelectorAll(copy).forEach(watch);
     const additions=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(el=>{if(el.nodeType!==1)return;if(el.matches(copy))watch(el);el.querySelectorAll(copy).forEach(watch);needsMeasure=true;schedule();})));additions.observe(scroller,{childList:true,subtree:true});
-    const progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='',lastFusion=-1,needsMeasure=true,measurements=[],fusion=null,viewportHeight=1;
-    const still=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:760px)');
+    const progressBar=scroller.parentElement.querySelector('[data-annual-progress]');let frame=0,lastChapter='',needsMeasure=true,measurements=[],viewportHeight=1,totalHeight=1;
     const measure=()=>{
-      const box=scroller.getBoundingClientRect(),scroll=scroller.scrollTop;viewportHeight=scroller.clientHeight;
+      const box=scroller.getBoundingClientRect(),scroll=scroller.scrollTop;viewportHeight=scroller.clientHeight;totalHeight=scroller.scrollHeight;
       measurements=[...scroller.querySelectorAll('[data-annual-scene]')].map(el=>{const b=el.getBoundingClientRect();resize.observe(el);return {el,top:b.top-box.top+scroll,bottom:b.bottom-box.top+scroll};});
-      const origin=scroller.querySelector('#bienvenida img')?.getBoundingClientRect(),destination=frameRoot.querySelector('header a[aria-label="Volver a Musiclub"] i')?.getBoundingClientRect();
-      fusion=origin&&destination?{y:origin.top+origin.height/2+scroll-destination.top-destination.height/2,x:origin.left+origin.width/2-destination.left-destination.width/2}:null;
       needsMeasure=false;
     };
     const progress=()=>{
       frame=0;if(document.hidden)return;if(needsMeasure)measure();
-      const scroll=scroller.scrollTop,max=scroller.scrollHeight-viewportHeight,p=max>0?scroll/max:0,marker=scroll+viewportHeight*.35;
+      const scroll=scroller.scrollTop,max=totalHeight-viewportHeight,p=max>0?scroll/max:0,marker=scroll+viewportHeight*.35;
       const scene=measurements.find(item=>item.top<=marker&&item.bottom>marker)?.el,current=scene?.dataset.chapter||scene?.id;
       if(progressBar)progressBar.style.transform=`scaleX(${p})`;
       if(current&&current!==lastChapter){lastChapter=current;onChapter(current);}
-      if(fusion&&!phone.matches&&!still.matches){const dy=fusion.y-scroll,amount=Math.max(0,Math.min(1,1-(dy-10)/(viewportHeight*.32)));if(Math.abs(amount-lastFusion)>.008){lastFusion=amount;frameRoot.style.setProperty('--brand-fusion',String(amount));frameRoot.style.setProperty('--brand-dx',`${fusion.x*(1-amount)}px`);frameRoot.style.setProperty('--brand-dy',`${dy*(1-amount)}px`);frameRoot.dataset.brandMerging=String(amount>0&&amount<1);frameRoot.dataset.brandFused=String(amount>=.98);}}
+
     };
     const schedule=()=>{if(!frame&&!document.hidden)frame=requestAnimationFrame(progress);};
     const resize=new ResizeObserver(()=>{needsMeasure=true;schedule();});resize.observe(scroller);scroller.addEventListener('scroll',schedule,{passive:true});schedule();
@@ -97,10 +94,10 @@ function ClubSection({club}){
   return <section id="club" data-annual-icons="dark" data-annual-scene className={styles.club} data-annual-reveal><div className={styles.sectionHeading}><div><Label icon="users">EL CLUB EN 2026</Label><h2><AnnualKineticText>El año del club.</AnnualKineticText></h2></div><p>Lo que pasó por Musiclub, contado con las reseñas de 2026.</p></div>{club?<><div className={styles.clubNumbers}><div><UiIcon name="review"/><strong>{number(club.reviewCount)}</strong><span>reseñas publicadas</span></div><div><UiIcon name="disc"/><strong>{number(club.releaseCount)}</strong><span>releases reseñados</span></div><div><UiIcon name="users"/><strong>{number(club.memberCount)}</strong><span>nombres en las reseñas</span></div></div><AnnualActivity stats={club}/></>:<p role="status">El resumen del club no está disponible. Puedes reintentar desde la barra de vista previa.</p>}</section>;
 }
 
-function AnnualWelcome({name,personalRankingVisible=true,paused=false}){
+function AnnualWelcome({name,personalRankingVisible=true}){
   const greeting=name?.trim()?`${name.trim()}, gracias por compartir este primer año con nosotros.`:'Gracias por compartir este primer año con nosotros.';
   return <section id="bienvenida" data-annual-scene data-chapter="inicio" data-annual-icons="light" className={styles.welcome}>
-    <div className={styles.welcomeRecords} aria-hidden="true"><GenreArtwork genre="Pop" size={100} animated rotateLabel/><img src="/musiclub_logo_corchea.png" width="56" height="56" alt=""/><GenreArtwork genre="Rock" size={100} animated rotateLabel/></div>
+    <div className={styles.welcomeRecords} data-welcome-static aria-hidden="true"><GenreArtwork genre="Pop" size={100}/><img src="/musiclub_logo_corchea.png" width="56" height="56" alt=""/><GenreArtwork genre="Rock" size={100}/></div>
     <Label icon="heart">ANTES DE COMENZAR</Label><h2><AnnualKineticText>2026 en Musiclub.</AnnualKineticText></h2>
     <p><strong>{greeting}</strong> Musiclub nació el <time dateTime="2026-07-07">7 de julio de 2026</time> y, en pocos meses, hemos construido mucho juntos.</p>
     <p>Sumamos Pools, Gashapon, XP e insignias, predicciones Grammy y nuevas formas de compartir; también mejoramos el catálogo y las reseñas de discos y canciones.</p>
@@ -172,7 +169,7 @@ export function AnnualPage(){
     {loading&&<p role="status" className={styles.loadNotice}>Preparando tu edición del año…</p>}
     {error&&(auth.isAdmin||published)&&<p role="alert" className={styles.loadNotice}>{error}<button type="button" onClick={retryLoad}>Reintentar</button></p>}
     <Motion paused={paused} onChapter={setChapter} key={visible?'preview':'public'}>{!visible?<AnnualComingSoon/>:<>
-      <AnnualArtOpening next="bienvenida"/><AnnualWelcome name={data.personal?.name} personalRankingVisible={personalRankingVisible} paused={paused}/>
+      <AnnualArtOpening next="bienvenida"/><AnnualWelcome name={data.personal?.name} personalRankingVisible={personalRankingVisible}/>
       {auth.user?personalRankingVisible&&<AnnualPersonalRanking personal={data.personal} onShare={previewMember?undefined:setShare}/>:<section id="mi-ranking" className={styles.welcome}><Label icon="user">TU RANKING PERSONAL</Label><h2>Tu ranking empieza contigo.</h2><p>Entra a tu cuenta para ver los álbumes de 2026 que mejor calificaste.</p><button type="button" onClick={auth.loginWithGoogle} className={styles.primary}>Ver mi año <UiIcon name="arrow"/></button></section>}
       {personalRankingVisible&&auth.user&&<AnnualRankingBridge name={data.personal?.name}/>}
       <AnnualCollection selection={data.selection} onShare={setShare}/>

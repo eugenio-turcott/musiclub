@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useRef,useState} from 'react';
+import {useRef,useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {CoverImage} from './CoverImage';
@@ -11,19 +11,6 @@ const number=n=>Number(n||0).toLocaleString('es-MX');
 
 export function AnnualKineticText({children}){
  return <span className={styles.words} data-annual-text>{String(children).split(/\s+/).map((word,i)=><span key={i} style={{'--word':i}}>{word}{' '}</span>)}</span>;
-}
-
-export function AnnualWelcomeFusion({paused=false}){
- const ref=useRef(null);
- useEffect(()=>{
-  const el=ref.current,scene=el.closest('section'),scroller=el.closest('main'),motion=matchMedia('(prefers-reduced-motion: reduce)');let frame=0,visible=true,last=-1;
-  const draw=()=>{frame=0;const still=paused||motion.matches;el.dataset.still=String(still);if(!visible&&!still)return;const viewport=scroller.getBoundingClientRect(),box=el.getBoundingClientRect(),p=still?1:Math.max(0,Math.min(1,(viewport.top+viewport.height*.8-box.top)/(viewport.height*.48)));if(Math.abs(p-last)<.002)return;last=p;el.style.setProperty('--fusion',String(p));el.dataset.fused=String(p>=.88);};
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw);};
-  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();},{root:scroller});observer.observe(scene);
-  scroller.addEventListener('scroll',schedule,{passive:true});motion.addEventListener('change',schedule);schedule();
-  return()=>{cancelAnimationFrame(frame);observer.disconnect();scroller.removeEventListener('scroll',schedule);motion.removeEventListener('change',schedule);};
- },[paused]);
- return <div ref={ref} className={styles.fusion} data-welcome-fusion aria-hidden="true"><GenreArtwork genre="Pop" size={105} animated rotateLabel/><div className={styles.fusionCenter}><i/>{[0,1].map(i=><img key={i} src="/musiclub_logo_corchea.png" width="70" height="70" alt=""/>)}<div className={styles.sparks}>{Array.from({length:8},(_,i)=><span key={i} style={{'--angle':`${i*45}deg`}}/>)}</div></div><GenreArtwork genre="Rock" size={105} animated rotateLabel/></div>;
 }
 
 export function AnnualRankingBridge({name}){

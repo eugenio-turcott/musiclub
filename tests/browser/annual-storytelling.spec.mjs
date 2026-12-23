@@ -62,11 +62,11 @@ test('rankings share the same title size and larger mobile covers, with story sh
  for(const [card,label] of [[personal,'Compartir mi 2026'],[club,'Compartir Musiclub 2026'],[world,'Compartir Musiclub 2026']]){const button=card.getByRole('button',{name:/Compartir el puesto/});await button.scrollIntoViewIfNeeded();await button.click();const dialog=page.getByRole('dialog',{name:label,exact:true});await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();await dialog.getByRole('button',{name:'Cerrar compartir'}).click();}
 });
 
-test('the upper brand fuses and direct menu navigation skips the intermediate chapters',async({page},info)=>{
+test('the upper brand stays fixed and direct menu navigation skips the intermediate chapters',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-2026');await expect(page.locator('#mi-2026')).toBeVisible();
  await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
- await page.locator('#bienvenida').evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'start'});const main=el.closest('main'),logo=el.querySelector('img'),brand=document.querySelector('header a[aria-label="Volver a Musiclub"] i');main.scrollTop+=logo.getBoundingClientRect().top-brand.getBoundingClientRect().top+25;});if(info.project.name==='desktop')await expect(page.locator('[data-brand-fused]')).toHaveAttribute('data-brand-fused','true');
- await expect(page.locator('[data-welcome-fusion]')).toHaveCount(0);await expect(page.locator('header a[aria-label="Volver a Musiclub"] i>img')).toHaveCount(2);
+ await page.locator('#bienvenida').evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'start'});const main=el.closest('main'),logo=el.querySelector('img'),brand=document.querySelector('header a[aria-label="Volver a Musiclub"] i');main.scrollTop+=logo.getBoundingClientRect().top-brand.getBoundingClientRect().top+25;});await expect(page.locator('[data-brand-fused]')).toHaveCount(0);
+ await expect(page.locator('[data-welcome-fusion]')).toHaveCount(0);await expect(page.locator('header a[aria-label="Volver a Musiclub"] i>img')).toHaveCount(1);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('#bienvenida h2 [data-annual-text]>span').first()).toHaveCSS('animation-name','none');
 });
 

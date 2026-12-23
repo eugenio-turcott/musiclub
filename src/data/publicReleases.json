@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.12.1",
+    "latestVersion": "V.12.12.2",
     "date": "2026-11-11",
     "updatedAt": "2026-12-23",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "La edición anual",
         "changes": [
           {
+            "title": "La música continúa contigo",
+            "description": "Lovefield de underscores, Care For Somebody (Interlude) de Victoria Monét y Tangerine Fade (Inst.) de Silly Silky suenan completas en orden aleatorio, sin reiniciarse al cambiar de capítulo. El encabezado permite pausar y reanudar. La música intenta empezar automáticamente y, si el navegador lo impide, aprovecha la primera interacción compatible, sin mostrar ventanas de permiso.",
+            "type": "feature"
+          },
+          {
+            "title": "Una bienvenida sin movimientos que estorben",
+            "description": "El logo permanece en su lugar y los vinilos de bienvenida dejan de moverse o fusionarse al deslizar. Se conservan los colores y la composición del club.",
+            "type": "improvement"
+          },
+          {
+            "title": "Un recorrido más ligero",
+            "description": "Se retiran las pantallas y los reproductores de vídeo. La página conserva una sola pista de audio activa, reutiliza sus medidas y deja de observar continuamente los textos que ya aparecieron, manteniendo rankings, reseñas e historias.",
+            "type": "improvement"
+          },
+          {
             "title": "Del disco a su vídeo",
             "description": "Tu ranking, Ranking del club y El mundo enlazan la ficha con un vídeo de YouTube dentro del mismo recorrido. Capítulos, flechas y enlaces permiten avanzar sin ventanas flotantes; portadas y títulos se adaptan al celular y al escritorio.",
             "type": "feature"
@@ -21,21 +36,6 @@
           {
             "title": "Tu favorita tiene prioridad",
             "description": "Se prefiere el vídeo de la canción favorita de esa reseña o del club cuando existe una coincidencia comprobada. Si no, se usa otro tema del mismo disco o su playlist guardada, conservando artistas y ediciones.",
-            "type": "feature"
-          },
-          {
-            "title": "La reproducción acompaña tu ritmo",
-            "description": "Sólo se carga el vídeo visible. Empieza sin sonido, permite activarlo y se detiene al cambiar de pantalla o pestaña. Si YouTube no permite reproducirlo, conserva el enlace y la navegación.",
-            "type": "improvement"
-          },
-          {
-            "title": "Una pantalla para cada disco",
-            "description": "Tu ranking, Ranking del club y El mundo se recorren con desplazamiento vertical nativo, sin carriles enormes ni textos encerrados. Portadas, títulos largos, estadísticas y botones mantienen su espacio en celular, tablet y escritorio.",
-            "type": "improvement"
-          },
-          {
-            "title": "Capítulos y flechas para todo el año",
-            "description": "El menú permite saltar directamente a rankings, EPs, sencillos, meses, reseñas, listas, géneros y próximos lanzamientos. Las flechas avanzan entre las pantallas reales y el encabezado identifica dónde estás, sin animar todo el camino.",
             "type": "feature"
           }
         ]

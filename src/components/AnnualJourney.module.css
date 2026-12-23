@@ -2,5 +2,3 @@
 .steps{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:19;display:flex;align-items:center;gap:10px;padding:6px;background:#f2eddfed;border:1px solid #211c2c3d;box-shadow:0 4px 20px #211c2c1a;border-radius:32px;color:#211c2c;max-width:calc(100% - 24px)}
 .steps button{width:40px;height:40px;border:1px solid #211c2c33;border-radius:50%;display:grid;place-items:center;flex:none}.steps button:disabled{opacity:.25}.steps svg{width:22px;height:22px}.steps>span{font-size:11px;font-weight:800;text-align:center;width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.steps small{display:block;font-size:9px;margin-top:2px;font-weight:500}
 @media(max-width:760px){.journey{--annual-chrome:64px}.steps{bottom:max(8px,env(safe-area-inset-bottom));gap:7px}.steps>span{width:150px}.steps button{width:38px;height:38px}}
-
-.inlineSteps{position:relative;inset:auto;translate:none;align-self:center;margin:12px auto 0;box-shadow:none;max-width:100%}
