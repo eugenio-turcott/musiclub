@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {genreAuditBaseline,evaluateGenreEvidence} from '../utils/genreAudit.mjs';
-import {collectGenreEvidence,createGenreSourceReader} from './genreAuditSources.mjs';
+import {collectGenreEvidence,createGenreSourceReader,hasDiscogsCredentials} from './genreAuditSources.mjs';
 
-export async function processGenreAudit(db,{limit=2,fetcher=fetch,now=Date.now,collectEvidence=collectGenreEvidence,providerReady=Boolean(process.env.DISCOGS_TOKEN)}={}){
+export async function processGenreAudit(db,{limit=2,fetcher=fetch,now=Date.now,collectEvidence=collectGenreEvidence,providerReady=hasDiscogsCredentials()}={}){
  const seeded=await db.rpc('musiclub_seed_genre_audit');if(seeded.error)throw seeded.error;
  if(!providerReady)return {seeded:seeded.data||0,checked:0,blocked:'discogs-connection',results:[]};
  const clock=await db.from('musiclub_genre_provider_state').select('next_at').eq('provider','MUSICBRAINZ').maybeSingle();if(clock.error)throw clock.error;

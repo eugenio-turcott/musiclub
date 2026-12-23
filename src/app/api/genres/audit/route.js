@@ -3,6 +3,7 @@ import {createClient} from '@supabase/supabase-js';
 import {revalidateTag} from 'next/cache';
 import {authorize} from '../../../../server/authorize';
 import {processGenreAudit} from '../../../../services/genreAuditWorker.mjs';
+import {hasDiscogsCredentials} from '../../../../services/genreAuditSources.mjs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','Vary':'Authorization'};
 const serviceDb=()=>createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_APP_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -15,7 +16,7 @@ export async function GET(request){
   const status=states.includes(url.searchParams.get('status'))?url.searchParams.get('status'):'verified';
   const result=await db.from('musiclub_genre_audit').select('album_id,status,before_genres,proposed_genres,evidence,flags,confidence,checked_at,reason,albums(id,album_name,artist_name,image_url,release_type)').eq('status',status).order('album_id').range(offset,offset+19);
   if(result.error)throw result.error;
-  return NextResponse.json({counts:Object.fromEntries(counts),items:result.data,offset,status,sourceConnected:Boolean(process.env.DISCOGS_TOKEN)},{headers});
+  return NextResponse.json({counts:Object.fromEntries(counts),items:result.data,offset,status,sourceConnected:hasDiscogsCredentials()},{headers});
  }catch{return NextResponse.json({error:'La auditoría de géneros todavía no está disponible.'},{status:503,headers});}
 }
 export async function POST(request){

@@ -4,6 +4,21 @@ import releaseIdentity from '../utils/releaseIdentity.cjs';
 const agent='Musiclub/12.13 (https://www.musiclub.org; contact@musiclub.org)';
 const escapeQuery=value=>String(value||'').replace(/[+\-!(){}\[\]^"~*?:\\/]/g,'\\$&');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Consumer credentials authenticate the application, not a Discogs user.
+// They cannot access private collections, orders or account-only resources.
+export function discogsAuthorization(env=process.env){
+ const key=env.DISCOGS_CONSUMER_KEY?.trim(),secret=env.DISCOGS_CONSUMER_SECRET?.trim();
+ if(key&&secret)return `Discogs key=${key}, secret=${secret}`;
+ return env.DISCOGS_TOKEN?.trim()?`Discogs token=${env.DISCOGS_TOKEN.trim()}`:null;
+}
+export const hasDiscogsCredentials=(env=process.env)=>Boolean(discogsAuthorization(env));
+function genreSourceData(provider,data){
+ if(!data)return null;
+ const fields=provider==='DISCOGS'?['id','title','artists','genres','styles']:['id','title','artist-credit','genres','tags','relations','release-group','release-groups'];
+ const result=Object.fromEntries(fields.filter(field=>data[field]!==undefined).map(field=>[field,data[field]]));
+ if(provider==='DISCOGS'&&result.artists)result.artists=result.artists.map(artist=>({id:artist.id,name:artist.name}));
+ return result;
+}
 export class GenreSourceUnavailable extends Error {
  constructor(provider,until){super(`${provider}: fuente temporalmente no disponible`);this.provider=provider;this.until=until;}
 }
@@ -24,7 +39,8 @@ export function createGenreSourceReader({db,fetcher=fetch,now=Date.now,sleep=pau
   if(wait)await sleep(wait);
   const next=now()+(provider==='MUSICBRAINZ'?1250:1500);clocks.set(provider,next);
   const reserved=await db.from('musiclub_genre_provider_state').upsert({provider,next_at:new Date(next).toISOString()});if(reserved.error)throw reserved.error;
-  const response=await fetcher(url,{headers:{'User-Agent':agent,Accept:'application/json',...(provider==='DISCOGS'&&process.env.DISCOGS_TOKEN?{Authorization:`Discogs token=${process.env.DISCOGS_TOKEN}`}:{})},signal:AbortSignal.timeout(6000)});
+  const authorization=provider==='DISCOGS'?discogsAuthorization():null;
+  const response=await fetcher(url,{headers:{'User-Agent':agent,Accept:'application/json',...(authorization?{Authorization:authorization}:{})},signal:AbortSignal.timeout(6000)});
   if(response.status===429||response.status===503){
    const header=response.headers.get('retry-after'),seconds=Number(header),date=Date.parse(header);
    const until=now()+Math.min(86400000,Math.max(60000,Number.isFinite(seconds)&&seconds>0?seconds*1000:Number.isFinite(date)?date-now():900000));
@@ -32,8 +48,9 @@ export function createGenreSourceReader({db,fetcher=fetch,now=Date.now,sleep=pau
    throw new GenreSourceUnavailable(provider,until);
   }
   if(!response.ok&&response.status!==404)throw new GenreSourceUnavailable(provider,now()+900000);
-  const data=response.status===404?null:await response.json();
-  const saved=await db.from('musiclub_genre_source_cache').upsert({key,data:data??{notFound:true},expires_at:new Date(now()+(data?30:1)*86400000).toISOString()});if(saved.error)throw saved.error;
+  const data=response.status===404?null:genreSourceData(provider,await response.json());
+  const ttl=provider==='DISCOGS'?6*3600000:(data?30:1)*86400000;
+  const saved=await db.from('musiclub_genre_source_cache').upsert({key,data:data??{notFound:true},expires_at:new Date(now()+ttl).toISOString()});if(saved.error)throw saved.error;
   return data??{notFound:true};
  };
 }
@@ -68,7 +85,8 @@ export async function collectGenreEvidence(album,read){
  const discogs=refs.map(url=>url.match(/^https:\/\/(?:www\.)?discogs\.com\/(release|master)\/(\d+)(?:[-/]|$)/i)).find(Boolean);
  if(discogs){
   const url=`https://api.discogs.com/${discogs[1]==='master'?'masters':'releases'}/${discogs[2]}`,data=await read('DISCOGS',url);
-  evidence.push(source('DISCOGS',discogs[1]==='master'?'release-group':'release',url,data,[...(data.styles||[]),...(data.genres||[])],discogsMatches(album,data)));
+  const page=`https://www.discogs.com/${discogs[1]}/${discogs[2]}`;
+  evidence.push(source('DISCOGS',discogs[1]==='master'?'release-group':'release',page,data,[...(data.styles||[]),...(data.genres||[])],discogsMatches(album,data)));
  }else evidence.push({provider:'DISCOGS',status:'no-verified-link',scope:'release',genres:[]});
  return evidence;
 }

@@ -29,8 +29,8 @@ Tablas y funciones no conceden acceso a `anon` ni `authenticated`: sólo al serv
 ## Fuentes y pausas
 
 - MusicBrainz: mínimo 1,25 segundos entre consultas. Se respetan `Retry-After`, HTTP 429 y HTTP 503. Los fallos temporales no agotan intentos; el cron espera durante una pausa global.
-- Discogs: IDs de relaciones verificadas. La comprobación real devolvió HTTP 401 también en fichas individuales: se requiere `DISCOGS_TOKEN`, únicamente en configuración privada. La cola conserva todos los releases sin consumir consultas ni intentos hasta conectar esa fuente. No se fuerza el acceso ni se sustituye con scraping.
-- Caché: 30 días para respuestas válidas y un día para no encontrados. Lotes y consultas tienen límites de tiempo.
+- Discogs: IDs de relaciones verificadas. La comprobación real devolvió HTTP 401 también en fichas individuales: se requiere autenticación. Se prefieren `DISCOGS_CONSUMER_KEY` y `DISCOGS_CONSUMER_SECRET`, únicamente en configuración privada, porque autentican la aplicación sin acceder a colecciones privadas, pedidos ni datos de una cuenta. `DISCOGS_TOKEN` se admite por compatibilidad, pero no es necesario generar un token personal. La creación de la aplicación exige aceptar expresamente las condiciones de la API. La cola conserva todos los releases sin consumir consultas ni intentos hasta conectar esa fuente. No se fuerza el acceso ni se sustituye con scraping.
+- Caché: las consultas de Discogs caducan a las seis horas y sólo conservan identidad, géneros y estilos; no almacenan imágenes, datos de usuarios ni datos del mercado. MusicBrainz conserva respuestas válidas 30 días y no encontrados un día. Lotes y consultas tienen límites de tiempo.
 - Spotify conserva su prioridad para identidad, edición y tracklist; esta auditoría no consume su cuota. La evidencia parcial necesita revisión editorial.
 
 ## Validación

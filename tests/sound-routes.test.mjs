@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {createSoundIndex,buildSoundCandidates,drawSoundCandidate,buildSoundMap,restoreSoundRoute,routeConnection} from '../src/utils/soundRoutes.mjs';
 import {genreAuditBaseline,evaluateGenreEvidence,genreAuditSummary} from '../src/utils/genreAudit.mjs';
-import {createGenreSourceReader,collectGenreEvidence} from '../src/services/genreAuditSources.mjs';
+import {createGenreSourceReader,collectGenreEvidence,discogsAuthorization,hasDiscogsCredentials} from '../src/services/genreAuditSources.mjs';
 import {processGenreAudit} from '../src/services/genreAuditWorker.mjs';
 const album=(id,genres=['Rock'],extra={})=>({id,album_name:`Disco ${id}`,artist_name:`Artista ${id}`,release_type:'ALBUM',genres,...extra});
 const evidence=(provider,genres,extra={})=>({provider,genres,status:'ok',match:'exact',scope:'release',...extra});
@@ -56,6 +56,15 @@ test('conflicting sources and title mismatches cannot automatically replace a cl
  assert.equal(evaluateGenreEvidence(album('a'),[evidence('DISCOGS',['Pop'],{match:'unconfirmed'})]).status,'unmatched');
 });
 function cacheDb(){const cache=new Map(),state=new Map();return {cache,state,from(table){const target=table.includes('source_cache')?cache:state;return {select(){return this;},eq(key,value){this.key=value;return this;},async maybeSingle(){return {data:target.get(this.key)||null};},async upsert(row){target.set(row.key||row.provider,row);return {};}};}};}
+test('Discogs prefers application credentials, with no personal account authorization or secrets in URLs',()=>{
+ assert.equal(discogsAuthorization({DISCOGS_CONSUMER_KEY:'application-key',DISCOGS_CONSUMER_SECRET:'private-secret',DISCOGS_TOKEN:'legacy-token'}),'Discogs key=application-key, secret=private-secret');
+ assert.equal(hasDiscogsCredentials({DISCOGS_CONSUMER_KEY:'application-key'}),false);assert.equal(hasDiscogsCredentials({}),false);assert.equal(discogsAuthorization({DISCOGS_TOKEN:' legacy-token '}),'Discogs token=legacy-token');
+});
+test('Discogs cache excludes images, marketplace and user data and expires within six hours',async()=>{
+ const db=cacheDb(),read=createGenreSourceReader({db,now:()=>10000,fetcher:async()=>Response.json({id:42,title:'Release',artists:[{id:1,name:'Artist',thumbnail_url:'restricted-image'}],genres:['Rock'],styles:['Art Rock'],images:[{uri:'restricted'}],lowest_price:42,community:{have:100},tracklist:[{title:'Unused'}]})});
+ const result=await read('DISCOGS','https://api.discogs.com/masters/42');assert.deepEqual(Object.keys(result).sort(),['artists','genres','id','styles','title']);
+ const cached=[...db.cache.values()][0];assert.equal(Date.parse(cached.expires_at)-10000,6*3600000);assert.equal(cached.key,'DISCOGS:https://api.discogs.com/masters/42');assert.deepEqual(result.artists,[{id:1,name:'Artist'}]);
+});
 test('source reader caches repeated requests and spaces MusicBrainz calls across persisted provider clocks',async()=>{
  let time=10000,calls=0;const waits=[],db=cacheDb(),read=createGenreSourceReader({db,now:()=>time,sleep:async ms=>{waits.push(ms);time+=ms;},fetcher:async()=>{calls++;return Response.json({title:'A'});}});
  await read('MUSICBRAINZ','https://musicbrainz.org/ws/2/test');await read('MUSICBRAINZ','https://musicbrainz.org/ws/2/test');await read('MUSICBRAINZ','https://musicbrainz.org/ws/2/other');assert.equal(calls,2);assert.deepEqual(waits,[1250]);
