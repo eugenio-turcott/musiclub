@@ -5,6 +5,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useAuth} from '../hooks/useAuth';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
+import {readAnnualResponse} from '../services/annualRequest.mjs';
 import {createRequestCache} from '../services/requestCache.mjs';
 import {UiIcon} from '../components/UiIcon';
 import {GenreArtwork} from '../components/GenreArtwork';
@@ -144,7 +145,7 @@ export function AnnualPage(){
   useEffect(()=>{
     setMembers([]);setMemberError('');if(!auth.isAdmin||auth.loading)return;
     let active=true;
-    authenticatedFetch('/api/annual/2026/preview').then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||'No pudimos cargar los miembros');if(active)setMembers(result.members||[]);}).catch(e=>{if(active)setMemberError(e.message);});
+    readAnnualResponse('/api/annual/2026/preview',{fetcher:authenticatedFetch}).then(result=>{if(active)setMembers(result.members||[]);}).catch(e=>{if(active)setMemberError(e.message);});
     return()=>{active=false;};
   },[auth.isAdmin,auth.user?.id,auth.loading,retry]);
   const previewMember=auth.isAdmin?member:'';
@@ -152,7 +153,7 @@ export function AnnualPage(){
   useEffect(()=>{
     setData(null);setError('');setShare(null);setLoading(false);if((!auth.isAdmin&&!published)||auth.loading)return;
     let active=true;const viewer=auth.user?.id||null,url='/api/annual/2026'+(previewMember?`?member=${encodeURIComponent(previewMember)}`:'');setLoading(true);
-    previews.read(requestKey,async()=>{const response=await (viewer?authenticatedFetch(url):fetch(url));const result=await response.json();if(!response.ok)throw new Error(result.error||'No pudimos abrir la edición');return result;}).then(result=>{if(active&&result.viewerId===viewer&&(result.previewId||'')===previewMember)setData(result);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};
+    previews.read(requestKey,()=>readAnnualResponse(url,{fetcher:viewer?authenticatedFetch:fetch,validate:result=>Object.hasOwn(result,'viewerId')&&Array.isArray(result.selection)&&!!result.yearbook})).then(result=>{if(active&&result.viewerId===viewer&&(result.previewId||'')===previewMember)setData(result);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};
   },[auth.isAdmin,auth.user?.id,auth.loading,published,retry,previewMember,requestKey]);
   const allowed=(auth.isAdmin||published)&&!!data&&data.viewerId===(auth.user?.id||null)&&(data.previewId||'')===previewMember;
   const visible=allowed&&!publicPreview;

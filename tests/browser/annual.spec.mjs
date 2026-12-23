@@ -190,6 +190,31 @@ test('the server rejects unauthenticated and ordinary sessions, including editab
   const member=await request.get('/api/annual/2026?user_id=00000000-0000-4000-8000-000000000081',{headers:{Authorization:'Bearer annual-fixture-member'}});expect(member.status()).toBe(403);expect(await member.text()).not.toContain('Lost Weekend');
   const admin=await request.get('/api/annual/2026',{headers:{Authorization:'Bearer annual-fixture-admin'}});expect(admin.status()).toBe(200);expect(admin.headers()['cache-control']).toContain('private');const payload=await admin.json();expect(payload.selection.length).toBeLessThanOrEqual(20);expect(payload.yearbook.albums).toHaveLength(20);expect(payload.yearbook.albums.every(r=>!r.sourceUrl&&!r.imageSource)).toBe(true);expect(payload.sources).toBeUndefined();expect(payload.selection.every(r=>r.refs===undefined&&r.nomination===undefined&&r.rank>0&&r.stats)).toBe(true);
 });
+
+test('an HTML server interruption recovers once without exposing a JSON error or replacing the soundtrack',async({page})=>{
+  const state=await setup(page);let calls=0;
+  await page.route('**/api/annual/2026',route=>{calls++;return calls===1?route.fulfill({status:503,contentType:'text/html',body:'<!DOCTYPE html><h1>Worker error</h1>'}):route.fulfill({json:state.data});});
+  await page.goto('/2026');
+  await expect(page.locator('[data-private=true]')).toHaveCount(1);
+  expect(calls).toBe(2);await expect(page.locator('p[role="alert"]')).toHaveCount(0);
+  await expect(page.locator('[data-annual-audio]')).toHaveCount(1);
+  await expect(page.locator('[data-annual-audio]')).toHaveAttribute('src',/\/annual\/2026\/audio\/.+\.mp3$/);
+});
+
+test('repeated HTML failures show a clear retry action and can then open the correct annual edition',async({page},info)=>{
+  const state=await setup(page);let calls=0;
+  await page.route('**/api/annual/2026',route=>{calls++;return calls<=2?route.fulfill({status:500,contentType:'text/html',body:'<!DOCTYPE html><p>provider-detail</p>'}):route.fulfill({json:state.data});});
+  await page.goto('/2026');
+  const alert=page.locator('p[role="alert"]');
+  await expect(alert).toContainText('No pudimos cargar Musiclub 2026');
+  await expect(alert).not.toContainText(/Unexpected|DOCTYPE|provider-detail/);
+  expect(calls).toBe(2);const source=await page.locator('[data-annual-audio]').getAttribute('src');
+  await alert.getByRole('button',{name:'Reintentar'}).click();
+  await expect(page.locator('[data-private=true]')).toHaveCount(1);expect(calls).toBe(3);
+  await expect(page.locator('[data-annual-audio]')).toHaveAttribute('src',source);
+  await expect(page.locator('p[role="alert"]')).toHaveCount(0);
+  await page.screenshot({path:`outputs/v12123/recovered-${info.project.name}.png`,animations:'disabled'});
+});
 test('administrators scroll the club ranking vertically from 20 to 1 with statistics and no references',async({page},info)=>{
   const state=await setup(page);await page.goto('/2026');
   const main=page.getByRole('main',{name:'Recorrido de Musiclub 2026'}),rail=page.locator('#seleccion');

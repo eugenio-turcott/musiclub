@@ -68,6 +68,17 @@ async function buildPublicCatalog() {
 }
 export const getPublicCatalog=cache(buildPublicCatalog);
 
+// The annual recap builds its own aggregates. Do not compute detail-page stats
+// for every catalog entry or attach a copy of its tracklist to every review.
+export const getAnnualCatalog=cache(async()=>{
+  const db=client();
+  const [albums,reviews]=await Promise.all([
+    allRows(db,'albums',ALBUM_FIELDS),allRows(db,'public_reviews',PUBLIC_REVIEW_FIELDS),
+  ]);
+  const grouped=editions.groupReleaseEditions(albums),byId=new Map(grouped.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a])));
+  return {albums:visibility.listedReleases(grouped),reviews:reviewChronology.sortReviewsNewestFirst(reviews).map(r=>({...r,albums:byId.get(r.album_id)||null}))};
+});
+
 const INDEX_FIELDS='id,album_name,artist_name,release_type,total_tracks,canonical_album_id';
 const getReleaseIndex=unstable_cache(()=>allRows(client(),'albums',INDEX_FIELDS,false),['release-index-v1278',publicDatabaseURL],{revalidate:300,tags:['catalog']});
 const getPublicProfiles=unstable_cache(()=>allRows(client(),'public_profiles','id,name,avatar_url',false),['public-profiles-v1291',publicDatabaseURL],{revalidate:300,tags:['catalog']});

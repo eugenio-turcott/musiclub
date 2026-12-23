@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.12.2",
+    "latestVersion": "V.12.12.3",
     "date": "2026-11-11",
     "updatedAt": "2026-12-23",
     "title": "Grammy 2027 y el año del club",
@@ -13,6 +13,16 @@
       {
         "title": "La edición anual",
         "changes": [
+          {
+            "title": "Una carga que se puede recuperar",
+            "description": "La edición valida la respuesta del servidor, reintenta una sola vez ante una interrupción temporal y ofrece un aviso claro si hace falta volver a cargar. Las respuestas inesperadas dejan de mostrarse como errores de JSON.",
+            "type": "fix"
+          },
+          {
+            "title": "Menos trabajo para preparar tu año",
+            "description": "Las reseñas se indexan una vez por release; las fichas evitan cálculos de XP que no utilizan y los resúmenes reutilizan sus resultados. La edición consulta el catálogo sin reconstruir las estadísticas de todas sus fichas. Se conservan rankings, notas, XP, audio y diseño.",
+            "type": "improvement"
+          },
           {
             "title": "La música continúa contigo",
             "description": "Lovefield de underscores, Care For Somebody (Interlude) de Victoria Monét y Tangerine Fade (Inst.) de Silly Silky suenan completas en orden aleatorio, sin reiniciarse al cambiar de capítulo. La entrega por fragmentos permite que los navegadores compatibles lean sólo la parte necesaria. El encabezado permite pausar y reanudar. La música intenta empezar automáticamente y, si el navegador lo impide, aprovecha la primera interacción compatible, sin mostrar ventanas de permiso.",
@@ -27,16 +37,6 @@
             "title": "Un recorrido más ligero",
             "description": "Se retiran las pantallas y los reproductores de vídeo. La página conserva una sola pista de audio activa, reutiliza sus medidas y deja de observar continuamente los textos que ya aparecieron, manteniendo rankings, reseñas e historias.",
             "type": "improvement"
-          },
-          {
-            "title": "Del disco a su vídeo",
-            "description": "Tu ranking, Ranking del club y El mundo enlazan la ficha con un vídeo de YouTube dentro del mismo recorrido. Capítulos, flechas y enlaces permiten avanzar sin ventanas flotantes; portadas y títulos se adaptan al celular y al escritorio.",
-            "type": "feature"
-          },
-          {
-            "title": "Tu favorita tiene prioridad",
-            "description": "Se prefiere el vídeo de la canción favorita de esa reseña o del club cuando existe una coincidencia comprobada. Si no, se usa otro tema del mismo disco o su playlist guardada, conservando artistas y ediciones.",
-            "type": "feature"
           }
         ]
       },

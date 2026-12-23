@@ -23,7 +23,7 @@ const annualScore=r=>getWeightedReviewScore({...r,track_ratings:Object.fromEntri
 function streak(days){let best=0,run=0,last=null;for(const day of [...days].sort()){const current=Date.parse(`${day}T00:00:00Z`);run=last!==null&&current-last===86400000?run+1:1;best=Math.max(best,run);last=current;}return best;}
 
 const rankedCounts=map=>[...map].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
-export function annualActivityStats(rows,albums=[]){
+export function annualActivityStats(rows,albums=[],{xpBreakdown}={}){
   const byId=new Map(albums.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a])));
   const scores=rows.map(annualScore).filter(v=>v!==null),trackScores=rows.flatMap(r=>validTracks(r).map(([,v])=>Number(v))),days=new Set(rows.map(r=>annualDay(r.created_at)).filter(Boolean)),artists=new Set(),genres=new Map(),seen=new Set(),favorites=new Map();
   const months=Array.from({length:12},(_,i)=>({month:i+1,count:0}));let commentCount=0,wordCount=0;
@@ -38,15 +38,36 @@ export function annualActivityStats(rows,albums=[]){
   }
   const peakMonth=[...months].sort((a,b)=>b.count-a.count||a.month-b.month)[0];
   const ordered=[...scores].sort((a,b)=>a-b),mid=Math.floor(ordered.length/2);
-  return {trackCount:trackScores.length,trackMean:mean(trackScores),commentCount,wordCount,artistCount:artists.size,genreCount:genres.size,genres:rankedCounts(genres).slice(0,6),meanScore:mean(scores),medianScore:ordered.length?(ordered.length%2?ordered[mid]:mean([ordered[mid-1],ordered[mid]])):null,perfectCount:scores.filter(v=>v>=9.995).length,activeDays:days.size,longestStreak:streak(days),months,peakMonth:peakMonth?.count?peakMonth:null,firstDay:[...days].sort()[0]||null,lastDay:[...days].sort().at(-1)||null,favoriteTracks:rankedCounts(favorites).slice(0,3),scoreDistribution:[[9,10,'9–10'],[8,9,'8–8.99'],[7,8,'7–7.99'],[5,7,'5–6.99'],[0,5,'0–4.99']].map(([min,max,label],i)=>({label,count:scores.filter(v=>v>=min&&(i===0?v<=max:v<max)).length})),xpBreakdown:communityActivityXP(rows,albums)};
+  return {trackCount:trackScores.length,trackMean:mean(trackScores),commentCount,wordCount,artistCount:artists.size,genreCount:genres.size,genres:rankedCounts(genres).slice(0,6),meanScore:mean(scores),medianScore:ordered.length?(ordered.length%2?ordered[mid]:mean([ordered[mid-1],ordered[mid]])):null,perfectCount:scores.filter(v=>v>=9.995).length,activeDays:days.size,longestStreak:streak(days),months,peakMonth:peakMonth?.count?peakMonth:null,firstDay:[...days].sort()[0]||null,lastDay:[...days].sort().at(-1)||null,favoriteTracks:rankedCounts(favorites).slice(0,3),scoreDistribution:[[9,10,'9–10'],[8,9,'8–8.99'],[7,8,'7–7.99'],[5,7,'5–6.99'],[0,5,'0–4.99']].map(([min,max,label],i)=>({label,count:scores.filter(v=>v>=min&&(i===0?v<=max:v<max)).length})),xpBreakdown:xpBreakdown??communityActivityXP(rows,albums)};
 }
-export function buildReleaseAnnual(catalog,album,{year=ANNUAL_YEAR,now=Date.now()}={}){
-  const ids=new Set(album?.edition_member_ids||[album?.id]);
-  const rows=album?reviewsInYear(catalog.reviews||[],year,now).filter(r=>ids.has(r.album_id)):[];
-  const stats=annualActivityStats(rows,album?[album]:[]);
+function releaseAnnualStats(rows,album){
+  const scores=rows.map(annualScore).filter(v=>v!==null),trackScores=rows.flatMap(r=>validTracks(r).map(([,v])=>Number(v))),favorites=new Map();
+  for(const r of rows){
+    const favorite=(r.favorite_track||r.favoriteTrack)?getReviewFavoriteTrack(r,album?.tracks||[]):null,title=favorite&&getTrackDisplayName(favorite,album?.tracks||[]);
+    if(title&&!/^[A-Za-z0-9]{22}$/.test(title)&&!/^Pista \d+$/.test(title))favorites.set(title,(favorites.get(title)||0)+1);
+  }
   const listedTracks=Array.isArray(album?.tracks)?album.tracks.length:0,declaredTracks=Number(album?.total_tracks);
   const trackCount=Math.max(listedTracks,Number.isInteger(declaredTracks)&&declaredTracks>0?declaredTracks:0)||null;
-  return {reviewCount:rows.length,memberCount:new Set(rows.map(r=>r.reviewer_name||r.id)).size,meanScore:stats.meanScore,trackCount,trackRatingCount:stats.trackCount,commentCount:stats.commentCount,favoriteTrack:stats.favoriteTracks[0]||null,trackMean:stats.trackMean};
+  return {reviewCount:rows.length,memberCount:new Set(rows.map(r=>r.reviewer_name||r.id)).size,meanScore:mean(scores),trackCount,trackRatingCount:trackScores.length,commentCount:rows.filter(r=>r.comment?.trim()).length,favoriteTrack:rankedCounts(favorites)[0]||null,trackMean:mean(trackScores)};
+}
+// One date pass and one release index per recap, rather than per displayed card.
+// Release cards do not need XP, artist, genre or monthly-history calculations.
+export function createAnnualReleaseReader(catalog,{year=ANNUAL_YEAR,now=Date.now()}={}){
+  const byAlbum=new Map(),memo=new Map();
+  for(const row of reviewsInYear(catalog.reviews||[],year,now)){
+    if(!byAlbum.has(row.album_id))byAlbum.set(row.album_id,[]);
+    byAlbum.get(row.album_id).push(row);
+  }
+  return album=>{
+    if(!memo.has(album)){
+      const ids=new Set(album?.edition_member_ids||[album?.id]);
+      memo.set(album,releaseAnnualStats(album?[...ids].flatMap(id=>byAlbum.get(id)||[]):[],album));
+    }
+    return memo.get(album);
+  };
+}
+export function buildReleaseAnnual(catalog,album,options={}){
+  return createAnnualReleaseReader(catalog,options)(album);
 }
 
 export function buildPersonalAnnual(reviews,albums=[],{year=ANNUAL_YEAR,now=Date.now(),name='Tu año',avatar=null}={}){
@@ -72,7 +93,8 @@ export function buildPersonalAnnual(reviews,albums=[],{year=ANNUAL_YEAR,now=Date
   const albumRanking={total:rankedAlbums.length,releases:rankedAlbums.slice(0,20).map((r,i)=>({...r,rank:i+1}))};
   const ranked=map=>[...map].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
   const albumRows=rows.filter(r=>String(albumFor(r,byId).release_type||'ALBUM').toUpperCase()==='ALBUM'),topAlbums=albumRows.map(r=>{const a=albumFor(r,byId);return {id:a.id||r.album_id,title:a.album_name,artist:a.artist_name,image:a.image_url,score:annualScore(r),genres:a.genres||[]};}).filter(a=>a.score!==null).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'es')).slice(0,10);
-  const personal={...annualActivityStats(rows,albums),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:calculateActivityXP(rows,albums).total,xpBreakdown:calculateActivityXP(rows,albums),genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,topAlbums,albumCount:albumRows.length,albumRanking,favorites:favorites.slice(0,5)};
+  const activity=calculateActivityXP(rows,albums);
+  const personal={...annualActivityStats(rows,albums,{xpBreakdown:activity}),year,name,avatar,asOf:new Date(now).toISOString(),reviewCount:rows.length,artistCount:artists.size,trackCount:tracks,commentCount:comments,meanScore:mean(scores),activeDays:days.size,longestStreak:streak(days),activityXP:activity.total,xpBreakdown:activity,genres:ranked(genres).slice(0,6),artists:ranked(artists).slice(0,5),months,topReleases:top,topAlbums,albumCount:albumRows.length,albumRanking,favorites:favorites.slice(0,5)};
   personal.visuals=buildAnnualStoryVisuals(rows,albums,personal);
   return {...personal,narrative:buildAnnualNarrative(rows,albums,personal,{firstReview:[...all].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)))[0]})};
 }
@@ -80,5 +102,5 @@ export function buildClubAnnual(catalog,{year=ANNUAL_YEAR,now=Date.now(),minimum
   const rows=reviewsInYear(catalog.reviews||[],year,now),albums=catalog.albums||[],byId=new Map(albums.flatMap(a=>(a.edition_member_ids||[a.id]).map(id=>[id,a]))),groups=new Map(),members=new Set();
   for(const r of rows){const a=albumFor(r,byId),key=releaseKey(a,r.album_id);if(!groups.has(key))groups.set(key,{album:a,reviews:[]});groups.get(key).reviews.push(r);members.add(r.reviewer_name||r.id);}
   const top=[...groups.values()].filter(({album,reviews})=>Number(album.release_year)===year&&reviews.length>=minimumReviews).map(({album,reviews})=>({id:album.id,title:album.album_name,artist:album.artist_name,image:album.image_url,genres:album.genres||[],reviewCount:reviews.length,score:mean(reviews.map(annualScore).filter(v=>v!==null)),release_type:album.release_type||'ALBUM'})).filter(a=>a.score!==null).sort((a,b)=>b.score-a.score||b.reviewCount-a.reviewCount||a.title.localeCompare(b.title));
-  return {...annualActivityStats(rows,albums),xpBreakdown:communityActivityXP(rows,albums),reviewCount:rows.length,releaseCount:groups.size,memberCount:members.size,minimumReviews,topReleases:top.slice(0,16),topAlbums:top.filter(r=>String(r.release_type).toUpperCase()==='ALBUM').slice(0,16)};
+  return {...annualActivityStats(rows,albums),reviewCount:rows.length,releaseCount:groups.size,memberCount:members.size,minimumReviews,topReleases:top.slice(0,16),topAlbums:top.filter(r=>String(r.release_type).toUpperCase()==='ALBUM').slice(0,16)};
 }
