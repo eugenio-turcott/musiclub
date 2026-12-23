@@ -14,7 +14,7 @@ El tracklist y el editor existente se cargan al pulsar «Reseñar», conservando
 
 El diagnóstico inicial de sólo lectura incluyó 2.062 fichas: 6 sin género, 1.025 con uno solo y 1.168 con etiquetas amplias. Una etiqueta amplia no es necesariamente incorrecta. Estas cifras describen el diagnóstico, no un total fijo de producto.
 
-`npm run genres:audit:routes` genera `outputs/v12130/genre-baseline.json`. `--verify=N` contrasta una muestra sin consultar Spotify ni escribir en la base de datos. La primera muestra encontró MusicBrainz saturado (HTTP 503): no se aplicaron clasificaciones. El diagnóstico completo no equivale a haber terminado la verificación externa de todo el catálogo.
+`npm run genres:audit:routes` genera `outputs/v12130/genre-baseline.json`. `--verify=N` contrasta una muestra sin consultar Spotify ni escribir en la base de datos. La primera muestra encontró MusicBrainz saturado (HTTP 503). La repetición del 23 de diciembre obtuvo evidencia parcial para una ficha y dejó once en pausa por indisponibilidad de la fuente: no se aplicaron clasificaciones. El diagnóstico completo no equivale a haber terminado la verificación externa de todo el catálogo.
 
 La migración `20261223220821_sound_routes_genre_audit.sql` prepara una cola privada para **todos** los releases, incluso los ya clasificados. Al activarla:
 
@@ -27,6 +27,8 @@ La migración `20261223220821_sound_routes_genre_audit.sql` prepara una cola pri
 Tablas y funciones no conceden acceso a `anon` ni `authenticated`: sólo al servidor con rol de servicio, después de validar administrador o cron. No se alteran reseñas, IDs, canciones, notas, importaciones ni historial de XP.
 
 ## Fuentes y pausas
+
+Las dos claves de aplicación de Discogs se guardaron el 23 de diciembre de 2026 en **Production → Runtime variables and secrets** del Worker `musiclub`, en la cuenta de Musiclub. Cloudflare confirmó ambas como **Secret · Value encrypted**. No se copiaron al repositorio ni a archivos locales. Este guardado configura el servicio; no acredita todavía una consulta autenticada satisfactoria. El código y las tablas de V.12.13.0 siguen pendientes de publicación y activación para ejecutar la cola desde producción.
 
 - MusicBrainz: mínimo 1,25 segundos entre consultas. Se respetan `Retry-After`, HTTP 429 y HTTP 503. Los fallos temporales no agotan intentos; el cron espera durante una pausa global.
 - Discogs: IDs de relaciones verificadas. La comprobación real devolvió HTTP 401 también en fichas individuales: se requiere autenticación. Se prefieren `DISCOGS_CONSUMER_KEY` y `DISCOGS_CONSUMER_SECRET`, únicamente en configuración privada, porque autentican la aplicación sin acceder a colecciones privadas, pedidos ni datos de una cuenta. `DISCOGS_TOKEN` se admite por compatibilidad, pero no es necesario generar un token personal. La creación de la aplicación exige aceptar expresamente las condiciones de la API. La cola conserva todos los releases sin consumir consultas ni intentos hasta conectar esa fuente. No se fuerza el acceso ni se sustituye con scraping.
