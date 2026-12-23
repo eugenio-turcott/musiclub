@@ -18,9 +18,9 @@ async function setup(page){
 }
 async function jump(page,id){const link=page.locator(`header nav a[href="#${id}"]`);if(!await link.isVisible())await page.getByRole('button',{name:'Abrir capítulos',exact:true}).click();await link.click();}
 
-test('chapter links align exactly below the admin bar, and a real interlude separates both rankings',async({page},info)=>{
+test('chapter links align exactly below the floating header, and a real interlude separates both rankings',async({page},info)=>{
  await setup(page);await page.goto('/2026#club');await expect(page.locator('#club')).toBeVisible();
- await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
  await expect(page.locator('#tu-y-el-club')).toContainText('Tu año tiene una voz. El club, muchas.');
  expect(await page.locator('#tu-y-el-club').evaluate(el=>Boolean(document.querySelector('#mi-ranking').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(el.compareDocumentPosition(document.querySelector('#seleccion'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  await page.screenshot({path:`outputs/v1260/chapter-alignment-${info.project.name}.png`,animations:'disabled'});
@@ -28,7 +28,7 @@ test('chapter links align exactly below the admin bar, and a real interlude sepa
 
 test('the XP podium shows three featured places and two honorary mentions, with a downloadable story',async({page},info)=>{
  await setup(page);await page.goto('/2026#podio-2026');await expect(page.locator('#podio-2026 [data-podium-rank]')).toHaveCount(5);
- await expect.poll(()=>page.locator('#podio-2026').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ await expect.poll(()=>page.locator('#podio-2026').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
  for(let i=1;i<=5;i++)await expect(page.locator(`#podio-2026 [data-podium-rank="${i}"]`)).toContainText(['Abel','Eugenio','Cait','Ann','Dante'][i-1]);
  await expect(page.locator('#podio-2026')).toContainText('clasificación general del club');
  await page.screenshot({path:`outputs/v1260/podium-${info.project.name}.png`,animations:'disabled'});
@@ -64,7 +64,7 @@ test('rankings share the same title size and larger mobile covers, with story sh
 
 test('the upper brand fuses and direct menu navigation skips the intermediate chapters',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-2026');await expect(page.locator('#mi-2026')).toBeVisible();
- await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ await jump(page,'club');await expect.poll(()=>page.locator('#club').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
  await page.locator('#bienvenida').evaluate(el=>{el.scrollIntoView({behavior:'instant',block:'start'});const main=el.closest('main'),logo=el.querySelector('img'),brand=document.querySelector('header a[aria-label="Volver a Musiclub"] i');main.scrollTop+=logo.getBoundingClientRect().top-brand.getBoundingClientRect().top+25;});if(info.project.name==='desktop')await expect(page.locator('[data-brand-fused]')).toHaveAttribute('data-brand-fused','true');
  await expect(page.locator('[data-welcome-fusion]')).toHaveCount(0);await expect(page.locator('header a[aria-label="Volver a Musiclub"] i>img')).toHaveCount(2);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('#bienvenida h2 [data-annual-text]>span').first()).toHaveCSS('animation-name','none');

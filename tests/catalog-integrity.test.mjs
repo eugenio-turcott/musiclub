@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {compatibleDiscographyRelease,attachClubReleases} from '../src/utils/discographyIdentity.mjs';
 import {discoverReviewContinuations} from '../src/services/reviewContinuationDiscovery.mjs';
 import {grammyListeningProgress} from '../src/utils/grammyListening.mjs';
-import academy from '../src/server/annual2026Academy.json' with {type:'json'};
+import mural from '../src/server/annual2026Mural.json' with {type:'json'};
+import world from '../src/server/annual2026Global.json' with {type:'json'};
 import {ANNUAL_ART} from '../src/data/annual2026Art.mjs';
 import {fetchSpotifyEmbedAlbum} from '../src/services/spotifyApi.js';
 import {mergeOfficialReleases} from '../src/services/officialArtistCatalog.mjs';
@@ -35,9 +36,13 @@ test('Grammy progress deduplicates releases and credits across categories and in
  const nominees=[{category_id:'album',album_id:'a',albums:album},{category_id:'again',album_id:'a',albums:album},{category_id:'album',album_id:'b',albums:{...album,id:'b',album_name:'B',artist_name:'Three'}},{category_id:'writer',title:'Four',artist:'Four'}];
  assert.deepEqual(grammyListeningProgress(nominees,categories,{albumIds:['a']}),{totalReleases:2,reviewedReleases:1,totalArtists:4,reviewedArtists:2});
 });
-test('all twenty mural works are distinct albums from 2026, with their own catalogue route',()=>{
- assert.equal(ANNUAL_ART.length,20);assert.equal(new Set(academy.releases.map(a=>a.albumId)).size,20);
- for(const art of ANNUAL_ART){const r=academy.releases.find(r=>r.id===art.id);assert.equal(r.year,2026);assert.ok(r.date.startsWith('2026'));assert.equal(r.type,'ALBUM');assert.equal(r.title,art.title);assert.ok(r.category);assert.ok(art.catalogPath.startsWith('/albumes/'));}
+test('all forty mural works preserve distinct 2026 album identities and the reviewed edition destinations',()=>{
+ assert.equal(ANNUAL_ART.length,40);assert.equal(new Set(mural.releases.map(a=>a.sourceId)).size,40);
+ for(const art of ANNUAL_ART){
+  const r=mural.releases.find(r=>r.id===art.id);assert.equal(r.year,2026);assert.ok(r.releaseDate.startsWith('2026'));assert.equal(r.type,'ALBUM');assert.equal(r.title,art.title);assert.equal(art.catalogPath,r.catalogPath);
+  if(r.cohort==='grammy'){assert.ok(r.category);assert.ok(art.catalogPath.startsWith('/albumes/'));}
+  else{const source=world.releases.find(a=>a.id===r.sourceId);assert.equal(source.type,'lp');assert.equal(art.catalogPath,source.catalogPath);}
+ }
  assert.equal(ANNUAL_ART.some(a=>/Taylor Swift|Olivia Dean|Geese/.test(a.artist)),false);
 });
 test('a reviewed LANA discovers and imports SOS outside Musiclub only after five recordings match',async()=>{

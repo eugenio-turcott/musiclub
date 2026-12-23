@@ -28,6 +28,6 @@ for(const r of rows){
 if(new Set(rows.map(r=>r.albumId)).size!==20)throw Error('Expected 20 distinct albums');
 await fs.writeFile('outputs/v1233/academy-artwork-evidence.json',JSON.stringify(evidence,null,2));
 await fs.writeFile('src/server/annual2026Academy.json',JSON.stringify({...academy,asOf:'2026-11-26',method:'Veinte álbumes distintos publicados en 2026, representados en categorías Grammy. Las portadas y fechas se contrastan con las fichas oficiales de cada edición.',releases:rows},null,2)+'\n');
-const pieces=rows.map(r=>({id:r.id,title:r.title,artist:r.artist,description:`La portada de ${r.title}, de ${r.artist}, reinterpretada con planos cubistas y recortes irregulares.`,catalogPath:identity.releasePath({album_name:r.title,artist_name:r.artist_name||r.artist,release_type:'ALBUM'})}));
-await fs.writeFile('src/data/annual2026Art.mjs','// Twenty verified 2026 albums represented in the Grammy field. Public art only.\nexport const ANNUAL_ART = '+JSON.stringify(pieces,null,2)+".map(piece=>({...piece,assetId:piece.id,src:`/annual/2026/cubist-grammys/${piece.id}.webp`,detailSrc:`/annual/2026/cubist-grammys/${piece.id}-detail.webp`,download:`/annual/2026/cubist-grammys/${piece.id}.png`}));\n");
-console.log('Verified twenty distinct 2026 album covers.');
+// The mixed mural is curated separately; refreshing this source pool must not
+// overwrite its twenty critic selections or restore the old twenty-cover wall.
+console.log('Verified the academy source pool. Review annual2026Mural.json, then run build-annual-mural-art.mjs.');

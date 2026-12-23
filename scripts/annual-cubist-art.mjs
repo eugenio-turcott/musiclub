@@ -9,8 +9,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=v=>Number(v.toFixed(2));
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
 const distance=(a,b)=>(a[0]-b[0])**2*.8+(a[1]-b[1])**2+(a[2]-b[2])**2*.7;
 const hex=c=>'#'+c.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
-export async function buildCubistArt(piece,dir,{planes=1600,inks=128,gradient=true,quadStrength=.8}={}){
-  const source=await fs.readFile(new URL(`../public/annual/2026/covers/${piece.id}.webp`,import.meta.url));
+export async function buildCubistArt(piece,dir,{planes=1600,inks=128,gradient=true,quadStrength=.8,sourceFile}={}){
+  const source=await fs.readFile(sourceFile||new URL(`../public/annual/2026/covers/${piece.id}.webp`,import.meta.url));
   const raw=await sharp(source).resize(600,600).median(piece.id==='underscores'?7:3).removeAlpha().raw().toBuffer();
   const pixel=(x,y)=>{const at=(clamp(Math.round(y),0,599)*600+clamp(Math.round(x),0,599))*3;return[raw[at],raw[at+1],raw[at+2]];};
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);

@@ -38,24 +38,24 @@ async function setup(page){
 }
 
 test('the admin can select Abel, inspect every personal chapter and return to their own edition',async({page},info)=>{
- const {profile}=await setup(page);await page.goto('/2026#mi-2026');
+ const {profile}=await setup(page);await page.goto('/2026#mi-2026');await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();
  const picker=page.getByRole('combobox',{name:'Ver Musiclub 2026 como'}),personal=page.locator('#mi-2026');
  await expect(picker).toBeVisible();await picker.selectOption(member);
  await expect(personal.locator('[data-personal-controls] h3')).toHaveText('Abel');await expect(page.locator('#bienvenida')).toContainText('Abel, gracias');
  await expect(page.locator('#mi-ranking')).toHaveCount(0);await expect(page.locator('nav a[href="#mi-ranking"]')).toHaveCount(0);
- await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toContainText('VISTA DE Abel · SÓLO LECTURA');
+ await expect(page.getByText('Abel · Sólo lectura',{exact:true})).toBeVisible();
  await expect(page).toHaveURL(new RegExp(`member=${member}#mi-2026`));
  await expect(personal.getByRole('button',{name:'Compartir mi 2026'})).toHaveCount(0);
  for(const name of ['Tus álbumes','Tus géneros','Mes a mes','Tus artistas','Tus reseñas'])await personal.getByRole('button',{name:new RegExp(name)}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`outputs/annual-admin-abel-${info.project.name}.png`,animations:'disabled'});
- await picker.selectOption('');await expect(personal.locator('[data-personal-controls] h3')).toHaveText(profile.name);
+ await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await picker.selectOption('');await expect(personal.locator('[data-personal-controls] h3')).toHaveText(profile.name);
  await expect(page.locator('#mi-ranking')).toHaveCount(1);
  await expect(personal.getByRole('button',{name:'Compartir mi 2026'})).toBeVisible();
 });
 
 test('administrators can preview a member without reviews and dismiss their welcome',async({page},info)=>{
- await setup(page);await page.goto('/2026#mi-2026');
+ await setup(page);await page.goto('/2026#mi-2026');await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();
  const picker=page.getByRole('combobox',{name:'Ver Musiclub 2026 como'});await expect(picker).toBeVisible();await picker.selectOption(emptyMember);
  const dialog=page.getByRole('dialog',{name:'Tu próxima escucha también cuenta.'});await expect(dialog).toContainText('Nueva escucha, gracias');await expect(dialog).toContainText('Nos vemos en 2027.');
  await expect(dialog.getByRole('link',{name:'Explorar y reseñar'})).toHaveAttribute('href','/catalogo');
@@ -82,9 +82,9 @@ for(const published of [false,true])test(`members without reviews receive the we
 });
 
 test('a failed member preview never labels the admin’s personal activity as Abel’s',async({page})=>{
- const state=await setup(page);await page.goto('/2026#mi-2026');
+ const state=await setup(page);await page.goto('/2026#mi-2026');await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();
  const picker=page.getByRole('combobox',{name:'Ver Musiclub 2026 como'});await expect(picker).toBeVisible();state.fail();await picker.selectOption(member);
  await expect(page.getByRole('alert').filter({hasText:'No pudimos consultar el miembro seleccionado'})).toBeVisible();
- await expect(page.locator('#mi-2026')).toHaveCount(0);await expect(picker).toBeVisible();
+ await expect(page.locator('#mi-2026')).toHaveCount(0);await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await expect(picker).toBeVisible();
  await picker.selectOption('');await expect(page.locator('#mi-2026 [data-personal-controls] h3')).toHaveText(state.profile.name);
 });

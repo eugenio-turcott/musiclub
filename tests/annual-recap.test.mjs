@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {buildPersonalAnnual,buildClubAnnual,buildReleaseAnnual,annualActivityStats,reviewsInYear} from '../src/utils/annualRecap.mjs';
 import {annualXPSnapshot} from '../src/utils/annualXP.mjs';
@@ -24,14 +25,26 @@ test('annual XP resolves the requested member outside the top five and never sen
 import {readPersonalAnnual} from '../src/server/annualRecap.mjs';
 import {ANNUAL_SELECTION,ANNUAL_SOURCES} from '../src/server/annual2026Selection.mjs';
 import {ANNUAL_ART} from '../src/data/annual2026Art.mjs';
+import mural from '../src/server/annual2026Mural.json' with {type:'json'};
+import world from '../src/server/annual2026Global.json' with {type:'json'};
 import {annualGenreGroups,annualReleaseDateLabel,annualPersonalRankingCopy} from '../src/utils/annualPresentation.mjs';
 import artwork from '../src/utils/interfaceArtwork.cjs';
 import {ANNUAL_ICON_SURFACES,contrastRatio,contrastingInk} from '../src/utils/annualIconContrast.mjs';
 const now=Date.parse('2026-11-18T12:00:00Z');
-test('twenty square cubist editions share the same palette and plane density, with lightweight previews',async()=>{
-  assert.equal(ANNUAL_ART.length,20);assert.equal(new Set(ANNUAL_ART.map(r=>r.id)).size,20);
+test('forty square cubist editions share the same palette and plane density, with lightweight previews',async()=>{
+  assert.equal(ANNUAL_ART.length,40);assert.equal(new Set(ANNUAL_ART.map(r=>r.id)).size,40);
+  const identity=r=>(r.artist+'|'+r.title).normalize('NFKD').replace(/[^a-z0-9|]/gi,'').toLowerCase();
+  assert.equal(new Set(mural.releases.map(identity)).size,40);
+  assert.deepEqual(mural.releases.filter(r=>r.cohort==='world').map(r=>r.sourceId),world.groups.criticalAlbums);
+  const awards=mural.releases.filter(r=>r.cohort==='grammy');assert.equal(awards.length,20);
+  assert.ok(mural.releases.every(r=>r.year===2026&&r.releaseDate.startsWith('2026-')));
+  assert.ok(awards.every(r=>r.category&&r.source===mural.grammySource));
+  assert.ok(ANNUAL_ART.every(r=>Object.keys(r).every(k=>['id','title','artist','description','catalogPath','assetId','src','detailSrc','download'].includes(k))),'Public art must not serialize private curation or scores');
+  const originals=new Set();
   for(const art of ANNUAL_ART){
-    const release=ANNUAL_SELECTION.find(r=>r.id===art.id);assert.ok(release);assert.equal(art.title,release.title);assert.equal(art.artist,release.artist);
+    const release=mural.releases.find(r=>r.id===art.id);assert.ok(release);assert.equal(art.title,release.title);assert.equal(art.artist,release.artist);
+    const pixels=await sharp(fileURLToPath(new URL('../public'+release.cover,import.meta.url))).resize(64,64).removeAlpha().raw().toBuffer();
+    const fingerprint=createHash('sha256').update(pixels).digest('hex');assert.ok(!originals.has(fingerprint),'Two albums must not reuse the same source cover');originals.add(fingerprint);
     const svg=await fs.readFile(new URL(`../public/annual/2026/cubist-grammys/${art.assetId}.svg`,import.meta.url),'utf8');
     assert.match(svg,/data-main-planes="1600"/);assert.match(svg,/data-inks="128"/);assert.doesNotMatch(svg,/<image|<polygon/);assert.equal((svg.match(/fill-rule="evenodd"/g)||[]).length,1600);
     const quadrilaterals=[...svg.matchAll(/data-cubist-quad="true" d="([^"]+)"/g)];

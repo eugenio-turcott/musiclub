@@ -1,7 +1,7 @@
 // Rebuild only from a reviewed public-page capture. No external fetch occurs in page renders.
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-import {ANNUAL_ART} from '../src/data/annual2026Art.mjs';
+import mural from '../src/server/annual2026Mural.json' with {type:'json'};
 const prior=JSON.parse(await fs.readFile(new URL('../src/server/annual2026Global.json',import.meta.url),'utf8'));
 const evidence=JSON.parse(await fs.readFile(new URL('../docs/data/annual-2026-global-observed.json',import.meta.url),'utf8'));
 const counts=value=>{const s=String(value||'').replace(/[(),]/g,'').trim(),n=Number(s.match(/[\d.]+/)?.[0]);return Number.isFinite(n)?Math.round(n*(/k/i.test(s)?1000:1)):null;};
@@ -25,10 +25,10 @@ const bundles=await fs.readFile(new URL('../outputs/annual-global-bundles.json',
 const missing=[];
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 for(const r of snapshot.releases){
- const target=new URL(r.id+'.webp',dir),asset=bundles.find(a=>a.url.includes('/album/'+r.id.replace('aoty-','')+'-')),native=ANNUAL_ART.find(a=>fold(a.title)===fold(r.title)&&fold(a.artist)===fold(r.artist));
+ const target=new URL(r.id+'.webp',dir),asset=bundles.find(a=>a.url.includes('/album/'+r.id.replace('aoty-','')+'-')),native=mural.releases.find(a=>fold(a.title)===fold(r.title)&&fold(a.artist)===fold(r.artist));
  let buffer=null;
  if(asset)try{buffer=await fs.readFile(asset.path);}catch(error){if(error.code!=='ENOENT')throw error;}
- if(!buffer&&native)buffer=await fs.readFile(new URL('../public/annual/2026/covers/'+native.id+'.webp',import.meta.url));
+ if(!buffer&&native)buffer=await fs.readFile(new URL('../public'+native.cover,import.meta.url));
  if(buffer)await fs.writeFile(target,await sharp(buffer).resize(400,400,{fit:'cover',withoutEnlargement:true}).webp({quality:86}).toBuffer());
  else try{await fs.access(target);}catch{r.image=null;missing.push(r.id);}
 }

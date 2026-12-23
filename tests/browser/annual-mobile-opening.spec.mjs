@@ -22,13 +22,20 @@ test('mobile opening uses separate full-width panels with no pinned overlays, at
  await expect.poll(()=>page.locator('#tu-2026[data-opening-panel]').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
 });
 
-test('admin chrome remains visible and mobile chapters start below it without hiding content',async({page},info)=>{
- test.skip(info.project.name!=='mobile');
+test('admin controls open on demand without reserving screen space',async({page},info)=>{
  await communityAccount(page,{admin:true});
  await page.route('**/api/annual/2026**',r=>r.fulfill({json:new URL(r.request().url()).pathname.endsWith('/preview')?{members:[]}:{personal:{reviewCount:0,name:'Camila de Prueba'},selection:[],yearbook:null,club:null,playlists:[]}}));
- await page.goto('/2026');await page.getByRole('button',{name:'Mostrar adelanto público',exact:true}).click();
- await expect(page.getByRole('complementary',{name:'Controles de vista previa anual'})).toBeVisible();
+ await page.goto('/2026');
+ const panel=page.getByRole('dialog',{name:'Controles de vista previa anual'});
+ await expect(panel).toHaveCount(0);
+ const before=await page.locator('[data-opening-bands]').boundingBox();expect(before.y).toBe(0);
+ await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();
+ await expect(panel).toBeVisible();expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ await page.keyboard.press('Escape');await expect(panel).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Abrir vista de administrador',exact:true})).toBeFocused();
+ const after=await page.locator('[data-opening-bands]').boundingBox();expect(after.y).toBe(before.y);
+ if(info.project.name==='desktop')return;
  await page.getByRole('link',{name:'Continuar al adelanto',exact:true}).click();
- await expect.poll(()=>page.locator('#adelanto[data-opening-panel]').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[aria-label="Controles de vista previa anual"]').getBoundingClientRect().bottom))).toBeLessThan(2);
+ await expect.poll(()=>page.locator('#adelanto[data-opening-panel]').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom))).toBeLessThan(2);
  await expect(page.locator('#adelanto h2')).toBeInViewport();
 });

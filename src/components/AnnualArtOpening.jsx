@@ -7,35 +7,38 @@ import {useDialogFocus} from '../hooks/useDialogFocus';
 import {ANNUAL_ART as pieces} from '../data/annual2026Art.mjs';
 import styles from '../views/AnnualPage.module.css';
 
-// Each release belongs to one band; twenty different releases across the mural.
-const rows=Array.from({length:3},(_,row)=>pieces.map((_,i)=>i).filter(i=>i%3===row));
+// Each release belongs to one column. Only decorative runs repeat for the loop.
+const columns=count=>Array.from({length:count},(_,column)=>pieces.map((_,i)=>i).filter(i=>i%count===column));
 function ArtDetail({index,onClose,onSelect}){
   const ref=useDialogFocus(true,onClose),piece=pieces[index];
   return createPortal(<div className={styles.artLightbox} onClick={e=>{if(e.target===e.currentTarget)onClose();}}><section ref={ref} role="dialog" aria-modal="true" data-annual-icons="dark" aria-label="Ilustraciones de Musiclub 2026"><div className={styles.artLightboxTools}><span>Musiclub · Edición 2026</span><a href={piece.download} download={`${piece.id}-musiclub-2026.png`} aria-label="Descargar ilustración PNG"><UiIcon name="download"/></a><button type="button" onClick={onClose} aria-label="Cerrar ilustración"><UiIcon name="close"/></button></div><img src={piece.detailSrc} alt={piece.description} width="1200" height="1200"/><div className={styles.artLightboxFoot}><button type="button" aria-label="Ilustración anterior" onClick={()=>onSelect((index+pieces.length-1)%pieces.length)}><UiIcon name="arrowLeft"/></button><p><Link href={piece.catalogPath}><strong>{piece.title}</strong></Link><span>{piece.artist}</span></p><button type="button" aria-label="Siguiente ilustración" onClick={()=>onSelect((index+1)%pieces.length)}><UiIcon name="arrow"/></button></div></section></div>,document.body);
 }
 export function AnnualArtOpening({next='adelanto',children}){
   const [selected,setSelected]=useState(null);
-  const [copies,setCopies]=useState([2,2,2]);
+  const [columnCount,setColumnCount]=useState(4);
+  const [copies,setCopies]=useState([2,2,2,2]);
   const [nativeOpening,setNativeOpening]=useState(false);
   const ref=useRef(null);
   useEffect(()=>{
-    const phone=matchMedia('(max-width:760px)'),update=()=>setNativeOpening(phone.matches);
-    update();phone.addEventListener('change',update);
-    return()=>phone.removeEventListener('change',update);
+    const phone=matchMedia('(max-width:760px)');
+    const update=()=>{setNativeOpening(phone.matches);setColumnCount(phone.matches?3:Math.max(4,Math.ceil((document.documentElement.clientWidth-24)/320)));};
+    update();window.addEventListener('resize',update,{passive:true});
+    return()=>window.removeEventListener('resize',update);
   },[]);
   useEffect(()=>{
     const scene=ref.current,bands=[...scene.querySelectorAll('[data-art-band]')];
-    // Each band keeps its own releases and a fixed gap, including the join.
-    // Extra hidden copies cover wide, short screens throughout the whole loop.
+    // Measure the vertical run, including its final gap, for a seamless join.
+    // Tall windows get enough decorative runs without requesting more artworks.
     const measure=()=>{
-      const next=bands.map(band=>Math.max(2,Math.ceil(scene.clientWidth/band.querySelector('[data-art-run]').scrollWidth)+1));
+      const height=scene.querySelector('[data-opening-bands]').clientHeight;
+      const next=bands.map(band=>Math.max(2,Math.ceil(height/Math.max(1,band.querySelector('[data-art-run]').scrollHeight))+1));
       setCopies(previous=>next.every((count,i)=>count===previous[i])?previous:next);
     };
     const visible=new IntersectionObserver(entries=>{scene.dataset.artVisible=String(entries[0].isIntersecting);},{root:scene.closest('main'),rootMargin:'80px'});visible.observe(scene.querySelector('[data-opening-bands]')||scene);
     const resize=new ResizeObserver(measure);resize.observe(scene);
     bands.forEach(band=>resize.observe(band.querySelector('[data-art-run]')));measure();
     return()=>{resize.disconnect();visible.disconnect();};
-  },[]);
+  },[columnCount]);
   useEffect(()=>{
     const scene=ref.current,scroller=scene?.closest('main');
     if(!children||!scroller)return;
@@ -82,7 +85,7 @@ export function AnnualArtOpening({next='adelanto',children}){
   return <section ref={ref} id="inicio" data-annual-scene data-annual-reveal data-opening-sequence={children?true:undefined} className={`${styles.artOpening} ${children?styles.artSequence:''}`} aria-label="Mural artístico de Musiclub 2026" data-gallery-open={selected!==null}>
     <h1 className={styles.artAccessibleTitle}>Musiclub 2026 · Nuestro año en música</h1>
     <div className={styles.artViewport}>
-      <div className={styles.artBackground} data-opening-bands><div className={styles.artBands}>{rows.map((row,c)=><div key={c} className={styles.artBand} data-art-band><div className={styles.artBandTrack} style={{'--art-copies':copies[c]}}>{Array.from({length:copies[c]},(_,copy)=><div key={copy} className={styles.artBandRun} data-art-run aria-hidden={copy>0?true:undefined}>{row.map((i,k)=>{const piece=pieces[i];return <button key={piece.id} type="button" className={styles.releaseArtTile} data-release-id={piece.id} tabIndex={copy>0?-1:0} aria-label={`Ver ilustración: ${piece.title}`} onClick={()=>setSelected(i)}><img src={piece.src} alt="" width="640" height="640" loading={copy===0&&k<5?'eager':'lazy'} draggable="false"/></button>;})}</div>)}</div></div>)}</div></div>
+      <div className={styles.artBackground} data-opening-bands><div className={styles.artBands} style={{'--art-columns':columnCount}}>{columns(columnCount).map((row,c)=><div key={c} className={styles.artBand} data-art-band><div className={styles.artBandTrack} style={{'--art-copies':copies[c]||2}}>{Array.from({length:copies[c]||2},(_,copy)=><div key={copy} className={styles.artBandRun} data-art-run aria-hidden={copy>0?true:undefined}>{row.map((i,k)=>{const piece=pieces[i];return <button key={piece.id} type="button" className={styles.releaseArtTile} data-release-id={piece.id} tabIndex={copy>0?-1:0} aria-label={`Ver ilustración: ${piece.title}`} onClick={()=>setSelected(i)}><img src={piece.src} alt="" width="640" height="640" loading={copy===0&&k<5?'eager':'lazy'} draggable="false"/></button>;})}</div>)}</div></div>)}</div></div>
       <a href={`#${next}`} data-opening-cue data-annual-icons="dark" className={styles.artContinue} aria-label={next==='adelanto'?'Continuar al adelanto':next==='bienvenida'?'Antes de comenzar':'Continuar a los releases'}><UiIcon name="arrowDown"/></a>
       {children&&<div className={styles.artReveal} data-opening-content inert={!nativeOpening} aria-hidden={!nativeOpening}>{nativeOpening?Children.map(children,child=>{const intro=child.props['data-opening-panel']==='intro',id=intro?'adelanto':'tu-2026';return cloneElement(child,{id,'data-annual-scene':true,'data-chapter':id,'data-annual-icons':intro?'dark':'light',inert:false,'aria-hidden':false});}):children}</div>}
     </div>
