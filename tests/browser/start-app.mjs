@@ -162,6 +162,8 @@ try {
     await fs.writeFile('outputs/cloudflare-browser.env','CLOUDFLARE_DEPLOYMENT=1\n');
     await run(['populateCache','local','--config','outputs/cloudflare-browser.json'], 'node_modules/@opennextjs/cloudflare/dist/cli/index.js');
     await run(['dev','--local','--config','outputs/cloudflare-browser.json','--env-file','outputs/cloudflare-browser.env','--ip','127.0.0.1','--port','3101'], 'node_modules/wrangler/bin/wrangler.js');
+  } else if(process.env.PLAYWRIGHT_DEV==='1') {
+    await run(['dev','--webpack','--hostname','127.0.0.1','--port','3101']);
   } else {
     await run(['build',...(process.env.PLAYWRIGHT_WEBPACK==='1'?['--webpack']:[])]);
     await run(['start','--hostname','127.0.0.1','--port','3101']);
