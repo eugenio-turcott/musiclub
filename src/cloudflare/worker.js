@@ -1,6 +1,7 @@
 import application from '../../.open-next/worker.js';
 import placements from '../utils/adsterraPlacements.cjs';
 import {scheduledPaths} from './scheduledPaths.mjs';
+import {annualAudioResponse,isAnnualAudioPath} from './annualAudio.mjs';
 export {DOQueueHandler,DOShardedTagCache,BucketCachePurge} from '../../.open-next/worker.js';
 
 export default {
@@ -14,9 +15,11 @@ export default {
     if(results.some(result=>result.status==='rejected'))throw new Error('One or more scheduled tasks failed');
   },
   fetch(request,env,ctx) {
-    if(placements.isAdvertisingHost(new URL(request.url).hostname)) {
+    const url=new URL(request.url);
+    if(placements.isAdvertisingHost(url.hostname)) {
       return placements.advertisingHostResponse(request);
     }
+    if(isAnnualAudioPath(url.pathname))return annualAudioResponse(request,env);
     return application.fetch(request,env,ctx);
   },
 };

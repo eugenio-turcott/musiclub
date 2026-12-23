@@ -15,7 +15,7 @@
         "changes": [
           {
             "title": "La música continúa contigo",
-            "description": "Lovefield de underscores, Care For Somebody (Interlude) de Victoria Monét y Tangerine Fade (Inst.) de Silly Silky suenan completas en orden aleatorio, sin reiniciarse al cambiar de capítulo. El encabezado permite pausar y reanudar. La música intenta empezar automáticamente y, si el navegador lo impide, aprovecha la primera interacción compatible, sin mostrar ventanas de permiso.",
+            "description": "Lovefield de underscores, Care For Somebody (Interlude) de Victoria Monét y Tangerine Fade (Inst.) de Silly Silky suenan completas en orden aleatorio, sin reiniciarse al cambiar de capítulo. La entrega por fragmentos permite que los navegadores compatibles lean sólo la parte necesaria. El encabezado permite pausar y reanudar. La música intenta empezar automáticamente y, si el navegador lo impide, aprovecha la primera interacción compatible, sin mostrar ventanas de permiso.",
             "type": "feature"
           },
           {
