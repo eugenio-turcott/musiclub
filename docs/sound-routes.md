@@ -1,0 +1,38 @@
+# Rutas Sonoras · V.12.13.0
+
+Gashapon combina una máquina compacta con un mapa de descubrimiento. Sus tres modalidades permiten encontrar afinidades, cruzar entre familias musicales o buscar una sorpresa. Las conexiones explican géneros, artista, sello o país/época que constan en el catálogo; son recomendaciones editoriales, no un análisis acústico.
+
+Una búsqueda permite elegir un disco de partida. Los filtros de género, formato y pendientes están plegados; respetan el alcance del Pool, los descartes y las ediciones existentes. El recorrido de cápsulas abiertas se conserva durante la sesión, separado por cuenta. Un enlace compartido aporta contexto para explorar sin registrar escuchas, reseñas o XP del destinatario.
+
+## Carga y accesibilidad
+
+El navegador recibe tarjetas sin tracklists, comentarios ni correos. Las afinidades personales usan una ruta autenticada sin caché compartida y se vacían al cambiar de cuenta. El mapa dibuja como máximo 64 discos: filtrar o buscar permite llegar al resto. No hay WebGL, simulación continua ni consultas a proveedores por giro. Las miniaturas de Spotify usan su tamaño pequeño.
+
+El tracklist y el editor existente se cargan al pulsar «Reseñar», conservando la lógica de puntuación. Se mantienen foco, teclado, Escape, bloqueo de fondo y aislamiento por cuenta. Las animaciones respetan `prefers-reduced-motion`.
+
+## Auditoría completa y reversible
+
+El diagnóstico inicial de sólo lectura incluyó 2.062 fichas: 6 sin género, 1.025 con uno solo y 1.168 con etiquetas amplias. Una etiqueta amplia no es necesariamente incorrecta. Estas cifras describen el diagnóstico, no un total fijo de producto.
+
+`npm run genres:audit:routes` genera `outputs/v12130/genre-baseline.json`. `--verify=N` contrasta una muestra sin consultar Spotify ni escribir en la base de datos. La primera muestra encontró MusicBrainz saturado (HTTP 503): no se aplicaron clasificaciones. El diagnóstico completo no equivale a haber terminado la verificación externa de todo el catálogo.
+
+La migración `20261223220821_sound_routes_genre_audit.sql` prepara una cola privada para **todos** los releases, incluso los ya clasificados. Al activarla:
+
+1. El cron de cinco minutos incorpora fichas nuevas y toma dos pendientes por lote. Un bloqueo y arrendamientos persistentes evitan trabajadores simultáneos y recuperan lotes interrumpidos.
+2. MusicBrainz contrasta título y crédito del artista, usando IDs cuando existen. Una búsqueda ambigua no elige el primer resultado. Sus relaciones verificadas permiten consultar el release/master de Discogs.
+3. Las dos fuentes especializadas deben coincidir para marcar una propuesta como verificada. Las etiquetas de artista y las coincidencias sin identidad confirmada no son evidencia del release. Los estilos desconocidos se registran para revisión, sin inventar etiquetas.
+4. Evidencia, propuesta y géneros anteriores quedan guardados. Los desacuerdos conservan la clasificación actual. Sólo el consenso verificado entre ambas fuentes especializadas permite actualizar los géneros automáticamente, comparando primero la identidad y clasificación vigentes.
+5. Administración → Géneros permite inspeccionar la evidencia, volver a contrastar pendientes, aceptar propuestas verificadas que sigan pendientes y recuperar la clasificación previa. Una operación atómica compara el estado actual antes de actualizar únicamente `albums.genres`.
+
+Tablas y funciones no conceden acceso a `anon` ni `authenticated`: sólo al servidor con rol de servicio, después de validar administrador o cron. No se alteran reseñas, IDs, canciones, notas, importaciones ni historial de XP.
+
+## Fuentes y pausas
+
+- MusicBrainz: mínimo 1,25 segundos entre consultas. Se respetan `Retry-After`, HTTP 429 y HTTP 503. Los fallos temporales no agotan intentos; el cron espera durante una pausa global.
+- Discogs: IDs de relaciones verificadas. La comprobación real devolvió HTTP 401 también en fichas individuales: se requiere `DISCOGS_TOKEN`, únicamente en configuración privada. La cola conserva todos los releases sin consumir consultas ni intentos hasta conectar esa fuente. No se fuerza el acceso ni se sustituye con scraping.
+- Caché: 30 días para respuestas válidas y un día para no encontrados. Lotes y consultas tienen límites de tiempo.
+- Spotify conserva su prioridad para identidad, edición y tracklist; esta auditoría no consume su cuota. La evidencia parcial necesita revisión editorial.
+
+## Validación
+
+`tests/sound-routes.test.mjs` comprueba afinidades, azar sobre todo el pool, ediciones, restauración, consenso, caché, pausas y migración reversible en PostgreSQL local. `tests/browser/sound-routes.spec.mjs` cubre escritorio/celular, mapa, enlaces compartidos, payload público y carga diferida. Las pruebas anteriores conservan descartes y filtros.

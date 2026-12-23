@@ -2,7 +2,6 @@
 import {displayScore} from '../utils/displayScore.mjs';
 import {reviewXPLabel} from '../utils/xpConfig.mjs';
 import { InterfaceText } from './UiIcon';
-import { MusiclubVinyl } from './MusiclubVinyl';
 // src/components/GashaponMachine.jsx
 import React, {
   useState,
@@ -14,393 +13,21 @@ import React, {
 import { createPortal } from 'react-dom';
 import { getWeightedReviewScore } from '../utils/ratingUtils';
 import { gashaponSound } from '../utils/gashaponAudio';
-import { ReviewSystem } from './ReviewSystem';
+import dynamic from 'next/dynamic';
+import SoundRoutesExperience from './SoundRoutesExperience';
+import {createSoundIndex,buildSoundCandidates,drawSoundCandidate,restoreSoundRoute} from '../utils/soundRoutes.mjs';
+import {publicCatalog} from '../services/publicCatalog';
+const ReviewSystem=dynamic(()=>import('./ReviewSystem').then(module=>module.ReviewSystem));
 import { registerUntranslatableEntities } from '../utils/translateCrashGuard';
 import { GashaponReveal } from './GashaponReveal';
 import { GenreArtwork } from './GenreArtwork';
-import { GashaponGenres } from './GashaponGenres';
 import genreCatalog from '../utils/genreCatalog.cjs';
 import vinylEditions from '../utils/vinylEditions.cjs';
-import { Link } from 'react-router-dom';
 import { useReleaseLibrary } from './ReleaseLibraryProvider';
 import { GashaponReleaseActions } from './GashaponReleaseActions';
 import { ReleaseLibraryList } from './ReleaseLibraryList';
 import releaseLibraryHelpers from '../utils/releaseLibrary.cjs';
 
-// 20 cápsulas arcade coloridas y dinámicas (definición completa de apariencia dentro y fuera del domo)
-const DOME_CAPSULES = [
-  // Capa Inferior (Base del domo)
-  {
-    id: 1,
-    name: 'Cápsula Melódica Rosa',
-    badge: 'MELODÍA',
-    top: '70%',
-    left: '16%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-pink-500 to-rose-600',
-    botGrad: 'from-white/95 to-pink-100',
-    icon: '🎵',
-    swirl: 'animate-capsule-swirl-1',
-    idle: 'animate-capsule-idle',
-    delay: '0.1s',
-    rot: '12deg',
-    glow: 'rgba(244, 63, 94, 0.6)',
-    ring: 'border-pink-400',
-    shadow: 'shadow-pink-500/30',
-  },
-  {
-    id: 2,
-    name: 'Cápsula Corona Dorada',
-    badge: 'REALEZA',
-    top: '74%',
-    left: '38%',
-    size: 'w-11 h-11 sm:w-12 sm:h-12',
-    topGrad: 'from-amber-400 to-yellow-500',
-    botGrad: 'from-amber-100 to-yellow-200',
-    icon: '👑',
-    swirl: 'animate-capsule-swirl-2',
-    idle: 'animate-capsule-idle-alt',
-    delay: '0.3s',
-    rot: '-18deg',
-    glow: 'rgba(245, 158, 11, 0.6)',
-    ring: 'border-amber-400',
-    shadow: 'shadow-amber-500/40',
-  },
-  {
-    id: 3,
-    name: 'Cápsula Headphone Cyan',
-    badge: 'AUDIÓFILO',
-    top: '68%',
-    left: '62%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-cyan-400 to-blue-600',
-    botGrad: 'from-white/95 to-cyan-100',
-    icon: '🎧',
-    swirl: 'animate-capsule-swirl-3',
-    idle: 'animate-capsule-idle',
-    delay: '0.5s',
-    rot: '25deg',
-    glow: 'rgba(6, 182, 212, 0.6)',
-    ring: 'border-cyan-400',
-    shadow: 'shadow-cyan-500/30',
-  },
-  {
-    id: 4,
-    name: 'Cápsula Diamante Púrpura',
-    badge: 'JOYA',
-    top: '76%',
-    left: '26%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-purple-500 to-indigo-600',
-    botGrad: 'from-white/95 to-purple-100',
-    icon: '💎',
-    swirl: 'animate-capsule-swirl-4',
-    idle: 'animate-capsule-idle-alt',
-    delay: '0.7s',
-    rot: '-30deg',
-    glow: 'rgba(168, 85, 247, 0.6)',
-    ring: 'border-purple-400',
-    shadow: 'shadow-purple-500/30',
-  },
-  {
-    id: 5,
-    name: 'Cápsula Relámpago Esmeralda',
-    badge: 'ENERGÍA',
-    top: '72%',
-    left: '52%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-emerald-400 to-teal-600',
-    botGrad: 'from-white/95 to-emerald-100',
-    icon: '⚡',
-    swirl: 'animate-capsule-swirl-5',
-    idle: 'animate-capsule-idle',
-    delay: '0.9s',
-    rot: '15deg',
-    glow: 'rgba(16, 185, 129, 0.6)',
-    ring: 'border-emerald-400',
-    shadow: 'shadow-emerald-500/30',
-  },
-  {
-    id: 6,
-    name: 'Cápsula Guitarra Rubí',
-    badge: 'ROCK',
-    top: '78%',
-    left: '72%',
-    size: 'w-8 h-8 sm:w-9 sm:h-9',
-    topGrad: 'from-rose-400 to-red-500',
-    botGrad: 'from-white/95 to-rose-100',
-    icon: '🎸',
-    swirl: 'animate-capsule-swirl-1',
-    idle: 'animate-capsule-idle-alt',
-    delay: '1.1s',
-    rot: '-20deg',
-    glow: 'rgba(239, 68, 68, 0.6)',
-    ring: 'border-rose-400',
-    shadow: 'shadow-rose-500/30',
-  },
-
-  // Capa Media
-  {
-    id: 7,
-    name: 'Cápsula Fuego Fucsia',
-    badge: 'PASIÓN',
-    top: '50%',
-    left: '10%',
-    size: 'w-11 h-11 sm:w-12 sm:h-12',
-    topGrad: 'from-fuchsia-500 to-pink-600',
-    botGrad: 'from-white/95 to-fuchsia-100',
-    icon: '🔥',
-    swirl: 'animate-capsule-swirl-2',
-    idle: 'animate-capsule-idle',
-    delay: '0.2s',
-    rot: '-15deg',
-    glow: 'rgba(217, 70, 239, 0.6)',
-    ring: 'border-fuchsia-400',
-    shadow: 'shadow-fuchsia-500/30',
-  },
-  {
-    id: 8,
-    name: 'Cápsula Mística Violeta',
-    badge: 'MÍSTICO',
-    top: '46%',
-    left: '30%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-violet-500 to-purple-700',
-    botGrad: 'from-white/95 to-violet-100',
-    icon: '🔮',
-    swirl: 'animate-capsule-swirl-3',
-    idle: 'animate-capsule-idle-alt',
-    delay: '0.6s',
-    rot: '35deg',
-    glow: 'rgba(139, 92, 246, 0.6)',
-    ring: 'border-violet-400',
-    shadow: 'shadow-violet-500/30',
-  },
-  {
-    id: 9,
-    name: 'Cápsula Piano Carmesí',
-    badge: 'CLÁSICO',
-    top: '52%',
-    left: '50%',
-    size: 'w-11 h-11 sm:w-12 sm:h-12',
-    topGrad: 'from-red-500 to-rose-600',
-    botGrad: 'from-white/95 to-red-100',
-    icon: '🎹',
-    swirl: 'animate-capsule-swirl-4',
-    idle: 'animate-capsule-idle',
-    delay: '0.8s',
-    rot: '-22deg',
-    glow: 'rgba(239, 68, 68, 0.6)',
-    ring: 'border-red-400',
-    shadow: 'shadow-red-500/30',
-  },
-  {
-    id: 10,
-    name: 'Cápsula Trébol Lima',
-    badge: 'SUERTE',
-    top: '48%',
-    left: '70%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-lime-400 to-emerald-500',
-    botGrad: 'from-white/95 to-lime-100',
-    icon: '🍀',
-    swirl: 'animate-capsule-swirl-5',
-    idle: 'animate-capsule-idle-alt',
-    delay: '1.0s',
-    rot: '40deg',
-    glow: 'rgba(132, 204, 22, 0.6)',
-    ring: 'border-lime-400',
-    shadow: 'shadow-lime-500/30',
-  },
-  {
-    id: 11,
-    name: 'Cápsula Estrella Ámbar',
-    badge: 'BRILLO',
-    top: '54%',
-    left: '82%',
-    size: 'w-8 h-8 sm:w-9 sm:h-9',
-    topGrad: 'from-amber-500 to-orange-600',
-    botGrad: 'from-white/95 to-amber-100',
-    icon: '🌟',
-    swirl: 'animate-capsule-swirl-1',
-    idle: 'animate-capsule-idle',
-    delay: '1.3s',
-    rot: '-14deg',
-    glow: 'rgba(245, 158, 11, 0.6)',
-    ring: 'border-amber-400',
-    shadow: 'shadow-amber-500/30',
-  },
-
-  // Capa Media-Alta
-  {
-    id: 12,
-    name: 'Cápsula Vinilo Celeste',
-    badge: 'VINILO',
-    top: '30%',
-    left: '16%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-sky-400 to-blue-500',
-    botGrad: 'from-white/95 to-sky-100',
-    icon: '💿',
-    swirl: 'animate-capsule-swirl-2',
-    idle: 'animate-capsule-idle-alt',
-    delay: '0.4s',
-    rot: '-45deg',
-    glow: 'rgba(14, 165, 233, 0.6)',
-    ring: 'border-sky-400',
-    shadow: 'shadow-sky-500/30',
-  },
-  {
-    id: 13,
-    name: 'Cápsula Estrella Naranja',
-    badge: 'HIT',
-    top: '32%',
-    left: '40%',
-    size: 'w-11 h-11 sm:w-12 sm:h-12',
-    topGrad: 'from-amber-300 to-orange-500',
-    botGrad: 'from-amber-100 to-orange-100',
-    icon: '⭐',
-    swirl: 'animate-capsule-swirl-3',
-    idle: 'animate-capsule-idle',
-    delay: '0.95s',
-    rot: '18deg',
-    glow: 'rgba(249, 115, 22, 0.6)',
-    ring: 'border-orange-400',
-    shadow: 'shadow-orange-500/30',
-  },
-  {
-    id: 14,
-    name: 'Cápsula Chispa Rosa',
-    badge: 'DESCUBRIMIENTO',
-    top: '28%',
-    left: '62%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-pink-400 to-purple-500',
-    botGrad: 'from-white/95 to-pink-100',
-    icon: '✨',
-    swirl: 'animate-capsule-swirl-4',
-    idle: 'animate-capsule-idle-alt',
-    delay: '1.2s',
-    rot: '-10deg',
-    glow: 'rgba(236, 72, 153, 0.6)',
-    ring: 'border-pink-400',
-    shadow: 'shadow-pink-400/30',
-  },
-  {
-    id: 15,
-    name: 'Cápsula Arcade Índigo',
-    badge: 'RETRO',
-    top: '34%',
-    left: '78%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-indigo-400 to-violet-600',
-    botGrad: 'from-white/95 to-indigo-100',
-    icon: '👾',
-    swirl: 'animate-capsule-swirl-5',
-    idle: 'animate-capsule-idle',
-    delay: '1.4s',
-    rot: '28deg',
-    glow: 'rgba(99, 102, 241, 0.6)',
-    ring: 'border-indigo-400',
-    shadow: 'shadow-indigo-400/30',
-  },
-
-  // Capa Alta / Cúpula Superior
-  {
-    id: 16,
-    name: 'Cápsula Cósmica Turquesa',
-    badge: 'CÓSMICO',
-    top: '14%',
-    left: '26%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-teal-400 to-cyan-600',
-    botGrad: 'from-white/95 to-teal-100',
-    icon: '🚀',
-    swirl: 'animate-capsule-swirl-1',
-    idle: 'animate-capsule-idle-alt',
-    delay: '1.5s',
-    rot: '28deg',
-    glow: 'rgba(20, 184, 166, 0.6)',
-    ring: 'border-teal-400',
-    shadow: 'shadow-teal-400/30',
-  },
-  {
-    id: 17,
-    name: 'Cápsula Dulce Amarilla',
-    badge: 'POP',
-    top: '12%',
-    left: '48%',
-    size: 'w-10 h-10 sm:w-11 sm:h-11',
-    topGrad: 'from-yellow-400 to-amber-500',
-    botGrad: 'from-yellow-100 to-amber-100',
-    icon: '🍬',
-    swirl: 'animate-capsule-swirl-2',
-    idle: 'animate-capsule-idle',
-    delay: '0.85s',
-    rot: '-35deg',
-    glow: 'rgba(234, 179, 8, 0.6)',
-    ring: 'border-yellow-400',
-    shadow: 'shadow-yellow-400/40',
-  },
-  {
-    id: 18,
-    name: 'Cápsula Fantasía Pastel',
-    badge: 'FANTASÍA',
-    top: '16%',
-    left: '68%',
-    size: 'w-8 h-8 sm:w-9 sm:h-9',
-    topGrad: 'from-rose-400 to-pink-500',
-    botGrad: 'from-white/95 to-rose-100',
-    icon: '🦄',
-    swirl: 'animate-capsule-swirl-3',
-    idle: 'animate-capsule-idle-alt',
-    delay: '1.7s',
-    rot: '50deg',
-    glow: 'rgba(251, 113, 133, 0.6)',
-    ring: 'border-rose-400',
-    shadow: 'shadow-rose-400/30',
-  },
-
-  // Capa Frontal Acentos
-  {
-    id: 19,
-    name: 'Cápsula Suerte Zafiro',
-    badge: 'AZAR',
-    top: '60%',
-    left: '20%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-indigo-500 to-blue-600',
-    botGrad: 'from-white/95 to-indigo-100',
-    icon: '🎲',
-    swirl: 'animate-capsule-swirl-4',
-    idle: 'animate-capsule-idle',
-    delay: '1.15s',
-    rot: '-12deg',
-    glow: 'rgba(99, 102, 241, 0.6)',
-    ring: 'border-indigo-400',
-    shadow: 'shadow-indigo-500/30',
-  },
-  {
-    id: 20,
-    name: 'Cápsula Espacial Mandarina',
-    badge: 'ESPACIAL',
-    top: '58%',
-    left: '66%',
-    size: 'w-9 h-9 sm:w-10 sm:h-10',
-    topGrad: 'from-orange-400 to-rose-500',
-    botGrad: 'from-white/95 to-orange-100',
-    icon: '🛸',
-    swirl: 'animate-capsule-swirl-5',
-    idle: 'animate-capsule-idle-alt',
-    delay: '0.45s',
-    rot: '22deg',
-    glow: 'rgba(251, 146, 60, 0.6)',
-    ring: 'border-orange-400',
-    shadow: 'shadow-orange-400/30',
-  },
-];
-
-// Helper para renderizar el badge según el release_type del álbum (ALBUM, EP, SENCILLO, etc.)
 const renderReleaseTypeBadge = (album) => {
   if (!album) return null;
   const rawType = String(
@@ -486,6 +113,28 @@ export function GashaponMachine({
   // Cápsula seleccionada actualmente
   const [currentCapsule, setCurrentCapsule] = useState(null);
   const [sessionHistory, setSessionHistory] = useState([]);
+  const [routeMode,setRouteMode]=useState('bridge'),[seedId,setSeedId]=useState(null);
+  const [reviewAlbum,setReviewAlbum]=useState(null),[reviewLoading,setReviewLoading]=useState(false);
+  const routeStorage=useRef(null),reviewRequest=useRef(0);
+  const [sharedRoute,setSharedRoute]=useState([]);
+  const soundIndex=useMemo(()=>createSoundIndex(albums,{grouped:true}),[albums]);
+  useEffect(()=>{
+    const key=`musiclub:sound-route:${releaseLibrary.account||'guest'}`;
+    routeStorage.current=null;setSeedId(null);setReviewAlbum(null);reviewRequest.current++;
+    try{const restored=restoreSoundRoute(JSON.parse(sessionStorage.getItem(key)||'[]'),soundIndex);
+      setSessionHistory(restored.map(row=>makeCapsule(soundIndex.byId.get(row.id).album,row.at)));
+    }catch{setSessionHistory([]);}
+    routeStorage.current=key;
+    const shared=(new URLSearchParams(window.location.search).get('ruta')||'').split(',').filter(id=>soundIndex.byId.has(id)).slice(0,8);
+    setSharedRoute(shared.map(id=>soundIndex.byId.get(id).album));
+    if(shared.length)setSeedId(shared[shared.length-1]);
+  },[releaseLibrary.account,soundIndex]);
+  const makeCapsule=(album,at=Date.now(),connection=null)=>{
+    const genre=genreCatalog.albumGenreKeys(album)[0];
+    const theme=genre?genreCatalog.genreCapsule(genre):{genre:null,name:'Cápsula Musiclub',badge:'Por explorar',glow:'#f57fa2'};
+    return {album:{...album,album:album.album||album.album_name,artista:album.artista||album.artist_name,imagen:album.imagen||album.image_url},theme,edition:vinylEditions.drawVinylEdition().id,pulledAt:at,connection};
+  };
+
   const [sparks, setSparks] = useState([]);
   const [isCrankAnimating, setIsCrankAnimating] = useState(false);
   const [xpToast, setXpToast] = useState(null);
@@ -503,7 +152,7 @@ export function GashaponMachine({
   const [modalStage, setModalStage] = useState('DROPPING'); // 'DROPPING' | 'READY' | 'OPENING' | 'REVEALED'
   useEffect(() => {
     drawRef.current++; clearTimeout(openingTimerRef.current); openingRef.current = false;
-    setCurrentCapsule(null); setSessionHistory([]); setMachineState('IDLE'); setIsModalOpen(false);
+    setCurrentCapsule(null); setMachineState('IDLE'); setIsModalOpen(false);
   }, [releaseLibrary.account]);
   const clearDiscardedCapsule = () => {
     drawRef.current++; clearTimeout(openingTimerRef.current); openingRef.current = false;
@@ -594,8 +243,9 @@ export function GashaponMachine({
         map.set(rev.album_id, rev);
       }
     });
+    for(const album of albums){const existing=(album.edition_member_ids||[]).map(id=>map.get(id)).find(Boolean);if(existing)map.set(album.id,existing);}
     return map;
-  }, [userReviews]);
+  }, [userReviews,albums]);
 
   // Pool base: TODOS los releases del catálogo
   const eligibleAlbums = useMemo(() => {
@@ -630,11 +280,8 @@ export function GashaponMachine({
     });
   }, [eligibleAlbums, activeFilter, userReviewMap, selectedGenre]);
 
-  const domeCapsules = useMemo(() => {
-    const keys = [...genreCatalog.genreCounts(filteredPool).keys()].sort();
-    if (selectedGenre === 'all' && !keys.length) return [];
-    return DOME_CAPSULES.map((slot, index) => ({ ...slot, ...genreCatalog.genreCapsule(selectedGenre === 'all' ? keys[Math.floor(index * keys.length / DOME_CAPSULES.length)] : selectedGenre), edition: vinylEditions.vinylEdition(index).id, slot: slot.id }));
-  }, [filteredPool, selectedGenre]);
+  const anchorId=seedId||sessionHistory[0]?.album.id||null;
+  const candidates=useMemo(()=>buildSoundCandidates(soundIndex,{anchorId,reviews:userReviews,visited:sessionHistory.map(c=>c.album.id),mode:routeMode,allowedIds:filteredPool.map(a=>a.id)}),[soundIndex,anchorId,userReviews,sessionHistory,routeMode,filteredPool]);
   const handleGenreChange = genre => {
     drawRef.current++; clearTimeout(openingTimerRef.current); openingRef.current = false;
     setSelectedGenre(genre); setCurrentCapsule(null); setMachineState('IDLE'); setIsModalOpen(false);
@@ -683,7 +330,7 @@ export function GashaponMachine({
   }, []);
 
   // Función para tirar de la manivela y girar el Gashapon
-  const handleSpinGashapon = async () => {
+  const handleSpinGashapon = async (requestedId) => {
     if (openingRef.current || ['CRANKING','DROPPING','OPENING'].includes(machineState)) return;
     if (filteredPool.length === 0 || checkingRef.current || releaseLibrary.pending.length) return;
     checkingRef.current = true;
@@ -714,10 +361,11 @@ export function GashaponMachine({
       gashaponSound.playGlobeShake();
     }, 150);
 
-    const selection = genreCatalog.drawGenreCapsule(available, selectedGenre);
-    if (!selection) { setMachineState('IDLE'); setIsCrankAnimating(false); return; }
-    const edition = vinylEditions.drawVinylEdition(currentCapsule?.edition);
-    const capsuleData = { ...selection, edition: edition.id, theme: { ...selection.theme, glow: edition.glow }, pulledAt: Date.now(), isReviewed: userReviewMap.has(selection.album.id) };
+    const choices=buildSoundCandidates(soundIndex,{anchorId,reviews:userReviews,visited:sessionHistory.map(c=>c.album.id),mode:routeMode,allowedIds:available.map(a=>a.id)});
+    const selected=typeof requestedId==='string'?choices.find(c=>c.album.id===requestedId):drawSoundCandidate(choices);
+    if(!selected){setMachineState('IDLE');setIsCrankAnimating(false);return;}
+    const capsuleData=makeCapsule(selected.album,Date.now(),selected.connection);
+    if(selectedGenre!=='all')capsuleData.theme=genreCatalog.genreCapsule(selectedGenre);
 
     setCurrentCapsule(capsuleData);
 
@@ -768,20 +416,30 @@ export function GashaponMachine({
       openingRef.current = false;
       setMachineState('REVEALED');
       setModalStage('REVEALED');
+      setSeedId(null);
       gashaponSound.playFanfare('epic');
-      setSessionHistory(previous => previous.some(item => item.album.id === capsuleToOpen.album.id) ? previous : [capsuleToOpen, ...previous.slice(0,9)]);
+      setSessionHistory(previous => {
+        const next=previous.some(item=>item.album.id===capsuleToOpen.album.id)?previous:[capsuleToOpen,...previous.slice(0,23)];
+        if(routeStorage.current)try{sessionStorage.setItem(routeStorage.current,JSON.stringify(next.map(item=>({id:item.album.id,at:item.pulledAt}))));}catch{}
+        return next;
+      });
     }, duration);
   };
 
   // Ir directamente a calificar desde el modal
-  const handleGoToReviewFromModal = () => {
-    setIsModalOpen(false);
-    setTimeout(() => {
-      reviewSectionRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }, 200);
+  const handleGoToReviewFromModal = async () => {
+    if(!currentCapsule)return;
+    const request=++reviewRequest.current;
+    setIsModalOpen(false);setReviewLoading(true);setPreferenceMessage('');setReviewAlbum(null);
+    try{
+      const detail=await publicCatalog(currentCapsule.album.id);
+      if(request!==reviewRequest.current||!isMountedRef.current)return;
+      const album=detail?.album||detail;
+      if(!album?.id||!Array.isArray(album.tracks)||!album.tracks.length)throw new Error('El tracklist aún no está disponible. Puedes abrir el release o elegir otro disco.');
+      setReviewAlbum(album);
+      setTimeout(()=>reviewSectionRef.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}),50);
+    }catch(error){if(request===reviewRequest.current)setPreferenceMessage(error.message||'No se pudo abrir el tracklist. Inténtalo de nuevo.');}
+    finally{if(request===reviewRequest.current)setReviewLoading(false);}
   };
 
   // Re-inspeccionar una cápsula en modal grande desde el historial
@@ -794,704 +452,16 @@ export function GashaponMachine({
     setIsModalOpen(true);
   };
 
-  // Contadores para chips
-  const totalEligibleCount = eligibleAlbums.length;
-  const pendingCount = useMemo(() => {
-    return eligibleAlbums.filter((alb) => !userReviewMap.has(alb.id)).length;
-  }, [eligibleAlbums, userReviewMap]);
-
-  const albumCount = useMemo(() => {
-    return eligibleAlbums.filter((alb) => {
-      const t = String(
-        alb.release_type || alb.releaseType || 'ALBUM'
-      ).toUpperCase();
-      return t === 'ALBUM';
-    }).length;
-  }, [eligibleAlbums]);
-
-  const epCount = useMemo(() => {
-    return eligibleAlbums.filter((alb) => {
-      const t = String(alb.release_type || alb.releaseType || '').toUpperCase();
-      return t === 'EP';
-    }).length;
-  }, [eligibleAlbums]);
-
-  const singleCount = useMemo(() => {
-    return eligibleAlbums.filter((alb) => {
-      const t = String(alb.release_type || alb.releaseType || '').toUpperCase();
-      return t === 'SENCILLO' || t === 'SINGLE';
-    }).length;
-  }, [eligibleAlbums]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="w-full max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-12"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-300/20 bg-purple-400/5 p-3 text-xs">
-        <Link to="/profile?tab=later" className="inline-flex min-h-11 items-center rounded-xl px-3 font-bold text-pink-200 hover:bg-white/5">Escuchar más tarde</Link>
-        <a href="#gashapon-discard-history" onClick={() => { const history = document.getElementById('gashapon-discard-history'); if (history) history.open = true; }} className="inline-flex min-h-11 items-center rounded-xl px-3 font-bold text-purple-200 hover:bg-white/5">Historial de descartes ({releaseLibrary.rows.filter(row => row.gashapon_dismissed).length})</a>
-      </div>
-      {checkingPreferences && <p role="status" className="text-center text-sm text-purple-200">Comprobando tus descartes…</p>}
-      {preferenceMessage && <p role="status" className="rounded-xl border border-purple-300/20 p-3 text-sm text-purple-100">{preferenceMessage}</p>}
-      {releaseLibrary.error && <div role="alert" className="rounded-xl border border-rose-300/20 p-3 text-sm text-rose-200">{releaseLibrary.error} No giraremos hasta recuperar tus descartes.<button type="button" onClick={() => releaseLibrary.refresh().catch(() => {})} className="ml-2 min-h-11 px-3 font-bold underline">Volver a cargar</button></div>}
-      {/* Toast flotante de XP Ganado */}
-      {xpToast && (
-        <div className="fixed top-20 right-4 z-50 animate-xp-bounce bg-linear-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 px-5 py-3 rounded-2xl shadow-[0_0_30px_rgba(251,191,36,0.6)] border-2 border-white/60 flex items-center gap-3 font-black">
-          <span className="text-2xl animate-spin-slow"><InterfaceText>{"✨"}</InterfaceText></span>
-          <div>
-            <p className="text-xs uppercase tracking-wider font-bold opacity-80">
-              {xpToast.message}
-            </p>
-            <p className="text-lg leading-tight">
-              +{xpToast.xp} XP para tu Perfil
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* CABECERA ARCADE DE LA MÁQUINA */}
-      <div className="relative overflow-hidden rounded-3xl p-5 sm:p-7 md:p-8 bg-linear-to-br from-[#18112e] via-[#101024] to-[#090814] border border-white/10 shadow-2xl backdrop-blur-xl">
-        {/* Luces de neón ambientales */}
-        <div className="absolute top-0 right-1/4 w-80 h-80 bg-linear-to-br from-[#f5576c]/20 via-[#f093fb]/15 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-20 -left-10 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        {/* Large Background Spinning Musiclub Vinyl (Watermark Cutoff) */}
-        <div className="absolute -right-16 -bottom-16 sm:-right-20 sm:-bottom-20 md:-right-24 md:-top-16 w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96 lg:w-[440px] lg:h-[440px] pointer-events-none select-none z-0 opacity-25 flex items-center justify-center">
-          <MusiclubVinyl
-            src="/musiclub_logo_3.png"
-            alt=""
-            className="w-full h-full object-contain animate-spin-slow drop-shadow-[0_0_35px_rgba(245,87,108,0.3)]"
-          />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
-          <div className="space-y-1.5 max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
-              Gashapon Musical
-            </h1>
-            <p className="text-white/60 text-sm sm:text-base leading-relaxed">
-              Elige un género y gira la manivela para descubrir una cápsula de los{' '}
-              <strong className="text-purple-300">{collectionLabel}</strong>{' '}
-              (álbumes, EPs y más). Cada género tiene su cápsula. ¡Califícalo con el sistema
-              oficial!
-            </p>
-          </div>
-
-          {/* Barra de Controles Rápidos (Sonido, Modo Rápido, Monedas) */}
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 sm:gap-3 bg-[#0b0c16]/95 backdrop-blur-xl p-2 sm:p-3 rounded-2xl border border-white/20 shadow-2xl">
-            {/* Toggle de Sonido */}
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-                soundEnabled
-                  ? 'bg-amber-400/20 text-amber-300 border-amber-400/40 shadow-sm'
-                  : 'bg-white/5 text-white/40 border-white/10 hover:text-white'
-              }`}
-              title={
-                soundEnabled ? 'Silenciar sonidos' : 'Activar efectos de sonido'
-              }
-            >
-              <span><InterfaceText>{soundEnabled ? '🔊' : '🔇'}</InterfaceText></span>
-              <span className="hidden xs:inline">
-                {soundEnabled ? 'FX On' : 'Mute'}
-              </span>
-            </button>
-
-            {/* Toggle de Modo Rápido */}
-            <button
-              type="button"
-              onClick={() => setIsFastMode(!isFastMode)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-                isFastMode
-                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shadow-sm'
-                  : 'bg-white/5 text-white/50 border-white/10 hover:text-white'
-              }`}
-              title="Acelera la animación de giro y apertura"
-              aria-label="Giro rápido"
-            >
-              <span><InterfaceText>{"⚡"}</InterfaceText></span>
-              <span className="hidden xs:inline">
-                {isFastMode ? 'Turbo On' : 'Turbo Off'}
-              </span>
-            </button>
-
-            {/* Token Badge */}
-            <div className="px-3.5 py-2 rounded-xl bg-linear-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/40 text-xs font-black flex items-center gap-1.5">
-              <span><InterfaceText>{"🪙"}</InterfaceText></span>
-              <span>Monedas: ∞</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6"><GashaponGenres albums={eligibleAlbums} value={selectedGenre} onChange={handleGenreChange} disabled={['CRANKING','DROPPING','OPENING'].includes(machineState)} /></div>
-        <p className="mt-3 text-sm text-slate-300" role="status">{filteredPool.length} lanzamientos disponibles con estos filtros. {selectedGenre !== 'all' && 'Todas las cápsulas representan el género seleccionado.'}</p>
-        {filteredPool.length === 0 && <p className="mt-2 text-sm text-amber-200">No hay lanzamientos que coincidan. Prueba otro género o cambia los filtros.</p>}
-        {/* SELECTOR DE FILTRO DE CÁPSULAS */}
-        <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center md:justify-start gap-2">
-          <span className="text-white/40 text-xs font-bold uppercase tracking-wider mr-1">
-            Pool de Releases:
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('pending')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-              activeFilter === 'pending'
-                ? 'bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white border-transparent shadow-lg shadow-[#f5576c]/30 font-black'
-                : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-            }`}
-          >
-            <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendientes por Calificar ({pendingCount})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-              activeFilter === 'all'
-                ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-white border-transparent shadow-lg shadow-cyan-500/30 font-black'
-                : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-            }`}
-          >
-            <span><InterfaceText>{"🎲"}</InterfaceText></span> Todos los Releases ({totalEligibleCount})
-          </button>
-
-          {albumCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setActiveFilter('ALBUM')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-                activeFilter === 'ALBUM'
-                  ? 'bg-linear-to-r from-purple-500 to-indigo-600 text-white border-transparent shadow-lg shadow-purple-500/30 font-black'
-                  : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-              }`}
-            >
-              <span><InterfaceText>{"💿"}</InterfaceText></span> Solo Álbumes ({albumCount})
-            </button>
-          )}
-
-          {epCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setActiveFilter('EP')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-                activeFilter === 'EP'
-                  ? 'bg-linear-to-r from-cyan-500 to-teal-600 text-white border-transparent shadow-lg shadow-cyan-500/30 font-black'
-                  : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-              }`}
-            >
-              <span><InterfaceText>{"💽"}</InterfaceText></span> Solo EPs ({epCount})
-            </button>
-          )}
-
-          {singleCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setActiveFilter('SENCILLO')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border active:scale-95 ${
-                activeFilter === 'SENCILLO'
-                  ? 'bg-linear-to-r from-emerald-500 to-teal-600 text-white border-transparent shadow-lg shadow-emerald-500/30 font-black'
-                  : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-              }`}
-            >
-              <span><InterfaceText>{"🎵"}</InterfaceText></span> Solo Sencillos ({singleCount})
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ÁREA PRINCIPAL: MÁQUINA DE GASHAPON 3D INTERACTIVA */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* COLUMNA IZQUIERDA: GASHAPON MACHINE DOME & CRANK (5 COLUMNAS EN LG) */}
-        <div className="lg:col-span-4 flex flex-col items-center">
-          <div className="relative w-full max-w-[340px] sm:max-w-[380px] bg-linear-to-b from-[#1b1933] via-[#121226] to-[#0a0a14] rounded-3xl p-5 sm:p-6 border-2 border-white/15 shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden">
-            {/* Iluminación de marquesina arcade */}
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 opacity-80">
-              <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping"></span>
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping"></span>
-            </div>
-
-            {/* CÚPULA DE CRISTAL TRANSPARENTE (DOME) */}
-            <div
-              className={`relative w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-full bg-linear-to-br from-white/15 via-white/5 to-transparent border-4 border-white/30 shadow-[inset_0_0_35px_rgba(255,255,255,0.2),0_15px_35px_rgba(0,0,0,0.6)] backdrop-blur-md overflow-hidden flex items-center justify-center ${
-                machineState === 'CRANKING' ? 'animate-gashapon-shake' : ''
-              }`}
-            >
-              {/* Reflejos de cristal hiperrealistas */}
-              <div className="absolute top-3 left-6 w-20 h-10 bg-linear-to-b from-white/40 to-transparent rounded-full -rotate-45 blur-[1px] pointer-events-none"></div>
-              <div className="absolute bottom-4 right-6 w-16 h-8 bg-linear-to-t from-white/20 to-transparent rounded-full -rotate-45 blur-[2px] pointer-events-none"></div>
-
-              {/* Mecanismo giratorio interno */}
-              <div
-                className={`absolute w-12 h-12 rounded-full border-4 border-amber-400/40 bg-black/40 flex items-center justify-center shadow-lg ${
-                  machineState === 'CRANKING' ? 'animate-spin' : ''
-                }`}
-              >
-                <span className="text-amber-300 text-sm font-black"><InterfaceText>{"⚙️"}</InterfaceText></span>
-              </div>
-
-              {/* CÁPSULAS FLOTANDO/AGITÁNDOSE DENTRO DE LA CÚPULA (20 Cápsulas Arcade) */}
-              <div className="relative w-full h-full p-2 pointer-events-none">
-                {domeCapsules.map((cap) => (
-                  <div
-                    key={cap.slot}
-                    data-capsule-genre={cap.genre}
-                    title={cap.name}
-                    className={`absolute ${cap.size} rounded-full shadow-md border border-[#f57fa2]/25 overflow-hidden bg-[#090915] transition-all duration-300 ${cap.shadow} ${
-                      machineState === 'CRANKING' ? cap.swirl : cap.idle
-                    }`}
-                    style={{
-                      top: cap.top,
-                      left: cap.left,
-                      animationDelay: cap.delay,
-                      transform: `rotate(${cap.rot})`,
-                    }}
-                  >
-                    <GenreArtwork genre={cap.genre} edition={cap.edition} size={64} className="h-full w-full drop-shadow-md" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* BASE METÁLICA DEL GASHAPON & MANIVELA ROTATORIA */}
-            <div className="mt-4 bg-linear-to-b from-[#201d36] to-[#0f0e1c] rounded-2xl p-4 border border-white/10 shadow-inner flex flex-col items-center space-y-3">
-              {/* Manivela Interactiva (Crank Handle) */}
-              <div className="flex items-center justify-center gap-4">
-                <button
-                  type="button"
-                  disabled={
-                    machineState === 'CRANKING' ||
-                    machineState === 'DROPPING' ||
-                    machineState === 'OPENING' ||
-                    filteredPool.length === 0
-                  }
-                  onClick={handleSpinGashapon}
-                  className={`relative group w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-linear-to-tr from-slate-700 via-slate-400 to-slate-200 border-4 border-amber-400/80 shadow-[0_8px_20px_rgba(0,0,0,0.6),inset_0_2px_6px_rgba(255,255,255,0.8)] flex items-center justify-center active:scale-95 transition-transform disabled:opacity-60 cursor-pointer ${
-                    isCrankAnimating ? 'animate-crank-turn' : 'hover:scale-105'
-                  }`}
-                  title="¡Haz click para girar la manivela!"
-                >
-                  {/* Centro metálico con estrías */}
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-linear-to-br from-amber-400 to-yellow-600 border-2 border-white/40 shadow-inner flex items-center justify-center">
-                    <span className="text-sm sm:text-base font-black"><InterfaceText>{"🎵"}</InterfaceText></span>
-                  </div>
-
-                  {/* Mango de la perilla */}
-                  <div className="absolute top-1 right-2 w-4 h-8 bg-linear-to-r from-amber-400 to-yellow-500 rounded-full border border-black/30 shadow-md transform rotate-45"></div>
-
-                  {/* Indicador de giro */}
-                  <span className="absolute -bottom-1 text-[9px] font-black text-amber-300 bg-black/80 px-2 py-0.5 rounded-full border border-amber-400/40">
-                    GIRAR ↻
-                  </span>
-                </button>
-              </div>
-
-              {/* BOTÓN GRANDE DE ACCIÓN / TIRA LA PALANCA */}
-              <button
-                type="button"
-                disabled={
-                  machineState === 'CRANKING' ||
-                  machineState === 'DROPPING' ||
-                  machineState === 'OPENING' ||
-                  filteredPool.length === 0
-                }
-                onClick={handleSpinGashapon}
-                className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm uppercase tracking-wider text-white shadow-xl transition-all duration-300 flex items-center justify-center gap-2 border active:scale-95 ${
-                  filteredPool.length === 0
-                    ? 'bg-slate-800 border-white/10 opacity-60 cursor-not-allowed'
-                    : machineState === 'CRANKING'
-                      ? 'bg-linear-to-r from-amber-500 to-orange-500 border-amber-400/50 animate-pulse'
-                      : 'bg-linear-to-r from-[#f5576c] via-[#f093fb] to-cyan-400 hover:brightness-110 border-white/20 shadow-[#f5576c]/30 hover:scale-[1.02]'
-                }`}
-              >
-                <span>
-                  <InterfaceText>{machineState === 'CRANKING'
-                    ? '🌀 Girando...'
-                    : '✨ ¡GIRAR GASHAPON! ✨'}</InterfaceText>
-                </span>
-              </button>
-
-              {/* BANDEJA RECEPTORA DE CÁPSULAS (CHUTE & TRAY) */}
-              <div className="w-full bg-black/60 rounded-xl p-3 border border-white/10 flex flex-col items-center justify-center min-h-[90px] relative overflow-hidden">
-                <span className="text-white/30 text-[9px] font-mono uppercase tracking-widest block mb-1">
-                  Bandeja Receptora
-                </span>
-
-                {/* Si no hay cápsula que haya caído */}
-                {machineState === 'IDLE' && (
-                  <p className="text-white/40 text-xs italic text-center"><InterfaceText>{" Gira la perilla para recibir tu cápsula 🔮 "}</InterfaceText></p>
-                )}
-
-                {/* Cápsula cayendo o en bandeja */}
-                {(machineState === 'DROPPING' ||
-                  machineState === 'LANDED' ||
-                  machineState === 'OPENING') &&
-                  currentCapsule && (
-                    <div className="relative z-10 flex flex-col items-center animate-capsule-drop">
-                      {/* Partículas de brillo */}
-                      <div className="absolute -top-3 text-sm animate-ping"><InterfaceText>{" ✨ "}</InterfaceText></div>
-
-                      {/* Botón de Cápsula Interactiva */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsModalOpen(true);
-                          if (
-                            modalStage !== 'OPENING' &&
-                            modalStage !== 'REVEALED'
-                          ) {
-                            setModalStage('READY');
-                          }
-                        }}
-                        className={`group relative w-16 h-16 rounded-full border-2 ${currentCapsule.theme.ring} overflow-hidden transform hover:scale-110 active:scale-95 transition-all cursor-pointer flex flex-col`}
-                        style={{boxShadow: `0 0 25px ${currentCapsule.theme.glow}`}}
-                        title="¡Toca para ver la cápsula en grande!"
-                      >
-                        <GenreArtwork genre={currentCapsule.theme.genre} edition={currentCapsule.edition} size={64} className="h-full w-full" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsModalOpen(true);
-                          if (
-                            modalStage === 'READY' ||
-                            modalStage === 'DROPPING'
-                          ) {
-                            handleOpenCapsule(currentCapsule);
-                          }
-                        }}
-                        className="mt-1.5 text-[11px] font-black text-amber-300 bg-amber-400/20 hover:bg-amber-400/30 px-3 py-0.5 rounded-full border border-amber-400/40 animate-pulse cursor-pointer"
-                      ><InterfaceText>{" ¡Ver en Popup y Abrir! 🎁 "}</InterfaceText></button>
-                    </div>
-                  )}
-
-                {machineState === 'REVEALED' && (
-                  <div className="flex flex-col items-center gap-1.5 text-center">
-                    <div className="flex items-center gap-2">
-                      <span className="text-emerald-400 text-xs font-bold">
-                        ✓ Cápsula Abierta
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleSpinGashapon}
-                        className="text-[11px] text-white/80 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg border border-white/10 font-bold transition-all cursor-pointer"
-                      >
-                        Girar otra ↻
-                      </button>
-                    </div>
-                    {currentCapsule && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModalStage('REVEALED');
-                          setIsModalOpen(true);
-                        }}
-                        className="text-[10px] text-amber-300 hover:text-amber-200 underline font-bold cursor-pointer"
-                      ><InterfaceText>{" Ver cápsula en grande 🔮 "}</InterfaceText></button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* COLUMNA DERECHA: ÁLBUM REVELADO & CALIFICACIÓN DIRECTA (7 COLUMNAS EN LG) */}
-        <div className="lg:col-span-8 space-y-4 sm:space-y-6">
-          {/* Si aún no se ha revelado ningún álbum */}
-          {(!currentCapsule ||
-            machineState === 'IDLE' ||
-            machineState === 'CRANKING') && (
-            <div className="rounded-3xl p-8 sm:p-12 bg-linear-to-br from-[#121424] to-[#0a0d18] border border-white/10 text-center flex flex-col items-center justify-center min-h-[380px] space-y-4">
-              <div className="w-20 h-20 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-4xl shadow-2xl animate-float-slow"><InterfaceText>{" 🎰 "}</InterfaceText></div>
-              <div className="space-y-1.5 max-w-md">
-                <h3 className="text-xl sm:text-2xl font-black text-white">
-                  ¿Listo para tu siguiente joya musical?
-                </h3>
-                <p className="text-white/50 text-xs sm:text-sm leading-relaxed">
-                  Hay{' '}
-                  <strong className="text-amber-300">
-                    {filteredPool.length} releases
-                  </strong>{' '}
-                  disponibles en el filtro seleccionado. Gira la manivela para
-                  abrir tu cápsula y calificar directamente en esta pestaña.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSpinGashapon}
-                disabled={filteredPool.length === 0}
-                className="px-6 py-3 bg-linear-to-r from-[#f5576c] to-[#f093fb] text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-[#f5576c]/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
-              >
-                <span><InterfaceText>{"🪙"}</InterfaceText></span> ¡Probar Suerte Ahora!
-              </button>
-            </div>
-          )}
-
-          {/* ÁLBUM REVELADO CON CALIFICACIÓN DIRECTA */}
-          {machineState === 'REVEALED' && currentCapsule?.album && (
-            <div className="space-y-5 animate-card-reveal">
-              {/* TARJETA DEL ÁLBUM REVELADO */}
-              <div className="relative rounded-3xl p-5 sm:p-7 bg-linear-to-br from-[#16172d] via-[#101324] to-[#090b16] border-2 border-white/20 shadow-2xl overflow-hidden backdrop-blur-xl">
-                {/* Rayos de luz decorativos de apertura */}
-                <div className="absolute -top-12 -right-12 w-64 h-64 bg-linear-to-bl from-amber-400/20 via-pink-500/15 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-
-                {/* Partículas de chispa al abrir */}
-                {sparks.map((spark) => (
-                  <div
-                    key={spark.id}
-                    className="absolute pointer-events-none transition-all duration-1000 select-none animate-ping"
-                    style={{
-                      left: `${spark.left}%`,
-                      top: `${spark.top}%`,
-                      fontSize: `${spark.size}px`,
-                      zIndex: 30,
-                    }}
-                  >
-                    <InterfaceText>{spark.emoji}</InterfaceText>
-                  </div>
-                ))}
-
-                {/* Header de Rareza de la Cápsula */}
-                <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10 flex-wrap">
-                  <div className="flex items-center gap-2.5">
-                    <GenreArtwork genre={currentCapsule.theme.genre} edition={currentCapsule.edition} size={36} className="h-9 w-9 shrink-0" />
-                    <span className="text-xs font-black uppercase tracking-wider text-white">
-                      {currentCapsule.theme.name}
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-white/80">
-                      {currentCapsule.theme.badge}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setModalStage('REVEALED');
-                        setIsModalOpen(true);
-                      }}
-                      className="text-xs font-bold px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 border border-white/20 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-                      title="Ver presentación de la cápsula en pantalla completa"
-                    >
-                      <span><InterfaceText>{"🔮"}</InterfaceText></span> Ver Cápsula en Grande
-                    </button>
-
-                    {userReviewMap.has(currentCapsule.album.id) ? (
-                      <span className="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
-                        <span>✓</span><InterfaceText>{" Ya Calificado (★"}</InterfaceText>{' '}
-                        {displayScore((
-                          getWeightedReviewScore(
-                            userReviewMap.get(currentCapsule.album.id)
-                          ) ??
-                          userReviewMap.get(currentCapsule.album.id)
-                            .rating_general
-                        )?.toFixed(1))}
-                        )
-                      </span>
-                    ) : (
-                      <span className="text-xs font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
-                        <span><InterfaceText>{"⏳"}</InterfaceText></span> Pendiente por Calificar · {reviewXPLabel(currentCapsule.album)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Contenido del Álbum: Portada de Vinilo + Metadatos */}
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
-                  {/* Portada con efecto de Vinilo saliente */}
-                  <div className="relative group shrink-0">
-                    {/* Disco de vinilo detrás */}
-                    <div className="absolute top-0 -right-4 sm:-right-6 w-28 h-28 sm:w-32 sm:h-32 rounded-full drop-shadow-xl flex items-center justify-center animate-disc-spin group-hover:translate-x-3 transition-transform duration-500 overflow-hidden">
-                      <GenreArtwork genre={currentCapsule.theme.genre} edition={currentCapsule.edition} size={128} className="w-full h-full select-none pointer-events-none" />
-                    </div>
-
-                    {/* Portada del álbum */}
-                    <div className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/30 shadow-2xl bg-black">
-                      <img
-                        src={currentCapsule.album.imagen}
-                        alt={currentCapsule.album.album}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.target.src =
-                            '/musiclub_logo_corchea.png';
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Metadatos del Álbum */}
-                  <div className="flex-1 ml-0 sm:ml-4 min-w-0 text-center sm:text-left space-y-2">
-                    <div>
-                      <h3
-                        translate="no"
-                        className="notranslate music-title text-lg sm:text-xl font-black text-white truncate"
-                        title={currentCapsule.album.album}
-                      >
-                        {currentCapsule.album.album}
-                      </h3>
-                      <p
-                        translate="no"
-                        className="notranslate artist-name text-sm font-bold text-white/70 truncate mt-0.5"
-                        title={currentCapsule.album.artista}
-                      >
-                        {currentCapsule.album.artista}
-                      </p>
-                    </div>
-
-                    {/* Chips de Información */}
-                    <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                      {currentCapsule.album.tracks &&
-                        Array.isArray(currentCapsule.album.tracks) && (
-                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/70"><InterfaceText>{" 🎵 "}</InterfaceText>{currentCapsule.album.tracks.length} tracks
-                          </span>
-                        )}
-
-                      {renderReleaseTypeBadge(currentCapsule.album)}
-
-                      {currentCapsule.album.spotify_url && (
-                        <a
-                          href={currentCapsule.album.spotify_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1DB954]/20 hover:bg-[#1DB954]/30 text-[#1DB954] border border-[#1DB954]/40 font-bold transition-all flex items-center gap-1"
-                        >
-                          <span><InterfaceText>{"▶"}</InterfaceText></span> Escuchar en Spotify
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* SISTEMA DE CALIFICACIÓN OFICIAL */}
-              <GashaponReleaseActions album={currentCapsule.album} onDiscard={clearDiscardedCapsule} />
-              <div
-                ref={reviewSectionRef}
-                className="rounded-3xl p-5 sm:p-7 bg-linear-to-br from-[#131427] to-[#0b0d18] border border-white/15 shadow-2xl space-y-4"
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-white/10 gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg"><InterfaceText>{"⭐"}</InterfaceText></span>
-                    <h4 className="text-white font-black text-sm sm:text-base">
-                      Calificar Este Release y Ganar XP
-                    </h4>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleSpinGashapon}
-                    className="px-3.5 py-1.5 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white rounded-xl text-xs font-bold border border-white/10 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>↻</span> Girar Otra Cápsula
-                  </button>
-                </div>
-
-                <div className="pt-2">
-                  <ReviewSystem
-                    album={currentCapsule.album}
-                    tracks={currentCapsule.album.tracks || []}
-                    user={user}
-                    isIndividual={true}
-                    onReviewSubmitted={async () => {
-                      gashaponSound.playSuccess();
-                      launchParticles();
-                      setXpToast({
-                        xp: 120,
-                        message: '¡Calificación Guardada!',
-                      });
-                      setTimeout(() => {
-                        if (isMountedRef.current) setXpToast(null);
-                      }, 3500);
-                      if (refetchUserReviews) await refetchUserReviews();
-                      if (refetchAlbums) await refetchAlbums();
-                      if (onReviewSubmitted) onReviewSubmitted();
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* HISTORIAL / COLECCIÓN DE CÁPSULAS DE ESTA SESIÓN */}
-      <details id="gashapon-discard-history" className="scroll-mt-8 rounded-2xl border border-white/10 bg-black/20 p-4">
-        <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-purple-200">Historial permanente de descartes · ver y reactivar</summary>
-        <ReleaseLibraryList mode="discarded" />
-      </details>
-      {sessionHistory.length > 0 && (
-        <div className="rounded-3xl p-5 sm:p-6 bg-black/30 border border-white/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-white font-bold text-xs sm:text-sm flex items-center gap-2">
-              <span><InterfaceText>{"🗂️"}</InterfaceText></span> Cápsulas Abiertas en Esta Sesión (
-              {sessionHistory.length})
-            </h4>
-            <span className="text-white/40 text-[11px]">
-              Toca cualquier cápsula para re-inspeccionar en grande
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2 pt-1">
-            {sessionHistory.map((item, idx) => {
-              const isCurrent = currentCapsule?.album?.id === item.album.id;
-              const isReviewed = userReviewMap.has(item.album.id);
-
-              return (
-                <button
-                  key={item.album.id || idx}
-                  type="button"
-                  onClick={() => handleInspectCapsule(item)}
-                  className={`shrink-0 w-36 sm:w-40 rounded-2xl p-2.5 text-left border transition-all active:scale-95 flex flex-col justify-between cursor-pointer ${
-                    isCurrent
-                      ? 'bg-white/15 border-[#f5576c] shadow-lg shadow-[#f5576c]/20'
-                      : 'bg-white/5 hover:bg-white/10 border-white/5'
-                  }`}
-                >
-                  <div className="relative aspect-square rounded-xl overflow-hidden mb-2">
-                    <img
-                      src={item.album.imagen}
-                      alt={item.album.album}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.target.src =
-                          '/musiclub_logo_corchea.png';
-                      }}
-                    />
-                    <div className="absolute top-1 right-1 text-xs">
-                      <GenreArtwork genre={item.theme.genre} edition={item.edition} size={96} className="block h-[1.5em] w-[1.5em] shrink-0" />
-                    </div>
-                    {isReviewed && (
-                      <div className="absolute bottom-1 right-1 bg-emerald-500 text-white rounded-full w-4 h-4 text-[9px] flex items-center justify-center font-bold">
-                        ✓
-                      </div>
-                    )}
-                  </div>
-                  <h5
-                    translate="no"
-                    className="notranslate music-title text-white font-bold text-[11px] truncate"
-                    title={item.album.album}
-                  >
-                    {item.album.album}
-                  </h5>
-                  <p
-                    translate="no"
-                    className="notranslate artist-name text-white/50 text-[10px] truncate"
-                    title={item.album.artista}
-                  >
-                    {item.album.artista}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
+  const disabled=checkingPreferences||releaseLibrary.loading||Boolean(releaseLibrary.error)||releaseLibrary.pending.length>0||['CRANKING','DROPPING','OPENING'].includes(machineState)||!candidates.length;
+  return <div ref={containerRef} className="w-full max-w-7xl mx-auto space-y-6 pb-12">
+    {(preferenceMessage||releaseLibrary.error)&&<p role="status" className="rounded-xl border border-pink-300/20 bg-slate-950 p-4 text-sm text-pink-100">{preferenceMessage||releaseLibrary.error}</p>}
+    {checkingPreferences&&<p role="status" className="text-sm text-slate-300">Comprobando tus descartes…</p>}
+    {xpToast&&<p role="status" className="text-emerald-300">{xpToast.message}</p>}
+    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} anchorId={anchorId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={eligibleAlbums} selectedGenre={selectedGenre} onGenre={handleGenreChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)} user={user}/>
+    {sharedRoute.length>0&&<section aria-label="Ruta compartida" className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><h2 className="font-bold text-pink-100">Una ruta compartida contigo</h2><p className="my-2 text-xs text-slate-400">Elige un disco como punto de partida. Esta ruta no cambia tus escuchas ni tus reseñas.</p><div className="flex gap-2 overflow-x-auto">{sharedRoute.map(album=><button key={album.id} type="button" onClick={()=>setSeedId(album.id)} className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-xs text-slate-200">{album.album}</button>)}</div></section>}
+    <a href="#gashapon-discard-history" onClick={()=>{document.getElementById('gashapon-discard-history').open=true;}} className="inline-flex min-h-11 items-center text-sm text-purple-200">Historial de descartes ({releaseLibrary.rows.filter(row=>row.gashapon_dismissed).length})</a>
+    <details id="gashapon-discard-history" className="scroll-mt-8 rounded-2xl border border-white/10 bg-black/20 p-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-purple-200">Historial permanente de descartes · ver y reactivar</summary><ReleaseLibraryList mode="discarded"/></details>
+    <div ref={reviewSectionRef} className="scroll-mt-24">{reviewLoading&&<p role="status">Preparando el tracklist de tu cápsula…</p>}{reviewAlbum&&<ReviewSystem key={reviewAlbum.id} album={reviewAlbum} tracks={reviewAlbum.tracks} user={user} isIndividual onReviewSubmitted={async()=>{gashaponSound.playSuccess();setXpToast({message:'¡Reseña guardada! Tu ruta continúa.'});await refetchUserReviews?.();await refetchAlbums?.();await onReviewSubmitted?.();}}/>}</div>
       {/* =========================================================================
           MODAL POPUP ÉPICO DEL GASHAPON (PORTAL DIRECTO A DOCUMENT.BODY)
           ========================================================================= */}
@@ -1630,6 +600,7 @@ export function GashaponMachine({
                     </div>
                   </div>
 
+                  {currentCapsule.connection?.reason&&<p className="w-full rounded-xl border border-pink-300/20 bg-pink-300/10 p-3 text-sm text-pink-100">{currentCapsule.connection.reason}</p>}
                   {/* BOTONES DE ACCIÓN DEL MODAL */}
                   <GashaponReleaseActions album={currentCapsule.album} onDiscard={clearDiscardedCapsule} />
                   <div className="w-full pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -1657,8 +628,7 @@ export function GashaponMachine({
           </div>,
           document.body
         )}
-    </div>
-  );
+    </div>;
 }
 
 export default GashaponMachine;

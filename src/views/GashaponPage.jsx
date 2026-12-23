@@ -2,7 +2,7 @@
 import {DetailLoading} from '../components/DetailLoading';
 import { InterfaceText } from '../components/UiIcon';
 // src/pages/GashaponPage.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../services/supabaseClient';
 import presentation from '../utils/poolPresentation.cjs';
@@ -10,15 +10,23 @@ import { AppHeader } from '../components/AppHeader';
 import { Footer } from '../components/Footer';
 import { GashaponMachine } from '../components/GashaponMachine';
 import { SEO } from '../components/SEO';
-import { useAlbums } from '../hooks/useAlbums';
 import { useAuth } from '../hooks/useAuth';
-import { useUserReviews } from '../hooks/useUserReviews';
+import { authenticatedFetch } from '../services/authenticatedFetch';
 import { LoginModal } from '../components/LoginModal';
 
 export function GashaponPage({ initialAlbums = [] }) {
-  const { albums, refetch: refetchAlbums } = useAlbums(initialAlbums);
+  const [albums,setAlbums] = useState(initialAlbums);
+  const [catalogError,setCatalogError]=useState(''),[catalogLoading,setCatalogLoading]=useState(!initialAlbums.length);
+  const refetchAlbums = useCallback(async()=>{setCatalogLoading(true);setCatalogError('');try{const response=await fetch('/api/sound-routes');if(!response.ok)throw new Error();const body=await response.json();if(!Array.isArray(body.albums))throw new Error();setAlbums(body.albums);}catch{setCatalogError('No pudimos preparar los discos. Inténtalo de nuevo en un momento.');}finally{setCatalogLoading(false);}},[]);
   const { user, loading: authLoading, isAdmin, loginWithGoogle, logout } = useAuth();
-  const { userReviews, refetchUserReviews } = useUserReviews(user);
+  const [userReviews,setUserReviews] = useState([]), accountRef=useRef(user?.id);
+  accountRef.current=user?.id;
+  const refetchUserReviews=useCallback(async()=>{
+    const account=user?.id;if(!account)return;
+    try{const response=await authenticatedFetch('/api/sound-routes/me');if(!response.ok)return;const data=await response.json();if(accountRef.current===account&&data.viewerId===account)setUserReviews(data.reviews||[]);}catch{/* Discovery remains available without personalization. */}
+  },[user?.id]);
+  useEffect(()=>{setUserReviews([]);refetchUserReviews();},[refetchUserReviews]);
+  useEffect(()=>{if(!initialAlbums.length)refetchAlbums();},[initialAlbums.length,refetchAlbums]);
 
   const { search } = useLocation();
   const poolId = new URLSearchParams(search).get('pool') || '';
@@ -61,8 +69,8 @@ export function GashaponPage({ initialAlbums = [] }) {
   return (
     <div className="min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden flex flex-col justify-between">
       <SEO
-        title="Gashapon Musical — Descubre Música | Musiclub"
-        description="Elige un género musical y descubre lanzamientos del club. Cada género tiene su cápsula y los resultados respetan tu selección."
+        title="Rutas Sonoras — Gashapon Musical | Musiclub"
+        description="Abre cápsulas, conecta discos y explora el mapa de Rutas Sonoras. Tus géneros, tu punto de partida y un nuevo camino en Musiclub."
         url="https://www.musiclub.org/gashapon"
         keywords="Máquina Musical, gashapon musica, descubrir albumes aleatorios, juego musical arcade, musiclub gashapon"
       />
@@ -89,6 +97,8 @@ export function GashaponPage({ initialAlbums = [] }) {
 
         {/* Contenido Principal del Gashapon */}
         <main className="py-4 sm:py-6">
+          {catalogLoading&&<p role="status" className="py-3 text-sm text-purple-200">Preparando tus rutas sonoras…</p>}
+          {catalogError&&<div role="status" className="mb-4 rounded-xl border border-pink-300/20 p-4 text-sm text-pink-100">{catalogError}<button type="button" className="ml-3 min-h-11 underline" onClick={refetchAlbums}>Volver a intentar</button></div>}
           {poolId && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-300/20 bg-purple-500/10 p-4 text-sm text-purple-100"><div><p className="font-bold"><InterfaceText>{"🎰 Releases del Pool"}</InterfaceText></p><p className="mt-1 text-xs text-slate-300">Solo propuestas activas, disco elegido e historial de esta temporada.</p></div><Link to="/gashapon" className="min-h-11 rounded-xl border border-white/15 px-3 py-3 text-xs font-bold hover:bg-white/10">Explorar catálogo completo</Link></div>}
           {!scopeReady ? <DetailLoading fullScreen={false} label="Cargando los releases del Pool…"/> : poolScope?.error ? <p role="alert" className="rounded-xl border border-rose-300/20 p-4 text-rose-200">Este Pool no está disponible para tu cuenta. Para una sala privada necesitas una invitación y una sesión válida.</p> : <GashaponMachine
             albums={scopedAlbums}

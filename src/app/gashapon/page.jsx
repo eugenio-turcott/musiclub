@@ -1,13 +1,13 @@
 import React from 'react';
 import { GashaponPage } from '../../views/GashaponPage';
-import { getPublicCatalog } from '../../server/catalog';
+import { readSoundRouteCollection } from '../../server/soundRoutes';
 
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Gashapon Musical — Descubre Música',
+  title: 'Rutas Sonoras — Gashapon Musical',
   description:
-    'Elige un género musical y descubre lanzamientos reales del club. Cada género tiene su cápsula y el sorteo respeta el género seleccionado.',
+    'Descubre discos conectados con tus gustos, explora el mapa musical y abre cápsulas en las Rutas Sonoras de Musiclub.',
   alternates: {
     canonical: 'https://www.musiclub.org/gashapon',
   },
@@ -18,6 +18,7 @@ export const metadata = {
 };
 
 export default async function GashaponRoutePage() {
-  const { albums } = await getPublicCatalog();
+  let albums=[];
+  try{albums=await readSoundRouteCollection();}catch{/* The client offers a recoverable collection load. */}
   return <GashaponPage initialAlbums={albums} />;
 }

@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.12.3",
+    "latestVersion": "V.12.13.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-23",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,66 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Encuentra tu siguiente disco",
+            "description": "Elige cercanía, conexiones o sorpresa, parte de un disco y explora un mapa de géneros. Cada cápsula explica su relación con el recorrido; puedes compartir la ruta y seguir usando tu cola y descartes.",
+            "type": "feature"
+          },
+          {
+            "title": "Explorar sin esperas innecesarias",
+            "description": "Tarjetas ligeras, mapa acotado y reseñas cargadas sólo al abrirlas. La máquina y los controles se adaptan al celular, al teclado y a la preferencia de movimiento reducido.",
+            "type": "improvement"
+          },
+          {
+            "title": "Primero, los álbumes",
+            "description": "Las páginas de artista abren con Álbumes seleccionado. Después aparecen EPs, Sencillos y Compilaciones; Todos queda al final y el buscador conserva su espacio en celular.",
+            "type": "design"
+          },
+          {
+            "title": "Tu actividad, de un vistazo",
+            "description": "La distribución de XP estrena tarjetas compactas por formato, con colores, vinilos e información desplegable. El total se redondea al entero más cercano y los desgloses coinciden en perfiles, Leaderboard e historias.",
+            "type": "design"
+          },
+          {
+            "title": "Dieciocho coronas para el club",
+            "description": "Se añaden seis récords por formato y dos por porcentaje de comentarios y tracklists completos, desde cinco reseñas. Todas las personas empatadas comparten la corona y su bono, sin condiciones por nombre.",
+            "type": "feature"
+          }
+        ]
+      },
+      {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "Los géneros, con evidencia",
+            "description": "La auditoría incluye todos los releases, también los ya clasificados. Las propuestas contrastan fuentes especializadas, actualizan sólo las coincidencias verificadas y conservan la clasificación anterior para revisión y reversión administrativa, sin alterar canciones ni reseñas.",
+            "type": "improvement"
+          },
+          {
+            "title": "Duplicados bajo la misma regla",
+            "description": "Los títulos y artistas coincidentes muestran la ficha con más pistas. Deluxe, remasterizaciones, grabaciones distintas y otros artistas siguen separados. Las fichas, reseñas, notas y cálculos de XP originales se conservan.",
+            "type": "fix"
+          },
+          {
+            "title": "Slayyyter también en Tendencias",
+            "description": "La referencia semanal de nueve pistas se resuelve a WOR$T GIRL IN AMERICA / wor$t man in america, con sus 23 canciones, portada y enlace correctos. La edición Sony sigue fuera del descubrimiento aunque un proveedor vuelva a enviarla.",
+            "type": "fix"
+          },
+          {
+            "title": "Búsqueda coherente entre plataformas",
+            "description": "Los resultados de Musiclub, Spotify, Deezer y Apple se comparan antes de mostrarse; una ficha pequeña ya guardada no oculta un release externo con más canciones ni recibe sus reseñas por error.",
+            "type": "improvement"
+          },
+          {
+            "title": "Ocho fichas con contenido verificado",
+            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "La edición anual",
         "changes": [
@@ -97,66 +157,6 @@
             "title": "El release con más pistas",
             "description": "Al combinar las fuentes oficiales y Musiclub, los títulos idénticos se presentan una sola vez, eligiendo el de más canciones y manteniendo intactas las fichas, enlaces y reseñas originales. Los nombres de ediciones diferentes siguen separados.",
             "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Catálogo y descubrimiento",
-        "changes": [
-          {
-            "title": "Duplicados bajo la misma regla",
-            "description": "Los títulos y artistas coincidentes muestran la ficha con más pistas. Deluxe, remasterizaciones, grabaciones distintas y otros artistas siguen separados. Las fichas, reseñas, notas y cálculos de XP originales se conservan.",
-            "type": "fix"
-          },
-          {
-            "title": "Slayyyter también en Tendencias",
-            "description": "La referencia semanal de nueve pistas se resuelve a WOR$T GIRL IN AMERICA / wor$t man in america, con sus 23 canciones, portada y enlace correctos. La edición Sony sigue fuera del descubrimiento aunque un proveedor vuelva a enviarla.",
-            "type": "fix"
-          },
-          {
-            "title": "Búsqueda coherente entre plataformas",
-            "description": "Los resultados de Musiclub, Spotify, Deezer y Apple se comparan antes de mostrarse; una ficha pequeña ya guardada no oculta un release externo con más canciones ni recibe sus reseñas por error.",
-            "type": "improvement"
-          },
-          {
-            "title": "Ocho fichas con contenido verificado",
-            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
-            "type": "fix"
-          },
-          {
-            "title": "Reseñar según el formato",
-            "description": "Los capítulos conservan el orden y duración de su edición. Las obras narradas usan criterios de voz, texto y estructura; los especiales continuos tienen una sola nota general, sin favorita ni criterios.",
-            "type": "improvement"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "Primero, los álbumes",
-            "description": "Las páginas de artista abren con Álbumes seleccionado. Después aparecen EPs, Sencillos y Compilaciones; Todos queda al final y el buscador conserva su espacio en celular.",
-            "type": "design"
-          },
-          {
-            "title": "Tu actividad, de un vistazo",
-            "description": "La distribución de XP estrena tarjetas compactas por formato, con colores, vinilos e información desplegable. El total se redondea al entero más cercano y los desgloses coinciden en perfiles, Leaderboard e historias.",
-            "type": "design"
-          },
-          {
-            "title": "Dieciocho coronas para el club",
-            "description": "Se añaden seis récords por formato y dos por porcentaje de comentarios y tracklists completos, desde cinco reseñas. Todas las personas empatadas comparten la corona y su bono, sin condiciones por nombre.",
-            "type": "feature"
-          },
-          {
-            "title": "Un club global",
-            "description": "Se retiran las referencias visibles a una ciudad y se muestran los horarios de eventos en UTC. Las fechas de apertura y envío aprobadas se conservan.",
-            "type": "improvement"
-          },
-          {
-            "title": "Diez formas de conservar una corona",
-            "description": "Los récords suman 500 XP mientras se conserven y reconocen también rachas, releases reseñados en un día, grabaciones largas, minutos únicos, artistas y géneros. Los empates comparten el reconocimiento.",
-            "type": "feature"
           }
         ]
       },

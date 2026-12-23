@@ -302,6 +302,7 @@ test('anonymous ratings ask for a session without publishing a community vote',a
 
 test('Gashapon genre selection updates the capsules and genre-page link together',async({page})=>{
   await page.goto('/gashapon');
+  await page.getByText('Afinar mi descubrimiento',{exact:true}).click();
   await page.getByRole('button',{name:'Filtrar Gashapon por Rock',exact:true}).click();
   await expect(page.getByRole('button',{name:'Filtrar Gashapon por Rock',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('link',{name:'Ver la página de Rock →',exact:true})).toHaveAttribute('href','/generos/rock');
@@ -419,11 +420,12 @@ test('Pool discovery keeps genre filters inside the selected season and accepts 
     {album_id:'00000000-0000-4000-8000-000000000002',status:'ACTIVO'},
   ])}));
   await page.goto('/gashapon?pool=temporada-1');
+  await page.getByText('Afinar mi descubrimiento',{exact:true}).click();
   await expect(page.getByText('Releases del Pool',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Todos los Releases (2)',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Todos los Releases',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Filtrar Gashapon por Jazz',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Filtrar Gashapon por Pop',exact:true}).click();
-  await expect(page.getByRole('status').filter({hasText:'1 lanzamientos disponibles'})).toBeVisible();
+  await expect(page.getByRole('complementary',{name:'Tu próximo descubrimiento'})).toContainText('1 opción');
   await page.getByRole('link',{name:'Explorar catálogo completo',exact:true}).click();
   await expect(page).toHaveURL(/\/gashapon$/);
   await expect(page.getByText('Releases del Pool',{exact:true})).toHaveCount(0);
