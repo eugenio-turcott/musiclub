@@ -32,7 +32,7 @@ test('column loops pause without rebuilding the mural and resume on request',asy
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.goto('/2026');const track=page.locator('[data-art-band]').first().locator(':scope > div');
  await expect.poll(()=>track.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe('running');
- await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();
+ if(page.viewportSize().width<=760)await page.getByRole('button',{name:'Abrir capítulos',exact:true}).click();await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();
  await expect(track).toHaveCSS('animation-play-state','paused');
  await page.getByRole('button',{name:'Activar movimiento',exact:true}).click();
  await expect(track).toHaveCSS('animation-play-state','running');

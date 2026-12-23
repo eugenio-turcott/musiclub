@@ -48,13 +48,13 @@ test('personal data becomes six interactive stories and each story exports its o
  if(info.project.name==='desktop'){const url=await dialog.getByRole('img').getAttribute('src');await fs.writeFile('outputs/v1260/artist-story.png',Buffer.from(url.split(',')[1],'base64'));}
  await dialog.getByRole('button',{name:'Cuadrada'}).click();await expect(dialog.getByRole('img')).toHaveAttribute('height','1080');await expect(dialog.getByRole('button',{name:'Descargar PNG'})).toBeEnabled();
  await dialog.getByRole('button',{name:'Cerrar compartir'}).click();
- await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();await expect(stories.locator('h3').last()).toHaveCSS('opacity','1');
+ if(info.project.name==='mobile')await page.getByRole('button',{name:'Abrir capítulos',exact:true}).click();await page.getByRole('button',{name:'Pausar movimiento',exact:true}).click();await expect(stories.locator('h3').last()).toHaveCSS('opacity','1');
 });
 
 test('rankings share the same title size and larger mobile covers, with story sharing on each ranking',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-ranking');await expect(page.locator('#mi-ranking article')).not.toHaveCount(0);
  const personal=page.locator('#mi-ranking article').first(),club=page.locator('#seleccion article').first(),world=page.locator('#panorama article').first();
- if(info.project.name==='mobile')await page.locator('#seleccion details').first().locator('summary').click();
+
  const sizes=await Promise.all([personal,club].map(card=>card.locator('h3').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))));expect(sizes.every(n=>n>=24)).toBe(true);await expect(world.locator('h3')).toHaveText('Popstar');
  if(info.project.name==='mobile'){const width=await personal.locator('img').first().evaluate(el=>el.getBoundingClientRect().width);expect(width).toBeGreaterThan(200);}
  const share=personal.getByRole('button',{name:/Compartir el puesto/});await share.scrollIntoViewIfNeeded();await expect(share).toBeInViewport();
@@ -70,10 +70,9 @@ test('the upper brand fuses and direct menu navigation skips the intermediate ch
  await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('#bienvenida h2 [data-annual-text]>span').first()).toHaveCSS('animation-name','none');
 });
 
-test('personal pages, club list and critical library provide distinct mobile-friendly layouts',async({page},info)=>{
+test('all rankings share the chapter journey and preserve their independent ordering',async({page},info)=>{
  await setup(page);await page.goto('/2026#mi-ranking');const mobile=info.project.name==='mobile';
- await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout',mobile?'mobile-pages':'horizontal');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout',mobile?'mobile-list':'stack');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','critical-library');
- if(mobile){const before=await page.locator('#mi-ranking article').getAttribute('data-rank');await page.locator('#mi-ranking').getByRole('button',{name:'Siguiente puesto del ranking',exact:true}).click();await expect(page.locator('#mi-ranking article')).not.toHaveAttribute('data-rank',before);expect(await page.locator('#mi-ranking').evaluate(el=>el.offsetHeight)).toBeLessThan(1800);}
+ await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout','vertical-journey');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout','vertical-journey');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','critical-journey');
  await jump(page,'panorama');await expect(page.locator('[data-critical-rank]')).toHaveCount(20);await expect(page.locator('[data-critical-rank="1"]')).toContainText('Popstar');await expect(page.locator('#panorama [data-ranking-track]')).toHaveCount(0);
  await page.getByText('Cómo se eligieron estos veinte discos',{exact:true}).click();await expect(page.locator('#panorama')).toContainText('2026-12-11');
  await expect(page.locator('#meses [data-month]')).toHaveCount(12);await expect(page.locator('#meses [data-month="12"]')).toContainText('NITROUS');

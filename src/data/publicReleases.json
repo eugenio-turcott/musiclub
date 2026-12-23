@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.11.0",
+    "latestVersion": "V.12.12.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-23",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "La edición anual",
         "changes": [
           {
+            "title": "Una pantalla para cada disco",
+            "description": "Tu ranking, Ranking del club y El mundo se recorren con desplazamiento vertical nativo, sin carriles enormes ni textos encerrados. Portadas, títulos largos, estadísticas y botones mantienen su espacio en celular, tablet y escritorio.",
+            "type": "improvement"
+          },
+          {
+            "title": "Capítulos y flechas para todo el año",
+            "description": "El menú permite saltar directamente a rankings, EPs, sencillos, meses, reseñas, listas, géneros y próximos lanzamientos. Las flechas avanzan entre las pantallas reales y el encabezado identifica dónde estás, sin animar todo el camino.",
+            "type": "feature"
+          },
+          {
+            "title": "El año también se escucha",
+            "description": "Un reproductor oficial de Spotify, activado por la persona, acompaña los álbumes con enlaces verificados ya guardados. Cambia con el disco del recorrido, conserva sus controles visibles y se detiene al cerrarlo o abandonar la página, sin consultar la API de catálogo de Spotify.",
+            "type": "feature"
+          },
+          {
             "title": "El año cabe en tu pantalla",
             "description": "Las portadas recorren columnas verticales y se adaptan al ancho: tres en celular y más columnas conforme crece la pantalla, manteniendo las portadas compactas. Conservan la galería, los enlaces y la pausa del movimiento.",
             "type": "design"
@@ -22,21 +37,6 @@
             "title": "Un encabezado que deja ver la música",
             "description": "Musiclub permanece al centro sobre un degradado. Los capítulos se abren desde un menú en cualquier tamaño y llevan directamente a su sección. La vista administrativa se abre sólo al solicitarla, sin ocupar una fila permanente.",
             "type": "design"
-          },
-          {
-            "title": "El top del año y otras veinte miradas",
-            "description": "El mural combina los veinte álbumes de El mundo en veinte discos con otros veinte álbumes representados en los Grammy 2027. Las cuarenta ilustraciones conservan su portada y edición verificadas, sin repetir álbumes.",
-            "type": "feature"
-          },
-          {
-            "title": "Un perfil que se conserva",
-            "description": "Los errores al consultar tu perfil ya no permiten sobrescribirlo con datos de Google. El Leaderboard identifica a cada integrante por su cuenta, aunque cambie su nombre, sin publicar correos.",
-            "type": "fix"
-          },
-          {
-            "title": "Vuelve a donde estabas",
-            "description": "El inicio de sesión conserva la página, sus filtros y la sección abierta, también en Catálogo, Pool y Musiclub 2026.",
-            "type": "fix"
           }
         ]
       },

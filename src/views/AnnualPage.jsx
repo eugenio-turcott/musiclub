@@ -15,6 +15,7 @@ import {annualChapterMoment} from '../utils/annualStories.mjs';
 import {annualClubMonths} from '../utils/annualPresentation.mjs';
 import {AnnualComingSoon} from '../components/AnnualComingSoon';
 import {AnnualCollection,AnnualPersonalRanking} from '../components/AnnualCollection';
+import {AnnualJourney,AnnualJourneyControls,useAnnualJourney} from '../components/AnnualJourney';
 import {AnnualActivity} from '../components/AnnualActivity';
 import {AnnualWorld} from '../components/AnnualWorld';
 import {AnnualArtOpening} from '../components/AnnualArtOpening';
@@ -34,6 +35,7 @@ function Brand(){return <Link href="/" className={styles.brand} aria-label="Volv
 function Label({icon='disc',children}){return <span className={styles.label}><UiIcon name={icon} size={30} tone="accent"/>{children}</span>;}
 function EditionNav({preview,paused,onToggle,chapter,onAdmin,adminOpen,previewName,personalRankingVisible=true}){
   const [open,setOpen]=useState(false);
+  const journey=useAnnualJourney();
   const ref=useRef(null),toggle=useRef(null);
   useEffect(()=>{
     if(!open)return;
@@ -42,12 +44,12 @@ function EditionNav({preview,paused,onToggle,chapter,onAdmin,adminOpen,previewNa
     document.addEventListener('keydown',key);document.addEventListener('pointerdown',outside);
     return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);};
   },[open]);
-  const chapters=preview?[['inicio','Inicio'],...(personalRankingVisible?[['mi-ranking','Tu ranking']]:[]),['seleccion','Ranking del club'],['club','El club'],['panorama','El mundo'],['voces','Reseñas'],['mi-2026','Mi 2026']]:[['inicio','Inicio'],['adelanto','El adelanto'],['tu-2026','Tu 2026']];
-  return <header ref={ref} className={styles.editionNav} data-annual-icons={chapter==='inicio'||!preview&&chapter!=='tu-2026'?'dark':'light'}>
-    <a className={styles.editionLabel} href="#inicio">Edición anual <strong>2026</strong></a>{previewName&&<span className={styles.previewAccount}>{previewName} · Sólo lectura</span>}
+  const chapters=preview?[['inicio','Inicio'],...(personalRankingVisible?[['mi-ranking','Tu ranking']]:[]),['seleccion','Ranking del club'],['club','El club'],['panorama','El mundo'],['eps','EPs'],['sencillos','Sencillos'],['meses','Mes a mes'],['voces','Reseñas'],['listas','Listas y playlists'],['generos','Géneros'],['categorias','Otros formatos'],['proximo-2027','Lo que viene'],['mi-2026','Mi 2026']]:[['inicio','Inicio'],['adelanto','El adelanto'],['tu-2026','Tu 2026']];
+  return <header ref={ref} data-annual-navigation className={styles.editionNav} data-annual-icons={chapter==='inicio'||!preview&&chapter!=='tu-2026'?'dark':'light'}>
+    <button type="button" className={styles.editionLabel} aria-label="Elegir capítulo del recorrido" aria-expanded={open} aria-controls="annual-chapters" onClick={()=>setOpen(v=>!v)}><span>{preview?chapters.find(([id])=>id===chapter)?.[1]||'Musiclub 2026':'Edición anual 2026'}</span><UiIcon name="arrowDown" size={18}/></button>{previewName&&<span className={styles.previewAccount}>{previewName} · Sólo lectura</span>}
     <Brand/>
-    <nav id="annual-chapters" data-annual-icons="light" className={styles.editionLinks} aria-label={preview?'Capítulos del año':'Adelanto de la edición anual'} data-open={open}>{chapters.map(([id,label],i)=><a href={`#${id}`} key={id} aria-current={chapter===id?'location':undefined} onClick={()=>{setOpen(false);toggle.current?.focus();}}><span>0{i+1}</span>{label}</a>)}<Link href="/catalogo" className={styles.menuExit} aria-label="Volver al club">Volver al club <UiIcon name="arrow"/></Link></nav>
-    <div className={styles.editionTools}><button type="button" aria-label={paused?'Activar movimiento':'Pausar movimiento'} aria-pressed={paused} onClick={onToggle}><UiIcon name={paused?'play':'pause'}/></button>{onAdmin&&<button type="button" aria-label="Abrir vista de administrador" aria-haspopup="dialog" aria-expanded={adminOpen} onClick={()=>{setOpen(false);onAdmin();}}><UiIcon name="shield"/></button>}<button ref={toggle} type="button" className={styles.menuToggle} aria-label="Abrir capítulos" aria-controls="annual-chapters" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><UiIcon name={open?'close':'list'}/></button><Link href="/catalogo" className={styles.editionExit} aria-label="Volver al club"><UiIcon name="arrow"/></Link></div>
+    <nav id="annual-chapters" data-annual-icons="light" className={styles.editionLinks} aria-label={preview?'Capítulos del año':'Adelanto de la edición anual'} data-open={open}>{chapters.map(([id,label],i)=><a href={`#${id}`} key={id} aria-current={chapter===id?'location':undefined} onClick={()=>{setOpen(false);toggle.current?.focus();}}><span>{String(i+1).padStart(2,'0')}</span>{label}</a>)}<button type="button" className={styles.menuMotion} aria-pressed={paused} onClick={onToggle}>{paused?'Activar movimiento':'Pausar movimiento'}<UiIcon name={paused?'play':'pause'}/></button><Link href="/catalogo" className={styles.menuExit} aria-label="Volver al club">Volver al club <UiIcon name="arrow"/></Link></nav>
+    <div className={styles.editionTools}>{preview&&<button type="button" aria-label={journey?.music?'Apagar música del recorrido':'Escuchar música del recorrido'} aria-pressed={journey?.music||false} disabled={!journey?.canPlay} onClick={journey?.toggleMusic}><UiIcon name={journey?.music?'volume':'headphones'}/></button>}<button type="button" className={styles.motionToggle} aria-label={paused?'Activar movimiento':'Pausar movimiento'} aria-pressed={paused} onClick={onToggle}><UiIcon name={paused?'play':'pause'}/></button>{onAdmin&&<button type="button" aria-label="Abrir vista de administrador" aria-haspopup="dialog" aria-expanded={adminOpen} onClick={()=>{setOpen(false);onAdmin();}}><UiIcon name="shield"/></button>}<button ref={toggle} type="button" className={styles.menuToggle} aria-label="Abrir capítulos" aria-controls="annual-chapters" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><UiIcon name={open?'close':'list'}/></button><Link href="/catalogo" className={styles.editionExit} aria-label="Volver al club"><UiIcon name="arrow"/></Link></div>
     <div className={styles.editionProgress} data-annual-progress aria-hidden="true"/>
   </header>;
 }
@@ -164,7 +166,7 @@ export function AnnualPage(){
 
   const retryLoad=()=>{previews.invalidate(requestKey);setRetry(v=>v+1);};
   const selectMember=value=>{setAdminOpen(false);setMember(value);setShare(null);setPublicPreview(false);const url=new URL(window.location.href);if(value)url.searchParams.set('member',value);else url.searchParams.delete('member');url.hash='mi-2026';window.history.replaceState(null,'',url);setChapter('mi-2026');};
-  return <div className={styles.root} data-annual-icons="light" data-private={visible} data-admin={auth.isAdmin} data-opening={chapter==='inicio'||!visible&&chapter==='adelanto'}>
+  return <AnnualJourney enabled={visible}><div className={styles.root} data-annual-icons="light" data-private={visible} data-admin={auth.isAdmin} data-opening={chapter==='inicio'||!visible&&chapter==='adelanto'}>
     <EditionNav preview={visible} paused={paused} onToggle={()=>setPaused(v=>!v)} chapter={chapter} publicPreview={publicPreview} personalRankingVisible={personalRankingVisible} adminOpen={adminOpen} previewName={previewMember?(data?.personal?.name||members.find(m=>m.id===previewMember)?.name||'Miembro'):''} onAdmin={auth.isAdmin?()=>setAdminOpen(true):undefined}/>
     {auth.isAdmin&&adminOpen&&<AdminPanel onClose={()=>setAdminOpen(false)}><span><UiIcon name="shield"/>{previewMember?`VISTA DE ${data?.personal?.name||members.find(m=>m.id===previewMember)?.name||'MIEMBRO'} · SÓLO LECTURA`:'VISTA PREVIA · SÓLO ADMINISTRADORES'}</span><div><label className={styles.memberPreview}>Ver como<select aria-label="Ver Musiclub 2026 como" value={previewMember} onChange={e=>selectMember(e.target.value)}><option value="">Mi edición</option>{previewMember&&!members.some(m=>m.id===previewMember)&&<option value={previewMember}>Miembro seleccionado</option>}{members.filter(m=>m.id!==auth.user?.id).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label><button type="button" onClick={()=>setPublicPreview(v=>!v)}>{publicPreview?'Volver a la vista previa':'Ver Próximamente'}<UiIcon name="eye"/></button><button type="button" onClick={retryLoad} disabled={loading}><UiIcon name="repeat"/>Actualizar datos</button></div>{memberError&&<small role="alert">{memberError}</small>}</AdminPanel>}
     {loading&&<p role="status" className={styles.loadNotice}>Preparando tu edición del año…</p>}
@@ -175,9 +177,10 @@ export function AnnualPage(){
       {personalRankingVisible&&auth.user&&<AnnualRankingBridge name={data.personal?.name}/>}
       <AnnualCollection selection={data.selection} onShare={setShare}/>
       <ClubSection club={data.club}/><AnnualPodium members={data.leaders} onShare={setShare}/><AnnualWorld yearbook={data.yearbook} playlists={data.playlists} onShare={setShare}/>{auth.user?<PersonalSection key={previewMember||'self'} personal={data.personal} onShare={setShare} readOnly={!!previewMember}/>:<section id="mi-2026" className={styles.personal}><h2>Tu año, disco por disco.</h2><p>Entra a tu cuenta para descubrir tu edición personal.</p><button type="button" onClick={auth.loginWithGoogle} className={styles.primary}>Entrar a Musiclub <UiIcon name="arrow"/></button></section>}
-      <section className={styles.ending}><img src="/musiclub_logo_corchea.png" alt="" width="58" height="58"/><h2>Nos queda mucho<br/>por escuchar.</h2><Link href="/catalogo" data-annual-icons="dark" className={styles.primary}>Volver al catálogo <UiIcon name="arrow"/></Link></section>
+      <section id="hasta-pronto" data-annual-scene data-stop-label="Nos queda mucho por escuchar" className={styles.ending}><img src="/musiclub_logo_corchea.png" alt="" width="58" height="58"/><h2>Nos queda mucho<br/>por escuchar.</h2><Link href="/catalogo" data-annual-icons="dark" className={styles.primary}>Volver al catálogo <UiIcon name="arrow"/></Link></section>
     </>}<Footer showAd={false}/></Motion>
+    <AnnualJourneyControls enabled={visible}/>
     {visible&&share&&<AnnualShare personal={share.personal} moment={share.moment} release={share.release} podium={share.podium} scope={share.scope} initialTheme={share.theme} onClose={()=>setShare(null)}/>}
     {noReviews&&dismissedFor!==requestKey&&<AnnualNoReviews key={requestKey} name={data?.personal?.name||auth.user?.user_metadata?.full_name||''} onClose={closeWelcome} onExplore={exploreEdition}/>}
-  </div>;
+  </div></AnnualJourney>;
 }

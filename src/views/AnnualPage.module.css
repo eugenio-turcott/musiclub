@@ -315,3 +315,23 @@
 
 .previewAccount{position:absolute;top:calc(100% + 4px);left:24px;max-width:calc(100% - 48px);padding:5px 10px;border-radius:20px;background:#292334;color:#fff1e7;font-size:10px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 12px #100c2330}
 @media(max-width:760px){.previewAccount{left:12px;max-width:calc(100% - 24px);font-size:9px}}
+
+/* V.12.12 — native chapter flow, spacious cards and an optional soundtrack. */
+.root.root .editionLabel{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left;font-size:12px;line-height:1.4;padding:8px 0;cursor:pointer}.editionLabel>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.editionLabel>svg{flex:none}
+.root.root .editionLinks{max-height:calc(100dvh - var(--edition-height) - 30px);overflow-y:auto;overscroll-behavior:contain}.menuMotion.menuMotion{display:none}
+.root.root .experience{scroll-behavior:auto;scroll-snap-type:none;padding-bottom:0}
+.root.root .experience :is(section,article,header){min-width:0}.root.root .experience [data-annual-stop]{scroll-margin-top:var(--annual-chrome)}
+.root.root .experience>footer{padding-bottom:90px}
+@media(max-width:760px){
+ .root.root .editionLabel{display:none}.root.root .editionTools .motionToggle{display:none}.root.root .editionTools button{width:34px;height:34px}.root.root .editionLinks .menuMotion{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:13px;padding:14px 12px;border-top:1px solid #211c2c25;margin-top:10px}.root.root .editionTools button[aria-haspopup=dialog]{top:15px}
+ .root.root .experience :is(h1,h2,h3,h4,p,strong,blockquote,dt,dd){overflow-wrap:anywhere}
+ .root.root :is(.club,.personal,.ending){padding:36px 22px 100px}.root.root .personalLayout{grid-template-columns:minmax(0,1fr);gap:28px}.root.root .personalControls{position:relative;top:auto;width:100%;min-width:0}.root.root .personalPoster{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;padding:26px 22px}.root.root .personalSlide{min-height:0}.root.root .personalMini{gap:14px;flex-wrap:wrap}.root.root .personalMini>div{min-width:0}.root.root .personalCovers{gap:14px}.root.root .artistList li{flex-wrap:wrap;gap:9px}.root.root .clubNumbers{grid-template-columns:minmax(0,1fr);gap:18px}.root.root .monthChart{gap:6px}.root.root .personalGenres{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.root.root .personalGenres svg{max-width:100%;height:auto}.root.root .welcome{padding-inline:24px;padding-bottom:100px}.root.root .welcome p{font-size:16px;line-height:1.65}
+}
+@media(max-width:350px){.root.root .editionNav>.brand{font-size:13px;gap:6px}.root.root .editionNav>.brand .brandMark{width:25px;height:25px}.root.root .editionNav>.brand small{font-size:6px}.root.root .personalPoster{padding-inline:18px}}
+
+.root.root[data-private=true] .experience [data-annual-scene]{scroll-margin-top:var(--annual-chrome)}
+
+/* Keep the journey controls in their own strip, never over the review links. */
+.root.root[data-private=true]{padding-bottom:72px;box-sizing:border-box}.root.root[data-private=true] .experience{min-height:0}
+
+.root.root .editionNav{z-index:30}

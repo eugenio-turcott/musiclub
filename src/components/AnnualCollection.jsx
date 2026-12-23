@@ -2,7 +2,7 @@
 import {displayScore} from '../utils/displayScore.mjs';
 
 import Link from 'next/link';
-import {memo,useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {memo,useCallback,useMemo,useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {GenreArtwork} from './GenreArtwork';
 import {CoverImage} from './CoverImage';
@@ -13,7 +13,6 @@ import {getReleaseUrl} from '../utils/ratingUtils';
 import styles from '../views/AnnualPage.module.css';
 import rail from './AnnualCollection.module.css';
 const pathFor=r=>r.catalogPath||(r.catalogId?getReleaseUrl({id:r.catalogId,album_name:r.title,artist_name:r.artist,release_type:r.release_type}):`/catalogo?${new URLSearchParams({q:`${r.title} ${r.artist}`,tab:'releases'})}`);
-const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
 const ReleaseCard=memo(function ReleaseCard({release,index,scope,collectionId,message,onShare}){
   const [official,setOfficial]=useState(false),genre=(genres.normalizeGenres([release.genre])[0]||release.genre||'Música').replace(/\br&b\b/gi,'R&B'),stats=release.stats;
@@ -34,61 +33,15 @@ const ReleaseCard=memo(function ReleaseCard({release,index,scope,collectionId,me
   </article>;
 });
 export function AnnualCollection({selection=[],id='seleccion',scope='club',title='El ranking del club',subtitle='Álbumes de 2026 · Nota ponderada',message,onShare}){
-  const host=useRef(null),stage=useRef(null),track=useRef(null),progressBar=useRef(null),[active,setActive]=useState(0),[mobile,setMobile]=useState(false),touch=useRef(null);
-  useEffect(()=>{const media=matchMedia('(max-width:760px)'),sync=()=>setMobile(media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync);},[]);
   const ranked=useMemo(()=>selection.map((r,i)=>({...r,rank:r.rank||i+1})).sort((a,b)=>b.rank-a.rank),[selection]);
-  useEffect(()=>{
-    if(mobile||!selection.length)return;
-    const section=host.current,viewport=stage.current,strip=track.current,scroller=section.closest('main'),panels=Array.from(strip.children),motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0,last=-1,position=0,lastTime=0,start=0,distance=1,travel=0,width=1,height=1,snap=true,disposed=false,touching=false;
-    const draw=time=>{
-      frame=0;if(document.hidden)return;
-      const scroll=scroller.scrollTop,target=clamp((scroll-start)/distance,0,1)*travel;
-      const elapsed=lastTime?Math.min(64,time-lastTime):1000/60;lastTime=time;
-      // Ease wheel steps without intercepting native scrolling or adding inertia
-      // to touch input. Anchors, resizing and reduced motion settle immediately.
-      const immediate=snap||touching||motion.matches||scroll<start-height||scroll>start+distance+height||Math.abs(target-position)>width*2;
-      position=immediate?target:position+(target-position)*(1-Math.exp(-elapsed/55));snap=false;
-      if(Math.abs(target-position)<.1)position=target;
-      if(scope==='club')panels.forEach((panel,i)=>{const offset=i-position/Math.max(1,width);panel.style.transform=`translateY(${offset*100}%) scale(${Math.max(.9,1-Math.abs(offset)*.025)})`;});
-      else strip.style.transform=`translate3d(${-position}px,0,0)`;
-      const progress=travel?position/travel:0,current=Math.round(progress*(ranked.length-1));
-      if(progressBar.current)progressBar.current.style.transform=`scaleX(${(1+progress*(ranked.length-1))/ranked.length})`;
-      if(current!==last){last=current;setActive(current);panels.forEach((panel,i)=>{if(i===current)panel.scrollTop=0;panel.inert=i!==current;panel.setAttribute('aria-hidden',String(i!==current));panel.dataset.near=String(Math.abs(i-current)<=1);});}
-      if(position!==target)frame=requestAnimationFrame(draw);else lastTime=0;
-    };
-    const schedule=()=>{if(!frame&&!document.hidden)frame=requestAnimationFrame(draw);};
-    const measure=()=>{
-      if(disposed)return;
-      height=scroller.clientHeight;const sectionHeight=height*(1+Math.max(0,ranked.length-1)*.8);
-      if(section.style.height!==`${sectionHeight}px`)section.style.height=`${sectionHeight}px`;
-      start=scroller.scrollTop+section.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
-      distance=Math.max(1,sectionHeight-height);width=viewport.clientWidth;travel=scope==='club'?width*Math.max(0,ranked.length-1):Math.max(0,strip.scrollWidth-width);snap=true;schedule();
-    };
-    const visibility=()=>{cancelAnimationFrame(frame);frame=0;lastTime=0;snap=true;schedule();};
-    const touchStart=()=>{touching=true;},touchEnd=()=>{touching=false;};
-    const observer=new ResizeObserver(measure);observer.observe(viewport);observer.observe(scroller);
-    const intersection=new IntersectionObserver(entries=>{section.dataset.railVisible=String(entries[0].isIntersecting);if(entries[0].isIntersecting)measure();},{root:scroller});intersection.observe(section);
-    scroller.addEventListener('scroll',schedule,{passive:true});scroller.addEventListener('touchstart',touchStart,{passive:true});scroller.addEventListener('touchend',touchEnd,{passive:true});scroller.addEventListener('touchcancel',touchEnd,{passive:true});document.addEventListener('visibilitychange',visibility);motion.addEventListener('change',measure);document.fonts?.ready.then(measure);measure();
-    return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();intersection.disconnect();scroller.removeEventListener('scroll',schedule);scroller.removeEventListener('touchstart',touchStart);scroller.removeEventListener('touchend',touchEnd);scroller.removeEventListener('touchcancel',touchEnd);document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',measure);};
-  },[selection,ranked.length,scope,mobile]);
-  const chapter=scope==='global'?'panorama':scope==='personal'?'mi-ranking':'seleccion';
-  if(!selection.length)return <section id={id} data-annual-scene data-chapter={chapter} data-annual-icons="light" className={rail.empty}><GenreArtwork genre={scope==='personal'?'Pop':'Rock'} size={110} animated rotateLabel/><h2>{title}</h2><p>{message||'Todavía no hay álbumes de 2026 con reseñas para este ranking.'}</p>{scope==='personal'&&<div className={rail.emptyActions}><Link href="/catalogo">Encontrar un álbum <UiIcon name="search"/></Link><a href="#seleccion">Ver el ranking del club <UiIcon name="arrowDown"/></a></div>}</section>;
-  if(mobile)return <section id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-ranking-layout={scope==='club'?'mobile-list':'mobile-pages'} className={rail.mobileCollection} aria-label={title}>
-    <header><span><UiIcon name="disc"/>{title}</span><h2>{scope==='personal'?'Disco por disco, a tu manera.':'Los favoritos del club.'}</h2><p>{subtitle}</p></header>
-    {scope==='club'?<div className={rail.mobileClubList}>{ranked.map((r,i)=><details key={r.id}><summary><b>#{r.rank}</b><CoverImage src={r.cover} alt="" sizes="80px"/><span><strong>{r.title}</strong><small>{r.artist}</small></span><em>{displayScore(r.stats?.meanScore?.toFixed(2))||'—'}</em><UiIcon name="arrowDown"/></summary><ReleaseCard release={r} index={i} scope={scope} collectionId={id} onShare={onShare}/></details>)}</div>:<><nav aria-label="Cambiar álbum del ranking personal"><button type="button" aria-label="Puesto anterior del ranking" disabled={active===0} onClick={()=>setActive(i=>i-1)}><UiIcon name="arrowLeft"/></button><strong>#{ranked[active]?.rank} <small>de {ranked.length}</small></strong><button type="button" aria-label="Siguiente puesto del ranking" disabled={active>=ranked.length-1} onClick={()=>setActive(i=>i+1)}><UiIcon name="arrow"/></button></nav><div className={rail.mobilePanel} onTouchStart={e=>{const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY};}} onTouchEnd={e=>{const end=e.changedTouches[0],start=touch.current;if(start&&Math.abs(end.clientX-start.x)>65&&Math.abs(end.clientY-start.y)<Math.abs(end.clientX-start.x)*.7)setActive(i=>clamp(i+(end.clientX<start.x?1:-1),0,ranked.length-1));touch.current=null;}}><ReleaseCard key={ranked[Math.min(active,ranked.length-1)].id} release={ranked[Math.min(active,ranked.length-1)]} index={active} scope={scope} collectionId={id} message={message} onShare={onShare}/></div></>}
-  </section>;
-  const go=index=>{
-    const section=host.current,scroller=section.closest('main'),target=clamp(index,0,ranked.length-1),top=scroller.scrollTop+section.getBoundingClientRect().top-scroller.getBoundingClientRect().top,progress=target/Math.max(1,ranked.length-1);
-    scroller.scrollTo({top:top+progress*(section.offsetHeight-scroller.clientHeight),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  };
-  return <section ref={host} id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-ranking-layout={scope==='club'?'stack':'horizontal'} data-horizontal-ranking={scope!=='club'||undefined} className={rail.collection} aria-label={`${title}, del último puesto al primero`}>
-    <div ref={stage} className={rail.stage}>
-      <div className={rail.toolbar} data-ranking-toolbar data-annual-icons="light"><span><UiIcon name="disc"/><strong>{title}<small>{subtitle}</small></strong></span><div><span aria-live="polite">#{ranked[active]?.rank||'—'} <small>de {ranked.length}</small></span><button type="button" aria-label="Puesto anterior del ranking" disabled={active===0} onClick={()=>go(active-1)}><UiIcon name="arrowLeft"/></button><button type="button" aria-label="Siguiente puesto del ranking" disabled={active===ranked.length-1} onClick={()=>go(active+1)}><UiIcon name="arrow"/></button></div></div>
-      <div ref={track} className={rail.track} data-ranking-track>{ranked.map((release,i)=><div key={release.id} inert={i!==0} aria-hidden={i!==0} data-near={i<=1} data-ranking-panel style={scope==='club'?{zIndex:ranked.length-i}:undefined}><ReleaseCard release={release} index={i} scope={scope} collectionId={id} message={message} onShare={onShare}/></div>)}</div>
-      <div className={rail.progress} aria-hidden="true"><i ref={progressBar}/></div>
-      <span className={rail.hint}><UiIcon name="arrowDown"/>{active===ranked.length-1?'Sigue bajando para continuar con el año':'Baja para descubrir el siguiente puesto'}</span>
-    </div>
+  const chapter=scope==='personal'?'mi-ranking':scope==='global'?'panorama':'seleccion';
+  return <section id={id} data-annual-scene data-chapter={chapter} data-scope={scope} data-ranking-layout="vertical-journey" className={rail.collection} aria-label={`${title}, del último puesto al primero`}>
+    <header id={`${id}-introduccion`} data-annual-stop data-chapter={chapter} data-stop-label={title} className={rail.intro}><UiIcon name={scope==='personal'?'user':'users'} size={42}/><p>LOS ÁLBUMES DE 2026</p><h2><AnnualKineticText>{title}</AnnualKineticText></h2><p>{subtitle}</p><p>{message||'Cada disco tiene su momento. Baja para descubrirlos, del último puesto al primero.'}</p>{ranked.length?<a href={`#${id}-puesto-${ranked[0].rank}`}>Entrar al ranking <UiIcon name="arrowDown"/></a>:<Link href="/catalogo">Encontrar un álbum <UiIcon name="search"/></Link>}</header>
+    {ranked.map((release,i)=><section key={release.id} id={`${id}-puesto-${release.rank}`} data-annual-stop data-chapter={chapter} data-stop-label={`#${release.rank} · ${release.title}`} data-annual-music={release.spotifyUrl||undefined} data-music-title={release.title} data-music-artist={release.artist} className={rail.stop} style={{'--scene-color':['#ed9dbe','#a3dfcf','#d0c1eb','#eed47f'][i%4]}}>
+      <div className={rail.toolbar} data-ranking-toolbar><span><UiIcon name="disc"/><strong>{title}</strong></span><small>#{release.rank} de {ranked.length}</small></div>
+      <ReleaseCard release={release} index={i} scope={scope} collectionId={id} onShare={onShare}/>
+      <a className={rail.next} href={`#${i<ranked.length-1?`${id}-puesto-${ranked[i+1].rank}`:scope==='personal'?'seleccion':'club'}`}>{i<ranked.length-1?'Siguiente disco':'Continuar el año'} <UiIcon name="arrowDown"/></a>
+    </section>)}
   </section>;
 }
 
