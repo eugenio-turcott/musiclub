@@ -85,7 +85,7 @@ test('landing simulations are local, use all seven criteria and retain a sticky 
  expect((await gashapon.boundingBox()).height).toBeLessThanOrEqual(300);
  await expect(gashapon.getByText('Demostración · no guarda cambios',{exact:true})).toHaveCount(0);
  await expect(gashapon.getByRole('button',{name:/Ejemplo para descubrir|Probar otra|Género/})).toHaveCount(0);
- await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Entrar al Gashapon',exact:true})).toHaveAttribute('href','/gashapon');
+ await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Explorar Entre Surcos',exact:true})).toHaveAttribute('href','/gashapon');
  const nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub'});
  expect(await nav.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
  const bounds=await nav.boundingBox();expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y).toBeLessThan(220);
@@ -138,7 +138,7 @@ test('the integrated turntable has local needle controls, full artwork and natur
  await expect(deck.locator('header')).toContainText('33⅓ · ESTÉREO');
  const shortcuts=player.getByRole('navigation',{name:'Explorar Musiclub'});
  await expect(shortcuts.getByRole('link',{name:'Explorar Pools',exact:true})).toHaveAttribute('href','/pool');
- await expect(shortcuts.getByRole('link',{name:'Gashapon Arcade',exact:true})).toHaveAttribute('href','/gashapon');
+ await expect(shortcuts.getByRole('link',{name:'Entre Surcos',exact:true})).toHaveAttribute('href','/gashapon');
  await expect(shortcuts.getByRole('link',{name:'Ver cómo funciona',exact:true})).toHaveAttribute('href','#musiclub-en-accion');
  expect((await shortcuts.boundingBox()).y).toBeGreaterThan((await deck.boundingBox()).y+(await deck.boundingBox()).height);
  await expect(deck.getByRole('button',{name:/^Mostrar /})).toHaveCount(0);

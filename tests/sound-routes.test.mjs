@@ -6,8 +6,26 @@ import {createSoundIndex,buildSoundCandidates,drawSoundCandidate,buildSoundMap,r
 import {genreAuditBaseline,evaluateGenreEvidence,genreAuditSummary} from '../src/utils/genreAudit.mjs';
 import {createGenreSourceReader,collectGenreEvidence,discogsAuthorization,hasDiscogsCredentials} from '../src/services/genreAuditSources.mjs';
 import {processGenreAudit} from '../src/services/genreAuditWorker.mjs';
+import {createGenreLibrary,searchGenreLibrary,filterGenreCrossing,relatedLibraryGenres} from '../src/utils/genreLibrary.mjs';
+import genreCatalog from '../src/utils/genreCatalog.cjs';
 const album=(id,genres=['Rock'],extra={})=>({id,album_name:`Disco ${id}`,artist_name:`Artista ${id}`,release_type:'ALBUM',genres,...extra});
 const evidence=(provider,genres,extra={})=>({provider,genres,status:'ok',match:'exact',scope:'release',...extra});
+test('the vinyl library includes the whole registered vocabulary, including styles with no local releases',()=>{
+ const library=createGenreLibrary([album('a',['Rock','Pop']),album('b',['Rock'])]);
+ assert.equal(library.rows.length,genreCatalog.GENRES.length);assert.ok(library.rows.length>2000);
+ assert.equal(library.byId.get('rock').count,2);assert.equal(library.byId.get('aak').count,0);
+ assert.equal(searchGenreLibrary(library).length,genreCatalog.GENRES.length);assert.equal(searchGenreLibrary(library,{availableOnly:true}).length,2);
+ assert.equal(searchGenreLibrary(library,{query:'clasica'})[0].id,'classical');
+ assert.equal(searchGenreLibrary(library,{query:'género inexistente total'}).length,0);
+});
+test('crossing vinyls requires both actual genre tags and never mutates a release',()=>{
+ const rows=[album('a',['Pop','Rock']),album('b',['Rock']),album('c',['Jazz'])],snapshot=JSON.stringify(rows);
+ assert.deepEqual(filterGenreCrossing(rows,'pop','rock').map(row=>row.id),['a']);
+ assert.deepEqual(filterGenreCrossing(rows,'pop','jazz'),[]);assert.equal(JSON.stringify(rows),snapshot);
+ const library=createGenreLibrary(rows),related=relatedLibraryGenres(library,'rock');
+ assert.equal(related[0].id,'pop');assert.equal(related[0].shared,1);assert.equal(related[0].kind,'shared');
+ assert.ok(relatedLibraryGenres(library,'aak').every(row=>row.kind!=='shared'));
+});
 test('routes preserve distinct editions, ignore archived releases and retain unknown genres without inventing labels',()=>{
  const rows=[album('a'),album('b',['Pop'],{album_name:'Disco a',artist_name:'Artista a'}),album('c',['Rock'],{album_name:'Disco a (Deluxe)',artist_name:'Artista a'}),album('d',[]),album('932194e9-f030-4f95-b107-dc310f1fa2df')];
  const index=createSoundIndex(rows);assert.equal(index.entries.length,3);assert.ok(index.byId.has('a'));assert.ok(index.byId.has('b'));assert.ok(index.byId.has('c'));assert.deepEqual(index.byId.get('d').genres,[]);

@@ -1072,7 +1072,7 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               </div>
               <p className="text-white/60 text-xs sm:text-sm">
                 Elige una sugerencia al azar de los releases disponibles o entra
-                al Gashapon para explorar cápsulas por género.
+                a Entre Surcos para explorar tu viniloteca de géneros.
               </p>
             </div>
 
@@ -1133,10 +1133,10 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               >
                 <CoverImage
                   src="/musiclub_logo_3.png"
-                  alt="Gashapon Arcade"
+                  alt="Entre Surcos"
                   className="w-6 h-6 object-contain"
                 />
-                <span>Gashapon Arcade</span>
+                <span>Entre Surcos</span>
                 <span className="text-pink-400 group-hover:translate-x-0.5 transition-transform text-xs">
                   →
                 </span>

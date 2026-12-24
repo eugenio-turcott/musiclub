@@ -46,21 +46,21 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   // Another navigation test adds a Pop release. Use the single Jazz fixture so
   // expiry of the shared catalogue snapshot cannot change this test's pool.
   await page.goto('/gashapon?genero=jazz');
-  await page.getByRole('button', { name: 'Giro rápido', exact: true }).click();
-  await page.getByRole('button', { name: '¡GIRAR GASHAPON!', exact: true }).click();
+  await page.getByRole('button', { name: 'Apertura rápida', exact: true }).click();
+  await page.getByRole('button', { name: 'Descubrir un release', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Tu próxima escucha', exact: true })).toBeVisible();
   await expect(dialog).toContainText('+500 XP base al publicar');
   await expect(dialog).not.toContainText('+120 XP');
   for (const name of ['Spotify', 'Apple Music', 'YouTube Music', 'Deezer']) await expect(dialog.getByRole('link', { name, exact: true })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Descartar del Gashapon', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Descartar release', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('button', { name: '¡GIRAR GASHAPON!', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeDisabled();
   await page.getByRole('link', { name: 'Historial de descartes (1)', exact: true }).click();
-  const history = page.getByRole('region', { name: 'Historial de descartes del Gashapon', exact: true });
-  await history.getByRole('button', { name: 'Reactivar en el Gashapon', exact: true }).click();
-  await expect(history.getByText('Reactivado en el Gashapon', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '¡GIRAR GASHAPON!', exact: true })).toBeEnabled();
+  const history = page.getByRole('region', { name: 'Historial de descartes de Entre Surcos', exact: true });
+  await history.getByRole('button', { name: 'Reactivar en Entre Surcos', exact: true }).click();
+  await expect(history.getByText('Reactivado en Entre Surcos', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

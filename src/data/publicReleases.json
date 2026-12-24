@@ -2,9 +2,9 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.13.0",
+    "latestVersion": "V.12.14.0",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-23",
+    "updatedAt": "2026-12-24",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Una colección con identidad propia",
+            "description": "Los vinilos de género protagonizan Entre Surcos. La búsqueda recorre todo el vocabulario registrado, incluso los géneros que todavía no tienen releases, con familias, orden alfabético y navegación por páginas.",
+            "type": "design"
+          },
+          {
+            "title": "Cruza dos surcos",
+            "description": "Combina dos géneros para encontrar releases que tengan ambas etiquetas. Las conexiones distinguen los discos compartidos de la afinidad de familia, sin inventar clasificaciones.",
+            "type": "feature"
+          },
+          {
+            "title": "El descubrimiento conserva su sorpresa",
+            "description": "La apertura cinematográfica de cápsulas acompaña tus recomendaciones. Se conservan tu cola, descartes, historial de sesión, enlaces compartidos y editor de reseñas; la colección carga pocos vinilos a la vez y respeta el movimiento reducido.",
+            "type": "improvement"
+          },
+          {
             "title": "Encuentra tu siguiente disco",
             "description": "Elige cercanía, conexiones o sorpresa, parte de un disco y explora un mapa de géneros. Cada cápsula explica su relación con el recorrido; puedes compartir la ruta y seguir usando tu cola y descartes.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Explorar sin esperas innecesarias",
             "description": "Tarjetas ligeras, mapa acotado y reseñas cargadas sólo al abrirlas. La máquina y los controles se adaptan al celular, al teclado y a la preferencia de movimiento reducido.",
             "type": "improvement"
-          },
-          {
-            "title": "Primero, los álbumes",
-            "description": "Las páginas de artista abren con Álbumes seleccionado. Después aparecen EPs, Sencillos y Compilaciones; Todos queda al final y el buscador conserva su espacio en celular.",
-            "type": "design"
-          },
-          {
-            "title": "Tu actividad, de un vistazo",
-            "description": "La distribución de XP estrena tarjetas compactas por formato, con colores, vinilos e información desplegable. El total se redondea al entero más cercano y los desgloses coinciden en perfiles, Leaderboard e historias.",
-            "type": "design"
-          },
-          {
-            "title": "Dieciocho coronas para el club",
-            "description": "Se añaden seis récords por formato y dos por porcentaje de comentarios y tracklists completos, desde cinco reseñas. Todas las personas empatadas comparten la corona y su bono, sin condiciones por nombre.",
-            "type": "feature"
           }
         ]
       },

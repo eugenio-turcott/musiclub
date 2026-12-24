@@ -300,14 +300,14 @@ test('anonymous ratings ask for a session without publishing a community vote',a
   expect(writes).toHaveLength(0);
 });
 
-test('Gashapon genre selection updates the capsules and genre-page link together',async({page})=>{
+test('the genre vinyl selection updates the discovery desk and genre-page link together',async({page})=>{
   await page.goto('/gashapon');
-  await page.getByText('Afinar mi descubrimiento',{exact:true}).click();
-  await page.getByRole('button',{name:'Filtrar Gashapon por Rock',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Filtrar Gashapon por Rock',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.getByRole('link',{name:'Ver la página de Rock →',exact:true})).toHaveAttribute('href','/generos/rock');
-  await expect(page.locator('[data-capsule-genre="rock"]').first()).toBeVisible();
-  await expect(page.locator('[data-capsule-genre]:not([data-capsule-genre="rock"])')).toHaveCount(0);
+  const library=page.getByRole('region',{name:'Viniloteca de géneros'});
+  await library.getByRole('searchbox').fill('rock');
+  await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
+  await expect(library.getByRole('button',{name:'Explorar Rock',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('link',{name:'Ver la página de Rock',exact:true})).toHaveAttribute('href','/generos/rock');
+  await expect(page.getByRole('region',{name:'Tu selección de géneros'})).toContainText('Rojo');
 });
 
 test('artist pages preserve club discography and review badges',async({page})=>{
@@ -420,12 +420,13 @@ test('Pool discovery keeps genre filters inside the selected season and accepts 
     {album_id:'00000000-0000-4000-8000-000000000002',status:'ACTIVO'},
   ])}));
   await page.goto('/gashapon?pool=temporada-1');
-  await page.getByText('Afinar mi descubrimiento',{exact:true}).click();
+  await page.getByText('Afinar mis descubrimientos',{exact:true}).click();
   await expect(page.getByText('Releases del Pool',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Todos los Releases',exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Filtrar Gashapon por Jazz',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Filtrar Gashapon por Pop',exact:true}).click();
-  await expect(page.getByRole('complementary',{name:'Tu próximo descubrimiento'})).toContainText('1 opción');
+  const library=page.getByRole('region',{name:'Viniloteca de géneros'});
+  await library.getByRole('searchbox').fill('pop');
+  await library.getByRole('button',{name:'Explorar Pop',exact:true}).click();
+  await expect(page.getByRole('complementary',{name:'Selección actual'})).toContainText('1 release');
   await page.getByRole('link',{name:'Explorar catálogo completo',exact:true}).click();
   await expect(page).toHaveURL(/\/gashapon$/);
   await expect(page.getByText('Releases del Pool',{exact:true})).toHaveCount(0);

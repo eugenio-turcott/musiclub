@@ -16,6 +16,7 @@ import { gashaponSound } from '../utils/gashaponAudio';
 import dynamic from 'next/dynamic';
 import SoundRoutesExperience from './SoundRoutesExperience';
 import {createSoundIndex,buildSoundCandidates,drawSoundCandidate,restoreSoundRoute} from '../utils/soundRoutes.mjs';
+import {filterGenreCrossing} from '../utils/genreLibrary.mjs';
 import {publicCatalog} from '../services/publicCatalog';
 const ReviewSystem=dynamic(()=>import('./ReviewSystem').then(module=>module.ReviewSystem));
 import { registerUntranslatableEntities } from '../utils/translateCrashGuard';
@@ -95,15 +96,21 @@ export function GashaponMachine({
   const releaseLibrary = useReleaseLibrary();
   const [checkingPreferences, setCheckingPreferences] = useState(false);
   const [preferenceMessage, setPreferenceMessage] = useState('');
+  // The shared preference store may settle before this streamed page hydrates.
+  // Keep the first client render identical to its server-rendered collection.
+  const [discoveryReady,setDiscoveryReady]=useState(false);
+  useEffect(()=>setDiscoveryReady(true),[]);
   const checkingRef = useRef(false);
   // Estados principales de la máquina:
   // 'IDLE' -> 'CRANKING' -> 'DROPPING' -> 'LANDED' -> 'OPENING' -> 'REVEALED'
   const [machineState, setMachineState] = useState('IDLE');
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedGenre, setSelectedGenre] = useState('all');
+  const [crossGenre,setCrossGenre]=useState(null);
   useEffect(() => {
     const genre = genreCatalog.genreKey(new URLSearchParams(window.location.search).get('genero'));
-    if (genre) setSelectedGenre(genre);
+    const cross = genreCatalog.genreKey(new URLSearchParams(window.location.search).get('cruce'));
+    if (genre) {setSelectedGenre(genre);if(cross&&cross!==genre)setCrossGenre(cross);}
   }, []); // 'pending' | 'all' | 'ALBUM' | 'EP' | 'SENCILLO'
   const [soundEnabled, setSoundEnabled] = useState(() =>
     gashaponSound.isEnabled()
@@ -249,15 +256,15 @@ export function GashaponMachine({
 
   // Pool base: TODOS los releases del catálogo
   const eligibleAlbums = useMemo(() => {
-    if (!albums || albums.length === 0 || releaseLibrary.loading || releaseLibrary.error) return [];
+    if (!discoveryReady || !albums || albums.length === 0 || releaseLibrary.loading || releaseLibrary.error) return [];
     return albums.filter(
       (alb) => alb && (alb.id || alb.album || alb.album_name) && !releaseLibraryHelpers.isDismissed(alb, releaseLibrary.rows)
     );
-  }, [albums, releaseLibrary.rows, releaseLibrary.loading, releaseLibrary.error]);
+  }, [albums, releaseLibrary.rows, releaseLibrary.loading, releaseLibrary.error,discoveryReady]);
 
   // Pool de álbumes filtrado según la pestaña activa (Pendientes, Todo el Pool, o por release_type)
-  const filteredPool = useMemo(() => {
-    return genreCatalog.filterByGenre(eligibleAlbums, selectedGenre).filter((alb) => {
+  const browsePool = useMemo(() => {
+    return eligibleAlbums.filter((alb) => {
       const isReviewed = userReviewMap.has(alb.id);
       const rType = String(
         alb.release_type || alb.releaseType || 'ALBUM'
@@ -278,13 +285,20 @@ export function GashaponMachine({
       // 'all'
       return true;
     });
-  }, [eligibleAlbums, activeFilter, userReviewMap, selectedGenre]);
+  }, [eligibleAlbums, activeFilter, userReviewMap]);
+  const filteredPool=useMemo(()=>filterGenreCrossing(browsePool,selectedGenre,crossGenre),[browsePool,selectedGenre,crossGenre]);
 
   const anchorId=seedId||sessionHistory[0]?.album.id||null;
   const candidates=useMemo(()=>buildSoundCandidates(soundIndex,{anchorId,reviews:userReviews,visited:sessionHistory.map(c=>c.album.id),mode:routeMode,allowedIds:filteredPool.map(a=>a.id)}),[soundIndex,anchorId,userReviews,sessionHistory,routeMode,filteredPool]);
   const handleGenreChange = genre => {
     drawRef.current++; clearTimeout(openingTimerRef.current); openingRef.current = false;
-    setSelectedGenre(genre); setCurrentCapsule(null); setMachineState('IDLE'); setIsModalOpen(false);
+    setSelectedGenre(genre);setCrossGenre(null); setCurrentCapsule(null); setMachineState('IDLE'); setIsModalOpen(false);
+  };
+  const handleCrossChange=genre=>{
+    drawRef.current++;clearTimeout(openingTimerRef.current);openingRef.current=false;
+    const next=genreCatalog.genreKey(genre);
+    setCrossGenre(selectedGenre!=='all'&&next!==selectedGenre?next:null);
+    setCurrentCapsule(null);setMachineState('IDLE');setIsModalOpen(false);
   };
 
   // Toggle de sonido
@@ -353,13 +367,7 @@ export function GashaponMachine({
     setIsCrankAnimating(true);
     setIsModalOpen(false);
 
-    // Sonidos
-    gashaponSound.playCoinInsert();
-    setTimeout(() => {
-      if (!isMountedRef.current || drawRef.current !== drawId) return;
-      gashaponSound.playCrankTurn(isFastMode ? 1.5 : 1);
-      gashaponSound.playGlobeShake();
-    }, 150);
+    // The physical machine is gone. Keep only the original capsule reveal.
 
     const choices=buildSoundCandidates(soundIndex,{anchorId,reviews:userReviews,visited:sessionHistory.map(c=>c.album.id),mode:routeMode,allowedIds:available.map(a=>a.id)});
     const selected=typeof requestedId==='string'?choices.find(c=>c.album.id===requestedId):drawSoundCandidate(choices);
@@ -369,7 +377,7 @@ export function GashaponMachine({
 
     setCurrentCapsule(capsuleData);
 
-    const spinDuration = isFastMode ? 850 : 1600;
+    const spinDuration = isFastMode ? 180 : 420;
 
     // 2. Caída de la cápsula por el conducto y apertura del POPUP
     setTimeout(() => {
@@ -457,7 +465,7 @@ export function GashaponMachine({
     {(preferenceMessage||releaseLibrary.error)&&<p role="status" className="rounded-xl border border-pink-300/20 bg-slate-950 p-4 text-sm text-pink-100">{preferenceMessage||releaseLibrary.error}</p>}
     {checkingPreferences&&<p role="status" className="text-sm text-slate-300">Comprobando tus descartes…</p>}
     {xpToast&&<p role="status" className="text-emerald-300">{xpToast.message}</p>}
-    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} anchorId={anchorId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={eligibleAlbums} selectedGenre={selectedGenre} onGenre={handleGenreChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)} user={user}/>
+    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={browsePool} selectedGenre={selectedGenre} onGenre={handleGenreChange} crossGenre={crossGenre} onCross={handleCrossChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)}/>
     {sharedRoute.length>0&&<section aria-label="Ruta compartida" className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><h2 className="font-bold text-pink-100">Una ruta compartida contigo</h2><p className="my-2 text-xs text-slate-400">Elige un disco como punto de partida. Esta ruta no cambia tus escuchas ni tus reseñas.</p><div className="flex gap-2 overflow-x-auto">{sharedRoute.map(album=><button key={album.id} type="button" onClick={()=>setSeedId(album.id)} className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-xs text-slate-200">{album.album}</button>)}</div></section>}
     <a href="#gashapon-discard-history" onClick={()=>{document.getElementById('gashapon-discard-history').open=true;}} className="inline-flex min-h-11 items-center text-sm text-purple-200">Historial de descartes ({releaseLibrary.rows.filter(row=>row.gashapon_dismissed).length})</a>
     <details id="gashapon-discard-history" className="scroll-mt-8 rounded-2xl border border-white/10 bg-black/20 p-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-purple-200">Historial permanente de descartes · ver y reactivar</summary><ReleaseLibraryList mode="discarded"/></details>

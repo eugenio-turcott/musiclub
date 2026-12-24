@@ -69,10 +69,10 @@ export function GashaponPage({ initialAlbums = [] }) {
   return (
     <div className="min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden flex flex-col justify-between">
       <SEO
-        title="Rutas Sonoras — Gashapon Musical | Musiclub"
-        description="Abre cápsulas, conecta discos y explora el mapa de Rutas Sonoras. Tus géneros, tu punto de partida y un nuevo camino en Musiclub."
+        title="Entre Surcos — La viniloteca de Musiclub"
+        description="Cada género tiene su vinilo. Explora la colección completa, cruza dos géneros y abre tu próximo descubrimiento en Musiclub."
         url="https://www.musiclub.org/gashapon"
-        keywords="Máquina Musical, gashapon musica, descubrir albumes aleatorios, juego musical arcade, musiclub gashapon"
+        keywords="géneros musicales, vinilos de géneros, Entre Surcos, descubrir música, Musiclub"
       />
       <div className="max-w-7xl mx-auto w-full">
         {/* Header con navegación completa y login */}

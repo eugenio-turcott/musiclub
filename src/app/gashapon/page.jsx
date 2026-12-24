@@ -5,9 +5,9 @@ import { readSoundRouteCollection } from '../../server/soundRoutes';
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Rutas Sonoras — Gashapon Musical',
+  title: 'Entre Surcos — La viniloteca de Musiclub',
   description:
-    'Descubre discos conectados con tus gustos, explora el mapa musical y abre cápsulas en las Rutas Sonoras de Musiclub.',
+    'Explora todos los géneros en sus propios vinilos. Cruza sonidos, encuentra discos y abre tu próximo descubrimiento en Musiclub.',
   alternates: {
     canonical: 'https://www.musiclub.org/gashapon',
   },

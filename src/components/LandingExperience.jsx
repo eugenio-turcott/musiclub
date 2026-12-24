@@ -97,7 +97,7 @@ export function LandingHero({albums,reviews,stats,user,onLogin}){
      <form action="/catalogo#explorador-catalogo" className={styles.search} role="search"><label htmlFor="home-search" className="sr-only">Buscar álbum o artista</label>{icon('search')}<input id="home-search" name="q" required placeholder="Busca un álbum o artista"/><button type="submit">Buscar {icon('arrow',18)}</button></form>
      <div className={styles.actions}><Link to="/catalogo" className={styles.primary}>Explorar Catálogo {icon('arrow')}</Link>{!user?<button type="button" onClick={onLogin} className={styles.secondary}>Únete al Club {icon('users')}</button>:<Link to="/profile" className={styles.secondary}>Mi Perfil {icon('user')}</Link>}</div>
    </div>
-   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/gashapon">{icon('gashapon',20)}Gashapon Arcade</Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
+   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/gashapon">{icon('disc',20)}Entre Surcos</Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
    <div className={styles.motionControl}><span>{icon('disc',16)} Hecho para quienes escuchan más allá del sencillo.</span><button type="button" aria-pressed={motion.paused} onClick={motion.toggle}>{icon(motion.paused?'play':'pause',16)}{motion.paused?'Activar animaciones':'Pausar animaciones'}</button></div>
  </section>
  <section className={styles.stats} aria-label="Musiclub en cifras" data-reveal=""><Stat value={stats.total_reviewed_albums} label="Lanzamientos con Reviews" figure="disc"/><Stat value={stats.total_reviews} label="Reseñas publicadas" figure="review"/><Stat value={stats.total_users} label="Críticos & Miembros" figure="users"/><Stat value={stats.top_score} label="Top Score Comunitario" figure="star" decimal/></section>
@@ -126,7 +126,7 @@ function GashaponDemo({selection}) {
    },stage==='READY'?2000:stage==='OPENING'?1200:3000);
    return()=>clearTimeout(timer);
  },[stage,motion.inactive,inView,selection.length]);
- return <div ref={scene} className={styles.miniGashapon} data-gashapon-demo="" data-gashapon-active={inView&&!motion.inactive} aria-label="Animación de Gashapon">
+ return <div ref={scene} className={styles.miniGashapon} data-gashapon-demo="" data-gashapon-active={inView&&!motion.inactive} aria-label="Descubrimientos de Entre Surcos">
    {batch.map(({album,edition},offset)=>{
      const release=displayRelease(album);
      return <div className={styles.gashaponExample} key={offset} data-discovery-release={album.id}><GashaponReveal key={album.id} compact edition={edition} genre={release.genres[0]||'Pop'} album={album} stage={stage} duration={1200} onOpen={()=>setStage(motion.inactive?'REVEALED':'OPENING')}/><span className="sr-only">{stage==='REVEALED'?`${release.title}, de ${release.artist}`:'Cápsula de un release del club'}</span></div>;
@@ -152,7 +152,7 @@ function ShareDemo({album,review}){
    </div><p className={styles.demoCaption}>Reseña real del club · Vista previa del diseño</p></div>;
 }
 
-const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'gashapon',title:'Descubre releases en Gashapon.',text:'Elige un género, abre una cápsula y encuentra un release del catálogo. Prueba aquí con discos reales del club.',link:'/gashapon',action:'Entrar al Gashapon',chips:['Cápsulas por género','Releases del club','Nuevos descubrimientos']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
+const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'disc',title:'Encuentra tu sonido entre surcos.',text:'Explora tu viniloteca de géneros, conecta sonidos y abre una cápsula para descubrir un release del club.',link:'/gashapon',action:'Explorar Entre Surcos',chips:['Vinilos de géneros','Cruces de sonidos','Nuevos descubrimientos']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
 
 function ReviewExamples({selection}) {
  const [index,setIndex]=useState(0), current=index%selection.length, entry=selection[current];

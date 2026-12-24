@@ -54,7 +54,7 @@ test('profile navigation preserves personal sections and adapts to the screen',a
  const nav=page.getByRole('navigation',{name:'Secciones de Mi Perfil'});
  await nav.getByRole('button',{name:'Para Ti',exact:true}).click();await expect(nav.getByRole('button',{name:'Para Ti',exact:true})).toHaveAttribute('aria-current','page');
  await nav.getByRole('button',{name:'Escuchar más tarde',exact:true}).click();await expect(page.getByRole('region',{name:'Escuchar más tarde',exact:true})).toBeVisible();
- await nav.getByRole('button',{name:'Descartes del Gashapon',exact:true}).click();await expect(page.getByRole('region',{name:'Descartes del Gashapon',exact:true})).toBeVisible();
+ await nav.getByRole('button',{name:'Descartes de Entre Surcos',exact:true}).click();await expect(page.getByRole('region',{name:'Descartes de Entre Surcos',exact:true})).toBeVisible();
  await nav.getByRole('button',{name:/Mis Reviews/}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const original=page.viewportSize();

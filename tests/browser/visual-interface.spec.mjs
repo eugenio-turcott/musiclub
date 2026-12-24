@@ -49,8 +49,8 @@ test('the release hero stacks top song and tracks, and places the queue directly
 
 test('home explains Gashapon discovery, uses consistent contextual icons and a circular quick selector', async ({page}) => {
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Descubre releases en Gashapon.',exact:true})).toBeVisible();
-  await expect(page.getByText('Cápsulas por género',{exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Encuentra tu sonido entre surcos.',exact:true})).toBeVisible();
+  await expect(page.getByText('Vinilos de géneros',{exact:true})).toBeVisible();
   await expect(page.locator('body')).not.toContainText('Temporada 1');
   await expect(page.locator('body')).not.toContainText('Recepción de Propuestas: Cerrada');
   const plates=page.locator('[data-review-demo] [aria-label="Criterios de demostración"] button');

@@ -4,11 +4,11 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y un recorrido por capítulos para descubrir el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM, archiva pendientes sin perder sus notas y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.13.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.14.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Rutas Sonoras convierte Gashapon en una máquina compacta y un mapa de discos conectados. Acércate a tus gustos, cruza géneros o déjate sorprender; elige un disco de partida y comparte tu recorrido. Una auditoría con evidencia incluye también los géneros ya guardados, conserva sus clasificaciones anteriores y permite revisarlas sin tocar reseñas. La conexión de Discogs tiene sus claves de aplicación cifradas en la configuración privada de Musiclub; su cola privada incluye todo el catálogo y conserva las reseñas durante la auditoría continua. El catálogo viaja ligero y el editor carga al necesitarlo. [Conoce las rutas](docs/sound-routes.md). También puedes participar en la escucha de un Pool. Las discografías abren en Álbumes. Catálogo y buscadores evitan tarjetas duplicadas y eligen la de más pistas, conservando las reseñas y las ediciones distintas. Tendencias conecta la promoción de Slayyyter con su edición de 23 canciones. Las portadas muestran hasta tres vinilos de género, los restantes con «+N» y las reseñas del club sobre un degradado legible. Incluso los títulos como «?» tienen su enlace propio. Spotify se consulta por páginas hasta completar el tracklist, conservando los discos y las pistas de cada edición; el catálogo se guarda en páginas pequeñas para seguir creciendo.
+**Descubre.** Entre Surcos es tu viniloteca de géneros: explora toda la colección, cruza dos sonidos y abre una cápsula para encontrar tu siguiente disco. Los vinilos originales de Musiclub tienen su propio lugar, incluso cuando su género todavía espera releases en el club. La búsqueda y los cruces respetan tus formatos, descartes y ediciones. Tu cola, tus reseñas y la auditoría reversible de géneros se conservan. [Conoce Entre Surcos](docs/genre-library.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 2c1620e43a68e2e6 -->
+<!-- Musiclub documentation revision: 2aeade176dbae42f -->

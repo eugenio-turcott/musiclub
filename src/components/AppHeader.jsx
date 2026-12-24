@@ -240,8 +240,8 @@ export function SiteNavigation({
                   : 'text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30'
               }`}
             >
-              <span className="text-sm"><UiIcon name="gashapon" /></span>
-              <span>Gashapon</span>
+              <span className="text-sm"><UiIcon name="disc" /></span>
+              <span>Entre Surcos</span>
             </Link>
 
             {/* 4. Calificar Portadas */}
@@ -779,16 +779,16 @@ export function SiteNavigation({
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xl"><UiIcon name="gashapon" /></span>
+                  <span className="text-xl"><UiIcon name="disc" /></span>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-amber-400/30 text-amber-200 border border-amber-400/40">
-                    Arcade
+                    Géneros
                   </span>
                 </div>
                 <span className="font-black text-xs text-white">
-                  Gashapon 3D
+                  Entre Surcos
                 </span>
                 <span className="text-[10px] text-amber-200/60 leading-tight mt-0.5">
-                  Cápsulas Sorpresa
+                  Tu viniloteca de géneros
                 </span>
               </Link>
 

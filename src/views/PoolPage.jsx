@@ -699,7 +699,7 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-linear-to-r from-pink-500 to-purple-500 text-white font-bold text-sm shadow-lg hover:scale-105 transition-all"
             >
               <span><InterfaceText>{"🎲"}</InterfaceText></span>
-              <span>Explorar releases del Pool en Gashapon</span>
+              <span>Explorar el Pool en Entre Surcos</span>
             </Link>}
           </div>
         )}
