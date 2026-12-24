@@ -1,41 +1,39 @@
-# Órbita Sonora · V.12.15.0
+# Órbita Sonora · V.12.16.0
 
-La viniloteca sustituye la máquina y el mapa de Gashapon por los vinilos originales de los géneros de Musiclub. La dirección `/gashapon` y sus enlaces de Pool, género y rutas compartidas se conservan para no romper accesos existentes. Los puntos de entrada muestran Órbita Sonora.
+Los vinilos originales de Musiclub son los destinos de descubrimiento. Se conservan `/gashapon`, sus enlaces, filtros de formato, reseñas, cola, descartes y apertura de cápsulas.
 
-## Una colección completa
+## Un destino por release
 
-El vocabulario procede de `genreCatalog.cjs`: 2.259 géneros y estilos en la revisión inicial, sin una cifra fija en la interfaz. La colección no se limita a los géneros presentes en los releases. Los que aún no tienen discos se pueden consultar y seleccionar, pero no generan recomendaciones falsas.
+El vocabulario combina MusicBrainz y la concordancia pública de los 753 estilos de [Zig Zag](https://www.zig-zag.fm/genres), que declara Discogs como origen. Suma 2.473 nombres en esta revisión, sin cifra fija en la interfaz. No se copian mapa, posiciones, colores, audio ni clasificaciones de artista.
 
-La búsqueda recorre todos los nombres, alias y familias, prioriza la coincidencia exacta y tolera acentos. Disponibilidad, familia, orden y paginación se combinan; sólo se dibujan 24 vinilos por página. No se ocultan géneros detrás de un límite de resultados ni se cargan miles de SVG simultáneamente.
+House, Post-Punk, Neo Soul, Boom Bap, Ambient y Cumbia abren la órbita. Pop sigue siendo consultable cuando es la clasificación disponible, pero no es una isla inicial ni una familia principal del selector. El orden de descubrimiento antepone estilos específicos a etiquetas paraguas. Nunca rellena una clasificación vacía con Pop ni inventa subgéneros para aparentar variedad.
 
-## Cruces con significado
+`primaryReleaseGenres` selecciona un estilo aportado por la fuente, en su orden; si sólo hay etiquetas amplias conserva la primera. Esto no equivale a verificación externa. La normalización de evidencia sigue siendo multivaluada. La migración `20261224155307_single_release_genre.sql` archiva todas las etiquetas originales y su identidad, reduce el género asignado y protege también altas y ediciones posteriores. No combina ediciones ni modifica IDs, tracks, reseñas o notas. No escribe XP ni actividad nueva; las métricas de géneros usan la clasificación asignada. Las fichas sin evidencia de género quedan pendientes, sin etiquetas inventadas. La preparación de sólo lectura del 24 de diciembre abarcó las 2.063 fichas guardadas y 1.011 reseñas: 1.032 listas se reducen a un destino y seis siguen sin evidencia. La concordancia pública encontró 111 vínculos entre 182 páginas de artista; no constituye una verificación externa completa de todas las clasificaciones.
 
-Seleccionar un vinilo filtra por su etiqueta real. Cruzarlo con otro exige que el mismo release tenga ambas etiquetas. Las conexiones con un contador «en común» proceden de la coocurrencia en releases; una afinidad de familia se distingue como tal. No se cambian géneros, tracklists, ediciones ni reseñas. Las familias son un apoyo de exploración, no una afirmación de linaje histórico o análisis acústico.
+Catálogo, fichas, discografías, búsquedas y descubrimiento usan la misma proyección. Variantes agrupadas conservan el género de su representante. Conectar dos destinos explora la unión de sus discos; cada release sigue teniendo un género. Las afinidades de familia no afirman que un álbum lleve ambas etiquetas.
 
-Los contadores y cruces respetan el alcance del Pool, formatos, pendientes y descartes del usuario. Se pueden compartir `genero` y `cruce` sin registrar escuchas o actividad de quien abre el enlace. Un género sin resultados conserva su vinilo y explica la ausencia; la acción de descubrir queda desactivada.
+## Concordancia con Zig Zag
 
-## El momento de descubrir
+El lector usa sólo el sitemap público de artistas y las fichas públicas con JSON-LD. Un vínculo exige artista, título de edición y año coincidentes: no elimina Deluxe, remaster o bonus para forzar coincidencias. Esas páginas no enumeran todo el catálogo; una ausencia no prueba que un álbum no exista. El vínculo se registra como `listed`, sin tomar géneros del artista o de una canción para clasificar el álbum, ni contar Zig Zag como fuente independiente de Discogs.
 
-Se conserva `GashaponReveal` y su apertura de cápsula. Desaparecen la máquina, su manivela y sus sonidos previos; una preparación breve conduce a la misma apertura. Se mantienen la comprobación de descartes antes de seleccionar, aislamiento por cuenta, foco del modal, Escape, carga del tracklist sólo al reseñar y restauración del historial de sesión. Los datos existentes de cola y descartes no se migran ni se eliminan.
+`scripts/prepare-primary-genre-audit.mjs` prepara el plan público y `scripts/compare-zigzag-catalog.mjs` contrasta todos los artistas candidatos, con caché y una consulta por vez. Sus informes en `outputs/v12160/` no escriben en producción ni consumen Spotify. La auditoría privada continúa contrastando todo el catálogo, incluyendo géneros ya guardados. Discogs puede buscar un master exacto si falta la relación de MusicBrainz; resultados ambiguos no eligen el primero. Sólo consenso entre fuentes especializadas permite aplicar automáticamente un género principal. Las etiquetas previas permanecen en el archivo privado.
 
-La barra de selección permite abrir un descubrimiento mientras se explora la colección. Los controles, las tarjetas y la tipografía se adaptan a pantallas pequeñas. El movimiento se limita a interacciones y a la apertura; se respeta `prefers-reduced-motion`.
+## Recorrido por cuenta
 
-## Validación
+`user_sound_journey_events` conserva visitas, aperturas y reinicios como eventos inmutables. La clave `(user_id,event_id)` hace los reintentos idempotentes. RLS permite leer y añadir sólo eventos propios; visitantes no tienen acceso y los clientes no actualizan ni borran eventos. La función es `security invoker` y no usa metadatos editables para autorizar. El cliente comprueba la cuenta de la respuesta.
 
-Las pruebas de `sound-routes.test.mjs` cubren el vocabulario completo, géneros sin discos, búsquedas con alias, intersecciones reales e integridad de los releases. Las pruebas de navegador de Órbita Sonora comprueban la búsqueda, selección, cruce, pantallas compactas y la apertura existente. La auditoría privada de MusicBrainz y Discogs continúa independientemente; recorrer la viniloteca no hace consultas a proveedores ni suma XP.
+La colección guarda todos los géneros explorados; la ruta visible conserva hasta 32 pasos y distingue las cápsulas del recorrido activo del historial de 24 descubrimientos que se conserva al reiniciar. «Nuevo recorrido» reinicia la ruta activa, conservando la colección, reseñas, cola y descartes. No concede XP ni afirma escuchas. Dos dispositivos añaden eventos sin reemplazar el documento del otro. Al volver a la página o recuperar conexión se sincronizan.
 
-## Un viaje entre vinilos
+La bandeja local por cuenta conserva cambios sin conexión y muestra su estado y un reintento. La sesión anterior se migra sólo a la misma cuenta, nunca de invitado a miembro. Los enlaces compartidos no importan visitas ajenas. Invitados conservan su recorrido en ese navegador y ven cómo continuarlo entre dispositivos.
 
-El explorador presenta seis géneros alrededor de un vinilo central y hasta dos portadas elegibles. Llevar otro género al centro reordena únicamente esa escena. Arrastrar horizontalmente o usar las flechas gira la órbita; `touch-action: pan-y` conserva el desplazamiento vertical nativo. Durante el gesto se modifica una propiedad CSS por fotograma, sin recalcular el catálogo ni actualizar React en cada movimiento. No hay cámara, WebGL ni bucle de animación permanente.
+## Rapidez y compartir
 
-La aguja es un control de rango accesible de tres posiciones conectado a los modos existentes de recomendación. También cambia los géneros que se ofrecen alrededor: conexiones del catálogo, afinidades respaldadas por las reseñas publicadas y otros territorios. Los vecinos indican si comparten releases, pertenecen a la misma familia o son una exploración sin relación documentada. No se afirma influencia histórica ni semejanza acústica. Los géneros con releases disponibles se priorizan al explorar lejos; todos los estilos siguen accesibles mediante búsqueda y colección.
+La escena dibuja seis vecinos y dos portadas. El gesto cambia una propiedad CSS por fotograma y conserva el desplazamiento vertical nativo; no hay WebGL ni animación permanente. Aguja, flechas, búsqueda, filtros y cápsulas admiten teclado y movimiento reducido. La biblioteca pagina 24 estilos, sin consultas externas al navegar. Tracklists y editor cargan al reseñar.
 
-En móvil, la ficha inferior permite desplegar conexiones y discos conservando el espacio del vinilo. La acción de descubrir permanece disponible. En escritorio, la misma ficha se presenta junto a la escena. La búsqueda de salto abarca todo el vocabulario con seis resultados como máximo; no consulta proveedores.
+El PNG 1080 × 1920 se genera al compartir. Incluye elementos propios, hasta 32 segmentos de color y tres portadas, con respaldo gráfico. Las cifras reflejan la colección completa. El enlace sólo lleva los últimos IDs de género, sin correos, identificadores de cuenta ni comentarios privados.
 
-## Un vinilo personal para compartir
+## Validación y activación
 
-`orbitalJourney.mjs` conserva hasta 32 pasos con IDs registrados, elimina clics consecutivos repetidos y distingue pasos, géneros únicos y familias clasificadas. La sesión se guarda por cuenta en `sessionStorage`; cambiar de cuenta separa los recorridos. No se lee ni se escribe una sesión de invitado mientras aún se está resolviendo la identidad. Un nuevo recorrido reinicia sus marcas y su fecha de inicio, conservando la cola, las reseñas, los descartes y el historial de cápsulas existente.
+PostgreSQL local verifica aislamiento, permisos, altas, reducción, archivo e integridad de reseñas. Las pruebas del almacén verifican dos dispositivos, reintentos, cierre sin conexión y colección mayor de 32 estilos. Navegador cubre escritorio, móvil, 320 px, compartir, apertura original y ausencia de Pop como isla inicial.
 
-Las portadas y los contadores del vinilo personal proceden de las cápsulas efectivamente abiertas desde ese inicio. Guardados y reseñados se contrastan con las preferencias y reseñas del usuario, admitiendo IDs de ediciones equivalentes. Visitar un género no representa escuchar un disco y no genera XP ni escrituras en la base. El enlace `viaje` transporta únicamente los IDs de los géneros: la persona que lo abre elige por dónde empezar sin importar visitas ajenas a su historial.
-
-La imagen 1080 × 1920 se prepara al abrir el diálogo de compartir mediante un módulo diferido. Usa los colores del recorrido, los elementos propios de Musiclub y hasta tres portadas de descubrimientos reales; cuando aún no se abrió ninguna cápsula emplea los vinilos de los géneros visitados. Los fallos de imagen tienen un respaldo gráfico. Permite compartir mediante el menú del dispositivo, descargar PNG y copiar el recorrido. No incorpora correos, IDs de cuenta, comentarios privados ni otros datos administrativos.
+Las dos migraciones se preparan y prueban localmente antes de solicitar publicación. Los informes de sólo lectura no activan los cambios en producción.

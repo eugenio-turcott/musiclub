@@ -1,0 +1,3246 @@
+{
+  "source": "https://www.zig-zag.fm/genres",
+  "underlyingSource": "https://www.discogs.com/developers",
+  "retrieved": "2026-12-24",
+  "note": "Public style-name concordance only. No audio, map geometry, palette or release classifications copied.",
+  "aliases": {
+    "Drum n Bass": "drum and bass",
+    "Prog Rock": "progressive rock",
+    "Psy-Trance": "psytrance",
+    "Goth Rock": "gothic rock",
+    "Conscious": "conscious hip hop",
+    "Abstract": "abstract hip hop",
+    "Alt-Pop": "alternative pop",
+    "Neo-Classical": "neoclassical",
+    "Cha-Cha": "cha-cha-cha",
+    "Video Game Music": "video game music",
+    "P.Funk": "p-funk"
+  },
+  "names": [
+    "hardcore",
+    "chanson",
+    "gangsta",
+    "minimal",
+    "acid",
+    "thrash",
+    "fusion",
+    "beat",
+    "acoustic",
+    "rnb/swing",
+    "avantgarde",
+    "tribal",
+    "theme",
+    "contemporary",
+    "italodance",
+    "romantic",
+    "score",
+    "darkwave",
+    "future jazz",
+    "bop",
+    "novelty",
+    "religious",
+    "modern",
+    "jazzy hip-hop",
+    "freetekno",
+    "bass music",
+    "cha-cha",
+    "parody",
+    "story",
+    "thug rap",
+    "ethereal",
+    "crust",
+    "neo-classical",
+    "afro-cuban",
+    "hindustani",
+    "cut-up/dj",
+    "twist",
+    "bollywood",
+    "ragga hiphop",
+    "video game music",
+    "modal",
+    "rhythmic noise",
+    "jazzdance",
+    "marches",
+    "choral",
+    "space-age",
+    "educational",
+    "son",
+    "anison",
+    "bubblegum",
+    "romani",
+    "light music",
+    "nursery rhymes",
+    "balearic",
+    "hillbilly",
+    "radioplay",
+    "pacific",
+    "political",
+    "volksmusik",
+    "promotional",
+    "dialogue",
+    "hawaiian",
+    "beguine",
+    "cubano",
+    "orchestra",
+    "modern electric blues",
+    "power violence",
+    "military",
+    "nordic",
+    "harmonica blues",
+    "impressionist",
+    "ghetto",
+    "horror rock",
+    "monolog",
+    "post-modern",
+    "organ",
+    "bleep",
+    "screw",
+    "dj battle tool",
+    "neo-romantic",
+    "ethno-pop",
+    "swingbeat",
+    "piano",
+    "audiobook",
+    "ndw",
+    "catalan music",
+    "special effects",
+    "aboriginal",
+    "mizrahi",
+    "indo-pop",
+    "beatdown",
+    "toasting",
+    "chamber music",
+    "andean music",
+    "appalachian music",
+    "therapy",
+    "string instrument",
+    "music video",
+    "bayou funk",
+    "conjunto",
+    "izvorna",
+    "public broadcast",
+    "concert film",
+    "favela funk",
+    "quechua",
+    "k-rock",
+    "gaita",
+    "string ensemble",
+    "reggae gospel",
+    "cretan",
+    "solo",
+    "tamil film music",
+    "health-fitness",
+    "memphis blues",
+    "suite",
+    "ottoman classical",
+    "technical",
+    "erotic",
+    "mo lam",
+    "occitan",
+    "népzene",
+    "carnatic",
+    "sea shanties",
+    "jibaro",
+    "kolo",
+    "early",
+    "movie effects",
+    "east coast blues",
+    "late romantic",
+    "russian pop",
+    "hokkien pop",
+    "basque music",
+    "ballroom",
+    "overtone singing",
+    "gusle",
+    "arabic pop",
+    "marimba",
+    "synthpunk",
+    "vocaloid",
+    "marcha carnavalesca",
+    "beatbox",
+    "future pop",
+    "dances",
+    "zemer ivri",
+    "sephardic",
+    "banda",
+    "bengali music",
+    "cuatro",
+    "twelve-tone",
+    "sport",
+    "theme with variations",
+    "pipe & drum",
+    "public service announcement",
+    "harpsichord",
+    "program music",
+    "aguinaldo",
+    "keyboard",
+    "occult",
+    "yemenite jewish",
+    "sámi music",
+    "villancicos",
+    "tone poem",
+    "medical",
+    "philippine classical",
+    "rhapsody",
+    "waiata",
+    "serial",
+    "caipira",
+    "cambodian classical",
+    "woodwind instrument",
+    "low bap",
+    "galician traditional",
+    "mouth music",
+    "classical guitar",
+    "neopagan",
+    "sonero",
+    "cantorial",
+    "brass instrument",
+    "neo-classical metal",
+    "korean court music",
+    "antifolk",
+    "rune singing",
+    "lao music",
+    "percussion ensemble",
+    "cobla",
+    "wind ensemble",
+    "te deum",
+    "magnificat",
+    "geet",
+    "bangladeshi classical",
+    "bel canto",
+    "yoruba",
+    "divertimento",
+    "incidental music",
+    "motswako",
+    "passion",
+    "tamburitza",
+    "azonto",
+    "khaliji",
+    "spaza",
+    "aleatoric",
+    "atonal",
+    "byzantine",
+    "ojkača",
+    "bećarac",
+    "expressionist",
+    "microtonal",
+    "kaskawi",
+    "sankyoku",
+    "style galant",
+    "bultrón"
+  ],
+  "styles": [
+    {
+      "name": "House",
+      "path": "/genre/house"
+    },
+    {
+      "name": "Techno",
+      "path": "/genre/techno"
+    },
+    {
+      "name": "Pop Rock",
+      "path": "/genre/pop-rock"
+    },
+    {
+      "name": "Ballad",
+      "path": "/genre/ballad"
+    },
+    {
+      "name": "Soul",
+      "path": "/genre/soul"
+    },
+    {
+      "name": "Punk",
+      "path": "/genre/punk"
+    },
+    {
+      "name": "Experimental",
+      "path": "/genre/experimental"
+    },
+    {
+      "name": "Alternative Rock",
+      "path": "/genre/alternative-rock"
+    },
+    {
+      "name": "Country",
+      "path": "/genre/country"
+    },
+    {
+      "name": "Hardcore",
+      "path": "/genre/hardcore"
+    },
+    {
+      "name": "Synth-pop",
+      "path": "/genre/synth-pop"
+    },
+    {
+      "name": "Disco",
+      "path": "/genre/disco"
+    },
+    {
+      "name": "Electro",
+      "path": "/genre/electro"
+    },
+    {
+      "name": "Trance",
+      "path": "/genre/trance"
+    },
+    {
+      "name": "Vocal",
+      "path": "/genre/vocal"
+    },
+    {
+      "name": "Indie Rock",
+      "path": "/genre/indie-rock"
+    },
+    {
+      "name": "Ambient",
+      "path": "/genre/ambient"
+    },
+    {
+      "name": "Chanson",
+      "path": "/genre/chanson"
+    },
+    {
+      "name": "Deep House",
+      "path": "/genre/deep-house"
+    },
+    {
+      "name": "Tech House",
+      "path": "/genre/tech-house"
+    },
+    {
+      "name": "Gangsta",
+      "path": "/genre/gangsta"
+    },
+    {
+      "name": "Funk",
+      "path": "/genre/funk"
+    },
+    {
+      "name": "Downtempo",
+      "path": "/genre/downtempo"
+    },
+    {
+      "name": "Drum n Bass",
+      "path": "/genre/drum-n-bass"
+    },
+    {
+      "name": "Psychedelic Rock",
+      "path": "/genre/psychedelic-rock"
+    },
+    {
+      "name": "Folk",
+      "path": "/genre/folk"
+    },
+    {
+      "name": "Progressive House",
+      "path": "/genre/progressive-house"
+    },
+    {
+      "name": "Rock & Roll",
+      "path": "/genre/rock-and-roll"
+    },
+    {
+      "name": "Garage Rock",
+      "path": "/genre/garage-rock"
+    },
+    {
+      "name": "Hard Rock",
+      "path": "/genre/hard-rock"
+    },
+    {
+      "name": "Dancehall",
+      "path": "/genre/dancehall"
+    },
+    {
+      "name": "Schlager",
+      "path": "/genre/schlager"
+    },
+    {
+      "name": "Soundtrack",
+      "path": "/genre/soundtrack"
+    },
+    {
+      "name": "Dub",
+      "path": "/genre/dub"
+    },
+    {
+      "name": "New Wave",
+      "path": "/genre/new-wave"
+    },
+    {
+      "name": "Minimal",
+      "path": "/genre/minimal"
+    },
+    {
+      "name": "Euro House",
+      "path": "/genre/euro-house"
+    },
+    {
+      "name": "Rhythm & Blues",
+      "path": "/genre/rhythm-and-blues"
+    },
+    {
+      "name": "Heavy Metal",
+      "path": "/genre/heavy-metal"
+    },
+    {
+      "name": "Easy Listening",
+      "path": "/genre/easy-listening"
+    },
+    {
+      "name": "Black Metal",
+      "path": "/genre/black-metal"
+    },
+    {
+      "name": "Industrial",
+      "path": "/genre/industrial"
+    },
+    {
+      "name": "Folk Rock",
+      "path": "/genre/folk-rock"
+    },
+    {
+      "name": "Progressive Trance",
+      "path": "/genre/progressive-trance"
+    },
+    {
+      "name": "Breakbeat",
+      "path": "/genre/breakbeat"
+    },
+    {
+      "name": "Reggae",
+      "path": "/genre/reggae"
+    },
+    {
+      "name": "Death Metal",
+      "path": "/genre/death-metal"
+    },
+    {
+      "name": "Prog Rock",
+      "path": "/genre/prog-rock"
+    },
+    {
+      "name": "Psy-Trance",
+      "path": "/genre/psy-trance"
+    },
+    {
+      "name": "Roots Reggae",
+      "path": "/genre/roots-reggae"
+    },
+    {
+      "name": "Abstract",
+      "path": "/genre/abstract"
+    },
+    {
+      "name": "Noise",
+      "path": "/genre/noise"
+    },
+    {
+      "name": "Pop Rap",
+      "path": "/genre/pop-rap"
+    },
+    {
+      "name": "Acid",
+      "path": "/genre/acid"
+    },
+    {
+      "name": "Contemporary Jazz",
+      "path": "/genre/contemporary-jazz"
+    },
+    {
+      "name": "African",
+      "path": "/genre/african"
+    },
+    {
+      "name": "Hard Trance",
+      "path": "/genre/hard-trance"
+    },
+    {
+      "name": "Europop",
+      "path": "/genre/europop"
+    },
+    {
+      "name": "Indie Pop",
+      "path": "/genre/indie-pop"
+    },
+    {
+      "name": "Gospel",
+      "path": "/genre/gospel"
+    },
+    {
+      "name": "Breaks",
+      "path": "/genre/breaks"
+    },
+    {
+      "name": "Thrash",
+      "path": "/genre/thrash"
+    },
+    {
+      "name": "Big Band",
+      "path": "/genre/big-band"
+    },
+    {
+      "name": "Cumbia",
+      "path": "/genre/cumbia"
+    },
+    {
+      "name": "Electro House",
+      "path": "/genre/electro-house"
+    },
+    {
+      "name": "Hardstyle",
+      "path": "/genre/hardstyle"
+    },
+    {
+      "name": "Post-Punk",
+      "path": "/genre/post-punk"
+    },
+    {
+      "name": "IDM",
+      "path": "/genre/idm"
+    },
+    {
+      "name": "Fusion",
+      "path": "/genre/fusion"
+    },
+    {
+      "name": "Dance-pop",
+      "path": "/genre/dance-pop"
+    },
+    {
+      "name": "Blues Rock",
+      "path": "/genre/blues-rock"
+    },
+    {
+      "name": "Swing",
+      "path": "/genre/swing"
+    },
+    {
+      "name": "Hard House",
+      "path": "/genre/hard-house"
+    },
+    {
+      "name": "Dubstep",
+      "path": "/genre/dubstep"
+    },
+    {
+      "name": "Contemporary R&B",
+      "path": "/genre/contemporary-r-and-b"
+    },
+    {
+      "name": "Jazz-Funk",
+      "path": "/genre/jazz-funk"
+    },
+    {
+      "name": "Beat",
+      "path": "/genre/beat"
+    },
+    {
+      "name": "Rockabilly",
+      "path": "/genre/rockabilly"
+    },
+    {
+      "name": "Acoustic",
+      "path": "/genre/acoustic"
+    },
+    {
+      "name": "Leftfield",
+      "path": "/genre/leftfield"
+    },
+    {
+      "name": "Soft Rock",
+      "path": "/genre/soft-rock"
+    },
+    {
+      "name": "RnB/Swing",
+      "path": "/genre/rnb-swing"
+    },
+    {
+      "name": "Jungle",
+      "path": "/genre/jungle"
+    },
+    {
+      "name": "Salsa",
+      "path": "/genre/salsa"
+    },
+    {
+      "name": "Italo-Disco",
+      "path": "/genre/italo-disco"
+    },
+    {
+      "name": "Ska",
+      "path": "/genre/ska"
+    },
+    {
+      "name": "Boom Bap",
+      "path": "/genre/boom-bap"
+    },
+    {
+      "name": "Doom Metal",
+      "path": "/genre/doom-metal"
+    },
+    {
+      "name": "UK Garage",
+      "path": "/genre/uk-garage"
+    },
+    {
+      "name": "Instrumental",
+      "path": "/genre/instrumental"
+    },
+    {
+      "name": "Avantgarde",
+      "path": "/genre/avantgarde"
+    },
+    {
+      "name": "Hip Hop",
+      "path": "/genre/hip-hop"
+    },
+    {
+      "name": "Conscious",
+      "path": "/genre/conscious"
+    },
+    {
+      "name": "Garage House",
+      "path": "/genre/garage-house"
+    },
+    {
+      "name": "Classic Rock",
+      "path": "/genre/classic-rock"
+    },
+    {
+      "name": "Drone",
+      "path": "/genre/drone"
+    },
+    {
+      "name": "Soul-Jazz",
+      "path": "/genre/soul-jazz"
+    },
+    {
+      "name": "Power Pop",
+      "path": "/genre/power-pop"
+    },
+    {
+      "name": "Art Rock",
+      "path": "/genre/art-rock"
+    },
+    {
+      "name": "Dark Ambient",
+      "path": "/genre/dark-ambient"
+    },
+    {
+      "name": "Tribal",
+      "path": "/genre/tribal"
+    },
+    {
+      "name": "MPB",
+      "path": "/genre/mpb"
+    },
+    {
+      "name": "Happy Hardcore",
+      "path": "/genre/happy-hardcore"
+    },
+    {
+      "name": "Trip Hop",
+      "path": "/genre/trip-hop"
+    },
+    {
+      "name": "Lo-Fi",
+      "path": "/genre/lo-fi"
+    },
+    {
+      "name": "Goth Rock",
+      "path": "/genre/goth-rock"
+    },
+    {
+      "name": "Theme",
+      "path": "/genre/theme"
+    },
+    {
+      "name": "Samba",
+      "path": "/genre/samba"
+    },
+    {
+      "name": "Grindcore",
+      "path": "/genre/grindcore"
+    },
+    {
+      "name": "Contemporary",
+      "path": "/genre/contemporary"
+    },
+    {
+      "name": "Italodance",
+      "path": "/genre/italodance"
+    },
+    {
+      "name": "Post Rock",
+      "path": "/genre/post-rock"
+    },
+    {
+      "name": "EBM",
+      "path": "/genre/ebm"
+    },
+    {
+      "name": "Holiday",
+      "path": "/genre/holiday"
+    },
+    {
+      "name": "Country Rock",
+      "path": "/genre/country-rock"
+    },
+    {
+      "name": "J-pop",
+      "path": "/genre/j-pop"
+    },
+    {
+      "name": "Romantic",
+      "path": "/genre/romantic"
+    },
+    {
+      "name": "Hardcore Hip-Hop",
+      "path": "/genre/hardcore-hip-hop"
+    },
+    {
+      "name": "Boogie",
+      "path": "/genre/boogie"
+    },
+    {
+      "name": "Doo Wop",
+      "path": "/genre/doo-wop"
+    },
+    {
+      "name": "Score",
+      "path": "/genre/score"
+    },
+    {
+      "name": "Surf",
+      "path": "/genre/surf"
+    },
+    {
+      "name": "Dub Techno",
+      "path": "/genre/dub-techno"
+    },
+    {
+      "name": "Emo",
+      "path": "/genre/emo"
+    },
+    {
+      "name": "Bossa Nova",
+      "path": "/genre/bossa-nova"
+    },
+    {
+      "name": "New Age",
+      "path": "/genre/new-age"
+    },
+    {
+      "name": "Bolero",
+      "path": "/genre/bolero"
+    },
+    {
+      "name": "Shoegaze",
+      "path": "/genre/shoegaze"
+    },
+    {
+      "name": "Trap",
+      "path": "/genre/trap"
+    },
+    {
+      "name": "Country Blues",
+      "path": "/genre/country-blues"
+    },
+    {
+      "name": "Jazz-Rock",
+      "path": "/genre/jazz-rock"
+    },
+    {
+      "name": "Eurodance",
+      "path": "/genre/eurodance"
+    },
+    {
+      "name": "Darkwave",
+      "path": "/genre/darkwave"
+    },
+    {
+      "name": "Latin Jazz",
+      "path": "/genre/latin-jazz"
+    },
+    {
+      "name": "Gabber",
+      "path": "/genre/gabber"
+    },
+    {
+      "name": "Modern Classical",
+      "path": "/genre/modern-classical"
+    },
+    {
+      "name": "Classical",
+      "path": "/genre/classical"
+    },
+    {
+      "name": "Stoner Rock",
+      "path": "/genre/stoner-rock"
+    },
+    {
+      "name": "Future Jazz",
+      "path": "/genre/future-jazz"
+    },
+    {
+      "name": "Bop",
+      "path": "/genre/bop"
+    },
+    {
+      "name": "Free Improvisation",
+      "path": "/genre/free-improvisation"
+    },
+    {
+      "name": "Free Jazz",
+      "path": "/genre/free-jazz"
+    },
+    {
+      "name": "Synthwave",
+      "path": "/genre/synthwave"
+    },
+    {
+      "name": "Acid House",
+      "path": "/genre/acid-house"
+    },
+    {
+      "name": "Comedy",
+      "path": "/genre/comedy"
+    },
+    {
+      "name": "Nu Metal",
+      "path": "/genre/nu-metal"
+    },
+    {
+      "name": "AOR",
+      "path": "/genre/aor"
+    },
+    {
+      "name": "Novelty",
+      "path": "/genre/novelty"
+    },
+    {
+      "name": "Kayōkyoku",
+      "path": "/genre/kayokyoku"
+    },
+    {
+      "name": "Religious",
+      "path": "/genre/religious"
+    },
+    {
+      "name": "Oi",
+      "path": "/genre/oi"
+    },
+    {
+      "name": "Laïkó",
+      "path": "/genre/laiko"
+    },
+    {
+      "name": "Electric Blues",
+      "path": "/genre/electric-blues"
+    },
+    {
+      "name": "Modern",
+      "path": "/genre/modern"
+    },
+    {
+      "name": "Metalcore",
+      "path": "/genre/metalcore"
+    },
+    {
+      "name": "Progressive Metal",
+      "path": "/genre/progressive-metal"
+    },
+    {
+      "name": "Nu-Disco",
+      "path": "/genre/nu-disco"
+    },
+    {
+      "name": "Pop Punk",
+      "path": "/genre/pop-punk"
+    },
+    {
+      "name": "Latin",
+      "path": "/genre/latin"
+    },
+    {
+      "name": "Glam",
+      "path": "/genre/glam"
+    },
+    {
+      "name": "Jazzy Hip-Hop",
+      "path": "/genre/jazzy-hip-hop"
+    },
+    {
+      "name": "Tribal House",
+      "path": "/genre/tribal-house"
+    },
+    {
+      "name": "Power Metal",
+      "path": "/genre/power-metal"
+    },
+    {
+      "name": "Hi NRG",
+      "path": "/genre/hi-nrg"
+    },
+    {
+      "name": "Spoken Word",
+      "path": "/genre/spoken-word"
+    },
+    {
+      "name": "Freetekno",
+      "path": "/genre/freetekno"
+    },
+    {
+      "name": "Minimal Techno",
+      "path": "/genre/minimal-techno"
+    },
+    {
+      "name": "Broken Beat",
+      "path": "/genre/broken-beat"
+    },
+    {
+      "name": "Bass Music",
+      "path": "/genre/bass-music"
+    },
+    {
+      "name": "G-Funk",
+      "path": "/genre/g-funk"
+    },
+    {
+      "name": "Krautrock",
+      "path": "/genre/krautrock"
+    },
+    {
+      "name": "Rumba",
+      "path": "/genre/rumba"
+    },
+    {
+      "name": "Goa Trance",
+      "path": "/genre/goa-trance"
+    },
+    {
+      "name": "Lovers Rock",
+      "path": "/genre/lovers-rock"
+    },
+    {
+      "name": "Post Bop",
+      "path": "/genre/post-bop"
+    },
+    {
+      "name": "Rocksteady",
+      "path": "/genre/rocksteady"
+    },
+    {
+      "name": "Freestyle",
+      "path": "/genre/freestyle"
+    },
+    {
+      "name": "Smooth Jazz",
+      "path": "/genre/smooth-jazz"
+    },
+    {
+      "name": "Cha-Cha",
+      "path": "/genre/cha-cha"
+    },
+    {
+      "name": "Afrobeat",
+      "path": "/genre/afrobeat"
+    },
+    {
+      "name": "Psychedelic",
+      "path": "/genre/psychedelic"
+    },
+    {
+      "name": "Parody",
+      "path": "/genre/parody"
+    },
+    {
+      "name": "Story",
+      "path": "/genre/story"
+    },
+    {
+      "name": "Space Rock",
+      "path": "/genre/space-rock"
+    },
+    {
+      "name": "Mod",
+      "path": "/genre/mod"
+    },
+    {
+      "name": "Deep Techno",
+      "path": "/genre/deep-techno"
+    },
+    {
+      "name": "Avant-garde Jazz",
+      "path": "/genre/avant-garde-jazz"
+    },
+    {
+      "name": "Field Recording",
+      "path": "/genre/field-recording"
+    },
+    {
+      "name": "Glitch",
+      "path": "/genre/glitch"
+    },
+    {
+      "name": "Acid Jazz",
+      "path": "/genre/acid-jazz"
+    },
+    {
+      "name": "Post-Hardcore",
+      "path": "/genre/post-hardcore"
+    },
+    {
+      "name": "Grunge",
+      "path": "/genre/grunge"
+    },
+    {
+      "name": "Cool Jazz",
+      "path": "/genre/cool-jazz"
+    },
+    {
+      "name": "Reggae-Pop",
+      "path": "/genre/reggae-pop"
+    },
+    {
+      "name": "Breakcore",
+      "path": "/genre/breakcore"
+    },
+    {
+      "name": "Calypso",
+      "path": "/genre/calypso"
+    },
+    {
+      "name": "Soukous",
+      "path": "/genre/soukous"
+    },
+    {
+      "name": "Grime",
+      "path": "/genre/grime"
+    },
+    {
+      "name": "Makina",
+      "path": "/genre/makina"
+    },
+    {
+      "name": "Bluegrass",
+      "path": "/genre/bluegrass"
+    },
+    {
+      "name": "Tango",
+      "path": "/genre/tango"
+    },
+    {
+      "name": "Merengue",
+      "path": "/genre/merengue"
+    },
+    {
+      "name": "Thug Rap",
+      "path": "/genre/thug-rap"
+    },
+    {
+      "name": "Tech Trance",
+      "path": "/genre/tech-trance"
+    },
+    {
+      "name": "Hard Bop",
+      "path": "/genre/hard-bop"
+    },
+    {
+      "name": "Hard Techno",
+      "path": "/genre/hard-techno"
+    },
+    {
+      "name": "Vaporwave",
+      "path": "/genre/vaporwave"
+    },
+    {
+      "name": "Baroque",
+      "path": "/genre/baroque"
+    },
+    {
+      "name": "Neo Soul",
+      "path": "/genre/neo-soul"
+    },
+    {
+      "name": "Big Beat",
+      "path": "/genre/big-beat"
+    },
+    {
+      "name": "Euro-Disco",
+      "path": "/genre/euro-disco"
+    },
+    {
+      "name": "Power Electronics",
+      "path": "/genre/power-electronics"
+    },
+    {
+      "name": "Hip-House",
+      "path": "/genre/hip-house"
+    },
+    {
+      "name": "K-pop",
+      "path": "/genre/k-pop"
+    },
+    {
+      "name": "Flamenco",
+      "path": "/genre/flamenco"
+    },
+    {
+      "name": "Ethereal",
+      "path": "/genre/ethereal"
+    },
+    {
+      "name": "Mambo",
+      "path": "/genre/mambo"
+    },
+    {
+      "name": "Hands Up",
+      "path": "/genre/hands-up"
+    },
+    {
+      "name": "Crust",
+      "path": "/genre/crust"
+    },
+    {
+      "name": "Musique Concrète",
+      "path": "/genre/musique-concrete"
+    },
+    {
+      "name": "Eurobeat",
+      "path": "/genre/eurobeat"
+    },
+    {
+      "name": "Ragga",
+      "path": "/genre/ragga"
+    },
+    {
+      "name": "Chicago Blues",
+      "path": "/genre/chicago-blues"
+    },
+    {
+      "name": "Speed Metal",
+      "path": "/genre/speed-metal"
+    },
+    {
+      "name": "Sludge Metal",
+      "path": "/genre/sludge-metal"
+    },
+    {
+      "name": "Neo-Classical",
+      "path": "/genre/neo-classical"
+    },
+    {
+      "name": "Musical",
+      "path": "/genre/musical"
+    },
+    {
+      "name": "Symphonic Rock",
+      "path": "/genre/symphonic-rock"
+    },
+    {
+      "name": "Neofolk",
+      "path": "/genre/neofolk"
+    },
+    {
+      "name": "Opera",
+      "path": "/genre/opera"
+    },
+    {
+      "name": "Celtic",
+      "path": "/genre/celtic"
+    },
+    {
+      "name": "Zouk",
+      "path": "/genre/zouk"
+    },
+    {
+      "name": "Guaracha",
+      "path": "/genre/guaracha"
+    },
+    {
+      "name": "Speedcore",
+      "path": "/genre/speedcore"
+    },
+    {
+      "name": "Lounge",
+      "path": "/genre/lounge"
+    },
+    {
+      "name": "Afro-Cuban",
+      "path": "/genre/afro-cuban"
+    },
+    {
+      "name": "Ranchera",
+      "path": "/genre/ranchera"
+    },
+    {
+      "name": "City Pop",
+      "path": "/genre/city-pop"
+    },
+    {
+      "name": "Highlife",
+      "path": "/genre/highlife"
+    },
+    {
+      "name": "Melodic Death Metal",
+      "path": "/genre/melodic-death-metal"
+    },
+    {
+      "name": "Hindustani",
+      "path": "/genre/hindustani"
+    },
+    {
+      "name": "Dream Pop",
+      "path": "/genre/dream-pop"
+    },
+    {
+      "name": "Guaguancó",
+      "path": "/genre/guaguanco"
+    },
+    {
+      "name": "Gothic Metal",
+      "path": "/genre/gothic-metal"
+    },
+    {
+      "name": "Southern Rock",
+      "path": "/genre/southern-rock"
+    },
+    {
+      "name": "Math Rock",
+      "path": "/genre/math-rock"
+    },
+    {
+      "name": "Soca",
+      "path": "/genre/soca"
+    },
+    {
+      "name": "Speed Garage",
+      "path": "/genre/speed-garage"
+    },
+    {
+      "name": "Cut-up/DJ",
+      "path": "/genre/cut-up-dj"
+    },
+    {
+      "name": "Mandopop",
+      "path": "/genre/mandopop"
+    },
+    {
+      "name": "Twist",
+      "path": "/genre/twist"
+    },
+    {
+      "name": "Bollywood",
+      "path": "/genre/bollywood"
+    },
+    {
+      "name": "Italo House",
+      "path": "/genre/italo-house"
+    },
+    {
+      "name": "Ragga HipHop",
+      "path": "/genre/ragga-hiphop"
+    },
+    {
+      "name": "Video Game Music",
+      "path": "/genre/video-game-music"
+    },
+    {
+      "name": "Psychobilly",
+      "path": "/genre/psychobilly"
+    },
+    {
+      "name": "New Beat",
+      "path": "/genre/new-beat"
+    },
+    {
+      "name": "Chillwave",
+      "path": "/genre/chillwave"
+    },
+    {
+      "name": "Modal",
+      "path": "/genre/modal"
+    },
+    {
+      "name": "Polka",
+      "path": "/genre/polka"
+    },
+    {
+      "name": "Goregrind",
+      "path": "/genre/goregrind"
+    },
+    {
+      "name": "Poetry",
+      "path": "/genre/poetry"
+    },
+    {
+      "name": "New Jack Swing",
+      "path": "/genre/new-jack-swing"
+    },
+    {
+      "name": "Dixieland",
+      "path": "/genre/dixieland"
+    },
+    {
+      "name": "Jumpstyle",
+      "path": "/genre/jumpstyle"
+    },
+    {
+      "name": "Rhythmic Noise",
+      "path": "/genre/rhythmic-noise"
+    },
+    {
+      "name": "Chiptune",
+      "path": "/genre/chiptune"
+    },
+    {
+      "name": "Arena Rock",
+      "path": "/genre/arena-rock"
+    },
+    {
+      "name": "Jazzdance",
+      "path": "/genre/jazzdance"
+    },
+    {
+      "name": "Symphonic Metal",
+      "path": "/genre/symphonic-metal"
+    },
+    {
+      "name": "Reggaeton",
+      "path": "/genre/reggaeton"
+    },
+    {
+      "name": "Canzone Napoletana",
+      "path": "/genre/canzone-napoletana"
+    },
+    {
+      "name": "Yé-Yé",
+      "path": "/genre/ye-ye"
+    },
+    {
+      "name": "Marches",
+      "path": "/genre/marches"
+    },
+    {
+      "name": "Berlin-School",
+      "path": "/genre/berlin-school"
+    },
+    {
+      "name": "Choral",
+      "path": "/genre/choral"
+    },
+    {
+      "name": "Jump Blues",
+      "path": "/genre/jump-blues"
+    },
+    {
+      "name": "Acid Rock",
+      "path": "/genre/acid-rock"
+    },
+    {
+      "name": "Space-Age",
+      "path": "/genre/space-age"
+    },
+    {
+      "name": "Educational",
+      "path": "/genre/educational"
+    },
+    {
+      "name": "Atmospheric Black Metal",
+      "path": "/genre/atmospheric-black-metal"
+    },
+    {
+      "name": "Melodic Hardcore",
+      "path": "/genre/melodic-hardcore"
+    },
+    {
+      "name": "Son",
+      "path": "/genre/son"
+    },
+    {
+      "name": "Coldwave",
+      "path": "/genre/coldwave"
+    },
+    {
+      "name": "Dungeon Synth",
+      "path": "/genre/dungeon-synth"
+    },
+    {
+      "name": "Bassline",
+      "path": "/genre/bassline"
+    },
+    {
+      "name": "Folk Metal",
+      "path": "/genre/folk-metal"
+    },
+    {
+      "name": "Piano Blues",
+      "path": "/genre/piano-blues"
+    },
+    {
+      "name": "Anison",
+      "path": "/genre/anison"
+    },
+    {
+      "name": "Alt-Pop",
+      "path": "/genre/alt-pop"
+    },
+    {
+      "name": "Compas",
+      "path": "/genre/compas"
+    },
+    {
+      "name": "Boogaloo",
+      "path": "/genre/boogaloo"
+    },
+    {
+      "name": "Bubblegum",
+      "path": "/genre/bubblegum"
+    },
+    {
+      "name": "Romani",
+      "path": "/genre/romani"
+    },
+    {
+      "name": "Britpop",
+      "path": "/genre/britpop"
+    },
+    {
+      "name": "Horrorcore",
+      "path": "/genre/horrorcore"
+    },
+    {
+      "name": "Donk",
+      "path": "/genre/donk"
+    },
+    {
+      "name": "Forró",
+      "path": "/genre/forro"
+    },
+    {
+      "name": "Light Music",
+      "path": "/genre/light-music"
+    },
+    {
+      "name": "J-Rock",
+      "path": "/genre/j-rock"
+    },
+    {
+      "name": "Éntekhno",
+      "path": "/genre/entekhno"
+    },
+    {
+      "name": "Deathcore",
+      "path": "/genre/deathcore"
+    },
+    {
+      "name": "Honky Tonk",
+      "path": "/genre/honky-tonk"
+    },
+    {
+      "name": "Nursery Rhymes",
+      "path": "/genre/nursery-rhymes"
+    },
+    {
+      "name": "Cloud Rap",
+      "path": "/genre/cloud-rap"
+    },
+    {
+      "name": "Afro-Cuban Jazz",
+      "path": "/genre/afro-cuban-jazz"
+    },
+    {
+      "name": "Ragtime",
+      "path": "/genre/ragtime"
+    },
+    {
+      "name": "Electroacoustic",
+      "path": "/genre/electroacoustic"
+    },
+    {
+      "name": "No Wave",
+      "path": "/genre/no-wave"
+    },
+    {
+      "name": "Sound Collage",
+      "path": "/genre/sound-collage"
+    },
+    {
+      "name": "Alternative Metal",
+      "path": "/genre/alternative-metal"
+    },
+    {
+      "name": "Indian Classical",
+      "path": "/genre/indian-classical"
+    },
+    {
+      "name": "Funk Metal",
+      "path": "/genre/funk-metal"
+    },
+    {
+      "name": "Balearic",
+      "path": "/genre/balearic"
+    },
+    {
+      "name": "Hillbilly",
+      "path": "/genre/hillbilly"
+    },
+    {
+      "name": "Radioplay",
+      "path": "/genre/radioplay"
+    },
+    {
+      "name": "Post-Metal",
+      "path": "/genre/post-metal"
+    },
+    {
+      "name": "Pacific",
+      "path": "/genre/pacific"
+    },
+    {
+      "name": "Porro",
+      "path": "/genre/porro"
+    },
+    {
+      "name": "Noisecore",
+      "path": "/genre/noisecore"
+    },
+    {
+      "name": "Interview",
+      "path": "/genre/interview"
+    },
+    {
+      "name": "Industrial Metal",
+      "path": "/genre/industrial-metal"
+    },
+    {
+      "name": "Noise Rock",
+      "path": "/genre/noise-rock"
+    },
+    {
+      "name": "Political",
+      "path": "/genre/political"
+    },
+    {
+      "name": "Music Hall",
+      "path": "/genre/music-hall"
+    },
+    {
+      "name": "Descarga",
+      "path": "/genre/descarga"
+    },
+    {
+      "name": "Volksmusik",
+      "path": "/genre/volksmusik"
+    },
+    {
+      "name": "Vallenato",
+      "path": "/genre/vallenato"
+    },
+    {
+      "name": "Illbient",
+      "path": "/genre/illbient"
+    },
+    {
+      "name": "Promotional",
+      "path": "/genre/promotional"
+    },
+    {
+      "name": "Future House",
+      "path": "/genre/future-house"
+    },
+    {
+      "name": "Renaissance",
+      "path": "/genre/renaissance"
+    },
+    {
+      "name": "Brass Band",
+      "path": "/genre/brass-band"
+    },
+    {
+      "name": "Dialogue",
+      "path": "/genre/dialogue"
+    },
+    {
+      "name": "Hawaiian",
+      "path": "/genre/hawaiian"
+    },
+    {
+      "name": "Beguine",
+      "path": "/genre/beguine"
+    },
+    {
+      "name": "Delta Blues",
+      "path": "/genre/delta-blues"
+    },
+    {
+      "name": "Cubano",
+      "path": "/genre/cubano"
+    },
+    {
+      "name": "Groove Metal",
+      "path": "/genre/groove-metal"
+    },
+    {
+      "name": "Orchestra",
+      "path": "/genre/orchestra"
+    },
+    {
+      "name": "Medieval",
+      "path": "/genre/medieval"
+    },
+    {
+      "name": "Pub Rock",
+      "path": "/genre/pub-rock"
+    },
+    {
+      "name": "Modern Electric Blues",
+      "path": "/genre/modern-electric-blues"
+    },
+    {
+      "name": "Pachanga",
+      "path": "/genre/pachanga"
+    },
+    {
+      "name": "Power Violence",
+      "path": "/genre/power-violence"
+    },
+    {
+      "name": "Tropical House",
+      "path": "/genre/tropical-house"
+    },
+    {
+      "name": "Viking Metal",
+      "path": "/genre/viking-metal"
+    },
+    {
+      "name": "Halftime",
+      "path": "/genre/halftime"
+    },
+    {
+      "name": "Military",
+      "path": "/genre/military"
+    },
+    {
+      "name": "Texas Blues",
+      "path": "/genre/texas-blues"
+    },
+    {
+      "name": "Juke",
+      "path": "/genre/juke"
+    },
+    {
+      "name": "Luk Thung",
+      "path": "/genre/luk-thung"
+    },
+    {
+      "name": "Guajira",
+      "path": "/genre/guajira"
+    },
+    {
+      "name": "Fado",
+      "path": "/genre/fado"
+    },
+    {
+      "name": "Deathrock",
+      "path": "/genre/deathrock"
+    },
+    {
+      "name": "Tejano",
+      "path": "/genre/tejano"
+    },
+    {
+      "name": "Nordic",
+      "path": "/genre/nordic"
+    },
+    {
+      "name": "Harmonica Blues",
+      "path": "/genre/harmonica-blues"
+    },
+    {
+      "name": "P.Funk",
+      "path": "/genre/p-funk"
+    },
+    {
+      "name": "Crunk",
+      "path": "/genre/crunk"
+    },
+    {
+      "name": "Progressive Breaks",
+      "path": "/genre/progressive-breaks"
+    },
+    {
+      "name": "Technical Death Metal",
+      "path": "/genre/technical-death-metal"
+    },
+    {
+      "name": "Electroclash",
+      "path": "/genre/electroclash"
+    },
+    {
+      "name": "Norteño",
+      "path": "/genre/norteno"
+    },
+    {
+      "name": "Cajun",
+      "path": "/genre/cajun"
+    },
+    {
+      "name": "Latin Pop",
+      "path": "/genre/latin-pop"
+    },
+    {
+      "name": "Impressionist",
+      "path": "/genre/impressionist"
+    },
+    {
+      "name": "Ghetto",
+      "path": "/genre/ghetto"
+    },
+    {
+      "name": "Horror Rock",
+      "path": "/genre/horror-rock"
+    },
+    {
+      "name": "Boogie Woogie",
+      "path": "/genre/boogie-woogie"
+    },
+    {
+      "name": "Gypsy Jazz",
+      "path": "/genre/gypsy-jazz"
+    },
+    {
+      "name": "Ghetto House",
+      "path": "/genre/ghetto-house"
+    },
+    {
+      "name": "Monolog",
+      "path": "/genre/monolog"
+    },
+    {
+      "name": "Son Montuno",
+      "path": "/genre/son-montuno"
+    },
+    {
+      "name": "Post-Modern",
+      "path": "/genre/post-modern"
+    },
+    {
+      "name": "Mariachi",
+      "path": "/genre/mariachi"
+    },
+    {
+      "name": "Organ",
+      "path": "/genre/organ"
+    },
+    {
+      "name": "Séga",
+      "path": "/genre/sega"
+    },
+    {
+      "name": "UK Street Soul",
+      "path": "/genre/uk-street-soul"
+    },
+    {
+      "name": "Bleep",
+      "path": "/genre/bleep"
+    },
+    {
+      "name": "Screw",
+      "path": "/genre/screw"
+    },
+    {
+      "name": "Turntablism",
+      "path": "/genre/turntablism"
+    },
+    {
+      "name": "Disco Polo",
+      "path": "/genre/disco-polo"
+    },
+    {
+      "name": "DJ Battle Tool",
+      "path": "/genre/dj-battle-tool"
+    },
+    {
+      "name": "Kwaito",
+      "path": "/genre/kwaito"
+    },
+    {
+      "name": "Cantopop",
+      "path": "/genre/cantopop"
+    },
+    {
+      "name": "Sound Art",
+      "path": "/genre/sound-art"
+    },
+    {
+      "name": "Baião",
+      "path": "/genre/baiao"
+    },
+    {
+      "name": "Neo-Romantic",
+      "path": "/genre/neo-romantic"
+    },
+    {
+      "name": "Bounce",
+      "path": "/genre/bounce"
+    },
+    {
+      "name": "Charanga",
+      "path": "/genre/charanga"
+    },
+    {
+      "name": "Operetta",
+      "path": "/genre/operetta"
+    },
+    {
+      "name": "Depressive Black Metal",
+      "path": "/genre/depressive-black-metal"
+    },
+    {
+      "name": "Ethno-pop",
+      "path": "/genre/ethno-pop"
+    },
+    {
+      "name": "Raï",
+      "path": "/genre/rai"
+    },
+    {
+      "name": "Western Swing",
+      "path": "/genre/western-swing"
+    },
+    {
+      "name": "Witch House",
+      "path": "/genre/witch-house"
+    },
+    {
+      "name": "Swingbeat",
+      "path": "/genre/swingbeat"
+    },
+    {
+      "name": "Corrido",
+      "path": "/genre/corrido"
+    },
+    {
+      "name": "Schranz",
+      "path": "/genre/schranz"
+    },
+    {
+      "name": "Dark Electro",
+      "path": "/genre/dark-electro"
+    },
+    {
+      "name": "Piano",
+      "path": "/genre/piano"
+    },
+    {
+      "name": "Audiobook",
+      "path": "/genre/audiobook"
+    },
+    {
+      "name": "Funeral Doom Metal",
+      "path": "/genre/funeral-doom-metal"
+    },
+    {
+      "name": "Batucada",
+      "path": "/genre/batucada"
+    },
+    {
+      "name": "Speech",
+      "path": "/genre/speech"
+    },
+    {
+      "name": "Free Funk",
+      "path": "/genre/free-funk"
+    },
+    {
+      "name": "Louisiana Blues",
+      "path": "/genre/louisiana-blues"
+    },
+    {
+      "name": "Bhangra",
+      "path": "/genre/bhangra"
+    },
+    {
+      "name": "Neo Trance",
+      "path": "/genre/neo-trance"
+    },
+    {
+      "name": "Klezmer",
+      "path": "/genre/klezmer"
+    },
+    {
+      "name": "Hyperpop",
+      "path": "/genre/hyperpop"
+    },
+    {
+      "name": "Jangle Pop",
+      "path": "/genre/jangle-pop"
+    },
+    {
+      "name": "Harsh Noise Wall",
+      "path": "/genre/harsh-noise-wall"
+    },
+    {
+      "name": "Levenslied",
+      "path": "/genre/levenslied"
+    },
+    {
+      "name": "Footwork",
+      "path": "/genre/footwork"
+    },
+    {
+      "name": "Miami Bass",
+      "path": "/genre/miami-bass"
+    },
+    {
+      "name": "Nueva Cancion",
+      "path": "/genre/nueva-cancion"
+    },
+    {
+      "name": "NDW",
+      "path": "/genre/ndw"
+    },
+    {
+      "name": "Catalan Music",
+      "path": "/genre/catalan-music"
+    },
+    {
+      "name": "Special Effects",
+      "path": "/genre/special-effects"
+    },
+    {
+      "name": "Aboriginal",
+      "path": "/genre/aboriginal"
+    },
+    {
+      "name": "Go-Go",
+      "path": "/genre/go-go"
+    },
+    {
+      "name": "Sunshine Pop",
+      "path": "/genre/sunshine-pop"
+    },
+    {
+      "name": "Mizrahi",
+      "path": "/genre/mizrahi"
+    },
+    {
+      "name": "Indo-Pop",
+      "path": "/genre/indo-pop"
+    },
+    {
+      "name": "Karaoke",
+      "path": "/genre/karaoke"
+    },
+    {
+      "name": "Future Bass",
+      "path": "/genre/future-bass"
+    },
+    {
+      "name": "Beatdown",
+      "path": "/genre/beatdown"
+    },
+    {
+      "name": "Pornogrind",
+      "path": "/genre/pornogrind"
+    },
+    {
+      "name": "Ghettotech",
+      "path": "/genre/ghettotech"
+    },
+    {
+      "name": "Rebetiko",
+      "path": "/genre/rebetiko"
+    },
+    {
+      "name": "Concerto",
+      "path": "/genre/concerto"
+    },
+    {
+      "name": "Plena",
+      "path": "/genre/plena"
+    },
+    {
+      "name": "Dangdut",
+      "path": "/genre/dangdut"
+    },
+    {
+      "name": "Toasting",
+      "path": "/genre/toasting"
+    },
+    {
+      "name": "Chinese Classical",
+      "path": "/genre/chinese-classical"
+    },
+    {
+      "name": "Swamp Pop",
+      "path": "/genre/swamp-pop"
+    },
+    {
+      "name": "Axé",
+      "path": "/genre/axe"
+    },
+    {
+      "name": "Chamber Music",
+      "path": "/genre/chamber-music"
+    },
+    {
+      "name": "Andean Music",
+      "path": "/genre/andean-music"
+    },
+    {
+      "name": "Enka",
+      "path": "/genre/enka"
+    },
+    {
+      "name": "Appalachian Music",
+      "path": "/genre/appalachian-music"
+    },
+    {
+      "name": "Lambada",
+      "path": "/genre/lambada"
+    },
+    {
+      "name": "Therapy",
+      "path": "/genre/therapy"
+    },
+    {
+      "name": "Ambient House",
+      "path": "/genre/ambient-house"
+    },
+    {
+      "name": "Gamelan",
+      "path": "/genre/gamelan"
+    },
+    {
+      "name": "Baroque Pop",
+      "path": "/genre/baroque-pop"
+    },
+    {
+      "name": "String Instrument",
+      "path": "/genre/string-instrument"
+    },
+    {
+      "name": "UK Funky",
+      "path": "/genre/uk-funky"
+    },
+    {
+      "name": "Music Video",
+      "path": "/genre/music-video"
+    },
+    {
+      "name": "Bachata",
+      "path": "/genre/bachata"
+    },
+    {
+      "name": "Doomcore",
+      "path": "/genre/doomcore"
+    },
+    {
+      "name": "Spiritual Jazz",
+      "path": "/genre/spiritual-jazz"
+    },
+    {
+      "name": "French House",
+      "path": "/genre/french-house"
+    },
+    {
+      "name": "Symphony",
+      "path": "/genre/symphony"
+    },
+    {
+      "name": "Danzon",
+      "path": "/genre/danzon"
+    },
+    {
+      "name": "Glitch Hop",
+      "path": "/genre/glitch-hop"
+    },
+    {
+      "name": "Bayou Funk",
+      "path": "/genre/bayou-funk"
+    },
+    {
+      "name": "Britcore",
+      "path": "/genre/britcore"
+    },
+    {
+      "name": "Bomba",
+      "path": "/genre/bomba"
+    },
+    {
+      "name": "Pasodoble",
+      "path": "/genre/pasodoble"
+    },
+    {
+      "name": "Copla",
+      "path": "/genre/copla"
+    },
+    {
+      "name": "Steel Band",
+      "path": "/genre/steel-band"
+    },
+    {
+      "name": "Exotica",
+      "path": "/genre/exotica"
+    },
+    {
+      "name": "Min'yō",
+      "path": "/genre/minyo"
+    },
+    {
+      "name": "Baltimore Club",
+      "path": "/genre/baltimore-club"
+    },
+    {
+      "name": "J-Core",
+      "path": "/genre/j-core"
+    },
+    {
+      "name": "Bakersfield Sound",
+      "path": "/genre/bakersfield-sound"
+    },
+    {
+      "name": "Zydeco",
+      "path": "/genre/zydeco"
+    },
+    {
+      "name": "Conjunto",
+      "path": "/genre/conjunto"
+    },
+    {
+      "name": "Izvorna",
+      "path": "/genre/izvorna"
+    },
+    {
+      "name": "Phonk",
+      "path": "/genre/phonk"
+    },
+    {
+      "name": "Public Broadcast",
+      "path": "/genre/public-broadcast"
+    },
+    {
+      "name": "Group Sounds",
+      "path": "/genre/group-sounds"
+    },
+    {
+      "name": "Concert Film",
+      "path": "/genre/concert-film"
+    },
+    {
+      "name": "Favela Funk",
+      "path": "/genre/favela-funk"
+    },
+    {
+      "name": "Sermon",
+      "path": "/genre/sermon"
+    },
+    {
+      "name": "Quechua",
+      "path": "/genre/quechua"
+    },
+    {
+      "name": "Shidaiqu",
+      "path": "/genre/shidaiqu"
+    },
+    {
+      "name": "Sonata",
+      "path": "/genre/sonata"
+    },
+    {
+      "name": "Brutal Death Metal",
+      "path": "/genre/brutal-death-metal"
+    },
+    {
+      "name": "Musette",
+      "path": "/genre/musette"
+    },
+    {
+      "name": "K-Rock",
+      "path": "/genre/k-rock"
+    },
+    {
+      "name": "Plunderphonics",
+      "path": "/genre/plunderphonics"
+    },
+    {
+      "name": "Drill",
+      "path": "/genre/drill"
+    },
+    {
+      "name": "Screamo",
+      "path": "/genre/screamo"
+    },
+    {
+      "name": "Choro",
+      "path": "/genre/choro"
+    },
+    {
+      "name": "Skiffle",
+      "path": "/genre/skiffle"
+    },
+    {
+      "name": "Dub Poetry",
+      "path": "/genre/dub-poetry"
+    },
+    {
+      "name": "Gaita",
+      "path": "/genre/gaita"
+    },
+    {
+      "name": "Kaseko",
+      "path": "/genre/kaseko"
+    },
+    {
+      "name": "String Ensemble",
+      "path": "/genre/string-ensemble"
+    },
+    {
+      "name": "Samba-Canção",
+      "path": "/genre/samba-cancao"
+    },
+    {
+      "name": "Sound Poetry",
+      "path": "/genre/sound-poetry"
+    },
+    {
+      "name": "Chutney",
+      "path": "/genre/chutney"
+    },
+    {
+      "name": "Reggae Gospel",
+      "path": "/genre/reggae-gospel"
+    },
+    {
+      "name": "Dansband",
+      "path": "/genre/dansband"
+    },
+    {
+      "name": "Crossover thrash",
+      "path": "/genre/crossover-thrash"
+    },
+    {
+      "name": "Cretan",
+      "path": "/genre/cretan"
+    },
+    {
+      "name": "Memphis Rap",
+      "path": "/genre/memphis-rap"
+    },
+    {
+      "name": "Solo",
+      "path": "/genre/solo"
+    },
+    {
+      "name": "Tamil Film Music",
+      "path": "/genre/tamil-film-music"
+    },
+    {
+      "name": "Health-Fitness",
+      "path": "/genre/health-fitness"
+    },
+    {
+      "name": "Memphis Blues",
+      "path": "/genre/memphis-blues"
+    },
+    {
+      "name": "Suite",
+      "path": "/genre/suite"
+    },
+    {
+      "name": "Huayno",
+      "path": "/genre/huayno"
+    },
+    {
+      "name": "Música Criolla",
+      "path": "/genre/musica-criolla"
+    },
+    {
+      "name": "Ottoman Classical",
+      "path": "/genre/ottoman-classical"
+    },
+    {
+      "name": "Mento",
+      "path": "/genre/mento"
+    },
+    {
+      "name": "Technical",
+      "path": "/genre/technical"
+    },
+    {
+      "name": "Sertanejo",
+      "path": "/genre/sertanejo"
+    },
+    {
+      "name": "Concert Band",
+      "path": "/genre/concert-band"
+    },
+    {
+      "name": "Erotic",
+      "path": "/genre/erotic"
+    },
+    {
+      "name": "Persian Classical",
+      "path": "/genre/persian-classical"
+    },
+    {
+      "name": "Vaudeville",
+      "path": "/genre/vaudeville"
+    },
+    {
+      "name": "Mo Lam",
+      "path": "/genre/mo-lam"
+    },
+    {
+      "name": "Occitan",
+      "path": "/genre/occitan"
+    },
+    {
+      "name": "Hyphy",
+      "path": "/genre/hyphy"
+    },
+    {
+      "name": "Népzene",
+      "path": "/genre/nepzene"
+    },
+    {
+      "name": "Hard Beat",
+      "path": "/genre/hard-beat"
+    },
+    {
+      "name": "Maloya",
+      "path": "/genre/maloya"
+    },
+    {
+      "name": "Mbalax",
+      "path": "/genre/mbalax"
+    },
+    {
+      "name": "Blackgaze",
+      "path": "/genre/blackgaze"
+    },
+    {
+      "name": "Carnatic",
+      "path": "/genre/carnatic"
+    },
+    {
+      "name": "Microhouse",
+      "path": "/genre/microhouse"
+    },
+    {
+      "name": "Nhạc Vàng",
+      "path": "/genre/nhac-vang"
+    },
+    {
+      "name": "Sea Shanties",
+      "path": "/genre/sea-shanties"
+    },
+    {
+      "name": "Hyper Techno",
+      "path": "/genre/hyper-techno"
+    },
+    {
+      "name": "Funaná",
+      "path": "/genre/funana"
+    },
+    {
+      "name": "Cabaret",
+      "path": "/genre/cabaret"
+    },
+    {
+      "name": "Jibaro",
+      "path": "/genre/jibaro"
+    },
+    {
+      "name": "Chacarera",
+      "path": "/genre/chacarera"
+    },
+    {
+      "name": "Deconstructed Club",
+      "path": "/genre/deconstructed-club"
+    },
+    {
+      "name": "Gwo Ka",
+      "path": "/genre/gwo-ka"
+    },
+    {
+      "name": "Kolo",
+      "path": "/genre/kolo"
+    },
+    {
+      "name": "Lento Violento",
+      "path": "/genre/lento-violento"
+    },
+    {
+      "name": "Piedmont Blues",
+      "path": "/genre/piedmont-blues"
+    },
+    {
+      "name": "Post-Grunge",
+      "path": "/genre/post-grunge"
+    },
+    {
+      "name": "Early",
+      "path": "/genre/early"
+    },
+    {
+      "name": "Griot",
+      "path": "/genre/griot"
+    },
+    {
+      "name": "Slowcore",
+      "path": "/genre/slowcore"
+    },
+    {
+      "name": "Minneapolis Sound",
+      "path": "/genre/minneapolis-sound"
+    },
+    {
+      "name": "Spirituals",
+      "path": "/genre/spirituals"
+    },
+    {
+      "name": "Electro Swing",
+      "path": "/genre/electro-swing"
+    },
+    {
+      "name": "Bouncy Techno",
+      "path": "/genre/bouncy-techno"
+    },
+    {
+      "name": "Rock Opera",
+      "path": "/genre/rock-opera"
+    },
+    {
+      "name": "Movie Effects",
+      "path": "/genre/movie-effects"
+    },
+    {
+      "name": "Cape Jazz",
+      "path": "/genre/cape-jazz"
+    },
+    {
+      "name": "East Coast Blues",
+      "path": "/genre/east-coast-blues"
+    },
+    {
+      "name": "Trova",
+      "path": "/genre/trova"
+    },
+    {
+      "name": "Jersey Club",
+      "path": "/genre/jersey-club"
+    },
+    {
+      "name": "Late Romantic",
+      "path": "/genre/late-romantic"
+    },
+    {
+      "name": "Russian Pop",
+      "path": "/genre/russian-pop"
+    },
+    {
+      "name": "Hiplife",
+      "path": "/genre/hiplife"
+    },
+    {
+      "name": "Morna",
+      "path": "/genre/morna"
+    },
+    {
+      "name": "Oratorio",
+      "path": "/genre/oratorio"
+    },
+    {
+      "name": "Hokkien Pop",
+      "path": "/genre/hokkien-pop"
+    },
+    {
+      "name": "Carimbó",
+      "path": "/genre/carimbo"
+    },
+    {
+      "name": "Basque Music",
+      "path": "/genre/basque-music"
+    },
+    {
+      "name": "Mathcore",
+      "path": "/genre/mathcore"
+    },
+    {
+      "name": "Ballroom",
+      "path": "/genre/ballroom"
+    },
+    {
+      "name": "Overtone Singing",
+      "path": "/genre/overtone-singing"
+    },
+    {
+      "name": "Anarcho-Punk",
+      "path": "/genre/anarcho-punk"
+    },
+    {
+      "name": "Unblack Metal",
+      "path": "/genre/unblack-metal"
+    },
+    {
+      "name": "Dark Jazz",
+      "path": "/genre/dark-jazz"
+    },
+    {
+      "name": "Salegy",
+      "path": "/genre/salegy"
+    },
+    {
+      "name": "Gusle",
+      "path": "/genre/gusle"
+    },
+    {
+      "name": "Nueva Trova",
+      "path": "/genre/nueva-trova"
+    },
+    {
+      "name": "Chamamé",
+      "path": "/genre/chamame"
+    },
+    {
+      "name": "Arabic Pop",
+      "path": "/genre/arabic-pop"
+    },
+    {
+      "name": "Marimba",
+      "path": "/genre/marimba"
+    },
+    {
+      "name": "Skweee",
+      "path": "/genre/skweee"
+    },
+    {
+      "name": "Ballet",
+      "path": "/genre/ballet"
+    },
+    {
+      "name": "Barbershop",
+      "path": "/genre/barbershop"
+    },
+    {
+      "name": "Candombe",
+      "path": "/genre/candombe"
+    },
+    {
+      "name": "Keroncong",
+      "path": "/genre/keroncong"
+    },
+    {
+      "name": "Ryūkōka",
+      "path": "/genre/ryukoka"
+    },
+    {
+      "name": "Zamba",
+      "path": "/genre/zamba"
+    },
+    {
+      "name": "Champeta",
+      "path": "/genre/champeta"
+    },
+    {
+      "name": "Synthpunk",
+      "path": "/genre/synthpunk"
+    },
+    {
+      "name": "Vocaloid",
+      "path": "/genre/vocaloid"
+    },
+    {
+      "name": "Marcha Carnavalesca",
+      "path": "/genre/marcha-carnavalesca"
+    },
+    {
+      "name": "Beatbox",
+      "path": "/genre/beatbox"
+    },
+    {
+      "name": "Timba",
+      "path": "/genre/timba"
+    },
+    {
+      "name": "Phleng Phuea Chiwit",
+      "path": "/genre/phleng-phuea-chiwit"
+    },
+    {
+      "name": "Future Pop",
+      "path": "/genre/future-pop"
+    },
+    {
+      "name": "Euro Trance",
+      "path": "/genre/euro-trance"
+    },
+    {
+      "name": "Dances",
+      "path": "/genre/dances"
+    },
+    {
+      "name": "Nerdcore Techno",
+      "path": "/genre/nerdcore-techno"
+    },
+    {
+      "name": "Joropo",
+      "path": "/genre/joropo"
+    },
+    {
+      "name": "Moombahton",
+      "path": "/genre/moombahton"
+    },
+    {
+      "name": "Zemer Ivri",
+      "path": "/genre/zemer-ivri"
+    },
+    {
+      "name": "Jug Band",
+      "path": "/genre/jug-band"
+    },
+    {
+      "name": "Sephardic",
+      "path": "/genre/sephardic"
+    },
+    {
+      "name": "Ghazal",
+      "path": "/genre/ghazal"
+    },
+    {
+      "name": "Andalusian Classical",
+      "path": "/genre/andalusian-classical"
+    },
+    {
+      "name": "Shibuya-Kei",
+      "path": "/genre/shibuya-kei"
+    },
+    {
+      "name": "Banda",
+      "path": "/genre/banda"
+    },
+    {
+      "name": "Luk Krung",
+      "path": "/genre/luk-krung"
+    },
+    {
+      "name": "Qawwali",
+      "path": "/genre/qawwali"
+    },
+    {
+      "name": "Overture",
+      "path": "/genre/overture"
+    },
+    {
+      "name": "Guarania",
+      "path": "/genre/guarania"
+    },
+    {
+      "name": "Bengali Music",
+      "path": "/genre/bengali-music"
+    },
+    {
+      "name": "Cuatro",
+      "path": "/genre/cuatro"
+    },
+    {
+      "name": "Break-In",
+      "path": "/genre/break-in"
+    },
+    {
+      "name": "Twelve-tone",
+      "path": "/genre/twelve-tone"
+    },
+    {
+      "name": "Hypnagogic pop",
+      "path": "/genre/hypnagogic-pop"
+    },
+    {
+      "name": "Art Song",
+      "path": "/genre/art-song"
+    },
+    {
+      "name": "Sport",
+      "path": "/genre/sport"
+    },
+    {
+      "name": "Theme With Variations",
+      "path": "/genre/theme-with-variations"
+    },
+    {
+      "name": "Fantasia",
+      "path": "/genre/fantasia"
+    },
+    {
+      "name": "Liscio",
+      "path": "/genre/liscio"
+    },
+    {
+      "name": "Persian Pop",
+      "path": "/genre/persian-pop"
+    },
+    {
+      "name": "Pipe & Drum",
+      "path": "/genre/pipe-and-drum"
+    },
+    {
+      "name": "Public Service Announcement",
+      "path": "/genre/public-service-announcement"
+    },
+    {
+      "name": "Harpsichord",
+      "path": "/genre/harpsichord"
+    },
+    {
+      "name": "Shaabi",
+      "path": "/genre/shaabi"
+    },
+    {
+      "name": "Manila Sound",
+      "path": "/genre/manila-sound"
+    },
+    {
+      "name": "Program Music",
+      "path": "/genre/program-music"
+    },
+    {
+      "name": "Aguinaldo",
+      "path": "/genre/aguinaldo"
+    },
+    {
+      "name": "Keyboard",
+      "path": "/genre/keyboard"
+    },
+    {
+      "name": "Mass",
+      "path": "/genre/mass"
+    },
+    {
+      "name": "Comfy Synth",
+      "path": "/genre/comfy-synth"
+    },
+    {
+      "name": "Prelude",
+      "path": "/genre/prelude"
+    },
+    {
+      "name": "Occult",
+      "path": "/genre/occult"
+    },
+    {
+      "name": "Yemenite Jewish",
+      "path": "/genre/yemenite-jewish"
+    },
+    {
+      "name": "Kizomba",
+      "path": "/genre/kizomba"
+    },
+    {
+      "name": "Sámi Music",
+      "path": "/genre/sami-music"
+    },
+    {
+      "name": "Seresta",
+      "path": "/genre/seresta"
+    },
+    {
+      "name": "Stride",
+      "path": "/genre/stride"
+    },
+    {
+      "name": "Villancicos",
+      "path": "/genre/villancicos"
+    },
+    {
+      "name": "Milonga",
+      "path": "/genre/milonga"
+    },
+    {
+      "name": "Kuduro",
+      "path": "/genre/kuduro"
+    },
+    {
+      "name": "Amapiano",
+      "path": "/genre/amapiano"
+    },
+    {
+      "name": "Junkanoo",
+      "path": "/genre/junkanoo"
+    },
+    {
+      "name": "Lied",
+      "path": "/genre/lied"
+    },
+    {
+      "name": "Tone Poem",
+      "path": "/genre/tone-poem"
+    },
+    {
+      "name": "Rapso",
+      "path": "/genre/rapso"
+    },
+    {
+      "name": "Progressive Bluegrass",
+      "path": "/genre/progressive-bluegrass"
+    },
+    {
+      "name": "Medical",
+      "path": "/genre/medical"
+    },
+    {
+      "name": "Hill Country Blues",
+      "path": "/genre/hill-country-blues"
+    },
+    {
+      "name": "Lullaby",
+      "path": "/genre/lullaby"
+    },
+    {
+      "name": "Philippine Classical",
+      "path": "/genre/philippine-classical"
+    },
+    {
+      "name": "Minimalism",
+      "path": "/genre/minimalism"
+    },
+    {
+      "name": "Anatolian Rock",
+      "path": "/genre/anatolian-rock"
+    },
+    {
+      "name": "Gagaku",
+      "path": "/genre/gagaku"
+    },
+    {
+      "name": "Mugham",
+      "path": "/genre/mugham"
+    },
+    {
+      "name": "Midwest Emo",
+      "path": "/genre/midwest-emo"
+    },
+    {
+      "name": "Serenade",
+      "path": "/genre/serenade"
+    },
+    {
+      "name": "Bubbling",
+      "path": "/genre/bubbling"
+    },
+    {
+      "name": "Rhapsody",
+      "path": "/genre/rhapsody"
+    },
+    {
+      "name": "Waiata",
+      "path": "/genre/waiata"
+    },
+    {
+      "name": "Gnawa",
+      "path": "/genre/gnawa"
+    },
+    {
+      "name": "Serial",
+      "path": "/genre/serial"
+    },
+    {
+      "name": "Bitpop",
+      "path": "/genre/bitpop"
+    },
+    {
+      "name": "Caipira",
+      "path": "/genre/caipira"
+    },
+    {
+      "name": "Cambodian Classical",
+      "path": "/genre/cambodian-classical"
+    },
+    {
+      "name": "Woodwind Instrument",
+      "path": "/genre/woodwind-instrument"
+    },
+    {
+      "name": "V-pop",
+      "path": "/genre/v-pop"
+    },
+    {
+      "name": "Bambuco",
+      "path": "/genre/bambuco"
+    },
+    {
+      "name": "Low Bap",
+      "path": "/genre/low-bap"
+    },
+    {
+      "name": "Zarzuela",
+      "path": "/genre/zarzuela"
+    },
+    {
+      "name": "Thai Classical",
+      "path": "/genre/thai-classical"
+    },
+    {
+      "name": "Desert Blues",
+      "path": "/genre/desert-blues"
+    },
+    {
+      "name": "Gqom",
+      "path": "/genre/gqom"
+    },
+    {
+      "name": "Cantata",
+      "path": "/genre/cantata"
+    },
+    {
+      "name": "Nocturne",
+      "path": "/genre/nocturne"
+    },
+    {
+      "name": "Suomisaundi",
+      "path": "/genre/suomisaundi"
+    },
+    {
+      "name": "Plainchant",
+      "path": "/genre/plainchant"
+    },
+    {
+      "name": "Frevo",
+      "path": "/genre/frevo"
+    },
+    {
+      "name": "Galician Traditional",
+      "path": "/genre/galician-traditional"
+    },
+    {
+      "name": "Mouth Music",
+      "path": "/genre/mouth-music"
+    },
+    {
+      "name": "Brega",
+      "path": "/genre/brega"
+    },
+    {
+      "name": "Classical Guitar",
+      "path": "/genre/classical-guitar"
+    },
+    {
+      "name": "Jota",
+      "path": "/genre/jota"
+    },
+    {
+      "name": "Neopagan",
+      "path": "/genre/neopagan"
+    },
+    {
+      "name": "Requiem",
+      "path": "/genre/requiem"
+    },
+    {
+      "name": "Taarab",
+      "path": "/genre/taarab"
+    },
+    {
+      "name": "Sonero",
+      "path": "/genre/sonero"
+    },
+    {
+      "name": "Etude",
+      "path": "/genre/etude"
+    },
+    {
+      "name": "Zhongguo Feng",
+      "path": "/genre/zhongguo-feng"
+    },
+    {
+      "name": "Cantorial",
+      "path": "/genre/cantorial"
+    },
+    {
+      "name": "Madrigal",
+      "path": "/genre/madrigal"
+    },
+    {
+      "name": "Brass Instrument",
+      "path": "/genre/brass-instrument"
+    },
+    {
+      "name": "Nintendocore",
+      "path": "/genre/nintendocore"
+    },
+    {
+      "name": "Capriccio",
+      "path": "/genre/capriccio"
+    },
+    {
+      "name": "Motet",
+      "path": "/genre/motet"
+    },
+    {
+      "name": "Pagode",
+      "path": "/genre/pagode"
+    },
+    {
+      "name": "Neo-Classical Metal",
+      "path": "/genre/neo-classical-metal"
+    },
+    {
+      "name": "Néo Kyma",
+      "path": "/genre/neo-kyma"
+    },
+    {
+      "name": "Lowercase",
+      "path": "/genre/lowercase"
+    },
+    {
+      "name": "Korean Court Music",
+      "path": "/genre/korean-court-music"
+    },
+    {
+      "name": "Antifolk",
+      "path": "/genre/antifolk"
+    },
+    {
+      "name": "Snap",
+      "path": "/genre/snap"
+    },
+    {
+      "name": "Rune Singing",
+      "path": "/genre/rune-singing"
+    },
+    {
+      "name": "Lao Music",
+      "path": "/genre/lao-music"
+    },
+    {
+      "name": "Filk",
+      "path": "/genre/filk"
+    },
+    {
+      "name": "Funkot",
+      "path": "/genre/funkot"
+    },
+    {
+      "name": "Percussion Ensemble",
+      "path": "/genre/percussion-ensemble"
+    },
+    {
+      "name": "Cobla",
+      "path": "/genre/cobla"
+    },
+    {
+      "name": "Bongo Flava",
+      "path": "/genre/bongo-flava"
+    },
+    {
+      "name": "Duranguense",
+      "path": "/genre/duranguense"
+    },
+    {
+      "name": "Wind Ensemble",
+      "path": "/genre/wind-ensemble"
+    },
+    {
+      "name": "Concerto Grosso",
+      "path": "/genre/concerto-grosso"
+    },
+    {
+      "name": "Currulao",
+      "path": "/genre/currulao"
+    },
+    {
+      "name": "Klasik",
+      "path": "/genre/klasik"
+    },
+    {
+      "name": "Nagauta",
+      "path": "/genre/nagauta"
+    },
+    {
+      "name": "Te Deum",
+      "path": "/genre/te-deum"
+    },
+    {
+      "name": "Magnificat",
+      "path": "/genre/magnificat"
+    },
+    {
+      "name": "Geet",
+      "path": "/genre/geet"
+    },
+    {
+      "name": "Bangladeshi Classical",
+      "path": "/genre/bangladeshi-classical"
+    },
+    {
+      "name": "Sean-nós",
+      "path": "/genre/sean-nos"
+    },
+    {
+      "name": "Rōkyoku",
+      "path": "/genre/rokyoku"
+    },
+    {
+      "name": "Bel Canto",
+      "path": "/genre/bel-canto"
+    },
+    {
+      "name": "Għana",
+      "path": "/genre/ghana"
+    },
+    {
+      "name": "Yoruba",
+      "path": "/genre/yoruba"
+    },
+    {
+      "name": "Dabke",
+      "path": "/genre/dabke"
+    },
+    {
+      "name": "Divertimento",
+      "path": "/genre/divertimento"
+    },
+    {
+      "name": "Incidental Music",
+      "path": "/genre/incidental-music"
+    },
+    {
+      "name": "Singeli",
+      "path": "/genre/singeli"
+    },
+    {
+      "name": "Motswako",
+      "path": "/genre/motswako"
+    },
+    {
+      "name": "Guggenmusik",
+      "path": "/genre/guggenmusik"
+    },
+    {
+      "name": "Passion",
+      "path": "/genre/passion"
+    },
+    {
+      "name": "Sokyoku",
+      "path": "/genre/sokyoku"
+    },
+    {
+      "name": "Tamburitza",
+      "path": "/genre/tamburitza"
+    },
+    {
+      "name": "Azonto",
+      "path": "/genre/azonto"
+    },
+    {
+      "name": "Baila",
+      "path": "/genre/baila"
+    },
+    {
+      "name": "Khaliji",
+      "path": "/genre/khaliji"
+    },
+    {
+      "name": "Shomyo",
+      "path": "/genre/shomyo"
+    },
+    {
+      "name": "Spectralism",
+      "path": "/genre/spectralism"
+    },
+    {
+      "name": "Spaza",
+      "path": "/genre/spaza"
+    },
+    {
+      "name": "Futurism",
+      "path": "/genre/futurism"
+    },
+    {
+      "name": "Honkyoku",
+      "path": "/genre/honkyoku"
+    },
+    {
+      "name": "Piobaireachd",
+      "path": "/genre/piobaireachd"
+    },
+    {
+      "name": "Aleatoric",
+      "path": "/genre/aleatoric"
+    },
+    {
+      "name": "Atonal",
+      "path": "/genre/atonal"
+    },
+    {
+      "name": "Byzantine",
+      "path": "/genre/byzantine"
+    },
+    {
+      "name": "Jiuta",
+      "path": "/genre/jiuta"
+    },
+    {
+      "name": "Ojkača",
+      "path": "/genre/ojkaca"
+    },
+    {
+      "name": "Trallalero",
+      "path": "/genre/trallalero"
+    },
+    {
+      "name": "Bećarac",
+      "path": "/genre/becarac"
+    },
+    {
+      "name": "Expressionist",
+      "path": "/genre/expressionist"
+    },
+    {
+      "name": "Rara",
+      "path": "/genre/rara"
+    },
+    {
+      "name": "Microtonal",
+      "path": "/genre/microtonal"
+    },
+    {
+      "name": "Kaskawi",
+      "path": "/genre/kaskawi"
+    },
+    {
+      "name": "Sankyoku",
+      "path": "/genre/sankyoku"
+    },
+    {
+      "name": "Shinkyoku",
+      "path": "/genre/shinkyoku"
+    },
+    {
+      "name": "Style Galant",
+      "path": "/genre/style-galant"
+    },
+    {
+      "name": "Bultrón",
+      "path": "/genre/bultron"
+    },
+    {
+      "name": "Grand Opera",
+      "path": "/genre/grand-opera"
+    },
+    {
+      "name": "Singspiel",
+      "path": "/genre/singspiel"
+    },
+    {
+      "name": "Verismo",
+      "path": "/genre/verismo"
+    }
+  ]
+}

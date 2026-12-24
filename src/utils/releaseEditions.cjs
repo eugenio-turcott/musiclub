@@ -1,4 +1,5 @@
 const {slugify}=require('./releaseIdentity.cjs');
+const {primaryReleaseGenres}=require('./genreCatalog.cjs');
 function editionTitle(value) {
  let title=String(value || '').trim().replace(/ - (Single|EP)$/i,'');
  const deluxe=/\bdeluxe\b/i.test(title);
@@ -41,7 +42,7 @@ function groupReleaseEditions(releases=[],artist='',{artistContext=false}={}) {
    edition_member_ids:[...new Set(rows.flatMap(row=>row.edition_member_ids || [row.id]).filter(Boolean))],
    edition_names:[...new Set(rows.flatMap(row=>row.edition_names || [row.album_name || row.album || row.name]).filter(Boolean))],
    artist_aliases:[...new Set(rows.flatMap(row=>[row.artist_name||row.artist||row.artista,...(row.artist_aliases||[])]).filter(Boolean))],
-   genres:[...new Set(rows.flatMap(row=>row.genres || []))],
+   genres:primaryReleaseGenres(representative.genres?.length?representative.genres:rows.flatMap(row=>row.genres||[])),
    sources:[...new Map(rows.flatMap(row=>row.sources||[]).map(source=>[`${source.provider}:${source.id}`,source])).values()]};
   for(const field of ['name','album_name','album'])if(representative[field])result[field]=name;
   return result;

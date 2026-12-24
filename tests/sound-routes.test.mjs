@@ -14,16 +14,16 @@ test('the vinyl library includes the whole registered vocabulary, including styl
  const library=createGenreLibrary([album('a',['Rock','Pop']),album('b',['Rock'])]);
  assert.equal(library.rows.length,genreCatalog.GENRES.length);assert.ok(library.rows.length>2000);
  assert.equal(library.byId.get('rock').count,2);assert.equal(library.byId.get('aak').count,0);
- assert.equal(searchGenreLibrary(library).length,genreCatalog.GENRES.length);assert.equal(searchGenreLibrary(library,{availableOnly:true}).length,2);
+ assert.equal(searchGenreLibrary(library).length,genreCatalog.GENRES.length);assert.equal(searchGenreLibrary(library,{availableOnly:true}).length,1);
  assert.equal(searchGenreLibrary(library,{query:'clasica'})[0].id,'classical');
  assert.equal(searchGenreLibrary(library,{query:'género inexistente total'}).length,0);
 });
-test('crossing vinyls requires both actual genre tags and never mutates a release',()=>{
+test('connecting destinations explores their union with one primary genre and never mutates a release',()=>{
  const rows=[album('a',['Pop','Rock']),album('b',['Rock']),album('c',['Jazz'])],snapshot=JSON.stringify(rows);
- assert.deepEqual(filterGenreCrossing(rows,'pop','rock').map(row=>row.id),['a']);
- assert.deepEqual(filterGenreCrossing(rows,'pop','jazz'),[]);assert.equal(JSON.stringify(rows),snapshot);
+ assert.deepEqual(filterGenreCrossing(rows,'pop','rock').map(row=>row.id),['a','b']);
+ assert.deepEqual(filterGenreCrossing(rows,'pop','jazz').map(row=>row.id),['a','c']);assert.equal(JSON.stringify(rows),snapshot);
  const library=createGenreLibrary(rows),related=relatedLibraryGenres(library,'rock');
- assert.equal(related[0].id,'pop');assert.equal(related[0].shared,1);assert.equal(related[0].kind,'shared');
+ assert.ok(related.every(row=>row.shared===0&&row.kind==='family'));
  assert.ok(relatedLibraryGenres(library,'aak').every(row=>row.kind!=='shared'));
 });
 test('routes preserve distinct editions, ignore archived releases and retain unknown genres without inventing labels',()=>{
@@ -94,7 +94,7 @@ test('rate-limit responses create a durable cooldown and do not retry aggressive
 test('release matching obtains Discogs styles through a verified MusicBrainz relationship, never artist tags',async()=>{
  const release=album('a',['Pop'],{album_name:'Exact Album',artist_name:'Artist'}),calls=[];
  const read=async(provider,url)=>{calls.push(url);if(url.includes('/release-group?'))return {'release-groups':[{id:'group',title:'Exact Album','artist-credit':[{name:'Artist'}]}]};if(provider==='MUSICBRAINZ')return {title:'Exact Album','artist-credit':[{name:'Artist'}],genres:[{name:'Art Pop',count:2}],relations:[{url:{resource:'https://www.discogs.com/master/123-Exact-Album'}}]};return {title:'Exact Album',artists:[{name:'Artist'}],genres:['Pop'],styles:['Art Pop']};};
- const result=await collectGenreEvidence(release,read);assert.equal(calls.length,3);assert.equal(result.find(s=>s.provider==='DISCOGS').match,'exact');assert.equal(evaluateGenreEvidence(release,result).status,'verified');
+ const result=await collectGenreEvidence(release,read);assert.equal(calls.filter(url=>!url.includes('zig-zag.fm')).length,3);assert.equal(result.find(s=>s.provider==='DISCOGS').match,'exact');assert.equal(evaluateGenreEvidence(release,result).status,'verified');
 });
 test('ambiguous exact-title search results stay unresolved rather than picking the first edition',async()=>{
  const row=album('a'),result=await collectGenreEvidence(row,async()=>({'release-groups':[1,2].map(id=>({id,title:row.album_name,'artist-credit':[{name:row.artist_name}]}))}));assert.equal(result[0].status,'ambiguous');assert.equal(evaluateGenreEvidence(row,result).status,'unmatched');

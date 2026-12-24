@@ -38,14 +38,14 @@ export function createGenreLibrary(albums=[]){
 export function searchGenreLibrary(library,{query='',shelf='all',availableOnly=false,sort='discovery'}={}){
  const words=foldGenreSearch(query).split(/\s+/).filter(Boolean),alias=catalog.genreKey(query);
  return library.rows.filter(row=>(shelf==='all'||row.shelf===shelf)&&(!availableOnly||row.count>0)&&(!words.length||row.id===alias||words.every(word=>row.search.includes(word))))
-  .sort((a,b)=>Number(b.id===alias)-Number(a.id===alias)||(sort==='alphabetical'?a.name.localeCompare(b.name,'es'):b.count-a.count||a.name.localeCompare(b.name,'es')));
+  .sort((a,b)=>Number(b.id===alias)-Number(a.id===alias)||(sort==='alphabetical'?a.name.localeCompare(b.name,'es'):Number(catalog.BROAD_GENRES.has(a.id))-Number(catalog.BROAD_GENRES.has(b.id))||b.count-a.count||a.name.localeCompare(b.name,'es')));
 }
 
-// A crossing means that the same release explicitly has both genre tags.
-// Proximity alone never becomes a genre assignment or a listening event.
+// A bridge explores either destination, with one assigned genre per release.
+// It never pretends the two styles occur together on the same release.
 export function filterGenreCrossing(albums,primary='all',secondary=null){
  const first=catalog.filterByGenre(albums,primary);
- return secondary&&primary!=='all'?catalog.filterByGenre(first,secondary):first;
+ return secondary&&primary!=='all'?[...new Map([...first,...catalog.filterByGenre(albums,secondary)].map(album=>[album.id,album])).values()]:first;
 }
 
 export function relatedLibraryGenres(library,selected,{limit=6}={}){

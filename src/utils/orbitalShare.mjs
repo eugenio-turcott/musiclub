@@ -46,10 +46,10 @@ export async function renderOrbitalJourney(model,history=[]){
  ctx.beginPath();ctx.arc(0,0,115,0,Math.PI*2);ctx.fillStyle='#312443';ctx.fill();ctx.strokeStyle='#f3d8eb6b';ctx.lineWidth=2;ctx.stroke();if(logo)ctx.drawImage(logo,-65,-65,130,130);ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle='#f6eedf';ctx.fill();ctx.restore();
  const placements=[[832,540,.13],[86,1000,-.15],[818,1035,.12]];
  stamps.forEach((stamp,i)=>{const[x,y,angle]=placements[i];ctx.save();ctx.translate(x+70,y+70);ctx.rotate(angle);ctx.fillStyle='#efe5d4';ctx.shadowColor='#0006';ctx.shadowBlur=12;ctx.fillRect(-78,-78,156,199);ctx.shadowBlur=0;photo(ctx,images[i],-70,-70,140);text(ctx,stamp.label,-65,100,23,'#2b2038',850,134);ctx.restore();});
- const stats=[[genres.length,'géneros visitados'],[model.families,'familias exploradas'],[history.length,'cápsulas abiertas']];
+ const stats=[[model.unique.length,'géneros visitados'],[model.families,'familias exploradas'],[history.length,'cápsulas abiertas']];
  stats.forEach(([value,label],i)=>{const x=70+i*327;text(ctx,value,x,1330,83,'#f6eedf',900,290);text(ctx,label,x,1375,25,'#cfb5d6',650,295);});
  genres.slice(0,6).forEach((genre,i)=>{const x=70+(i%2)*493,y=1460+Math.floor(i/2)*66;ctx.beginPath();ctx.arc(x+9,y-9,9,0,Math.PI*2);ctx.fillStyle=genre.color;ctx.fill();text(ctx,genre.name,x+31,y,30,'#f6eedf',750,425);});
- if(genres.length>6)text(ctx,`+ ${genres.length-6} géneros más en mi recorrido`,70,1668,27,'#bca7c7',650);
+ if(model.unique.length>6)text(ctx,`+ ${model.unique.length-6} géneros más en mi colección`,70,1668,27,'#bca7c7',650);
  ctx.beginPath();ctx.moveTo(70,1720);ctx.lineTo(1010,1720);ctx.strokeStyle='#dcbce33a';ctx.lineWidth=1;ctx.stroke();
  text(ctx,'MI MÚSICA. MI CURIOSIDAD.',70,1787,27,'#e9c5df',850);text(ctx,'musiclub.org',70,1845,31,'#eea4c9',850);
  return canvas;

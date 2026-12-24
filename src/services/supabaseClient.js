@@ -1,5 +1,5 @@
 import { createCoverRatingsStore } from './coverRatingsStore.mjs';
-import { normalizeCanonicalGenres } from '../utils/genreNormalizer.js';
+import { normalizeCanonicalGenres, primaryCanonicalGenre } from '../utils/genreNormalizer.js';
 import {resolveReleaseGenres} from './releaseGenres.mjs';
 import catalogIdentity from '../utils/catalogReleaseIdentity.cjs';
 import { publicCatalog } from './publicCatalog.js';
@@ -319,7 +319,7 @@ export function buildAlbumWithFullStats(alb, rawAlbumReviews = [], profiles = []
     barcode: alb.barcode,
     total_tracks: alb.total_tracks,
     release_type: alb.release_type || 'ALBUM',
-    genres: alb.genres || [],
+    genres: primaryCanonicalGenre(alb.genres),
     spotify_link: alb.spotify_link,
     youtube_link: alb.youtube_link,
     apple_music_link: alb.apple_music_link,

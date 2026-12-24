@@ -1,5 +1,6 @@
 import visibility from './catalogVisibility.cjs';
 import discovery from './releaseDiscovery.cjs';
+import genres from './genreCatalog.cjs';
 const known=new Set(['SPOTIFY','APPLE','DEEZER','YOUTUBE_MUSIC','MUSICBRAINZ','TIDAL']);
 export const PLATFORM_WEIGHTS=Object.freeze({SPOTIFY:70,APPLE:6,DEEZER:6,YOUTUBE_MUSIC:6,MUSICBRAINZ:6,TIDAL:6});
 export function platformFromReleaseURL(value){
@@ -30,7 +31,7 @@ export function collapseDiscographyTitles(releases=[]){
  return discovery.collapseReleaseDiscovery(releases.map(release=>({...release,discovery_artist_key:'verified-artist-catalog'})));
 }
 export function commonDiscography(releases=[]){
- const eligible=visibility.listedReleases(releases).map(r=>({...r,verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl);
+ const eligible=visibility.listedReleases(releases).map(r=>({...r,genres:genres.primaryReleaseGenres(r.genres),verifiedPlatforms:verifiedPlatforms(r),relevance:releaseRelevance(r)})).filter(r=>r.verifiedPlatforms.includes('SPOTIFY')||r.verifiedPlatforms.length>=2||r.clubAlbumId||r.clubUrl);
  return collapseDiscographyTitles(eligible).sort((a,b)=>String(b.releaseDate||b.release_date||b.releaseYear||b.release_year||'').localeCompare(String(a.releaseDate||a.release_date||a.releaseYear||a.release_year||''))||b.relevance-a.relevance||String(a.id).localeCompare(String(b.id)));
 }
 export function verifiedArtistProfile(profile){

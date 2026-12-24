@@ -23,7 +23,7 @@ test('genre visits create a personal pressing, survive reload and reset without 
  const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});await expect(sleeve.getByRole('list',{name:'Géneros de tu recorrido'}).getByRole('button')).toHaveCount(3);
  await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(2);
  await page.reload();await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(2);
- await sleeve.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(0);await expect(sleeve.getByRole('button',{name:'Compartir mi vinilo'})).toBeDisabled();
+ await sleeve.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(2);await expect(sleeve.getByRole('button',{name:'Compartir mi vinilo'})).toBeEnabled();
  await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Tu primera cápsula');
 });
 

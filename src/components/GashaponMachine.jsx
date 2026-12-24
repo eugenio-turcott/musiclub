@@ -141,6 +141,13 @@ export function GashaponMachine({
     const theme=genre?genreCatalog.genreCapsule(genre):{genre:null,name:'Cápsula Musiclub',badge:'Por explorar',glow:'#f57fa2'};
     return {album:{...album,album:album.album||album.album_name,artista:album.artista||album.artist_name,imagen:album.imagen||album.image_url},theme,edition:vinylEditions.drawVinylEdition().id,pulledAt:at,connection};
   };
+  const resumeAccountHistory=useCallback(rows=>{
+    setSessionHistory(previous=>{
+      const restored=rows.map(row=>{const album=soundIndex.byId.get(row.id)?.album;return album&&!releaseLibraryHelpers.isDismissed(album,releaseLibrary.rows)?makeCapsule(album,row.at):null;}).filter(Boolean);
+      const next=[...new Map([...restored,...previous].sort((a,b)=>a.pulledAt-b.pulledAt).map(item=>[item.album.id,item])).values()].sort((a,b)=>b.pulledAt-a.pulledAt).slice(0,24);
+      return JSON.stringify(next.map(item=>[item.album.id,item.pulledAt]))===JSON.stringify(previous.map(item=>[item.album.id,item.pulledAt]))?previous:next;
+    });
+  },[soundIndex,releaseLibrary.rows]);
 
   const [sparks, setSparks] = useState([]);
   const [isCrankAnimating, setIsCrankAnimating] = useState(false);
@@ -465,7 +472,7 @@ export function GashaponMachine({
     {(preferenceMessage||releaseLibrary.error)&&<p role="status" className="rounded-xl border border-pink-300/20 bg-slate-950 p-4 text-sm text-pink-100">{preferenceMessage||releaseLibrary.error}</p>}
     {checkingPreferences&&<p role="status" className="text-sm text-slate-300">Comprobando tus descartes…</p>}
     {xpToast&&<p role="status" className="text-emerald-300">{xpToast.message}</p>}
-    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={browsePool} selectedGenre={selectedGenre} onGenre={handleGenreChange} crossGenre={crossGenre} onCross={handleCrossChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)} account={releaseLibrary.account||'guest'} accountReady={discoveryReady&&!releaseLibrary.loading} reviews={userReviews} preferences={releaseLibrary.rows}/>
+    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={browsePool} selectedGenre={selectedGenre} onGenre={handleGenreChange} crossGenre={crossGenre} onCross={handleCrossChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)} account={releaseLibrary.account||'guest'} accountReady={discoveryReady&&!releaseLibrary.loading} onResumeHistory={resumeAccountHistory} reviews={userReviews} preferences={releaseLibrary.rows}/>
     {sharedRoute.length>0&&<section aria-label="Ruta compartida" className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><h2 className="font-bold text-pink-100">Una ruta compartida contigo</h2><p className="my-2 text-xs text-slate-400">Elige un disco como punto de partida. Esta ruta no cambia tus escuchas ni tus reseñas.</p><div className="flex gap-2 overflow-x-auto">{sharedRoute.map(album=><button key={album.id} type="button" onClick={()=>setSeedId(album.id)} className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-xs text-slate-200">{album.album}</button>)}</div></section>}
     <a href="#gashapon-discard-history" onClick={()=>{document.getElementById('gashapon-discard-history').open=true;}} className="inline-flex min-h-11 items-center text-sm text-purple-200">Historial de descartes ({releaseLibrary.rows.filter(row=>row.gashapon_dismissed).length})</a>
     <details id="gashapon-discard-history" className="scroll-mt-8 rounded-2xl border border-white/10 bg-black/20 p-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-purple-200">Historial permanente de descartes · ver y reactivar</summary><ReleaseLibraryList mode="discarded"/></details>

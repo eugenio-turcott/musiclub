@@ -17,7 +17,7 @@ test('the viniloteca shows the complete genre collection, original records and a
  await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`outputs/v12150/orbita-sonora-${info.project.name}.png`,fullPage:true});
  await page.screenshot({path:`outputs/v12150/hero-${info.project.name}.png`});
  const library=page.getByRole('region',{name:'Viniloteca de géneros',exact:true});
- await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
+ await library.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill('Rock');await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
  await expect(page.getByRole('complementary',{name:'Selección actual'})).toContainText('Rock');
  await library.scrollIntoViewIfNeeded();await page.screenshot({path:`outputs/v12150/library-${info.project.name}.png`});
  await page.screenshot({path:`outputs/v12150/selected-${info.project.name}.png`,fullPage:true});
@@ -34,7 +34,7 @@ test('genre pagination reaches beyond the first page and searching resets it',as
  await expect(library.getByRole('button',{name:'Explorar Clásica',exact:true})).toBeVisible();
  await expect(library.getByRole('button',{name:'Página anterior de géneros'})).toBeDisabled();
 });
-test('a shared genre crossing requires both labels and reveals only an eligible release',async({page,request})=>{
+test('a shared bridge explores either destination while each release keeps a single assignment',async({page,request})=>{
  const headers={Authorization:'Bearer annual-fixture-member'};
  await request.post('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});
  try{
@@ -43,9 +43,10 @@ test('a shared genre crossing requires both labels and reveals only an eligible 
   await showDetails(page);
   const desk=page.getByRole('region',{name:'Tu selección de géneros'});
   await expect(desk).toContainText('Rock × Pop');await expect(desk.getByRole('heading',{name:'Portada con muchos géneros'})).toBeVisible();
-  await expect(desk.getByRole('heading',{name:'Rojo',exact:true})).toHaveCount(0);
+  await expect(desk.getByRole('heading',{name:'Rojo',exact:true})).toBeVisible();
+  await expect(desk).toContainText('Cada disco conserva un solo género');
   await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await desk.getByRole('button',{name:'Descubrir un release',exact:true}).click();
-  await expect(page.getByRole('dialog').getByRole('heading',{name:'Portada con muchos géneros',exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('heading',{name:/^(Portada con muchos géneros|Rojo|Azul)$/})).toBeVisible();
  }finally{await request.delete('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});}
 });
 test('unrepresented styles remain searchable and cannot produce a false genre recommendation',async({page})=>{

@@ -1,12 +1,14 @@
 const officialNames = require('../data/musicGenres.json');
+const discogsStyles = require('../data/discogsStyleVocabulary.json');
 const additionalNames = ['alternative', 'indie', 'arabic music', 'latin urban', 'soundtrack', 'a cappella',
   'african music','asian music','brazilian music','chinese music','korean music','indian music',
   'russian music','turkish music','cuban music','jewish music','christian music','holiday',
   'world music','vocal music','anime music','fitness & workout','karaoke','marching music',
-  'inspirational music','tarab','disney music'];
+  'inspirational music','tarab','disney music','french pop','german pop','german folk',...discogsStyles.names];
 const fold = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/&amp;/g, '&').replace(/[‐‑–—_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 const aliases = {
+  ...Object.fromEntries(Object.entries(discogsStyles.aliases).map(([name,id])=>[fold(name),id])),
   rap: 'hip hop', 'rap/hip hop': 'hip hop', 'rhythm and blues': 'r&b', 'rhythm & blues': 'r&b',
   electronica: 'electronic', electronico: 'electronic',
   'rock alternativo': 'alternative rock', 'metal alternativo': 'alternative metal',
@@ -29,7 +31,7 @@ const aliases = {
   anime:'anime music',brazilian:'brazilian music',african:'african music',chinese:'chinese music',
   korean:'korean music',indian:'indian music',russian:'russian music',turkish:'turkish music',
   cuban:'cuban music',marching:'marching music',inspirational:'inspirational music',disney:'disney music',
-  horspiele:'spoken word','french pop':'pop','german pop':'pop','german folk':'folk',
+  horspiele:'spoken word',
 };
 const translations = {
   'hip hop': 'Hip-Hop', 'r&b': 'R&B', electronic: 'Electrónica',
@@ -40,7 +42,7 @@ const translations = {
   'latin pop': 'Pop Latino', latin: 'Latino', 'latin urban': 'Urbano', 'trap latino': 'Trap Latino',
   'regional mexicano': 'Regional Mexicano', reggaeton: 'Reggaetón', 'arabic music': 'Música Árabe',
   ballad: 'Balada', 'jazz fusion': 'Jazz Fusión', 'k-pop': 'K-Pop', 'j-pop': 'J-Pop',
-  idm: 'IDM', edm: 'EDM', ebm: 'EBM', 'uk garage': 'UK Garage', 'neo-soul': 'Neo-Soul', 'lo-fi': 'Lo-Fi',
+  idm: 'IDM', edm: 'EDM', ebm: 'EBM', 'uk garage': 'UK Garage', 'lo-fi': 'Lo-Fi',
   'african music':'Música Africana','asian music':'Música Asiática','brazilian music':'Música Brasileña',
   'chinese music':'Música China','korean music':'Música Coreana','indian music':'Música India',
   'russian music':'Música Rusa','turkish music':'Música Turca','cuban music':'Música Cubana',
@@ -79,7 +81,15 @@ function normalizeGenres(raw = [], max = 12) {
   }
   return result;
 }
-function albumGenreKeys(album) { return normalizeGenres(album?.genres).map(genreKey); }
+// One assigned destination. Keep normalization multi-valued for source evidence
+// and the reversible audit, never to display a release in many genre islands.
+const BROAD_GENRES=new Set(['pop','rock','electronic','alternative','indie','latin','hip hop','r&b','soul','jazz','metal','folk','country','classical','world music','dance']);
+function primaryReleaseGenres(raw=[]){
+ const names=normalizeGenres(raw);
+ const specific=names.find(name=>!BROAD_GENRES.has(genreKey(name)));
+ return specific?[specific]:names.slice(0,1);
+}
+function albumGenreKeys(album) { return primaryReleaseGenres(album?.genres).map(genreKey); }
 function genreCounts(albums) {
   const counts = new Map();
   for (const album of albums) for (const id of albumGenreKeys(album)) counts.set(id, (counts.get(id) || 0) + 1);
@@ -110,4 +120,4 @@ function drawGenreCapsule(pool, selected = 'all', random = Math.random) {
   const id = selected === 'all' ? genres[Math.min(genres.length-1, Math.floor(random() * genres.length))] : genreKey(selected);
   return { album, theme: genreCapsule(id) };
 }
-module.exports = { GENRES, GENRE_SOURCE, genreKey, normalizeGenres, albumGenreKeys, genreCounts, filterByGenre, genreCapsule, drawGenreCapsule };
+module.exports = { GENRES, GENRE_SOURCE, BROAD_GENRES, genreKey, normalizeGenres, primaryReleaseGenres, albumGenreKeys, genreCounts, filterByGenre, genreCapsule, drawGenreCapsule };

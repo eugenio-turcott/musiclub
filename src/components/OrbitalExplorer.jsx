@@ -4,40 +4,19 @@ import {UiIcon} from './UiIcon';
 import {CoverImage} from './CoverImage';
 import genreAssets from '../utils/genreAssetFiles.cjs';
 import {searchGenreLibrary} from '../utils/genreLibrary.mjs';
-import {appendGenreVisit,restoreGenreJourney,readSharedJourney,genreJourneyModel,orbitalNeighbours,orbitalGenreConnection,journeyReleaseCounts} from '../utils/orbitalJourney.mjs';
+import {genreJourneyModel,orbitalNeighbours,orbitalGenreConnection,journeyReleaseCounts} from '../utils/orbitalJourney.mjs';
 import {ROUTE_MODES} from '../utils/soundRoutes.mjs';
 import {getWeightedReviewScore} from '../utils/ratingUtils';
 import styles from './OrbitalExplorer.module.css';
 
 const artwork=genre=>genreAssets.genreSvgAssetPath(genre)||'/musiclub_logo_corchea.png';
-export function useOrbitalJournal(scope,selected,ready=true){
- const [journal,setJournal]=useState({scope:null,ids:[],since:0}),[shared,setShared]=useState([]);
- useEffect(()=>{
-  if(!ready)return;
-  let ids=[],since=0;try{const stored=JSON.parse(sessionStorage.getItem(`musiclub:genre-journey:${scope}`)||'[]');ids=restoreGenreJourney(Array.isArray(stored)?stored:stored.ids);since=Number.isFinite(stored?.since)?Math.max(0,Math.min(Date.now(),stored.since)):0;}catch{}
-  setJournal({scope,ids,since});setShared(readSharedJourney(new URLSearchParams(window.location.search).get('viaje')));
- },[scope,ready]);
- useEffect(()=>{
-  if(!ready||journal.scope!==scope||!selected||selected==='all')return;
-  setJournal(previous=>{
-   if(previous.scope!==scope)return previous;
-   const ids=appendGenreVisit(previous.ids,selected);
-   if(JSON.stringify(ids)===JSON.stringify(previous.ids))return previous;
-   try{sessionStorage.setItem(`musiclub:genre-journey:${scope}`,JSON.stringify({ids,since:previous.since}));}catch{}
-   return {...previous,ids};
-  });
- },[scope,selected,journal.scope,ready]);
- const reset=()=>{const next={scope,ids:[],since:Date.now()};try{sessionStorage.setItem(`musiclub:genre-journey:${scope}`,JSON.stringify({ids:[],since:next.since}));}catch{}setJournal(next);};
- return {visits:ready&&journal.scope===scope?journal.ids:[],since:ready&&journal.scope===scope?journal.since:0,shared,reset};
-}
-
 export function JourneyVinyl({genres=[],className=''}){
- const count=Math.max(1,genres.length);
+ const count=Math.max(1,Math.min(32,genres.length));
  return <svg viewBox="0 0 320 320" className={className} aria-hidden="true" data-journey-vinyl><circle cx="160" cy="160" r="152" fill="#151321" stroke="#eadde636"/>{Array.from({length:13},(_,i)=><circle key={i} cx="160" cy="160" r={75+i*5.6} fill="none" stroke="#eee0ed" strokeOpacity=".09"/>)}{genres.slice(0,32).map((genre,i)=><circle key={`${genre.id}-${i}`} cx="160" cy="160" r={104+(i%3)*13} pathLength="1" fill="none" stroke={genre.color} strokeWidth="20" strokeDasharray={`${.86/count} 1`} strokeDashoffset={-i/count} transform="rotate(-90 160 160)"/>)}{!genres.length&&<circle cx="160" cy="160" r="118" fill="none" stroke="#eaa9cc" strokeWidth="15" strokeDasharray="10 18" opacity=".45"/>}<circle cx="160" cy="160" r="64" fill="#262038" stroke="#f6e7da55"/><image href="/musiclub_logo_corchea.png" x="123" y="123" width="74" height="74"/><circle cx="160" cy="160" r="5" fill="#f6eedf"/></svg>;
 }
 
-export function JourneySleeve({library,visits,history,reviews,preferences,onGenre,onShare,onReset,shared=[]}){
- const model=useMemo(()=>genreJourneyModel(visits,library),[visits,library]);
+export function JourneySleeve({library,visits,explored=visits,history,reviews,preferences,onGenre,onShare,onReset,shared=[],syncStatus='local',onRetry}){
+ const model=useMemo(()=>genreJourneyModel(visits,library,explored),[visits,library,explored]);
  const guest=useMemo(()=>genreJourneyModel(shared,library),[shared,library]);
  const counts=useMemo(()=>journeyReleaseCounts(history,reviews,preferences),[history,reviews,preferences]);
  return <section className={styles.journey} aria-label="Tu vinilo del recorrido">
@@ -45,7 +24,7 @@ export function JourneySleeve({library,visits,history,reviews,preferences,onGenr
   <div className={styles.sleeveCopy}><span className={styles.eyebrow}>CADA SALTO DEJA UN SURCO</span><h2>Tu viaje,<br/><em>prensado en vinilo.</em></h2><p>{model.unique.length?'Los colores guardan los géneros que visitaste. Las portadas cuentan las cápsulas que abriste.':'Tu primer género será el primer surco. Elige un vinilo y empieza una edición irrepetible.'}</p><div className={styles.journeyStats}><span><strong>{model.unique.length}</strong>géneros visitados</span><span><strong>{counts.opened}</strong>cápsulas abiertas</span><span><strong>{model.families}</strong>familias exploradas</span></div>
    {model.steps.length>0&&<ol className={styles.genreTrail} aria-label="Géneros de tu recorrido">{model.steps.map((genre,i)=><li key={`${genre.id}-${i}`}><button type="button" onClick={()=>onGenre(genre.id)} title={`Volver a ${genre.name}`}><span style={{background:genre.color}}/>{genre.name}</button></li>)}</ol>}
    {history.length>0&&<div className={styles.openedCovers} aria-label="Cápsulas de tu recorrido">{history.slice(-4).map(item=><CoverImage key={item.album.id} src={item.album.imagen||item.album.image_url} alt={item.album.album||item.album.album_name} sizes="64px"/>)}<p><UiIcon name="queue" size={16}/>{counts.saved} en tu cola <span>·</span><UiIcon name="edit" size={16}/>{counts.reviewed} reseñados</p></div>}
-   <div className={styles.journeyActions}><button type="button" onClick={()=>onShare(model)} disabled={!model.unique.length}><UiIcon name="share" size={20}/>Compartir mi vinilo</button>{model.steps.length>0&&<button type="button" className={styles.resetJourney} onClick={onReset}>Nuevo recorrido</button>}</div><small>Tu recorrido se conserva en esta sesión. Visitar géneros no registra escuchas.</small>
+   <div className={styles.journeyActions}><button type="button" onClick={()=>onShare(model)} disabled={!model.unique.length}><UiIcon name="share" size={20}/>Compartir mi vinilo</button>{model.steps.length>0&&<button type="button" className={styles.resetJourney} onClick={onReset}>Nuevo recorrido</button>}</div><small role="status">{syncStatus==='local'?'En este dispositivo. Inicia sesión para continuar en otros.':syncStatus==='offline'?'Guardado en este dispositivo; falta sincronizar con tu cuenta.':syncStatus==='saved'?'Guardado en tu cuenta. Continúa desde cualquier dispositivo.':'Sincronizando tu recorrido…'} Visitar géneros no registra escuchas. Un nuevo recorrido conserva tu colección de géneros.</small>{syncStatus==='offline'&&<button type="button" className={styles.resetJourney} onClick={onRetry}>Reintentar guardado</button>}
    {guest.steps.length>0&&<aside className={styles.sharedJourney} aria-label="Recorrido de géneros compartido"><UiIcon name="route" size={22}/><div><strong>Un recorrido compartido contigo</strong><p>{guest.unique.map(genre=>genre.name).join(' · ')}</p><button type="button" onClick={()=>onGenre(guest.steps[0].id)}>Empezar por {guest.steps[0].name}<UiIcon name="arrow" size={16}/></button></div></aside>}
   </div>
  </section>;

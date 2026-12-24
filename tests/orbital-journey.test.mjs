@@ -25,12 +25,11 @@ test('the personal vinyl distinguishes distinct genres and families from the num
  assert.equal(model.steps.length,4);assert.equal(model.unique.length,3);
  assert.equal(model.families,2); // Unclassified styles do not invent a musical family.
 });
-test('connected vinyls disclose actual co-occurrence or catalogue-family affinity',()=>{
+test('connected vinyls disclose catalogue-family affinity without fabricating multiple assignments',()=>{
  const rows=orbitalNeighbours(library,'rock',{mode:'bridge',limit:6});
  assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
  assert.ok(rows.every(row=>row.id!=='rock'&&library.byId.has(row.id)));
- const pop=rows.find(row=>row.id==='pop');assert.equal(pop.kind,'shared');assert.equal(pop.shared,1);
- assert.match(pop.reason,/1 release comparte/);
+ assert.ok(rows.every(row=>row.kind!=='shared'&&row.shared===0));
  for(const row of rows.filter(row=>row.kind==='family')){assert.equal(row.shared,0);assert.equal(row.shelf,'rock');assert.match(row.reason,/familia/);}
 });
 test('the needle changes the neighbouring genres and close mode uses explicit review affinities',()=>{

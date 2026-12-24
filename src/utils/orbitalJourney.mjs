@@ -17,9 +17,9 @@ export function readSharedJourney(value){
  if(typeof value!=='string'||value.length>6000)return [];
  try{return restoreGenreJourney(JSON.parse(value));}catch{return [];}
 }
-export function genreJourneyModel(ids,library){
+export function genreJourneyModel(ids,library,explored=ids){
  const steps=restoreGenreJourney(ids).map(id=>library.byId.get(id)).filter(Boolean);
- const unique=[...new Map(steps.map(genre=>[genre.id,genre])).values()];
+ const unique=[...new Map(explored.map(id=>library.byId.get(id)).filter(Boolean).map(genre=>[genre.id,genre])).values()];
  return {steps,unique,families:new Set(unique.map(genre=>genre.shelf).filter(shelf=>shelf!=='other')).size};
 }
 
@@ -35,7 +35,7 @@ export function orbitalGenreConnection(library,from,to){
 // historical influences. Every neighbour carries the explanation it can support.
 export function orbitalNeighbours(library,id,{mode='bridge',liked=[],limit=8}={}){
  const center=library.byId.get(id),taste=new Set(liked);
- if(!center)return ['pop','rock','electronic','hip-hop','jazz','r&b'].map(id=>library.byId.get(catalog.genreKey(id))).filter(Boolean).slice(0,limit).map(row=>({...row,kind:'start',shared:0,reason:row.count?`${row.count} ${row.count===1?'release':'releases'} en esta selección`:'Un género por descubrir en el club'}));
+ if(!center)return ['house','post-punk','neo soul','boom bap','ambient','cumbia'].map(id=>library.byId.get(catalog.genreKey(id))).filter(Boolean).slice(0,limit).map(row=>({...row,kind:'start',shared:0,reason:row.count?`${row.count} ${row.count===1?'release':'releases'} en esta selección`:'Un estilo por descubrir en el club'}));
  const related=relatedLibraryGenres(library,id,{limit:32});
  const shared=library.connections.get(id)||new Map();
  const describe=row=>({...row,...orbitalGenreConnection(library,id,row.id)});
@@ -44,7 +44,7 @@ export function orbitalNeighbours(library,id,{mode='bridge',liked=[],limit=8}={}
   rows=library.rows.filter(row=>row.id!==id&&row.shelf!==center.shelf).sort((a,b)=>Number(b.count>0)-Number(a.count>0)||Number(Boolean(shared.get(a.id)))-Number(Boolean(shared.get(b.id)))||b.count-a.count||a.name.localeCompare(b.name,'es'));
  }else{
   rows=related;
-  if(mode==='close')rows=[...rows].sort((a,b)=>Number(taste.has(b.id))-Number(taste.has(a.id))||b.shared-a.shared||b.count-a.count);
+  if(mode==='close')rows=[...new Map([...library.rows.filter(row=>row.id!==id&&taste.has(row.id)).map(row=>({...row,shared:0})),...rows].map(row=>[row.id,row])).values()].sort((a,b)=>Number(taste.has(b.id))-Number(taste.has(a.id))||b.shared-a.shared||b.count-a.count);
  }
  const seen=new Set([id,...rows.map(row=>row.id)]);
  if(rows.length<limit)rows=[...rows,...library.rows.filter(row=>!seen.has(row.id)).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'es'))];

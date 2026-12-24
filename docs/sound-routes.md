@@ -38,3 +38,9 @@ Las dos claves de aplicación de Discogs se guardaron el 23 de diciembre de 2026
 ## Validación
 
 `tests/sound-routes.test.mjs` comprueba afinidades, azar sobre todo el pool, ediciones, restauración, consenso, caché, pausas y migración reversible en PostgreSQL local. `tests/browser/sound-routes.spec.mjs` cubre escritorio/celular, mapa, enlaces compartidos, payload público y carga diferida. Las pruebas anteriores conservan descartes y filtros.
+
+## Evolución V.12.16.0
+
+La biblioteca y el guardado por cuenta se documentan en [Órbita Sonora](genre-library.md). Las etiquetas archivadas permanecen multivaluadas como evidencia, mientras que el destino asignado a cada release es único. La comprobación automática propone también un solo género. El bloqueo de MusicBrainz ya no impide consultar Discogs si esa fuente está disponible; sólo una pausa simultánea detiene el lote completo. Sin relación verificada, una búsqueda de master exige título y crédito exactos y descarta ambigüedades. Zig Zag aporta vínculos públicos comprobados por artista, título y año, nunca otra votación independiente de los mismos datos de Discogs ni etiquetas de artista aplicadas a todos sus álbumes. No se consulta su API privada.
+
+La migración nueva conserva el archivo de clasificaciones y vuelve a poner todos los releases en revisión, sin declarar completa la auditoría externa. Los informes de preparación son de sólo lectura y no activan cambios en producción.

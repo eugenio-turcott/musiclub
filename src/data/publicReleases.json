@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.15.0",
+    "latestVersion": "V.12.16.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-24",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Tu recorrido continúa",
+            "description": "La colección de géneros y las cápsulas abiertas se guardan en tu cuenta. Los cambios sin conexión esperan para sincronizarse y un nuevo recorrido conserva los géneros explorados.",
+            "type": "feature"
+          },
+          {
+            "title": "Estilos, no un cajón de Pop",
+            "description": "La órbita abre con estilos concretos. Cada disco tiene un género principal; la ausencia de datos queda pendiente y las etiquetas anteriores permanecen en una auditoría reversible.",
+            "type": "improvement"
+          },
+          {
+            "title": "Concordancias comprobables",
+            "description": "El vocabulario reconoce los estilos públicos de Zig Zag y Discogs. Sus vínculos de álbum exigen título, artista y año compatibles, sin confundir Deluxe ni aplicar el género de una canción a todo el álbum.",
+            "type": "improvement"
+          },
+          {
             "title": "Los vinilos son el viaje",
             "description": "Gira la órbita, lleva otro género al centro y descubre las portadas entre sus conexiones. La búsqueda permite saltar a cualquier estilo y la apertura de cápsulas se conserva.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "La aguja marca tu rumbo",
             "description": "Elige lo familiar, sonidos vecinos o lo desconocido. Las conexiones explican sus discos compartidos, afinidad de familia o la exploración de otro territorio.",
             "type": "feature"
-          },
-          {
-            "title": "Tu recorrido, prensado en vinilo",
-            "description": "Los géneros visitados dibujan un vinilo único para compartir con las portadas de las cápsulas que abriste. Distingue visitas, cola y reseñas; los recorridos compartidos no se convierten en actividad propia automáticamente.",
-            "type": "design"
-          },
-          {
-            "title": "Pensado para el pulgar",
-            "description": "Órbita acotada a seis vinilos, giros táctiles y por teclado, ficha inferior desplegable y desplazamiento vertical nativo. Las animaciones responden a tus acciones y respetan el movimiento reducido; la imagen se prepara sólo al compartir.",
-            "type": "improvement"
-          },
-          {
-            "title": "Una colección con identidad propia",
-            "description": "Los vinilos de género protagonizan Órbita Sonora. La búsqueda recorre todo el vocabulario registrado, incluso los géneros que todavía no tienen releases, con familias, orden alfabético y navegación por páginas.",
-            "type": "design"
           }
         ]
       },

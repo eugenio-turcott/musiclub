@@ -1,5 +1,6 @@
 import identity from '../utils/musicBrainzIdentity.cjs';
 import releaseIdentity from '../utils/releaseIdentity.cjs';
+import {zigzagArtistIndex,zigzagArtistDocument,findZigzagRelease} from '../utils/zigzagCatalog.mjs';
 
 const agent='Musiclub/12.13 (https://www.musiclub.org; contact@musiclub.org)';
 const escapeQuery=value=>String(value||'').replace(/[+\-!(){}\[\]^"~*?:\\/]/g,'\\$&');
@@ -14,9 +15,10 @@ export function discogsAuthorization(env=process.env){
 export const hasDiscogsCredentials=(env=process.env)=>Boolean(discogsAuthorization(env));
 function genreSourceData(provider,data){
  if(!data)return null;
- const fields=provider==='DISCOGS'?['id','title','artists','genres','styles']:['id','title','artist-credit','genres','tags','relations','release-group','release-groups'];
+ const fields=provider==='DISCOGS'?['id','title','artists','genres','styles','results']:['id','title','artist-credit','genres','tags','relations','release-group','release-groups'];
  const result=Object.fromEntries(fields.filter(field=>data[field]!==undefined).map(field=>[field,data[field]]));
  if(provider==='DISCOGS'&&result.artists)result.artists=result.artists.map(artist=>({id:artist.id,name:artist.name}));
+ if(provider==='DISCOGS'&&result.results)result.results=result.results.map(row=>({id:row.id,type:row.type,title:row.title}));
  return result;
 }
 export class GenreSourceUnavailable extends Error {
@@ -48,8 +50,8 @@ export function createGenreSourceReader({db,fetcher=fetch,now=Date.now,sleep=pau
    throw new GenreSourceUnavailable(provider,until);
   }
   if(!response.ok&&response.status!==404)throw new GenreSourceUnavailable(provider,now()+900000);
-  const data=response.status===404?null:genreSourceData(provider,await response.json());
-  const ttl=provider==='DISCOGS'?6*3600000:(data?30:1)*86400000;
+  const data=response.status===404?null:provider==='ZIGZAG'?(url.endsWith('.xml')?zigzagArtistIndex(await response.text()):zigzagArtistDocument(await response.text())):genreSourceData(provider,await response.json());
+  const ttl=provider==='DISCOGS'||provider==='ZIGZAG'?6*3600000:(data?30:1)*86400000;
   const saved=await db.from('musiclub_genre_source_cache').upsert({key,data:data??{notFound:true},expires_at:new Date(now()+ttl).toISOString()});if(saved.error)throw saved.error;
   return data??{notFound:true};
  };
@@ -60,7 +62,7 @@ function discogsMatches(album,data){
  const artist=(data?.artists||[]).map(a=>String(a.name||'').replace(/ \(\d+\)$/,'')).join(', ');
  return identity.titleKey(album.album_name)===identity.titleKey(data?.title)&&releaseIdentity.artistCreditKey(album.artist_name)===releaseIdentity.artistCreditKey(artist);
 }
-export async function collectGenreEvidence(album,read){
+async function collectMusicBrainzEvidence(album,read){
  const evidence=[];let group=null,links=[];
  const mbBase='https://musicbrainz.org/ws/2/';
  if(/^[a-f0-9-]{36}$/i.test(album.mbid||'')){
@@ -81,12 +83,35 @@ export async function collectGenreEvidence(album,read){
   evidence.push(source('MUSICBRAINZ','release-group',url,data,tagNames(data),exact));
   if(exact)links.push(...(data.relations||[]));
  }
+ return {evidence,links};
+}
+export async function collectGenreEvidence(album,read){
+ let evidence=[],links=[];
+ try{({evidence,links}=await collectMusicBrainzEvidence(album,read));}
+ catch(error){evidence.push({provider:'MUSICBRAINZ',status:'unavailable',scope:'release',genres:[],retryAt:error.until});}
  const refs=[...new Set(links.map(r=>r.url?.resource).filter(Boolean))];
  const discogs=refs.map(url=>url.match(/^https:\/\/(?:www\.)?discogs\.com\/(release|master)\/(\d+)(?:[-/]|$)/i)).find(Boolean);
- if(discogs){
-  const url=`https://api.discogs.com/${discogs[1]==='master'?'masters':'releases'}/${discogs[2]}`,data=await read('DISCOGS',url);
-  const page=`https://www.discogs.com/${discogs[1]}/${discogs[2]}`;
-  evidence.push(source('DISCOGS',discogs[1]==='master'?'release-group':'release',page,data,[...(data.styles||[]),...(data.genres||[])],discogsMatches(album,data)));
- }else evidence.push({provider:'DISCOGS',status:'no-verified-link',scope:'release',genres:[]});
+ try{
+  let reference=discogs?{kind:discogs[1],id:discogs[2]}:null;
+  if(!reference){
+   const url=new URL('https://api.discogs.com/database/search');url.searchParams.set('type','master');url.searchParams.set('artist',album.artist_name);url.searchParams.set('release_title',album.album_name);url.searchParams.set('per_page','5');
+   const found=await read('DISCOGS',url.href);
+   const matches=(found.results||[]).filter(row=>{
+    const split=row.title.indexOf(' - ');return row.type==='master'&&/^\d+$/.test(String(row.id))&&split>0
+     &&releaseIdentity.artistCreditKey(row.title.slice(0,split).replace(/ \(\d+\)$/,''))===releaseIdentity.artistCreditKey(album.artist_name)
+     &&releaseIdentity.slugify(row.title.slice(split+3),true)===releaseIdentity.slugify(album.album_name,true);
+   });
+   if(matches.length===1)reference={kind:'master',id:matches[0].id};
+   else evidence.push({provider:'DISCOGS',status:matches.length?'ambiguous':'not-found',scope:'release-group',genres:[]});
+  }
+  if(reference){
+   const url=`https://api.discogs.com/${reference.kind==='master'?'masters':'releases'}/${reference.id}`,data=await read('DISCOGS',url);
+   const page=`https://www.discogs.com/${reference.kind}/${reference.id}`;
+   evidence.push(source('DISCOGS',reference.kind==='master'?'release-group':'release',page,data,[...(data.styles||[]),...(data.genres||[])],discogsMatches(album,data)));
+  }
+ }catch(error){evidence.push({provider:'DISCOGS',status:'unavailable',scope:'release',genres:[],retryAt:error.until});}
+ try{const linked=await findZigzagRelease(album,read);if(linked)evidence.push(linked);}
+ catch{/* A public catalogue link is optional and never blocks independent evidence. */}
+ if(evidence.filter(row=>['MUSICBRAINZ','DISCOGS'].includes(row.provider)).every(row=>row.status==='unavailable'))throw new GenreSourceUnavailable('ALL',Date.now()+900000);
  return evidence;
 }

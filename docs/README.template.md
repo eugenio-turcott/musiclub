@@ -8,7 +8,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Órbita Sonora convierte los vinilos de género en un viaje: gira sus conexiones, lleva un género al centro y mueve la aguja entre lo familiar y lo desconocido. Explora todos los estilos, cruza etiquetas y abre una cápsula para encontrar tu siguiente disco. Tu recorrido dibuja un vinilo personal para compartir, con sus géneros y las portadas de los descubrimientos que abriste. La navegación táctil conserva el desplazamiento natural en celular. Cola, reseñas, descartes y la auditoría reversible de géneros se conservan. [Explora Órbita Sonora](docs/genre-library.md).
+**Descubre.** Órbita Sonora convierte los vinilos de género en un viaje: gira sus conexiones, lleva un estilo al centro y mueve la aguja entre lo familiar y lo desconocido. Tu cuenta guarda el recorrido y su vinilo personal para continuar desde otro dispositivo, conservando todos los géneros explorados. Cada release tiene un género principal y sus etiquetas anteriores quedan en una auditoría reversible. La concordancia de estilos de Discogs y Zig Zag amplía la colección sin usar Pop como salida automática. La navegación táctil conserva el desplazamiento natural en celular, junto con tus reseñas, cola, descartes y la apertura de cápsulas. [Explora Órbita Sonora](docs/genre-library.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 

@@ -41,6 +41,14 @@
         "book"
       ]
     },
+    "aboriginal": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "harmonica"
+      ]
+    },
     "abstract hip hop": {
       "figure": "boombox",
       "details": [
@@ -51,6 +59,12 @@
       "figure": "synthesizer",
       "details": [
         "atom"
+      ]
+    },
+    "acid": {
+      "figure": "lyre",
+      "details": [
+        "spiral"
       ]
     },
     "acid breaks": {
@@ -105,6 +119,13 @@
       "figure": "synthesizer",
       "details": [
         "device-audio-tape"
+      ]
+    },
+    "acoustic": {
+      "figure": "acousticGuitar",
+      "details": [
+        "leaf",
+        "vinyl"
       ]
     },
     "acoustic blues": {
@@ -182,6 +203,14 @@
         "disc"
       ]
     },
+    "afro-cuban": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "headphones",
+        "heart"
+      ]
+    },
     "afro-cuban jazz": {
       "figure": "saxophone",
       "details": [
@@ -252,6 +281,14 @@
         "vinyl"
       ]
     },
+    "aguinaldo": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "leaf"
+      ]
+    },
     "ahwash": {
       "figure": "frameDrum",
       "details": []
@@ -272,6 +309,14 @@
       "figure": "star",
       "details": [
         "book"
+      ]
+    },
+    "aleatoric": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "metronome",
+        "moon-stars"
       ]
     },
     "aleke": {
@@ -481,6 +526,14 @@
         "clock"
       ]
     },
+    "andean music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "piano"
+      ]
+    },
     "andean new age": {
       "figure": "moon-stars",
       "details": [
@@ -505,11 +558,26 @@
         "frameDrum"
       ]
     },
+    "anison": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "sun"
+      ]
+    },
     "anti-folk": {
       "figure": "acousticGuitar",
       "details": [
         "leaf",
         "ear"
+      ]
+    },
+    "antifolk": {
+      "figure": "acousticGuitar",
+      "details": [
+        "leaf",
+        "violin"
       ]
     },
     "aor": {
@@ -529,6 +597,14 @@
       "details": [
         "leaf",
         "bassGuitar"
+      ]
+    },
+    "appalachian music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "vinyl"
       ]
     },
     "aquacrunk": {
@@ -552,6 +628,12 @@
     "arabic music": {
       "figure": "oud",
       "details": []
+    },
+    "arabic pop": {
+      "figure": "oud",
+      "details": [
+        "star"
+      ]
     },
     "arena rock": {
       "figure": "electricGuitar",
@@ -677,6 +759,14 @@
         "cloud"
       ]
     },
+    "atonal": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "zither"
+      ]
+    },
     "audio documentary": {
       "figure": "messages",
       "details": []
@@ -685,6 +775,14 @@
       "figure": "messages",
       "details": [
         "acousticGuitar"
+      ]
+    },
+    "audiobook": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "cassette"
       ]
     },
     "autonomic": {
@@ -730,6 +828,14 @@
         "oud"
       ]
     },
+    "avantgarde": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "choir"
+      ]
+    },
     "avanzada": {
       "figure": "acousticGuitar",
       "details": [
@@ -746,6 +852,14 @@
       "figure": "maracas",
       "details": [
         "choir"
+      ]
+    },
+    "azonto": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "feather"
       ]
     },
     "bacardi": {
@@ -814,6 +928,14 @@
         "radio"
       ]
     },
+    "balearic": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "frameDrum"
+      ]
+    },
     "balearic beat": {
       "figure": "synthesizer",
       "details": [
@@ -860,6 +982,14 @@
         "acousticGuitar"
       ]
     },
+    "ballroom": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "headphones"
+      ]
+    },
     "ballroom house": {
       "figure": "synthesizer",
       "details": [
@@ -878,6 +1008,13 @@
       "figure": "maracas",
       "details": [
         "cowbells"
+      ]
+    },
+    "banda": {
+      "figure": "accordion",
+      "details": [
+        "tambourine",
+        "taiko"
       ]
     },
     "banda sinaloense": {
@@ -902,6 +1039,13 @@
       "figure": "maracas",
       "details": [
         "cuica"
+      ]
+    },
+    "bangladeshi classical": {
+      "figure": "violin",
+      "details": [
+        "clock",
+        "leaf"
       ]
     },
     "bantengan": {
@@ -962,10 +1106,25 @@
       "figure": "steelpan",
       "details": []
     },
+    "basque music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "leaf",
+        "heart"
+      ]
+    },
     "bass house": {
       "figure": "synthesizer",
       "details": [
         "chart-bar",
+        "satellite"
+      ]
+    },
+    "bass music": {
+      "figure": "synthesizer",
+      "details": [
+        "wave-sine",
         "satellite"
       ]
     },
@@ -1022,10 +1181,24 @@
         "bassGuitar"
       ]
     },
+    "bayou funk": {
+      "figure": "bassGuitar",
+      "details": [
+        "harp",
+        "harmonica"
+      ]
+    },
     "beach music": {
       "figure": "star",
       "details": [
         "device-audio-tape"
+      ]
+    },
+    "beat": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "chart-bar"
       ]
     },
     "beat bolha": {
@@ -1062,9 +1235,25 @@
         "frameDrum"
       ]
     },
+    "beatbox": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "metronome",
+        "chart-bar"
+      ]
+    },
     "beatboxing": {
       "figure": "microphone-2",
       "details": [
+        "chart-bar"
+      ]
+    },
+    "beatdown": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "frameDrum",
         "chart-bar"
       ]
     },
@@ -1092,10 +1281,25 @@
         "device-gamepad-2"
       ]
     },
+    "beguine": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "moon-stars"
+      ]
+    },
     "beijing opera": {
       "figure": "violin",
       "details": [
         "sun"
+      ]
+    },
+    "bel canto": {
+      "figure": "lyre",
+      "details": [
+        "message",
+        "oud"
       ]
     },
     "belgian techno": {
@@ -1125,6 +1329,14 @@
         "congas"
       ]
     },
+    "bengali music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "piano"
+      ]
+    },
     "beni": {
       "figure": "congas",
       "details": [
@@ -1147,6 +1359,14 @@
       "figure": "synthesizer",
       "details": [
         "binary"
+      ]
+    },
+    "bećarac": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sun",
+        "vinyl"
       ]
     },
     "bhajan": {
@@ -1295,6 +1515,14 @@
         "ghost"
       ]
     },
+    "bleep": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "zither"
+      ]
+    },
     "bleep techno": {
       "figure": "synthesizer",
       "details": [
@@ -1379,6 +1607,14 @@
         "chart-bar"
       ]
     },
+    "bollywood": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "banjo"
+      ]
+    },
     "bomba": {
       "figure": "congas",
       "details": [
@@ -1423,6 +1659,12 @@
       "figure": "boombox",
       "details": [
         "piano"
+      ]
+    },
+    "bop": {
+      "figure": "lyre",
+      "details": [
+        "saxophone"
       ]
     },
     "bossa nova": {
@@ -1480,6 +1722,12 @@
       "figure": "trumpet",
       "details": [
         "book"
+      ]
+    },
+    "brass instrument": {
+      "figure": "trumpet",
+      "details": [
+        "synthesizer"
       ]
     },
     "brazilian bass": {
@@ -1671,6 +1919,14 @@
         "flame"
       ]
     },
+    "bubblegum": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "cello"
+      ]
+    },
     "bubblegum bass": {
       "figure": "synthesizer",
       "details": [
@@ -1735,6 +1991,14 @@
         "dhol"
       ]
     },
+    "bultrón": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "choir",
+        "cassette"
+      ]
+    },
     "burger-highlife": {
       "figure": "acousticGuitar",
       "details": [
@@ -1776,6 +2040,14 @@
       "figure": "device-gamepad-2",
       "details": [
         "chart-bar"
+      ]
+    },
+    "byzantine": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "harmonica"
       ]
     },
     "byzantine chant": {
@@ -1846,6 +2118,14 @@
         "metronome"
       ]
     },
+    "caipira": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "feather"
+      ]
+    },
     "cajun": {
       "figure": "accordion",
       "details": [
@@ -1868,6 +2148,13 @@
       "figure": "steelpan",
       "details": [
         "bassGuitar"
+      ]
+    },
+    "cambodian classical": {
+      "figure": "violin",
+      "details": [
+        "clock",
+        "piano"
       ]
     },
     "campursari": {
@@ -1960,6 +2247,13 @@
         "acousticGuitar"
       ]
     },
+    "cantorial": {
+      "figure": "lyre",
+      "details": [
+        "message",
+        "headphones"
+      ]
+    },
     "cantu a chiterra": {
       "figure": "acousticGuitar",
       "details": [
@@ -2025,6 +2319,12 @@
         "bassGuitar"
       ]
     },
+    "carnatic": {
+      "figure": "tabla",
+      "details": [
+        "disc"
+      ]
+    },
     "carnatic classical": {
       "figure": "violin",
       "details": [
@@ -2040,6 +2340,14 @@
       "figure": "acousticGuitar",
       "details": [
         "choir"
+      ]
+    },
+    "catalan music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "heart"
       ]
     },
     "celtic": {
@@ -2088,6 +2396,14 @@
       "figure": "microphone-2",
       "details": [
         "music"
+      ]
+    },
+    "cha-cha": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "metronome",
+        "leaf"
       ]
     },
     "chacarera": {
@@ -2143,6 +2459,13 @@
         "leaf"
       ]
     },
+    "chamber music": {
+      "figure": "violin",
+      "details": [
+        "file-music",
+        "choir"
+      ]
+    },
     "chamber pop": {
       "figure": "violin",
       "details": [
@@ -2187,6 +2510,14 @@
       "figure": "claves",
       "details": [
         "acousticGuitar"
+      ]
+    },
+    "chanson": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2",
+        "moon-stars"
       ]
     },
     "chanson française": {
@@ -2395,6 +2726,12 @@
         "adjustments"
       ]
     },
+    "choral": {
+      "figure": "choir",
+      "details": [
+        "leaf"
+      ]
+    },
     "choral symphony": {
       "figure": "choir",
       "details": [
@@ -2555,6 +2892,13 @@
         "clock"
       ]
     },
+    "classical guitar": {
+      "figure": "violin",
+      "details": [
+        "clock",
+        "sun"
+      ]
+    },
     "classical period": {
       "figure": "violin",
       "details": [
@@ -2586,6 +2930,14 @@
       "details": [
         "chart-bar",
         "wave-sine"
+      ]
+    },
+    "cobla": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "sitar"
       ]
     },
     "cocktail nation": {
@@ -2682,6 +3034,13 @@
         "microphone-2"
       ]
     },
+    "concert film": {
+      "figure": "lyre",
+      "details": [
+        "microphone-2",
+        "piano"
+      ]
+    },
     "concert spiritual": {
       "figure": "file-music",
       "details": [
@@ -2733,10 +3092,26 @@
         "trombone"
       ]
     },
+    "conjunto": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "sun"
+      ]
+    },
     "conscious hip hop": {
       "figure": "boombox",
       "details": [
         "flame"
+      ]
+    },
+    "contemporary": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "zither",
+        "vinyl"
       ]
     },
     "contemporary christian": {
@@ -2934,6 +3309,14 @@
         "bassGuitar"
       ]
     },
+    "cretan": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "bassGuitar"
+      ]
+    },
     "crime jazz": {
       "figure": "saxophone",
       "details": [
@@ -2986,6 +3369,14 @@
         "metronome"
       ]
     },
+    "crust": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "cassette"
+      ]
+    },
     "crust punk": {
       "figure": "safetyPin",
       "details": [
@@ -3004,11 +3395,27 @@
         "trumpet"
       ]
     },
+    "cuatro": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "cello"
+      ]
+    },
     "cuban music": {
       "figure": "lyre",
       "details": [
         "compass",
         "leaf"
+      ]
+    },
+    "cubano": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "choir",
+        "feather"
       ]
     },
     "cubatón": {
@@ -3199,6 +3606,14 @@
         "chart-bar"
       ]
     },
+    "cut-up/dj": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "frameDrum"
+      ]
+    },
     "cyber metal": {
       "figure": "bolt",
       "details": [
@@ -3280,6 +3695,13 @@
       "details": [
         "chart-bar",
         "metronome"
+      ]
+    },
+    "dances": {
+      "figure": "discoBall",
+      "details": [
+        "chart-bar",
+        "headphones"
       ]
     },
     "dangak": {
@@ -3417,6 +3839,13 @@
         "moon-stars",
         "cpu",
         "ghost"
+      ]
+    },
+    "darkwave": {
+      "figure": "synthesizer",
+      "details": [
+        "moon-stars",
+        "robot"
       ]
     },
     "data sonification": {
@@ -3650,6 +4079,14 @@
         "acousticGuitar"
       ]
     },
+    "dialogue": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "headphones"
+      ]
+    },
     "digicore": {
       "figure": "synthesizer",
       "details": [
@@ -3737,6 +4174,14 @@
         "device-audio-tape"
       ]
     },
+    "divertimento": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "metronome",
+        "heart"
+      ]
+    },
     "divertissement": {
       "figure": "file-music",
       "details": [
@@ -3747,6 +4192,14 @@
       "figure": "trumpet",
       "details": [
         "clock"
+      ]
+    },
+    "dj battle tool": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "leaf",
+        "moon-stars"
       ]
     },
     "djanba": {
@@ -4079,10 +4532,24 @@
         "disc"
       ]
     },
+    "early": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "oud"
+      ]
+    },
     "early hardstyle": {
       "figure": "synthesizer",
       "details": [
         "chevrons-right"
+      ]
+    },
+    "east coast blues": {
+      "figure": "harmonica",
+      "details": [
+        "radio"
       ]
     },
     "east coast hip hop": {
@@ -4130,6 +4597,14 @@
       "details": [
         "robot",
         "spiral"
+      ]
+    },
+    "educational": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "piano",
+        "sun"
       ]
     },
     "electric blues": {
@@ -4347,10 +4822,24 @@
         "chart-bar"
       ]
     },
+    "erotic": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "vinyl"
+      ]
+    },
     "estrada": {
       "figure": "star",
       "details": [
         "robot"
+      ]
+    },
+    "ethereal": {
+      "figure": "lyre",
+      "details": [
+        "cloud"
       ]
     },
     "ethereal wave": {
@@ -4364,6 +4853,13 @@
       "figure": "saxophone",
       "details": [
         "frameDrum"
+      ]
+    },
+    "ethno-pop": {
+      "figure": "star",
+      "details": [
+        "book-2",
+        "chart-bar"
       ]
     },
     "euphoric hardstyle": {
@@ -4464,6 +4960,14 @@
         "atom"
       ]
     },
+    "expressionist": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "violin"
+      ]
+    },
     "extratone": {
       "figure": "synthesizer",
       "details": [
@@ -4539,6 +5043,13 @@
       "figure": "star",
       "details": [
         "script"
+      ]
+    },
+    "favela funk": {
+      "figure": "bassGuitar",
+      "details": [
+        "headphones",
+        "heart"
       ]
     },
     "festejo": {
@@ -4880,6 +5391,13 @@
         "spiral"
       ]
     },
+    "freetekno": {
+      "figure": "synthesizer",
+      "details": [
+        "waves-electricity",
+        "spiral"
+      ]
+    },
     "french electro": {
       "figure": "synthesizer",
       "details": [
@@ -4892,6 +5410,13 @@
       "details": [
         "chart-bar",
         "atom"
+      ]
+    },
+    "french pop": {
+      "figure": "star",
+      "details": [
+        "choir",
+        "cloud"
       ]
     },
     "frenchcore": {
@@ -5084,6 +5609,12 @@
         "chart-bar"
       ]
     },
+    "fusion": {
+      "figure": "lyre",
+      "details": [
+        "arrows-shuffle"
+      ]
+    },
     "fusion gugak": {
       "figure": "janggu",
       "details": [
@@ -5127,6 +5658,20 @@
       "details": [
         "chart-bar",
         "sparkles"
+      ]
+    },
+    "future jazz": {
+      "figure": "saxophone",
+      "details": [
+        "sparkles",
+        "trumpet"
+      ]
+    },
+    "future pop": {
+      "figure": "star",
+      "details": [
+        "sparkles",
+        "book"
       ]
     },
     "future rave": {
@@ -5199,10 +5744,25 @@
         "cowbells"
       ]
     },
+    "gaita": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "zither"
+      ]
+    },
     "gaita zuliana": {
       "figure": "violin",
       "details": [
         "feather"
+      ]
+    },
+    "galician traditional": {
+      "figure": "acousticGuitar",
+      "details": [
+        "leaf",
+        "zither"
       ]
     },
     "gallican chant": {
@@ -5310,6 +5870,14 @@
         "zither"
       ]
     },
+    "gangsta": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "cello"
+      ]
+    },
     "gangsta rap": {
       "figure": "boombox",
       "details": [
@@ -5364,6 +5932,14 @@
         "harmonica"
       ]
     },
+    "geet": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "cassette"
+      ]
+    },
     "genge": {
       "figure": "boombox",
       "details": [
@@ -5378,11 +5954,33 @@
         "moon-stars"
       ]
     },
+    "german folk": {
+      "figure": "acousticGuitar",
+      "details": [
+        "leaf",
+        "banjo"
+      ]
+    },
+    "german pop": {
+      "figure": "star",
+      "details": [
+        "clock",
+        "cpu"
+      ]
+    },
     "ghazal": {
       "figure": "microphone-2",
       "details": [
         "harmonium",
         "leaf"
+      ]
+    },
+    "ghetto": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "choir",
+        "frameDrum"
       ]
     },
     "ghetto funk": {
@@ -5752,6 +6350,14 @@
         "cassette"
       ]
     },
+    "gusle": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "feather"
+      ]
+    },
     "gwo ka": {
       "figure": "djembe",
       "details": [
@@ -5952,6 +6558,13 @@
         "music"
       ]
     },
+    "hardcore": {
+      "figure": "safetyPin",
+      "details": [
+        "chevrons-right",
+        "electricGuitar"
+      ]
+    },
     "hardcore breaks": {
       "figure": "safetyPin",
       "details": [
@@ -6023,6 +6636,18 @@
         "satellite"
       ]
     },
+    "harmonica blues": {
+      "figure": "harmonica",
+      "details": [
+        "piano"
+      ]
+    },
+    "harpsichord": {
+      "figure": "harp",
+      "details": [
+        "acousticGuitar"
+      ]
+    },
     "harsh noise": {
       "figure": "atom",
       "details": [
@@ -6040,6 +6665,22 @@
       "details": [
         "volume",
         "sun"
+      ]
+    },
+    "hawaiian": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "heart"
+      ]
+    },
+    "health-fitness": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "headphones",
+        "leaf"
       ]
     },
     "heartland rock": {
@@ -6119,10 +6760,24 @@
         "acousticGuitar"
       ]
     },
+    "hillbilly": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "metronome"
+      ]
+    },
     "himene tarava": {
       "figure": "choir",
       "details": [
         "sun"
+      ]
+    },
+    "hindustani": {
+      "figure": "tabla",
+      "details": [
+        "ear"
       ]
     },
     "hindustani classical": {
@@ -6161,6 +6816,13 @@
       "details": [
         "device-speaker",
         "cpu"
+      ]
+    },
+    "hokkien pop": {
+      "figure": "star",
+      "details": [
+        "device-audio-tape",
+        "device-gamepad-2"
       ]
     },
     "holiday": {
@@ -6204,6 +6866,13 @@
       "figure": "safetyPin",
       "details": [
         "stairs"
+      ]
+    },
+    "horror rock": {
+      "figure": "electricGuitar",
+      "details": [
+        "sitar",
+        "zither"
       ]
     },
     "horror synth": {
@@ -6367,10 +7036,26 @@
         "clock"
       ]
     },
+    "impressionist": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "microphone-2"
+      ]
+    },
     "impromptu": {
       "figure": "piano",
       "details": [
         "ear"
+      ]
+    },
+    "incidental music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "piano",
+        "moon-stars"
       ]
     },
     "indeterminacy": {
@@ -6441,6 +7126,13 @@
       "figure": "saxophone",
       "details": [
         "headphones"
+      ]
+    },
+    "indo-pop": {
+      "figure": "star",
+      "details": [
+        "disc",
+        "device-speaker"
       ]
     },
     "indorock": {
@@ -6604,10 +7296,25 @@
         "device-audio-tape"
       ]
     },
+    "italodance": {
+      "figure": "discoBall",
+      "details": [
+        "chart-bar",
+        "heart"
+      ]
+    },
     "izlan": {
       "figure": "frameDrum",
       "details": [
         "cuica"
+      ]
+    },
+    "izvorna": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "sitar"
       ]
     },
     "izvorna bosanska muzika": {
@@ -6771,10 +7478,23 @@
         "microphone-2"
       ]
     },
+    "jazzdance": {
+      "figure": "saxophone",
+      "details": [
+        "chart-bar",
+        "discoBall"
+      ]
+    },
     "jazzstep": {
       "figure": "synthesizer",
       "details": [
         "saxophone"
+      ]
+    },
+    "jazzy hip-hop": {
+      "figure": "saxophone",
+      "details": [
+        "boombox"
       ]
     },
     "jeongak": {
@@ -6848,6 +7568,14 @@
       "figure": "erhu",
       "details": [
         "cello"
+      ]
+    },
+    "jibaro": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "zither",
+        "sun"
       ]
     },
     "jibonmukhi gaan": {
@@ -7000,6 +7728,13 @@
       "figure": "lightstick",
       "details": []
     },
+    "k-rock": {
+      "figure": "electricGuitar",
+      "details": [
+        "banjo",
+        "sun"
+      ]
+    },
     "kabarett": {
       "figure": "masks-theater",
       "details": [
@@ -7130,6 +7865,12 @@
         "heart"
       ]
     },
+    "kaskawi": {
+      "figure": "device-speaker",
+      "details": [
+        "heart"
+      ]
+    },
     "kasékò": {
       "figure": "trumpet",
       "details": [
@@ -7187,6 +7928,22 @@
       "details": [
         "microphone-2",
         "heart"
+      ]
+    },
+    "keyboard": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "vinyl"
+      ]
+    },
+    "khaliji": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "banjo"
       ]
     },
     "khrueang sai": {
@@ -7266,6 +8023,14 @@
         "choir"
       ]
     },
+    "kolo": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "cassette"
+      ]
+    },
     "konnakol": {
       "figure": "microphone-2",
       "details": [
@@ -7299,6 +8064,14 @@
       "details": [
         "clock",
         "harmonica"
+      ]
+    },
+    "korean court music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "choir"
       ]
     },
     "korean music": {
@@ -7455,6 +8228,21 @@
         "trombone"
       ]
     },
+    "lao music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "frameDrum",
+        "feather"
+      ]
+    },
+    "late romantic": {
+      "figure": "violin",
+      "details": [
+        "heart",
+        "lyre"
+      ]
+    },
     "latin": {
       "figure": "maracas",
       "details": []
@@ -7569,6 +8357,14 @@
         "headphones"
       ]
     },
+    "light music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "heart"
+      ]
+    },
     "liquid funk": {
       "figure": "bassGuitar",
       "details": [
@@ -7660,6 +8456,14 @@
       "figure": "electricGuitar",
       "details": [
         "heart"
+      ]
+    },
+    "low bap": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "leaf"
       ]
     },
     "lowend": {
@@ -7758,6 +8562,14 @@
       "details": [
         "script",
         "acousticGuitar"
+      ]
+    },
+    "magnificat": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "headphones"
       ]
     },
     "mahori": {
@@ -7934,6 +8746,18 @@
         "metronome"
       ]
     },
+    "marcha carnavalesca": {
+      "figure": "trumpet",
+      "details": [
+        "trombone"
+      ]
+    },
+    "marches": {
+      "figure": "trumpet",
+      "details": [
+        "violin"
+      ]
+    },
     "marching band": {
       "figure": "trumpet",
       "details": [
@@ -7956,6 +8780,14 @@
       "figure": "accordion",
       "details": [
         "saxophone"
+      ]
+    },
+    "marimba": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2",
+        "metronome"
       ]
     },
     "marinera": {
@@ -8074,6 +8906,14 @@
         "sun"
       ]
     },
+    "medical": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "moon-stars"
+      ]
+    },
     "medieval": {
       "figure": "lyre",
       "details": [
@@ -8179,6 +9019,12 @@
       "details": [
         "heart",
         "adjustments"
+      ]
+    },
+    "memphis blues": {
+      "figure": "harmonica",
+      "details": [
+        "sitar"
       ]
     },
     "memphis rap": {
@@ -8295,6 +9141,12 @@
         "wave-saw-tool"
       ]
     },
+    "microtonal": {
+      "figure": "lyre",
+      "details": [
+        "minus"
+      ]
+    },
     "microtonal classical": {
       "figure": "violin",
       "details": [
@@ -8321,6 +9173,14 @@
       "details": [
         "leaf",
         "lyre"
+      ]
+    },
+    "military": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "piano",
+        "vinyl"
       ]
     },
     "military cadence": {
@@ -8360,6 +9220,13 @@
       "figure": "bolt",
       "details": [
         "electricGuitar"
+      ]
+    },
+    "minimal": {
+      "figure": "lyre",
+      "details": [
+        "minus",
+        "sitar"
       ]
     },
     "minimal drum and bass": {
@@ -8415,6 +9282,22 @@
       "figure": "script",
       "details": []
     },
+    "mizrahi": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "sun"
+      ]
+    },
+    "mo lam": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "violin"
+      ]
+    },
     "mobb music": {
       "figure": "boombox",
       "details": [
@@ -8441,10 +9324,24 @@
         "piano"
       ]
     },
+    "modal": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "zither",
+        "cassette"
+      ]
+    },
     "modal jazz": {
       "figure": "saxophone",
       "details": [
         "synthesizer"
+      ]
+    },
+    "modern": {
+      "figure": "lyre",
+      "details": [
+        "sparkles"
       ]
     },
     "modern blues": {
@@ -8464,6 +9361,13 @@
       "figure": "saxophone",
       "details": [
         "sparkles"
+      ]
+    },
+    "modern electric blues": {
+      "figure": "harmonica",
+      "details": [
+        "sparkles",
+        "oud"
       ]
     },
     "modern hardtek": {
@@ -8498,6 +9402,14 @@
       "figure": "masks-theater",
       "details": [
         "headphones"
+      ]
+    },
+    "monolog": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "choir"
       ]
     },
     "mood kayō": {
@@ -8572,11 +9484,35 @@
         "music"
       ]
     },
+    "motswako": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "feather"
+      ]
+    },
+    "mouth music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "harp"
+      ]
+    },
     "moutya": {
       "figure": "congas",
       "details": [
         "acousticGuitar",
         "bassGuitar"
+      ]
+    },
+    "movie effects": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "headphones",
+        "frameDrum"
       ]
     },
     "movimiento alterado": {
@@ -8662,6 +9598,14 @@
       "figure": "masks-theater",
       "details": [
         "heart"
+      ]
+    },
+    "music video": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "leaf"
       ]
     },
     "musical": {
@@ -8836,6 +9780,14 @@
         "chart-bar"
       ]
     },
+    "ndw": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2",
+        "heart"
+      ]
+    },
     "nederbeat": {
       "figure": "electricGuitar",
       "details": [
@@ -8892,6 +9844,21 @@
         "star"
       ]
     },
+    "neo-classical": {
+      "figure": "violin",
+      "details": [
+        "sparkles",
+        "clock",
+        "metronome"
+      ]
+    },
+    "neo-classical metal": {
+      "figure": "bolt",
+      "details": [
+        "sparkles",
+        "clock"
+      ]
+    },
     "neo-grime": {
       "figure": "boombox",
       "details": [
@@ -8925,6 +9892,14 @@
       "figure": "electricGuitar",
       "details": [
         "sparkles"
+      ]
+    },
+    "neo-romantic": {
+      "figure": "violin",
+      "details": [
+        "heart",
+        "sparkles",
+        "moon-stars"
       ]
     },
     "neo-traditional country": {
@@ -8994,6 +9969,14 @@
       "details": [
         "star",
         "bolt"
+      ]
+    },
+    "neopagan": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "piano"
       ]
     },
     "neoperreo": {
@@ -9291,6 +10274,14 @@
         "adjustments"
       ]
     },
+    "nordic": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "metronome"
+      ]
+    },
     "nortec": {
       "figure": "synthesizer",
       "details": [
@@ -9321,6 +10312,14 @@
       "figure": "feather",
       "details": [
         "ear"
+      ]
+    },
+    "novelty": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "moon-stars"
       ]
     },
     "novelty piano": {
@@ -9419,6 +10418,14 @@
         "bassGuitar"
       ]
     },
+    "nursery rhymes": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "zither"
+      ]
+    },
     "nustyle": {
       "figure": "synthesizer",
       "details": [
@@ -9446,6 +10453,14 @@
         "lyre"
       ]
     },
+    "népzene": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "sun"
+      ]
+    },
     "nóta": {
       "figure": "microphone-2",
       "details": [
@@ -9458,6 +10473,22 @@
       "details": [
         "electricGuitar",
         "sun"
+      ]
+    },
+    "occitan": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "vinyl"
+      ]
+    },
+    "occult": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "cassette"
       ]
     },
     "occult rock": {
@@ -9483,6 +10514,14 @@
       "details": [
         "skull",
         "spiral"
+      ]
+    },
+    "ojkača": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "frameDrum"
       ]
     },
     "old roman chant": {
@@ -9603,6 +10642,13 @@
         "violin"
       ]
     },
+    "orchestra": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "file-music"
+      ]
+    },
     "orchestral": {
       "figure": "violin",
       "details": [
@@ -9621,6 +10667,14 @@
       "details": [
         "file-music",
         "message"
+      ]
+    },
+    "organ": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "choir"
       ]
     },
     "organic house": {
@@ -9664,6 +10718,13 @@
         "cello"
       ]
     },
+    "ottoman classical": {
+      "figure": "violin",
+      "details": [
+        "clock",
+        "vinyl"
+      ]
+    },
     "outlaw country": {
       "figure": "cowboyHat",
       "details": [
@@ -9684,6 +10745,14 @@
         "music"
       ]
     },
+    "overtone singing": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "headphones"
+      ]
+    },
     "overture": {
       "figure": "file-music",
       "details": [
@@ -9701,6 +10770,14 @@
       "figure": "claves",
       "details": [
         "ear"
+      ]
+    },
+    "pacific": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "feather",
+        "heart"
       ]
     },
     "pacific reggae": {
@@ -9813,6 +10890,14 @@
         "cello"
       ]
     },
+    "parody": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "harp"
+      ]
+    },
     "partido alto": {
       "figure": "cuica",
       "details": [
@@ -9837,6 +10922,14 @@
       "figure": "trumpet",
       "details": [
         "piano"
+      ]
+    },
+    "passion": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2",
+        "leaf"
       ]
     },
     "passion setting": {
@@ -9866,6 +10959,14 @@
         "saxophone"
       ]
     },
+    "percussion ensemble": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "chart-bar",
+        "headphones"
+      ]
+    },
     "persian classical": {
       "figure": "violin",
       "details": [
@@ -9878,6 +10979,13 @@
       "details": [
         "headphones",
         "harmonium"
+      ]
+    },
+    "philippine classical": {
+      "figure": "violin",
+      "details": [
+        "clock",
+        "zither"
       ]
     },
     "philly club": {
@@ -9927,6 +11035,14 @@
       "details": [
         "chart-bar",
         "vinyl"
+      ]
+    },
+    "piano": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "piano",
+        "metronome"
       ]
     },
     "piano blues": {
@@ -9986,6 +11102,13 @@
       "figure": "device-speaker",
       "details": [
         "device-audio-tape"
+      ]
+    },
+    "pipe & drum": {
+      "figure": "synthesizer",
+      "details": [
+        "frameDrum",
+        "sun"
       ]
     },
     "pipe band music": {
@@ -10080,6 +11203,14 @@
       "figure": "choir",
       "details": [
         "clock"
+      ]
+    },
+    "political": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "moon-stars",
+        "sun"
       ]
     },
     "political hip hop": {
@@ -10277,6 +11408,13 @@
         "robot"
       ]
     },
+    "post-modern": {
+      "figure": "lyre",
+      "details": [
+        "sparkles",
+        "oud"
+      ]
+    },
     "post-punk": {
       "figure": "safetyPin",
       "details": [
@@ -10335,6 +11473,12 @@
         "crown"
       ]
     },
+    "power violence": {
+      "figure": "lyre",
+      "details": [
+        "crown"
+      ]
+    },
     "powerstomp": {
       "figure": "synthesizer",
       "details": [
@@ -10385,6 +11529,14 @@
       "figure": "file-music",
       "details": [
         "choir"
+      ]
+    },
+    "program music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "zither"
       ]
     },
     "progressive": {
@@ -10489,6 +11641,14 @@
         "turntable"
       ]
     },
+    "promotional": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "vinyl"
+      ]
+    },
     "proto-punk": {
       "figure": "safetyPin",
       "details": [
@@ -10590,6 +11750,22 @@
       "details": [
         "mandolin",
         "metronome"
+      ]
+    },
+    "public broadcast": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "violin"
+      ]
+    },
+    "public service announcement": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "cassette"
       ]
     },
     "puirt à beul": {
@@ -10711,6 +11887,14 @@
         "headphones"
       ]
     },
+    "quechua": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "harmonica"
+      ]
+    },
     "queercore": {
       "figure": "safetyPin",
       "details": [
@@ -10748,6 +11932,14 @@
         "wave-square"
       ]
     },
+    "radioplay": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "choir"
+      ]
+    },
     "raga rock": {
       "figure": "sitar",
       "details": [
@@ -10773,6 +11965,12 @@
       "details": [
         "bassGuitar",
         "wave-square"
+      ]
+    },
+    "ragga hiphop": {
+      "figure": "lyre",
+      "details": [
+        "boombox"
       ]
     },
     "ragga jungle": {
@@ -10975,6 +12173,14 @@
       "figure": "device-speaker",
       "details": []
     },
+    "reggae gospel": {
+      "figure": "microphone-2",
+      "details": [
+        "message",
+        "device-speaker",
+        "bassGuitar"
+      ]
+    },
     "reggae panameño": {
       "figure": "device-speaker",
       "details": [
@@ -11000,6 +12206,14 @@
     "regional mexicano": {
       "figure": "accordion",
       "details": []
+    },
+    "religious": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "heart"
+      ]
     },
     "renaissance": {
       "figure": "lyre",
@@ -11032,11 +12246,25 @@
         "metronome"
       ]
     },
+    "rhapsody": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "leaf",
+        "feather"
+      ]
+    },
     "rhumba": {
       "figure": "acousticGuitar",
       "details": [
         "electricGuitar",
         "choir"
+      ]
+    },
+    "rhythmic noise": {
+      "figure": "atom",
+      "details": [
+        "device-speaker"
       ]
     },
     "ricercar": {
@@ -11106,6 +12334,13 @@
       "details": [
         "accordion",
         "trombone"
+      ]
+    },
+    "rnb/swing": {
+      "figure": "saxophone",
+      "details": [
+        "piano",
+        "metronome"
       ]
     },
     "rock": {
@@ -11207,11 +12442,26 @@
         "choir"
       ]
     },
+    "romani": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "frameDrum"
+      ]
+    },
     "romanian popcorn": {
       "figure": "star",
       "details": [
         "adjustments",
         "atom"
+      ]
+    },
+    "romantic": {
+      "figure": "violin",
+      "details": [
+        "heart",
+        "mandolin"
       ]
     },
     "romantic classical": {
@@ -11281,6 +12531,14 @@
         "bandoneon"
       ]
     },
+    "rune singing": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sitar",
+        "metronome"
+      ]
+    },
     "runo song": {
       "figure": "microphone-2",
       "details": [
@@ -11307,6 +12565,13 @@
       "details": [
         "volume",
         "music"
+      ]
+    },
+    "russian pop": {
+      "figure": "star",
+      "details": [
+        "feather",
+        "ear"
       ]
     },
     "russian romance": {
@@ -11531,6 +12796,14 @@
         "claves"
       ]
     },
+    "sankyoku": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "piano",
+        "microphone-2"
+      ]
+    },
     "santé engagé": {
       "figure": "microphone-2",
       "details": [
@@ -11607,6 +12880,13 @@
         "robot"
       ]
     },
+    "score": {
+      "figure": "synthesizer",
+      "details": [
+        "vinyl",
+        "atom"
+      ]
+    },
     "scottish country dance music": {
       "figure": "discoBall",
       "details": [
@@ -11621,10 +12901,26 @@
         "headphones"
       ]
     },
+    "screw": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "moon-stars",
+        "vinyl"
+      ]
+    },
     "scrumpy and western": {
       "figure": "acousticGuitar",
       "details": [
         "cowboyHat"
+      ]
+    },
+    "sea shanties": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "sun"
       ]
     },
     "sea shanty": {
@@ -11681,6 +12977,12 @@
         "chart-bar"
       ]
     },
+    "sephardic": {
+      "figure": "lyre",
+      "details": [
+        "chevrons-right"
+      ]
+    },
     "serenade": {
       "figure": "file-music",
       "details": [
@@ -11693,6 +12995,14 @@
       "details": [
         "ear",
         "harmonium"
+      ]
+    },
+    "serial": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "cello"
       ]
     },
     "serialism": {
@@ -12146,6 +13456,22 @@
         "metronome"
       ]
     },
+    "solo": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "zither",
+        "choir"
+      ]
+    },
+    "son": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "electricGuitar"
+      ]
+    },
     "son calentano": {
       "figure": "acousticGuitar",
       "details": [
@@ -12205,6 +13531,14 @@
       "details": [
         "metronome",
         "lyre"
+      ]
+    },
+    "sonero": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "feather"
       ]
     },
     "song of sana’a": {
@@ -12377,6 +13711,13 @@
         "clock"
       ]
     },
+    "space-age": {
+      "figure": "lyre",
+      "details": [
+        "spiral",
+        "bassGuitar"
+      ]
+    },
     "spacesynth": {
       "figure": "synthesizer",
       "details": [
@@ -12389,6 +13730,22 @@
       "details": [
         "piano",
         "sun"
+      ]
+    },
+    "spaza": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "frameDrum",
+        "cassette"
+      ]
+    },
+    "special effects": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "harmonica"
       ]
     },
     "spectralism": {
@@ -12464,6 +13821,14 @@
       "figure": "feather",
       "details": [
         "messages"
+      ]
+    },
+    "sport": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "metronome"
       ]
     },
     "spouge": {
@@ -12553,6 +13918,14 @@
         "acousticGuitar"
       ]
     },
+    "story": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "microphone-2",
+        "headphones"
+      ]
+    },
     "stotra": {
       "figure": "harmonium",
       "details": [
@@ -12572,6 +13945,22 @@
         "headphones"
       ]
     },
+    "string ensemble": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "heart",
+        "moon-stars"
+      ]
+    },
+    "string instrument": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "leaf"
+      ]
+    },
     "string quartet": {
       "figure": "file-music",
       "details": [
@@ -12587,6 +13976,14 @@
         "vinyl"
       ]
     },
+    "style galant": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "piano"
+      ]
+    },
     "sufi rock": {
       "figure": "electricGuitar",
       "details": [
@@ -12598,6 +13995,14 @@
       "figure": "oud",
       "details": [
         "headphones"
+      ]
+    },
+    "suite": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "sitar"
       ]
     },
     "sundanese pop": {
@@ -12702,6 +14107,13 @@
         "trumpet"
       ]
     },
+    "swingbeat": {
+      "figure": "saxophone",
+      "details": [
+        "frameDrum",
+        "headphones"
+      ]
+    },
     "symphonic black metal": {
       "figure": "bolt",
       "details": [
@@ -12763,11 +14175,26 @@
         "disc"
       ]
     },
+    "synthpunk": {
+      "figure": "safetyPin",
+      "details": [
+        "cpu",
+        "file-music"
+      ]
+    },
     "synthwave": {
       "figure": "synthesizer",
       "details": [
         "cpu",
         "boombox"
+      ]
+    },
+    "sámi music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "sun"
       ]
     },
     "séga": {
@@ -12867,6 +14294,22 @@
       "details": [
         "waves-electricity",
         "cloud"
+      ]
+    },
+    "tamburitza": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "vinyl",
+        "cassette"
+      ]
+    },
+    "tamil film music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "cello",
+        "zither"
       ]
     },
     "tammurriata": {
@@ -12971,6 +14414,14 @@
         "trombone"
       ]
     },
+    "te deum": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "choir"
+      ]
+    },
     "tearout": {
       "figure": "synthesizer",
       "details": [
@@ -12998,6 +14449,13 @@
       "details": [
         "cpu",
         "device-gamepad-2"
+      ]
+    },
+    "technical": {
+      "figure": "lyre",
+      "details": [
+        "stairs",
+        "cpu"
       ]
     },
     "technical death metal": {
@@ -13167,11 +14625,34 @@
         "wave-saw-tool"
       ]
     },
+    "theme": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "leaf"
+      ]
+    },
     "theme and variations": {
       "figure": "file-music",
       "details": [
         "piano",
         "script"
+      ]
+    },
+    "theme with variations": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "headphones",
+        "feather"
+      ]
+    },
+    "therapy": {
+      "figure": "boombox",
+      "details": [
+        "microphone-2",
+        "synthesizer"
       ]
     },
     "third stream": {
@@ -13187,6 +14668,13 @@
         "headphones"
       ]
     },
+    "thrash": {
+      "figure": "lyre",
+      "details": [
+        "chevrons-right",
+        "flame"
+      ]
+    },
     "thrash metal": {
       "figure": "bolt",
       "details": [
@@ -13199,6 +14687,13 @@
       "details": [
         "chevrons-right",
         "headphones"
+      ]
+    },
+    "thug rap": {
+      "figure": "boombox",
+      "details": [
+        "piano",
+        "moon-stars"
       ]
     },
     "thumri": {
@@ -13260,6 +14755,14 @@
         "headphones"
       ]
     },
+    "toasting": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "frameDrum",
+        "heart"
+      ]
+    },
     "toccata": {
       "figure": "piano",
       "details": [
@@ -13292,6 +14795,14 @@
       "details": [
         "djembe",
         "moon-stars"
+      ]
+    },
+    "tone poem": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "metronome"
       ]
     },
     "tontipop": {
@@ -13515,6 +15026,14 @@
         "sparkles"
       ]
     },
+    "tribal": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harp",
+        "microphone-2"
+      ]
+    },
     "tribal ambient": {
       "figure": "moon-stars",
       "details": [
@@ -13715,11 +15234,27 @@
         "wave-sine"
       ]
     },
+    "twelve-tone": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "mandolin",
+        "sitar"
+      ]
+    },
     "twerk": {
       "figure": "synthesizer",
       "details": [
         "waves-electricity",
         "vinyl"
+      ]
+    },
+    "twist": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "violin",
+        "moon-stars"
       ]
     },
     "twoubadou": {
@@ -14011,6 +15546,14 @@
         "sun"
       ]
     },
+    "video game music": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "oud",
+        "vinyl"
+      ]
+    },
     "vietnamese bolero": {
       "figure": "maracas",
       "details": [
@@ -14043,6 +15586,12 @@
       "figure": "christmas-tree",
       "details": [
         "adjustments"
+      ]
+    },
+    "villancicos": {
+      "figure": "christmas-tree",
+      "details": [
+        "bassGuitar"
       ]
     },
     "vinahouse": {
@@ -14108,6 +15657,21 @@
         "book-2"
       ]
     },
+    "vocaloid": {
+      "figure": "lyre",
+      "details": [
+        "message",
+        "piano"
+      ]
+    },
+    "volksmusik": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "sun",
+        "cassette"
+      ]
+    },
     "volkstümliche musik": {
       "figure": "accordion",
       "details": [
@@ -14127,6 +15691,14 @@
       "details": [
         "ear",
         "clock"
+      ]
+    },
+    "waiata": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "electricGuitar",
+        "zither"
       ]
     },
     "waila": {
@@ -14252,6 +15824,14 @@
         "sun"
       ]
     },
+    "wind ensemble": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "acousticGuitar",
+        "cello"
+      ]
+    },
     "winter synth": {
       "figure": "synthesizer",
       "details": [
@@ -14287,6 +15867,14 @@
         "chart-bar",
         "cpu",
         "radio"
+      ]
+    },
+    "woodwind instrument": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "banjo",
+        "frameDrum"
       ]
     },
     "work song": {
@@ -14406,11 +15994,27 @@
         "ear"
       ]
     },
+    "yemenite jewish": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "bassGuitar",
+        "feather"
+      ]
+    },
     "yodeling": {
       "figure": "microphone-2",
       "details": [
         "acousticGuitar",
         "moon-stars"
+      ]
+    },
+    "yoruba": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "choir",
+        "headphones"
       ]
     },
     "ytpmv": {
@@ -14494,6 +16098,14 @@
       "figure": "djembe",
       "details": [
         "trumpet"
+      ]
+    },
+    "zemer ivri": {
+      "figure": "lyre",
+      "details": [
+        "compass",
+        "harmonica",
+        "microphone-2"
       ]
     },
     "zemirot": {

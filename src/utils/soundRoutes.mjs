@@ -11,7 +11,7 @@ export const releaseRouteKey=a=>a?.canonical_album_id||a?.id||editions.editionKe
 Object.assign(ROUTE_FAMILIES,{funk:{name:'Funk',color:'#e7aa65'},arabic:{name:'Árabe',color:'#e2b875'},world:{name:'Músicas del mundo',color:'#97d1b6'},kpop:{name:'K-Pop',color:'#f5a5d2'},jpop:{name:'J-Pop',color:'#b6b9f4'},other:{name:'Más sonidos',color:'#cbb9e0'}});
 const fold=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const year=a=>Number(a.release_year||String(a.release_date||'').slice(0,4))||null;
-export function routeRelease(a){return {...a,album:a.album||a.album_name,artista:a.artista||a.artist_name,imagen:a.imagen||a.image_url};}
+export function routeRelease(a){return {...a,genres:genres.primaryReleaseGenres(a.genres),album:a.album||a.album_name,artista:a.artista||a.artist_name,imagen:a.imagen||a.image_url};}
 export function createSoundIndex(albums=[],{grouped=false}={}){
  const rows=visibility.listedReleases(grouped?albums:editions.groupReleaseEditions(albums.map(a=>a.discovery_distinct_key?{...a,discography_identity:a.discovery_distinct_key}:a))).filter(a=>a.id).map(routeRelease);
  const entries=rows.map(album=>{const keys=genres.albumGenreKeys(album);return {album,key:releaseRouteKey(album),genres:keys,families:[...new Set(keys.map(genreFamily))],artist:fold(album.artist_name||album.artista),label:fold(album.label),country:fold(album.country),year:year(album)};});

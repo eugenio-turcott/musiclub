@@ -4,11 +4,11 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y un recorrido por capítulos para descubrir el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM, archiva pendientes sin perder sus notas y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.15.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.16.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Órbita Sonora convierte los vinilos de género en un viaje: gira sus conexiones, lleva un género al centro y mueve la aguja entre lo familiar y lo desconocido. Explora todos los estilos, cruza etiquetas y abre una cápsula para encontrar tu siguiente disco. Tu recorrido dibuja un vinilo personal para compartir, con sus géneros y las portadas de los descubrimientos que abriste. La navegación táctil conserva el desplazamiento natural en celular. Cola, reseñas, descartes y la auditoría reversible de géneros se conservan. [Explora Órbita Sonora](docs/genre-library.md).
+**Descubre.** Órbita Sonora convierte los vinilos de género en un viaje: gira sus conexiones, lleva un estilo al centro y mueve la aguja entre lo familiar y lo desconocido. Tu cuenta guarda el recorrido y su vinilo personal para continuar desde otro dispositivo, conservando todos los géneros explorados. Cada release tiene un género principal y sus etiquetas anteriores quedan en una auditoría reversible. La concordancia de estilos de Discogs y Zig Zag amplía la colección sin usar Pop como salida automática. La navegación táctil conserva el desplazamiento natural en celular, junto con tus reseñas, cola, descartes y la apertura de cápsulas. [Explora Órbita Sonora](docs/genre-library.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
@@ -29,4 +29,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 3341e1b3ddce7a63 -->
+<!-- Musiclub documentation revision: 8144b8e742816f59 -->

@@ -1,6 +1,6 @@
 import catalog from './genreCatalog.cjs';
 import {genreFamily} from './genreFamilies.cjs';
-export const GENRE_AUDIT_VERSION='12.13.0';
+export const GENRE_AUDIT_VERSION='12.16.0';
 const broad=new Set(['pop','rock','electronic','alternative','alternativo','hip hop','latin','classical','jazz','metal','folk','country','soul','r&b','indie']);
 const providers={DISCOGS:4,MUSICBRAINZ:4,APPLE:1,DEEZER:1};
 const experts=new Set(['DISCOGS','MUSICBRAINZ']);
@@ -30,7 +30,7 @@ export function evaluateGenreEvidence(album,evidence=[]){
  const allExpertsAgree=expertProviders.length>=2&&supported.some(v=>v.providers.has('DISCOGS')&&v.providers.has('MUSICBRAINZ'))&&!incompatible;
  const confirmedFamilies=new Set(supported.map(v=>genreFamily(v.key)));
  const retained=allExpertsAgree?baseline.normalized.filter(g=>confirmedFamilies.has(genreFamily(g))):baseline.normalized;
- const suggested=unique([...supported.map(v=>v.name),...retained]).slice(0,12);
+ const suggested=catalog.primaryReleaseGenres([...supported.map(v=>v.name),...retained]);
  const status=incompatible?'conflict':allExpertsAgree?'verified':accepted.length?'review':'unmatched';
  const confidence=allExpertsAgree?Math.min(98,85+supported.length*2):supported.length?70:accepted.length?45:0;
  return {...baseline,status,confidence,proposed:suggested,changed:JSON.stringify(baseline.before)!==JSON.stringify(suggested),evidence:evidence.map(s=>({provider:s.provider,status:s.status,match:s.match||null,scope:s.scope||null,url:s.url||null,genres:catalog.normalizeGenres(s.genres),unknown:(s.rawGenres||[]).filter(g=>!catalog.genreKey(g)).slice(0,20),checkedAt:s.checkedAt||null})),reason:incompatible?'Las fuentes especializadas discrepan. Necesita revisión.':allExpertsAgree?'Coincidencias entre fuentes especializadas independientes.':accepted.length?'Evidencia parcial: conserva sus géneros hasta revisarla.':'No hay evidencia suficiente para cambiar la clasificación.'};
