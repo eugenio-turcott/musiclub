@@ -241,7 +241,7 @@ export function SiteNavigation({
               }`}
             >
               <span className="text-sm"><UiIcon name="disc" /></span>
-              <span>Entre Surcos</span>
+              <span>Órbita Sonora</span>
             </Link>
 
             {/* 4. Calificar Portadas */}
@@ -785,7 +785,7 @@ export function SiteNavigation({
                   </span>
                 </div>
                 <span className="font-black text-xs text-white">
-                  Entre Surcos
+                  Órbita Sonora
                 </span>
                 <span className="text-[10px] text-amber-200/60 leading-tight mt-0.5">
                   Tu viniloteca de géneros

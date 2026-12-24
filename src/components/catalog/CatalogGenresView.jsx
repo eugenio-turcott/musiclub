@@ -25,7 +25,7 @@ export function CatalogGenresView({ albums = [] }) {
         <p className="text-sm text-slate-300">{releases.length} lanzamientos</p>
         <div className="grid grid-cols-4 gap-2">{releases.slice(0,4).map(album => <Link key={album.id} to={getReleaseUrl(album)} title={album.album_name || album.album}><CoverImage src={album.image_url || album.imagen} alt={album.album_name || album.album} width={96} height={96} sizes="80px" className="aspect-square w-full rounded-lg object-cover" /></Link>)}</div>
         {!releases.length && <p className="text-sm text-amber-200">Este género aún no tiene lanzamientos en el club.</p>}
-        <Link to={'/gashapon?genero='+encodeURIComponent(genre.id)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-bold text-white"><GenreArtwork genre={genre.id} size={28} className="h-7 w-7 shrink-0" />Explorar Entre Surcos</Link>
+        <Link to={'/gashapon?genero='+encodeURIComponent(genre.id)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-bold text-white"><GenreArtwork genre={genre.id} size={28} className="h-7 w-7 shrink-0" />Explorar Órbita Sonora</Link>
       </article>;
     })}</div>
     {pages > 1 && <nav aria-label="Páginas de géneros" className="flex items-center justify-center gap-4"><button disabled={page===1} onClick={()=>setPage(p=>p-1)} className="min-h-11 rounded-xl border border-white/25 px-4 disabled:opacity-40">Anterior</button><span>{page} / {pages}</span><button disabled={page===pages} onClick={()=>setPage(p=>p+1)} className="min-h-11 rounded-xl border border-white/25 px-4 disabled:opacity-40">Siguiente</button></nav>}

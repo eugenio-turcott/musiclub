@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 test('the viniloteca shows the complete genre collection, original records and a responsive discovery desk',async({page},info)=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/gashapon',{waitUntil:'domcontentloaded'});
- await expect(page.getByRole('heading',{name:/Entre.*Surcos/})).toBeVisible();await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:/Órbita.*Sonora/})).toBeVisible();await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
  const recordsFit=await page.locator('[aria-label="Cinco caminos para empezar"]').evaluate(element=>{
   const frame=element.getBoundingClientRect();return [...element.querySelectorAll('button')].every(button=>{const record=button.getBoundingClientRect();return record.left>=frame.left-1&&record.right<=frame.right+1&&record.top>=frame.top-1&&record.bottom<=frame.bottom+1;});
@@ -11,7 +11,7 @@ test('the viniloteca shows the complete genre collection, original records and a
  await expect(page.locator('[data-genre-library] [data-genre-vinyl]')).toHaveCount(24);
  await page.locator('[data-genre-library]').scrollIntoViewIfNeeded();
  await expect.poll(()=>page.locator('[data-genre-library] [data-genre-vinyl] img').first().evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
- await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`outputs/v12140/entre-surcos-${info.project.name}.png`,fullPage:true});
+ await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`outputs/v12140/orbita-sonora-${info.project.name}.png`,fullPage:true});
  await page.screenshot({path:`outputs/v12140/hero-${info.project.name}.png`});
  const library=page.getByRole('region',{name:'Viniloteca de géneros',exact:true});
  await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();

@@ -75,7 +75,7 @@ const FAQ_BASE = [
     id: 'quien-tira-palanca',
     category: 'ruleta',
     question: '¿Quién elige el disco oficial del Pool?',
-    answer: 'Quien administra cada sala puede usar la Máquina Musical o elegir un candidato en espera de su propio Pool. Explorar el Pool en Entre Surcos es una experiencia de descubrimiento: no sustituye ni cambia el ganador oficial.',
+    answer: 'Quien administra cada sala puede usar la Máquina Musical o elegir un candidato en espera de su propio Pool. Explorar el Pool en Órbita Sonora es una experiencia de descubrimiento: no sustituye ni cambia el ganador oficial.',
   },
   {
     id: 'que-pasa-al-ganar',

@@ -58,9 +58,9 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   await page.reload();
   await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeDisabled();
   await page.getByRole('link', { name: 'Historial de descartes (1)', exact: true }).click();
-  const history = page.getByRole('region', { name: 'Historial de descartes de Entre Surcos', exact: true });
-  await history.getByRole('button', { name: 'Reactivar en Entre Surcos', exact: true }).click();
-  await expect(history.getByText('Reactivado en Entre Surcos', { exact: true })).toBeVisible();
+  const history = page.getByRole('region', { name: 'Historial de descartes de Órbita Sonora', exact: true });
+  await history.getByRole('button', { name: 'Reactivar en Órbita Sonora', exact: true }).click();
+  await expect(history.getByText('Reactivado en Órbita Sonora', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

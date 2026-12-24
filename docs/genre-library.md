@@ -1,6 +1,6 @@
-# Entre Surcos · V.12.14.0
+# Órbita Sonora · V.12.14.0
 
-La viniloteca sustituye la máquina y el mapa de Gashapon por los vinilos originales de los géneros de Musiclub. La dirección `/gashapon` y sus enlaces de Pool, género y rutas compartidas se conservan para no romper accesos existentes. Los puntos de entrada muestran Entre Surcos.
+La viniloteca sustituye la máquina y el mapa de Gashapon por los vinilos originales de los géneros de Musiclub. La dirección `/gashapon` y sus enlaces de Pool, género y rutas compartidas se conservan para no romper accesos existentes. Los puntos de entrada muestran Órbita Sonora.
 
 ## Una colección completa
 
@@ -22,4 +22,4 @@ La barra de selección permite abrir un descubrimiento mientras se explora la co
 
 ## Validación
 
-Las pruebas de `sound-routes.test.mjs` cubren el vocabulario completo, géneros sin discos, búsquedas con alias, intersecciones reales e integridad de los releases. Las pruebas de navegador de Entre Surcos comprueban la búsqueda, selección, cruce, pantallas compactas y la apertura existente. La auditoría privada de MusicBrainz y Discogs continúa independientemente; recorrer la viniloteca no hace consultas a proveedores ni suma XP.
+Las pruebas de `sound-routes.test.mjs` cubren el vocabulario completo, géneros sin discos, búsquedas con alias, intersecciones reales e integridad de los releases. Las pruebas de navegador de Órbita Sonora comprueban la búsqueda, selección, cruce, pantallas compactas y la apertura existente. La auditoría privada de MusicBrainz y Discogs continúa independientemente; recorrer la viniloteca no hace consultas a proveedores ni suma XP.

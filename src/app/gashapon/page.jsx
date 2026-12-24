@@ -5,7 +5,7 @@ import { readSoundRouteCollection } from '../../server/soundRoutes';
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Entre Surcos — La viniloteca de Musiclub',
+  title: 'Órbita Sonora — La viniloteca de Musiclub',
   description:
     'Explora todos los géneros en sus propios vinilos. Cruza sonidos, encuentra discos y abre tu próximo descubrimiento en Musiclub.',
   alternates: {

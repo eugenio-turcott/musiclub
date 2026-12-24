@@ -69,10 +69,10 @@ export function GashaponPage({ initialAlbums = [] }) {
   return (
     <div className="min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden flex flex-col justify-between">
       <SEO
-        title="Entre Surcos — La viniloteca de Musiclub"
+        title="Órbita Sonora — La viniloteca de Musiclub"
         description="Cada género tiene su vinilo. Explora la colección completa, cruza dos géneros y abre tu próximo descubrimiento en Musiclub."
         url="https://www.musiclub.org/gashapon"
-        keywords="géneros musicales, vinilos de géneros, Entre Surcos, descubrir música, Musiclub"
+        keywords="géneros musicales, vinilos de géneros, Órbita Sonora, descubrir música, Musiclub"
       />
       <div className="max-w-7xl mx-auto w-full">
         {/* Header con navegación completa y login */}

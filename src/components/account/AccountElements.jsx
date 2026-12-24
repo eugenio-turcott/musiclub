@@ -42,7 +42,7 @@ export const PROFILE_SECTIONS = [
   {id:'imports',label:'Historial de RYM',title:'Tu historia, desde RYM',icon:'upload',description:'Tus valoraciones de antes, con su propio lugar en Musiclub.'},
   {id:'recommendations',label:'Para Ti',title:'Para Ti',icon:'sparkles',description:'Recomendaciones para seguir explorando tu sonido.'},
   {id:'later',label:'Escuchar más tarde',title:'Tu próxima escucha',icon:'queue',description:'Los releases que guardaste, listos cuando tú quieras.'},
-  {id:'discarded',label:'Descartes de Entre Surcos',title:'Descartes de Entre Surcos',icon:'disc',description:'Tú decides qué releases pueden volver a salir.'},
+  {id:'discarded',label:'Descartes de Órbita Sonora',title:'Descartes de Órbita Sonora',icon:'disc',description:'Tú decides qué releases pueden volver a salir.'},
   {id:'mailbox',label:'Buzón de Canciones',title:'Tu buzón de canciones',icon:'mailbox',description:'Música que alguien quiso compartir contigo.'},
   {id:'badges',label:'Insignias & Niveles',title:'Tus logros en el club',icon:'award',description:'Cada escucha cuenta. Aquí puedes ver tu recorrido.'},
   {id:'stats',label:'Estadísticas Detalladas',title:'Tu forma de escuchar',icon:'chart',description:'Tus notas, criterios y actividad en perspectiva.'},
