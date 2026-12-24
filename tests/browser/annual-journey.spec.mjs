@@ -12,7 +12,8 @@ async function setup(page,{blocked=false}={}){
  const rows=Array.from({length:3},(_,i)=>{const album={...own[0].albums,id:`journey-${i}`,album_name:i===2?'Una historia interminable sobre todas las canciones que todavía nos quedan por descubrir (Edición especial del club)':'Disco del recorrido '+(i+1),artist_name:i===2?'Un artista con un nombre que también merece espacio':'Artista '+(i+1),image_url:['/annual/2026/covers/raye.webp','/annual/2026/covers/phoebe.webp','/annual/2026/covers/underscores.webp'][i],release_type:'ALBUM',release_year:2026,release_date:'2026-05-01',tracks:[{id:'favorite-song',name:'La favorita '+(i+1)}]};return {...own[0],id:'review-'+i,album_id:album.id,albums:album,rating_general:9-i,favorite_track:'favorite-song',track_ratings:{'favorite-song':9},created_at:'2026-08-01T12:00:00Z'};});
  const catalog={albums:rows.map(r=>r.albums),reviews:rows},personal=buildPersonalAnnual(rows,catalog.albums,{now:Date.parse('2026-12-23'),name:profile.name}),yearbook=buildAnnualYearbook(catalog,snapshot,{now:Date.parse('2026-12-23')});
  await page.route('**/api/annual/2026/preview',r=>r.fulfill({json:{members:[]}}));
- await page.route('**/api/annual/2026',r=>r.fulfill({json:{viewerId:profile.id,selection:yearbook.clubRanking,yearbook,personal,club:buildClubAnnual(catalog),leaders:[],playlists:[],errors:[]}}));
+ const leaders=Array.from({length:5},(_,i)=>({id:'leader-'+i,rank:i+1,name:['Abel','Eugenio','El vertedero de Santi','Jean','Otra integrante'][i],xp:283496-i*40000,reviews:407-i*60,tracks:4924-i*800}));
+ await page.route('**/api/annual/2026',r=>r.fulfill({json:{viewerId:profile.id,selection:yearbook.clubRanking,yearbook,personal,club:buildClubAnnual(catalog),leaders,playlists:[],errors:[]}}));
  await page.goto('/2026');await expect(page.locator('[data-private=true]')).toHaveCount(1);
  return {personal,yearbook};
 }
@@ -28,10 +29,35 @@ test('every ranking uses native, unclipped pages at phone, tablet and landscape 
   for(const id of ['mi-ranking','seleccion','panorama']){
    await jump(page,id);const stop=page.locator(`#${id} [data-annual-stop]`).nth(1);await stop.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    await expect(stop).toBeInViewport();const geometry=await stop.evaluate(el=>{const rect=el.getBoundingClientRect();return{width:rect.width,scroll:el.scrollWidth,articleOverflow:getComputedStyle(el.querySelector('article')).overflow,images:[...el.querySelectorAll('img')].map(img=>({w:img.getBoundingClientRect().width,h:img.getBoundingClientRect().height})),heading:el.querySelector('h3').getBoundingClientRect().width};});
-   expect(geometry.scroll).toBeLessThanOrEqual(geometry.width+2);expect(geometry.articleOverflow).toBe('visible');expect(geometry.heading).toBeGreaterThan(150);expect(geometry.images.some(i=>i.w>=Math.min(viewport.width*.6,220,(viewport.height-180)*.72)&&Math.abs(i.w-i.h)<2),JSON.stringify({id,viewport,geometry})).toBe(true);
+   expect(geometry.scroll).toBeLessThanOrEqual(geometry.width+2);expect(geometry.articleOverflow).toBe('visible');expect(geometry.heading).toBeGreaterThan(viewport.width<=760?120:150);expect(geometry.images.some(i=>i.w>=Math.min(65,viewport.width*.2)&&Math.abs(i.w-i.h)<2),JSON.stringify({id,viewport,geometry})).toBe(true);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    for(const control of await stop.locator('a,button').all()){await control.scrollIntoViewIfNeeded();await expect(control).toBeInViewport();expect(await control.evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('main').getBoundingClientRect().bottom+1)).toBe(true);}
    if(viewport.width===390||viewport.width===1280){await stop.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:`outputs/v12122/${id}-${viewport.width}.png`,animations:'disabled'});}
+  }
+ }
+});
+test('phone chapters keep identity visible, stats in one row, podium ordered and release rails readable',async({page},info)=>{
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await setup(page);await fs.mkdir('outputs/v12161',{recursive:true});
+ const sizes=info.project.name==='mobile'?[{width:320,height:568},{width:390,height:740},{width:430,height:932}]:[{width:768,height:1024},{width:1280,height:720}];
+ for(const viewport of sizes){await page.setViewportSize(viewport);
+  for(const id of ['mi-ranking','seleccion','panorama']){
+   await jump(page,id);const stop=page.locator(`#${id} [data-annual-stop]`).nth(1);await stop.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   const bounds=await stop.evaluate(el=>{const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width};};return {heading:rect(el.querySelector('h3')),artist:rect(el.querySelector('h3+p')),image:rect(el.querySelector('img')),header:rect(document.querySelector('[data-annual-navigation]')),main:rect(el.closest('main')),dock:rect(document.querySelector('nav[aria-label="Avanzar por Musiclub 2026"]'))};});
+   expect(bounds.heading.top,JSON.stringify({id,viewport,bounds})).toBeGreaterThanOrEqual(bounds.header.bottom-1);
+   expect(bounds.artist.bottom,JSON.stringify({id,viewport,bounds})).toBeLessThanOrEqual(Math.min(bounds.main.bottom,bounds.dock.top)+1);
+   expect(bounds.image.top).toBeGreaterThanOrEqual(bounds.header.bottom-1);expect(bounds.image.bottom).toBeLessThanOrEqual(bounds.main.bottom+1);
+   if(viewport.width===390)await page.screenshot({path:`outputs/v12161/${id}-390.png`,animations:'disabled'});
+  }
+  await jump(page,'club');const stats=page.locator('#club [class*="clubNumbers"]>div');
+  const statBoxes=await stats.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));expect(Math.max(...statBoxes.map(r=>r.top))-Math.min(...statBoxes.map(r=>r.top))).toBeLessThan(2);
+  const podium=page.locator('#podio-2026 [data-podium-rank]');await podium.first().scrollIntoViewIfNeeded();
+  const places=await podium.evaluateAll(els=>els.slice(0,3).map(el=>({rank:Number(el.dataset.podiumRank),...el.getBoundingClientRect().toJSON()})));
+  if(viewport.width<=760){expect(places.map(p=>p.rank)).toEqual([1,2,3]);expect(places[1].top).toBeGreaterThan(places[0].bottom);expect(places[2].top).toBeGreaterThan(places[1].bottom);expect(places.every(p=>p.width>viewport.width*.75)).toBe(true);}
+  for(const id of ['eps','sencillos','generos','categorias','proximo-2027']){
+   await jump(page,id);const cards=page.locator(`#${id} [data-global-release]`);expect(await cards.count()).toBeGreaterThan(0);
+   const box=await cards.first().evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('h3'),hr=h.getBoundingClientRect();return {width:r.width,titleWidth:hr.width,titleHeight:hr.height,font:parseFloat(getComputedStyle(h).fontSize),scroll:el.scrollWidth,client:el.clientWidth,lane:el.parentElement.scrollWidth,visible:el.parentElement.clientWidth};});
+   expect(box.width,JSON.stringify({id,viewport,box})).toBeGreaterThanOrEqual(228);expect(box.titleWidth).toBeGreaterThan(viewport.width<=760?95:180);expect(box.font).toBeGreaterThanOrEqual(18);expect(box.scroll).toBeLessThanOrEqual(box.client+1);expect(box.titleHeight/box.font).toBeLessThan(8);
+   if(viewport.width===390){expect(box.lane).toBeGreaterThan(box.visible);await page.screenshot({path:`outputs/v12161/${id}-390.png`,animations:'disabled'});}
   }
  }
 });

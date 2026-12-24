@@ -47,3 +47,17 @@
 @media(max-width:760px){.composition{container-type:inline-size}.story .compositionMark{font-size:clamp(70px,32cqw,120px)!important;max-width:100%}.story[data-personal-story=artist] .compositionMark{font-size:clamp(46px,20cqw,70px)!important}.story[data-personal-story=streak] .compositionMark{font-size:clamp(100px,40cqw,180px)!important}.story[data-personal-story=intro] .storyCopy dl>div:first-child dd{font-size:clamp(22px,6vw,28px)}}
 
 @media(max-width:760px){.compositionOrbit{inset:12%}}
+
+/* A single, ranked list on phones, rather than two narrow runner-up columns. */
+@media(max-width:760px){
+ .podiumTop{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:14px}
+ .podiumCard[data-podium-rank]{grid-column:1;grid-row:auto;display:grid;grid-template-columns:90px minmax(0,1fr);gap:5px 16px;text-align:left;padding:18px;align-items:center}
+ .podiumCard[data-podium-rank] .podiumPlace{grid-column:1;grid-row:1;font-size:24px;gap:8px}
+ .podiumCard[data-podium-rank] .podiumPlace svg{width:24px;height:24px}
+ .podiumCard[data-podium-rank] .avatar{grid-column:1;grid-row:2/6;width:90px;height:90px;margin:0}
+ .podiumCard[data-podium-rank] .avatar>img,.podiumCard[data-podium-rank] .avatar>span{width:46px;height:46px}
+ .podiumCard[data-podium-rank] h3{grid-column:2;grid-row:1/3;font-size:clamp(22px,6vw,30px);line-height:1.15;margin:0}
+ .podiumCard[data-podium-rank]>strong{grid-column:2;grid-row:3;font-size:clamp(23px,6vw,30px);margin:0;line-height:1.2}
+ .podiumCard[data-podium-rank]>p{grid-column:2;grid-row:4;font-size:11px;line-height:1.5;margin:0}
+ .podiumCard[data-podium-rank]>span:last-child{grid-column:2;grid-row:5;margin:0;min-height:32px}
+}

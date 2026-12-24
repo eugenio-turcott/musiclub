@@ -324,7 +324,7 @@
 @media(max-width:760px){
  .root.root .editionLabel{display:none}.root.root .editionTools .motionToggle{display:none}.root.root .editionTools button{width:34px;height:34px}.root.root .editionLinks .menuMotion{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:13px;padding:14px 12px;border-top:1px solid #211c2c25;margin-top:10px}.root.root .editionTools button[aria-haspopup=dialog]{top:15px}
  .root.root .experience :is(h1,h2,h3,h4,p,strong,blockquote,dt,dd){overflow-wrap:anywhere}
- .root.root :is(.club,.personal,.ending){padding:36px 22px 100px}.root.root .personalLayout{grid-template-columns:minmax(0,1fr);gap:28px}.root.root .personalControls{position:relative;top:auto;width:100%;min-width:0}.root.root .personalPoster{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;padding:26px 22px}.root.root .personalSlide{min-height:0}.root.root .personalMini{gap:14px;flex-wrap:wrap}.root.root .personalMini>div{min-width:0}.root.root .personalCovers{gap:14px}.root.root .artistList li{flex-wrap:wrap;gap:9px}.root.root .clubNumbers{grid-template-columns:minmax(0,1fr);gap:18px}.root.root .monthChart{gap:6px}.root.root .personalGenres{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.root.root .personalGenres svg{max-width:100%;height:auto}.root.root .welcome{padding-inline:24px;padding-bottom:100px}.root.root .welcome p{font-size:16px;line-height:1.65}
+ .root.root :is(.club,.personal,.ending){padding:36px 22px 100px}.root.root .personalLayout{grid-template-columns:minmax(0,1fr);gap:28px}.root.root .personalControls{position:relative;top:auto;width:100%;min-width:0}.root.root .personalPoster{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;padding:26px 22px}.root.root .personalSlide{min-height:0}.root.root .personalMini{gap:14px;flex-wrap:wrap}.root.root .personalMini>div{min-width:0}.root.root .personalCovers{gap:14px}.root.root .artistList li{flex-wrap:wrap;gap:9px}.root.root .clubNumbers{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.root.root .monthChart{gap:6px}.root.root .personalGenres{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.root.root .personalGenres svg{max-width:100%;height:auto}.root.root .welcome{padding-inline:24px;padding-bottom:100px}.root.root .welcome p{font-size:16px;line-height:1.65}
 }
 @media(max-width:350px){.root.root .editionNav>.brand{font-size:13px;gap:6px}.root.root .editionNav>.brand .brandMark{width:25px;height:25px}.root.root .editionNav>.brand small{font-size:6px}.root.root .personalPoster{padding-inline:18px}}
 
@@ -337,3 +337,16 @@
 
 /* The welcome composition and header mark stay still during scrolling. */
 .brandMark,.brandMark>img,.welcomeRecords,.welcomeRecords *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;transform:none!important}
+
+/* Match the visible browser height, including Safari's changing toolbars. */
+.root.root{height:100dvh}
+.root.root[data-private=true]{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.root.root[data-opening=false] .editionNav:before{bottom:-12px;background:linear-gradient(to bottom,#f2eddf 25%,#f2eddfed 80%,#f2eddf00)}
+@media(max-width:760px){
+ .root.root .clubNumbers{padding:20px 0;gap:10px;align-items:start}
+ .root.root .clubNumbers>div{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+ .root.root .clubNumbers strong{font-size:clamp(27px,8vw,40px);line-height:1.05;white-space:nowrap}
+ .root.root .clubNumbers span{font-size:11px;line-height:1.4;margin:0;overflow-wrap:normal}
+ .root.root .clubNumbers :global(.ui-icon){width:26px;height:26px}
+ .root.root .experience :is(h1,h2,h3,h4,p,strong,blockquote,dt,dd){word-break:normal}
+}

@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.16.0",
+    "latestVersion": "V.12.16.1",
     "date": "2026-11-11",
     "updatedAt": "2026-12-24",
     "title": "Grammy 2027 y el año del club",
@@ -10,6 +10,36 @@
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "La edición anual",
+        "changes": [
+          {
+            "title": "El disco y su historia, juntos",
+            "description": "Los rankings personales, del club y de la crítica reúnen portada, título y artista en una cabecera compacta para celular. Las notas y acciones conservan su espacio entre la navegación superior e inferior.",
+            "type": "design"
+          },
+          {
+            "title": "Tarjetas que se pueden leer",
+            "description": "EPs, sencillos, géneros, otros formatos y próximos lanzamientos usan una fila de tarjetas que no se aplastan en columnas. Sus títulos mantienen un ancho legible y el recorrido horizontal es natural.",
+            "type": "fix"
+          },
+          {
+            "title": "Las cifras y las personas en orden",
+            "description": "Las tres cifras del club comparten una fila. En celular, el podio presenta primero, segundo y tercer lugar uno debajo de otro, con espacio para sus nombres y puntuaciones.",
+            "type": "design"
+          },
+          {
+            "title": "Más pantalla para tu edición",
+            "description": "La altura responde a las barras cambiantes del navegador, el degradado superior deja leer el contenido y los controles inferiores respetan el área segura. Se conservan el audio, las reseñas y los datos personales.",
+            "type": "improvement"
+          },
+          {
+            "title": "Una carga que se puede recuperar",
+            "description": "La edición valida la respuesta del servidor, reintenta una sola vez ante una interrupción temporal y ofrece un aviso claro si hace falta volver a cargar. Las respuestas inesperadas dejan de mostrarse como errores de JSON.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "Mejoras del club",
         "changes": [
@@ -67,36 +97,6 @@
             "title": "Ocho fichas con contenido verificado",
             "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
             "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "La edición anual",
-        "changes": [
-          {
-            "title": "Una carga que se puede recuperar",
-            "description": "La edición valida la respuesta del servidor, reintenta una sola vez ante una interrupción temporal y ofrece un aviso claro si hace falta volver a cargar. Las respuestas inesperadas dejan de mostrarse como errores de JSON.",
-            "type": "fix"
-          },
-          {
-            "title": "Menos trabajo para preparar tu año",
-            "description": "Las reseñas se indexan una vez por release; las fichas evitan cálculos de XP que no utilizan y los resúmenes reutilizan sus resultados. La edición consulta el catálogo sin reconstruir las estadísticas de todas sus fichas. Se conservan rankings, notas, XP, audio y diseño.",
-            "type": "improvement"
-          },
-          {
-            "title": "La música continúa contigo",
-            "description": "Lovefield de underscores, Care For Somebody (Interlude) de Victoria Monét y Tangerine Fade (Inst.) de Silly Silky suenan completas en orden aleatorio, sin reiniciarse al cambiar de capítulo. La entrega por fragmentos permite que los navegadores compatibles lean sólo la parte necesaria. El encabezado permite pausar y reanudar. La música intenta empezar automáticamente y, si el navegador lo impide, aprovecha la primera interacción compatible, sin mostrar ventanas de permiso.",
-            "type": "feature"
-          },
-          {
-            "title": "Una bienvenida sin movimientos que estorben",
-            "description": "El logo permanece en su lugar y los vinilos de bienvenida dejan de moverse o fusionarse al deslizar. Se conservan los colores y la composición del club.",
-            "type": "improvement"
-          },
-          {
-            "title": "Un recorrido más ligero",
-            "description": "Se retiran las pantallas y los reproductores de vídeo. La página conserva una sola pista de audio activa, reutiliza sus medidas y deja de observar continuamente los textos que ya aparecieron, manteniendo rankings, reseñas e historias.",
-            "type": "improvement"
           }
         ]
       },
