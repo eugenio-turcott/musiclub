@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.14.0",
+    "latestVersion": "V.12.15.0",
     "date": "2026-11-11",
     "updatedAt": "2026-12-24",
     "title": "Grammy 2027 y el año del club",
@@ -14,29 +14,29 @@
         "title": "Mejoras del club",
         "changes": [
           {
-            "title": "Una colección con identidad propia",
-            "description": "Los vinilos de género protagonizan Órbita Sonora. La búsqueda recorre todo el vocabulario registrado, incluso los géneros que todavía no tienen releases, con familias, orden alfabético y navegación por páginas.",
+            "title": "Los vinilos son el viaje",
+            "description": "Gira la órbita, lleva otro género al centro y descubre las portadas entre sus conexiones. La búsqueda permite saltar a cualquier estilo y la apertura de cápsulas se conserva.",
+            "type": "feature"
+          },
+          {
+            "title": "La aguja marca tu rumbo",
+            "description": "Elige lo familiar, sonidos vecinos o lo desconocido. Las conexiones explican sus discos compartidos, afinidad de familia o la exploración de otro territorio.",
+            "type": "feature"
+          },
+          {
+            "title": "Tu recorrido, prensado en vinilo",
+            "description": "Los géneros visitados dibujan un vinilo único para compartir con las portadas de las cápsulas que abriste. Distingue visitas, cola y reseñas; los recorridos compartidos no se convierten en actividad propia automáticamente.",
             "type": "design"
           },
           {
-            "title": "Cruza dos surcos",
-            "description": "Combina dos géneros para encontrar releases que tengan ambas etiquetas. Las conexiones distinguen los discos compartidos de la afinidad de familia, sin inventar clasificaciones.",
-            "type": "feature"
-          },
-          {
-            "title": "El descubrimiento conserva su sorpresa",
-            "description": "La apertura cinematográfica de cápsulas acompaña tus recomendaciones. Se conservan tu cola, descartes, historial de sesión, enlaces compartidos y editor de reseñas; la colección carga pocos vinilos a la vez y respeta el movimiento reducido.",
+            "title": "Pensado para el pulgar",
+            "description": "Órbita acotada a seis vinilos, giros táctiles y por teclado, ficha inferior desplegable y desplazamiento vertical nativo. Las animaciones responden a tus acciones y respetan el movimiento reducido; la imagen se prepara sólo al compartir.",
             "type": "improvement"
           },
           {
-            "title": "Encuentra tu siguiente disco",
-            "description": "Elige cercanía, conexiones o sorpresa, parte de un disco y explora un mapa de géneros. Cada cápsula explica su relación con el recorrido; puedes compartir la ruta y seguir usando tu cola y descartes.",
-            "type": "feature"
-          },
-          {
-            "title": "Explorar sin esperas innecesarias",
-            "description": "Tarjetas ligeras, mapa acotado y reseñas cargadas sólo al abrirlas. La máquina y los controles se adaptan al celular, al teclado y a la preferencia de movimiento reducido.",
-            "type": "improvement"
+            "title": "Una colección con identidad propia",
+            "description": "Los vinilos de género protagonizan Órbita Sonora. La búsqueda recorre todo el vocabulario registrado, incluso los géneros que todavía no tienen releases, con familias, orden alfabético y navegación por páginas.",
+            "type": "design"
           }
         ]
       },

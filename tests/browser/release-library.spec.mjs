@@ -22,6 +22,25 @@ async function libraryAccount(page) {
   return rows;
 }
 
+test('the genre journal is isolated by account and counts saved and reviewed opened capsules',async({page})=>{
+  await libraryAccount(page);
+  await page.addInitScript(()=>sessionStorage.setItem('musiclub:genre-journey:guest',JSON.stringify({ids:['rock','pop'],since:0})));
+  await page.route('**/api/sound-routes/me',route=>route.fulfill({json:{viewerId:user.id,reviews:[{album_id:'00000000-0000-4000-8000-000000000003',rating_general:9}]}}));
+  await page.goto('/gashapon?genero=jazz');
+  const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
+  await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(1);
+  await expect(sleeve.getByRole('list',{name:'Géneros de tu recorrido'})).toContainText('Jazz');
+  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('musiclub:genre-journey:guest')).ids)).toEqual(['rock','pop']);
+  await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();
+  await page.getByRole('button',{name:'Descubrir un release',exact:true}).click();
+  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'Tu próxima escucha',exact:true})).toBeVisible();
+  await dialog.getByRole('button',{name:'Escuchar más tarde: Verde',exact:true}).click();await expect(dialog.getByRole('button',{name:'Quitar de Escuchar más tarde: Verde',exact:true})).toBeVisible();
+  await dialog.press('Escape');await expect(sleeve).toContainText('1 en tu cola');await expect(sleeve).toContainText('1 reseñados');
+  await sleeve.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve).not.toContainText('1 en tu cola');
+  await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Verde');
+  expect(await page.evaluate(id=>JSON.parse(sessionStorage.getItem(`musiclub:genre-journey:${id}`)).ids,user.id)).toEqual([]);
+});
+
 test('listen later saves from a card without navigating, survives reload and can be removed from the profile', async ({ page }) => {
   await libraryAccount(page);
   await page.goto('/catalogo?q=Azul');

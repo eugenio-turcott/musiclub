@@ -306,6 +306,7 @@ test('the genre vinyl selection updates the discovery desk and genre-page link t
   await library.getByRole('searchbox').fill('rock');
   await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
   await expect(library.getByRole('button',{name:'Explorar Rock',exact:true})).toHaveAttribute('aria-pressed','true');
+  const details=page.getByRole('button',{name:'Conexiones y discos de Rock',exact:true});if(await details.isVisible()&&await details.getAttribute('aria-expanded')==='false')await details.click();
   await expect(page.getByRole('link',{name:'Ver la página de Rock',exact:true})).toHaveAttribute('href','/generos/rock');
   await expect(page.getByRole('region',{name:'Tu selección de géneros'})).toContainText('Rojo');
 });

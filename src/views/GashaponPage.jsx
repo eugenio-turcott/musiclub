@@ -70,7 +70,7 @@ export function GashaponPage({ initialAlbums = [] }) {
     <div className="min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden flex flex-col justify-between">
       <SEO
         title="Órbita Sonora — La viniloteca de Musiclub"
-        description="Cada género tiene su vinilo. Explora la colección completa, cruza dos géneros y abre tu próximo descubrimiento en Musiclub."
+        description="Gira la órbita de géneros, elige tu rumbo con la aguja y crea un vinilo personal con tus descubrimientos."
         url="https://www.musiclub.org/gashapon"
         keywords="géneros musicales, vinilos de géneros, Órbita Sonora, descubrir música, Musiclub"
       />

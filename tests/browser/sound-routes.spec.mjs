@@ -1,23 +1,26 @@
 import {test,expect} from '@playwright/test';
+async function showDetails(page){const toggle=page.getByRole('button',{name:/Conexiones y discos de|Prepara tu descubrimiento/});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
+
 test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 test('the viniloteca shows the complete genre collection, original records and a responsive discovery desk',async({page},info)=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/gashapon',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:/Órbita.*Sonora/})).toBeVisible();await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
- const recordsFit=await page.locator('[aria-label="Cinco caminos para empezar"]').evaluate(element=>{
+ const recordsFit=await page.locator('[aria-label="Vinilos conectados"]').evaluate(element=>{
   const frame=element.getBoundingClientRect();return [...element.querySelectorAll('button')].every(button=>{const record=button.getBoundingClientRect();return record.left>=frame.left-1&&record.right<=frame.right+1&&record.top>=frame.top-1&&record.bottom<=frame.bottom+1;});
  });expect(recordsFit).toBe(true);
  await expect(page.getByRole('button',{name:'Máquina',exact:true})).toHaveCount(0);
  await expect(page.locator('[data-genre-library] [data-genre-vinyl]')).toHaveCount(24);
  await page.locator('[data-genre-library]').scrollIntoViewIfNeeded();
  await expect.poll(()=>page.locator('[data-genre-library] [data-genre-vinyl] img').first().evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
- await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`outputs/v12140/orbita-sonora-${info.project.name}.png`,fullPage:true});
- await page.screenshot({path:`outputs/v12140/hero-${info.project.name}.png`});
+ if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:1200});
+ await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`outputs/v12150/orbita-sonora-${info.project.name}.png`,fullPage:true});
+ await page.screenshot({path:`outputs/v12150/hero-${info.project.name}.png`});
  const library=page.getByRole('region',{name:'Viniloteca de géneros',exact:true});
  await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
  await expect(page.getByRole('complementary',{name:'Selección actual'})).toContainText('Rock');
- await library.scrollIntoViewIfNeeded();await page.screenshot({path:`outputs/v12140/library-${info.project.name}.png`});
- await page.screenshot({path:`outputs/v12140/selected-${info.project.name}.png`,fullPage:true});
+ await library.scrollIntoViewIfNeeded();await page.screenshot({path:`outputs/v12150/library-${info.project.name}.png`});
+ await page.screenshot({path:`outputs/v12150/selected-${info.project.name}.png`,fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
 });
 test('genre pagination reaches beyond the first page and searching resets it',async({page})=>{
@@ -36,6 +39,8 @@ test('a shared genre crossing requires both labels and reveals only an eligible 
  await request.post('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});
  try{
   await page.goto('/gashapon?genero=rock&cruce=pop');
+  await expect(page.getByRole('button',{name:'Ver detalles de Rock',exact:true})).toBeVisible();
+  await showDetails(page);
   const desk=page.getByRole('region',{name:'Tu selección de géneros'});
   await expect(desk).toContainText('Rock × Pop');await expect(desk.getByRole('heading',{name:'Portada con muchos géneros'})).toBeVisible();
   await expect(desk.getByRole('heading',{name:'Rojo',exact:true})).toHaveCount(0);
@@ -47,7 +52,7 @@ test('unrepresented styles remain searchable and cannot produce a false genre re
  await page.goto('/gashapon');const library=page.getByRole('region',{name:'Viniloteca de géneros'});
  await library.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill('aak');
  await library.getByRole('button',{name:'Explorar Aak',exact:true}).click();
- const desk=page.getByRole('region',{name:'Tu selección de géneros'});await expect(desk).toContainText('Aún no hay releases etiquetados así');
+ await showDetails(page);const desk=page.getByRole('region',{name:'Tu selección de géneros'});await expect(desk).toContainText('Aún no hay releases etiquetados así');
  await expect(desk.getByRole('button',{name:'Descubrir un release',exact:true})).toBeDisabled();
  await expect(page.getByRole('complementary',{name:'Selección actual'})).toContainText('0 releases');
 });

@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = {
   title: 'Órbita Sonora — La viniloteca de Musiclub',
   description:
-    'Explora todos los géneros en sus propios vinilos. Cruza sonidos, encuentra discos y abre tu próximo descubrimiento en Musiclub.',
+    'Viaja entre vinilos de géneros, mueve la aguja y descubre conexiones. Tu recorrido dibuja un vinilo propio para compartir en Musiclub.',
   alternates: {
     canonical: 'https://www.musiclub.org/gashapon',
   },
