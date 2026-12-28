@@ -280,7 +280,7 @@ export default function SoundRoutesExperience({
     });
   }
   async function copyRoute(selection = false) {
-    const url = new URL('/orbita-sonora', window.location.origin);
+    const url = new URL('/orbita-sonora/archivo', window.location.origin);
     if (selection) {
       if (primary) url.searchParams.set('genero', primary.id);
       if (secondary) url.searchParams.set('cruce', secondary.id);
@@ -319,8 +319,8 @@ export default function SoundRoutesExperience({
     </section>}
     <OrbitalExplorer key={account} {...{primary, secondary, candidates, grooves, disabled, busy, onDraw}}
       arrival={arrivalGroove} onClear={() => chooseGenre('all')} onShare={shareEdition}/>
-    <Link to="/pinta-el-disco" className={styles.coverGameLink}>
-      <UiIcon name="brush" size={22} tone="inherit"/> Pinta el disco <span aria-hidden="true">↗</span>
+    <Link to="/pintudisco" className={styles.coverGameLink}>
+      <UiIcon name="brush" size={22} tone="inherit"/> Pintudisco <span aria-hidden="true">↗</span>
     </Link>
 
     {panel === 'library' && <Panel title="Géneros" onClose={closePanel}>

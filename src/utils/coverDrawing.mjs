@@ -45,7 +45,7 @@ export function visualChannels({data, width, height}) {
   return channels;
 }
 
-export function coverOutline(image) {
+export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment = 4} = {}) {
   const {width, height} = image;
   const size = width * height;
   const channels = visualChannels(image).map(channel => blur(channel, width, height));
@@ -80,8 +80,8 @@ export function coverOutline(image) {
     peakCount++;
   }
   // Use a percentile of local maxima so smooth covers still retain usable contours.
-  let remaining = peakCount * 0.77;
-  const threshold = Math.max(24, histogram.findIndex(value => (remaining -= value) <= 0));
+  let remaining = peakCount * percentile;
+  const threshold = Math.max(minimum, histogram.findIndex(value => (remaining -= value) <= 0));
   const edges = new Uint8Array(size);
   const visited = new Uint8Array(size);
   const component = new Int32Array(size);
@@ -99,7 +99,7 @@ export function coverOutline(image) {
         component[tail++] = next;
       }
     }
-    if (tail >= 4) for (let i = 0; i < tail; i++) edges[component[i]] = 1;
+    if (tail >= fragment) for (let i = 0; i < tail; i++) edges[component[i]] = 1;
   }
   return edges;
 }

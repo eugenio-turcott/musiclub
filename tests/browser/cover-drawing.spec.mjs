@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import sharp from 'sharp';
 
 const first = {
   id: '34317cd5-72c1-45f0-924e-d8ef683bfb70',
@@ -7,7 +8,12 @@ const first = {
   cover: '/annual/2026/covers/angine.webp',
   colors: [],
   path: '/albumes/musica-del-club-primer-disco',
-  links: [{name: 'Spotify', href: 'https://open.spotify.com/album/AbCd1234'}],
+  links: [
+    {id:'spotify', name:'Spotify', href:'https://open.spotify.com/album/0000000000000000000001'},
+    {id:'apple', name:'Apple Music', href:'https://music.apple.com/mx/album/fixture/1000'},
+    {id:'youtube', name:'YouTube Music', href:'https://music.youtube.com/playlist?list=OLAK5uy_abc123defg'},
+    {id:'deezer', name:'Deezer', href:'https://www.deezer.com/album/1234'},
+  ],
 };
 const second = {...first, id: '6c8700fa-e878-4858-932d-bece7a8520f1', title: 'Segundo disco', cover: '/annual/2026/covers/ariana.webp'};
 
@@ -24,6 +30,7 @@ test('the real catalog API returns playable covers and excludes the previous rel
     expect((await request.get(drawn.cover)).headers()['content-type']).toContain('image/webp');
     const next = await request.get(`/api/pinta-el-disco?omitir=${drawn.id}`);
     expect((await next.json()).id).not.toBe(drawn.id);
+    expect((await request.get('/api/pinta-el-disco?genero=hip-hop')).status()).toBe(404);
     expect((await request.get('/api/pinta-el-disco/portada/not-a-release')).status()).toBe(400);
   } finally {
     await request.delete(fixture);
@@ -41,11 +48,13 @@ async function paint(page) {
   await page.mouse.up();
 }
 
-test('Pinta el disco explains desktop availability on touch screens and narrow windows', async ({page, isMobile}) => {
+test('Pintudisco replaces the old game link and explains desktop availability', async ({page, isMobile}) => {
   const attempts = [];
   page.on('request', request => {if (new URL(request.url()).pathname === '/api/pinta-el-disco') attempts.push(request.url());});
   await page.setViewportSize({width: 390, height: 830});
   await page.goto('/pinta-el-disco');
+  await expect(page).toHaveURL(/\/pintudisco$/);
+  await expect(page.getByRole('heading', {name:'Pintudisco.'})).toBeVisible();
   const notice = page.getByRole('region', {name: 'Disponibilidad del juego'});
   await expect(notice).toContainText('Disponible sólo en computadora');
   await expect(notice).toBeVisible();
@@ -63,17 +72,22 @@ test('Pinta el disco explains desktop availability on touch screens and narrow w
   expect(attempts).toEqual([]);
 });
 
-test('Pinta el disco scores trace and memory on the wide desktop canvas', async ({page, isMobile}) => {
+test('Pintudisco scores and exports trace and memory on desktop', async ({page, isMobile}) => {
   test.skip(isMobile, 'Gameplay requires a wide window and a fine pointer.');
   await page.setViewportSize({width: 1440, height: 920});
   await page.route('**/api/pinta-el-disco?*', async route => {
     const url = new URL(route.request().url());
     await route.fulfill({json: url.searchParams.get('omitir').includes(first.id) ? second : first});
   });
-  await page.goto('/pinta-el-disco');
+  await page.goto('/pintudisco');
   await page.getByRole('button', {name: /Fácil/}).click();
   const listening = page.getByRole('link', {name: /Escuchar Primer disco en Spotify/});
   await expect(listening).toHaveAttribute('target', '_blank');
+  for (const {name, href} of first.links) {
+    const link = page.getByRole('link', {name: `Escuchar Primer disco en ${name}, abre otra pestaña`});
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link.locator('svg')).toBeVisible();
+  }
   const guide = page.locator('canvas[aria-hidden=true]');
   await expect(guide).toBeVisible();
   await page.getByRole('button', {name: 'Ocultar calco'}).click();
@@ -88,6 +102,12 @@ test('Pinta el disco scores trace and memory on the wide desktop canvas', async 
   const {width, height} = await board.boundingBox();
   expect(width).toBeGreaterThanOrEqual(820);
   expect(height).toBeCloseTo(width, 0);
+  await page.getByText('Más colores').click();
+  expect(await page.getByRole('button', {name: /^Color #/}).count()).toBeGreaterThan(16);
+  await page.getByText('Más colores').click();
+  await page.getByRole('button', {name: 'Gotero'}).click();
+  await paint(page);
+  await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeDisabled();
 
   await paint(page);
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeEnabled();
@@ -102,6 +122,17 @@ test('Pinta el disco scores trace and memory on the wide desktop canvas', async 
   await expect(result).toContainText('de parecido visual');
   await expect(result.getByRole('img')).toHaveCount(2);
   await expect(result.getByRole('img', {name: 'Portada original de Primer disco'})).toBeVisible();
+  await result.getByRole('button', {name:'Compartir a stories'}).click();
+  const dialog = page.getByRole('dialog', {name:'Compartir resultado a stories'});
+  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Fácil.*de 100/})).toBeVisible();
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', {name:'Descargar PNG'}).click();
+  const artwork = await download;
+  expect(artwork.suggestedFilename()).toBe('pintudisco-musiclub-story.png');
+  const metadata = await sharp(await artwork.path()).metadata();
+  expect([metadata.format, metadata.width, metadata.height]).toEqual(['png', 1080, 1920]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   expect(uploads).toEqual([]);
 
   await page.getByRole('button', {name: 'Cambiar dificultad'}).click();
@@ -115,5 +146,8 @@ test('Pinta el disco scores trace and memory on the wide desktop canvas', async 
   await paint(page);
   await page.getByRole('button', {name: 'Calificar mi portada'}).click();
   await expect(result.getByRole('img', {name: 'Portada original de Segundo disco'})).toBeVisible();
+  await result.getByRole('button', {name:'Compartir a stories'}).click();
+  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Difícil.*de 100/})).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });

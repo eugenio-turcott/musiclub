@@ -17,14 +17,14 @@ async function memberPage(page,cloud){
 async function jump(page,name){await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();await page.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill(name);await page.getByRole('button',{name:'Explorar '+name,exact:true}).click();}
 const openVinyl=page=>page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();
 test('account journey survives a second device, offline close and reset while keeping all collected styles',async({page,browser},info)=>{
- const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora');
+ const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora/archivo');
  const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
  await jump(page,'House');await jump(page,'Cumbia');await openVinyl(page);await expect(sleeve).toContainText('2 géneros explorados');
  await expect(sleeve).toContainText('Guardado en tu cuenta');
  const {viewport,isMobile,hasTouch,deviceScaleFactor,userAgent}=info.project.use;
  const context=await browser.newContext({viewport,isMobile,hasTouch,deviceScaleFactor,userAgent,baseURL:'http://127.0.0.1:3101'});
  try{
-  const second=await context.newPage();await memberPage(second,cloud);await second.goto('/orbita-sonora');
+  const second=await context.newPage();await memberPage(second,cloud);await second.goto('/orbita-sonora/archivo');
   const otherSleeve=second.getByRole('region',{name:'Tu vinilo del recorrido'});
   await expect(second.locator('[data-explored-count]')).toHaveText('2');
   await expect(second.locator('[data-current-genre] h2')).toHaveText('Cumbia');
@@ -41,7 +41,7 @@ test('account journey survives a second device, offline close and reset while ke
 });
 
 test('a partial pressing resumes on a second signed-in device',async({page,browser},info)=>{
- const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora');
+ const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora/archivo');
  await page.getByRole('button',{name:'Explorar surco 1',exact:true}).click();
  const capsule=page.locator('[data-gashapon-dialog]');
  await capsule.getByRole('button',{name:'Abrir mi cápsula',exact:true}).click();
@@ -50,7 +50,7 @@ test('a partial pressing resumes on a second signed-in device',async({page,brows
  const {viewport,isMobile,hasTouch,deviceScaleFactor,userAgent}=info.project.use;
  const second=await browser.newContext({viewport,isMobile,hasTouch,deviceScaleFactor,userAgent,baseURL:'http://127.0.0.1:3101'});
  try {
-  const restored=await second.newPage();await memberPage(restored,cloud);await restored.goto('/orbita-sonora');
+  const restored=await second.newPage();await memberPage(restored,cloud);await restored.goto('/orbita-sonora/archivo');
   await expect(restored.locator('[data-pressed-count]')).toHaveAttribute('data-pressed-count','1');
   await openVinyl(restored);
   await expect(restored.getByRole('region',{name:'Tu edición prensada'}).locator('[data-pressed=true]')).toHaveCount(1);

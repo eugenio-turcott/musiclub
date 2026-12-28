@@ -13,6 +13,7 @@
 }
 
 .back { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--pink); font-size: 0.85rem; }
+.genreReset { display: inline-flex; margin-top: 9px; color: var(--lime); font-size: .82rem; text-decoration: underline; }
 .header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 16px 0 26px; }
 .header h1 { margin: 0; font-size: clamp(2.55rem, 8vw, 6.3rem); line-height: 0.92; letter-spacing: -0.065em; font-weight: 950; }
 .header em { color: var(--pink); font-style: normal; }
@@ -102,8 +103,20 @@
 .modeBadge { font-size: .73rem; color: var(--lime); font-weight: 850; }
 .listening { min-width: 0; }
 .listening > span { display: flex; align-items: center; color: var(--muted); gap: 6px; font-size: 0.85rem; margin-bottom: 4px; }
-.providers { display: flex; flex-wrap: wrap; gap: 5px 12px; }
-.providers a { display: inline-flex; align-items: center; gap: 4px; color: var(--pink); min-height: 40px; font-size: .84rem; font-weight: 750; }
+.providers { display: flex; flex-wrap: wrap; gap: 7px; }
+.providers a {
+  --provider: #ffd2ec;
+  display: inline-flex; align-items: center; gap: 6px; color: var(--provider);
+  min-height: 44px; padding: 6px 10px; border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--provider) 32%, transparent);
+  background: color-mix(in srgb, var(--provider) 9%, transparent);
+  font-size: .84rem; font-weight: 750;
+}
+.providers a[data-platform='spotify'] { --provider: #61eca0; }
+.providers a[data-platform='apple'] { --provider: #ffb2d7; }
+.providers a[data-platform='youtube'] { --provider: #ff9d9d; }
+.providers a[data-platform='deezer'] { --provider: #d9b9ff; }
+.providerIcon { width: 17px; height: 17px; flex: none; }
 .providers a:hover, .back:hover, .resultScore a:hover { text-decoration: underline; }
 .workspace, .preview {
   display: grid;
@@ -124,6 +137,7 @@
 .paper canvas { position: absolute; inset: 0; height: 100%; width: 100%; }
 .paper canvas:first-child { touch-action: none; cursor: crosshair; }
 .paper canvas:nth-child(2) { pointer-events: none; }
+.paper[data-tool='dropper'] canvas:first-child, .paper .sampleCover { cursor: crosshair; }
 .paper img { width: 88%; height: 88%; object-fit: contain; margin: 6%; }
 .tools { padding: clamp(12px, 2.3vw, 22px); display: grid; gap: 13px; }
 .workspace .tools { position: sticky; top: 105px; }
@@ -131,6 +145,15 @@
 .tools p { color: var(--muted); }
 .palette { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; min-inline-size: 0; border: none; margin: 0; }
 .palette legend { font-weight: 780; margin-bottom: 7px; }
+.paletteMore { width: 100%; }
+.paletteMore summary {
+  width: fit-content; cursor: pointer; padding: 7px 4px; min-height: 36px; color: var(--muted);
+  font-size: .85rem; font-weight: 750;
+}
+.paletteMore summary span { margin-left: 4px; color: var(--lime); font-variant-numeric: tabular-nums; }
+.paletteOverflow { display: flex; flex-wrap: wrap; gap: 7px; max-height: 174px; overflow-y: auto; padding: 5px; overscroll-behavior: contain; }
+.pickedColors { display: flex; flex-wrap: wrap; gap: 6px; }
+.pickedColors span { width: 22px; aspect-ratio: 1; border-radius: 6px; border: 1px solid #fff7; }
 .swatch {
   width: 42px;
   height: 42px;
@@ -178,11 +201,13 @@
 .resultScore > strong { color: var(--lime); font-size: clamp(2.6rem, 7vw, 5rem); line-height: .95; letter-spacing: -.055em; }
 .resultScore small { color: var(--muted); font-size: .34em; letter-spacing: 0; }
 .resultScore > span, .resultScore dt { color: var(--muted); font-size: .85rem; }
+.resultScore .modeBadge { color: var(--lime); }
 .resultScore dl { margin: 5px 0; }
 .resultScore dl div { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 7px; }
 .resultScore dd { margin: 0; color: var(--lime); font-weight: 800; }
 .resultScore progress { grid-column: 1 / -1; width: 100%; height: 7px; accent-color: var(--lime); }
 .resultScore a { display: inline-flex; justify-content: center; align-items: center; min-height: 38px; color: var(--pink); font-size: .85rem; }
+.resultScore .primary, .storyControls button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .comparison figure { margin: 0; min-width: 0; }
 .comparison img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: var(--paper); }
@@ -190,6 +215,28 @@
 .comparison figcaption { margin-top: 7px; text-align: center; font-size: .85rem; color: var(--muted); }
 .game :is(button, a, input):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .game .mode:focus-visible { outline-color: var(--pink); }
+
+.storyOverlay {
+  --ink: #f9efff;
+  --muted: #c9bbd4;
+  --pink: #ffa2cb;
+  --line: #4c3c5d;
+  position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center;
+  padding: 16px; background: #090610de; color: var(--ink);
+}
+.storyDialog {
+  width: min(770px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  border: 1px solid var(--line); border-radius: 21px; padding: clamp(15px, 2.7vw, 24px);
+  background: #1f182c; box-shadow: 0 20px 70px #000a;
+}
+.storyDialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.storyDialog h2 { margin: 0; line-height: 1.05; font-size: clamp(1.35rem, 3vw, 2rem); }
+.storyDialog header button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 11px; flex: none; }
+.storyLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, .62fr); gap: clamp(12px, 3vw, 26px); align-items: center; }
+.storyPreview { display: grid; place-items: center; background: #140e21; border: 1px solid var(--line); padding: 9px; border-radius: 14px; min-height: 220px; }
+.storyPreview img { width: min(100%, max(156px, calc((100dvh - 160px) * .5625))); height: auto; border-radius: 8px; }
+.storyPreview p, .storyControls p { color: var(--muted); margin: 0; }
+.storyControls { display: grid; gap: 9px; }
 
 @media (max-width: 520px) {
   .header { align-items: start; flex-direction: column; margin: 6px 0 17px; }

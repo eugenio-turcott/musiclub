@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.1.0",
+    "latestVersion": "V.13.2.0",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Tu dibujo en stories",
+            "description": "Descarga una historia vertical con tu dibujo, la portada original, tu calificación y el modo que jugaste.",
+            "type": "feature"
+          },
+          {
+            "title": "Más color y mejores contornos",
+            "description": "Una paleta extendida, un gotero y líneas en dos escalas hacen más fácil pintar la portada.",
+            "type": "design"
+          },
+          {
+            "title": "Escucha la edición del reto",
+            "description": "Los iconos de plataforma abren los enlaces directos disponibles para el release.",
+            "type": "improvement"
+          },
+          {
             "title": "Dos formas de dibujar",
             "description": "Colorea sobre un calco en Fácil o memoriza la portada y empieza con un lienzo limpio en Difícil.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Compara las portadas",
             "description": "Compara tu dibujo con el original y recibe una puntuación de parecido visual en formas, color y composición.",
             "type": "feature"
-          },
-          {
-            "title": "Un lienzo amplio en computadora",
-            "description": "El tablero crece hasta 896 px y mantiene las herramientas al costado. En celular aparece un aviso de disponibilidad.",
-            "type": "design"
-          },
-          {
-            "title": "Una revelación más grande",
-            "description": "La portada y el vinilo crecen en móvil y escritorio. Prensar y reseñar están junto a la información del release, con iconos más grandes.",
-            "type": "design"
-          },
-          {
-            "title": "El release tiene el protagonismo",
-            "description": "Desaparece el recuadro que explicaba el cruce de géneros. Los servicios de escucha, la cola y el descarte quedan agrupados al pie.",
-            "type": "improvement"
           }
         ]
       },

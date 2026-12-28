@@ -3,22 +3,32 @@
 import {useEffect, useRef, useState} from 'react';
 import {BOARD_SIZE, fillRegion} from '../utils/coverDrawing.mjs';
 import {readDrawing} from '../utils/coverDrawingCanvas.mjs';
+import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import styles from './CoverDrawingGame.module.css';
 
 const MAX_UNDO = 10;
 
-export function CoverDrawingBoard({reference, easy, onSubmit}) {
+export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
   const [tool, setTool] = useState('brush');
-  const [color, setColor] = useState(reference.palette[0]);
+  const [color, setColor] = useState(pickedColors[0] || reference.palette[0]);
+  const [sampled, setSampled] = useState(pickedColors);
   const [size, setSize] = useState(26);
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
-  const {frame, palette, lineArt, regions} = reference;
+  const {frame, lineArt, regions} = reference;
+  const palette = [...new Set([...sampled, ...reference.palette])];
+  const chooseColor = hue => {
+    setColor(hue);
+    if (tool === 'erase' || tool === 'dropper') setTool('brush');
+  };
+  const swatch = hue => <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
+    title={hue} aria-label={`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
+    onClick={() => chooseColor(hue)}/>;
 
   useEffect(() => {
     if (!lineArt || !guide.current) return;
@@ -82,20 +92,15 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
     const x = Math.floor((position.x - frame.x) / frame.width * width);
     const y = Math.floor((position.y - frame.y) / frame.height * height);
     const selected = fillRegion(regions, x, y);
-    ctx.fillStyle = color;
-    for (let row = 0; row < height; row++) {
-      let col = 0;
-      while (col < width) {
-        if (!selected[row * width + col]) {col++; continue;}
-        const start = col++;
-        while (col < width && selected[row * width + col]) col++;
-        const left = Math.round(frame.x + start * frame.width / width);
-        const right = Math.round(frame.x + col * frame.width / width);
-        const top = Math.round(frame.y + row * frame.height / height);
-        const bottom = Math.round(frame.y + (row + 1) * frame.height / height);
-        ctx.fillRect(left, top, right - left, bottom - top);
-      }
-    }
+    const mask = document.createElement('canvas');
+    mask.width = width;
+    mask.height = height;
+    const maskContext = mask.getContext('2d');
+    const pixels = maskContext.createImageData(width, height);
+    const rgb = [1, 3, 5].map(start => Number.parseInt(color.slice(start, start + 2), 16));
+    selected.forEach((inside, index) => {if (inside) pixels.data.set([...rgb, 255], index * 4);});
+    maskContext.putImageData(pixels, 0, 0);
+    ctx.drawImage(mask, frame.x, frame.y, frame.width, frame.height);
   }
 
   function start(event) {
@@ -104,6 +109,12 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
     const position = point(event, rect);
     if (position.x < frame.x || position.x >= frame.x + frame.width ||
         position.y < frame.y || position.y >= frame.y + frame.height) return;
+    if (tool === 'dropper') {
+      const hue = sampleDrawingColor(reference.sample, (position.x - frame.x) / frame.width, (position.y - frame.y) / frame.height);
+      setSampled(values => [hue, ...values.filter(value => value !== hue)].slice(0, 20));
+      chooseColor(hue);
+      return;
+    }
     const ctx = context();
     remember(ctx);
     if (tool === 'fill') {fill(ctx, position); return;}
@@ -134,7 +145,7 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
   }
 
   return <div className={styles.workspace}>
-    <div className={styles.paper}>
+    <div className={styles.paper} data-tool={tool}>
       <canvas ref={paint} width={BOARD_SIZE} height={BOARD_SIZE} role="img" aria-label="Lienzo para dibujar"
         onPointerDown={start} onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
         onPointerCancel={finish} onLostPointerCapture={finish}/>
@@ -143,18 +154,22 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
     <div className={styles.tools}>
       <fieldset className={styles.palette}>
         <legend>Colores de la portada</legend>
-        {palette.map(hue => <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
-          aria-label={`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
-          onClick={() => {setColor(hue); if (tool === 'erase') setTool('brush');}}/>)}
+        {palette.slice(0, 12).map(swatch)}
+        {palette.length > 12 && <details className={styles.paletteMore}>
+          <summary>Más colores <span>{palette.length - 12}</span></summary>
+          <div className={styles.paletteOverflow}>{palette.slice(12).map(swatch)}</div>
+        </details>}
       </fieldset>
       <div className={styles.toolRow} role="group" aria-label="Herramientas de dibujo">
         <button type="button" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}>Pincel</button>
         {easy && <button type="button" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}>Rellenar</button>}
+        {easy && <button type="button" title="Toma el color de la portada en el punto que elijas"
+          aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}>Gotero</button>}
         <button type="button" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}>Borrar</button>
         <button type="button" disabled={!undoAvailable} onClick={undo}>Deshacer</button>
       </div>
       <div className={styles.adjustments}>
-        <label>Grosor <input type="range" min="3" max="112" value={size} disabled={tool === 'fill'}
+        <label>Grosor <input type="range" min="3" max="112" value={size} disabled={tool === 'fill' || tool === 'dropper'}
           onChange={event => setSize(Number(event.target.value))}/></label>
         {easy && <button type="button" aria-pressed={guideVisible} onClick={() => setGuideVisible(value => !value)}>
           {guideVisible ? 'Ocultar calco' : 'Ver calco'}

@@ -28,7 +28,7 @@ test('the genre journal is isolated by account and counts saved and reviewed ope
   await libraryAccount(page);
   await page.addInitScript(()=>sessionStorage.setItem('musiclub:genre-journey:guest',JSON.stringify({ids:['rock','pop'],since:0})));
   await page.route('**/api/sound-routes/me',route=>route.fulfill({json:{viewerId:user.id,reviews:[{album_id:'00000000-0000-4000-8000-000000000003',rating_general:9}]}}));
-  await page.goto('/orbita-sonora?genero=jazz');
+  await page.goto('/orbita-sonora/archivo?genero=jazz');
   const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
   await expect(page.locator('[data-explored-count]')).toHaveText('1');
 
@@ -68,7 +68,7 @@ test('the expanded capsule keeps platform controls and discards usable on narrow
   await libraryAccount(page);
   // Another navigation test adds a Pop release. Use the single Jazz fixture so
   // expiry of the shared catalogue snapshot cannot change this test's pool.
-  await page.goto('/orbita-sonora?genero=jazz');
+  await page.goto('/orbita-sonora/archivo?genero=jazz');
   await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();
   await page.getByRole('button', { name: 'Descubrir un release', exact: true }).click();
   const dialog = page.getByRole('dialog');

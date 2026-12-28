@@ -78,18 +78,16 @@ test('landing simulations are local, use all seven criteria and retain a sticky 
  await demo.getByRole('button',{name:'Ajustar General',exact:true}).click();
  const slider=demo.getByRole('slider',{name:'General de la demostración',exact:true});await slider.press('Home');await expect(slider).toHaveValue('1');
  await expect(demo.getByRole('button',{name:/^Ajustar/})).toHaveCount(7);
- await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Descubrir/}).click();
- const gashapon=page.locator('[data-gashapon-demo]');
- await expect(gashapon.locator('[data-vinyl-reveal]')).toHaveCount(3);
- for(const vinyl of await gashapon.locator('[data-vinyl-reveal]').all())await expect(vinyl).toHaveAttribute('data-stage','revealed');
- expect((await gashapon.boundingBox()).height).toBeLessThanOrEqual(300);
- await expect(gashapon.getByText('Demostración · no guarda cambios',{exact:true})).toHaveCount(0);
- await expect(gashapon.getByRole('button',{name:/Ejemplo para descubrir|Probar otra|Género/})).toHaveCount(0);
- await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Explorar Órbita Sonora',exact:true})).toHaveAttribute('href','/orbita-sonora');
+ await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Pintar/}).click();
+ const pintudisco=page.locator('[data-pintudisco-demo]');
+ await expect(pintudisco.getByRole('img',{name:/Portada de petal/})).toBeVisible();
+ await pintudisco.getByRole('button',{name:'Ver calco'}).click();
+ await expect(pintudisco.getByRole('img',{name:/Calco de petal/})).toBeVisible();
+ await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Jugar Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
  const nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub'});
  expect(await nav.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
  const bounds=await nav.boundingBox();expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y).toBeLessThan(220);
- await page.screenshot({path:`outputs/v11-landing-capsules-${info.project.name}.png`,animations:'disabled'});
+ await page.screenshot({path:`outputs/landing-pintudisco-${info.project.name}.png`,animations:'disabled'});
  await nav.getByRole('link',{name:/Compartir/}).click();await page.getByRole('button',{name:'Horizontal',exact:true}).click();
  await page.getByRole('button',{name:'Ejemplo para compartir: Azul',exact:true}).click();
  await expect(page.locator('[data-share-preview]')).toContainText('Artista de Prueba');
@@ -138,7 +136,7 @@ test('the integrated turntable has local needle controls, full artwork and natur
  await expect(deck.locator('header')).toContainText('33⅓ · ESTÉREO');
  const shortcuts=player.getByRole('navigation',{name:'Explorar Musiclub'});
  await expect(shortcuts.getByRole('link',{name:'Explorar Pools',exact:true})).toHaveAttribute('href','/pool');
- await expect(shortcuts.getByRole('link',{name:'Órbita Sonora',exact:true})).toHaveAttribute('href','/orbita-sonora');
+ await expect(shortcuts.getByRole('link',{name:'Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
  await expect(shortcuts.getByRole('link',{name:'Ver cómo funciona',exact:true})).toHaveAttribute('href','#musiclub-en-accion');
  expect((await shortcuts.boundingBox()).y).toBeGreaterThan((await deck.boundingBox()).y+(await deck.boundingBox()).height);
  await expect(deck.getByRole('button',{name:/^Mostrar /})).toHaveCount(0);
@@ -213,25 +211,15 @@ test('turntable crossfades all sampled covers locally, reveals metadata and resp
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('the compact Gashapon cycles real releases only while visible without new data requests',async({page})=>{
+test('Pintudisco previews the cover and trace without reading the catalog',async({page})=>{
  await openLanding(page);
- const demo=page.locator('[data-gashapon-demo]'),reveal=demo.locator('[data-vinyl-reveal]').first(),requests=[];
+ const demo=page.locator('[data-pintudisco-demo]'),requests=[];
  page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog/.test(r.url()))requests.push(r.url());});
- await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Descubrir/}).click();
- await expect(reveal).toHaveAttribute('data-compact','true');
- await expect.poll(()=>reveal.getAttribute('data-stage')).toBe('revealed');
- await expect(demo.locator('[data-vinyl-reveal]')).toHaveCount(3);
- const identities=await demo.locator('[data-vinyl-reveal]').evaluateAll(items=>items.map(el=>el.getAttribute('data-vinyl-edition')));
- expect(new Set(identities).size).toBe(3);
- const covers=demo.locator('[data-vinyl-cover] img');
- const cover=covers.first(),first=await cover.getAttribute('alt');
- expect(new Set(await covers.evaluateAll(items=>items.map(el=>el.alt))).size).toBe(3);
- await expect.poll(async()=>{const title=await cover.getAttribute('alt');return Boolean(title&&title!==first);},{timeout:8000}).toBe(true);
- await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Compartir/}).click();
- await expect(page.locator('#demo-compartir')).toBeInViewport();
- await page.locator('[data-share-preview]').scrollIntoViewIfNeeded();
- await expect(demo).not.toBeInViewport();await expect(demo).toHaveAttribute('data-gashapon-active','false');
- const stopped=await cover.getAttribute('alt');await page.waitForTimeout(3500);expect(await cover.getAttribute('alt')).toBe(stopped);
+ await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Pintar/}).click();
+ await demo.getByRole('button',{name:'Ver calco'}).click();
+ await expect(demo.getByRole('img',{name:/Calco de petal/})).toHaveAttribute('src', /^data:image\/png/);
+ await demo.getByRole('button',{name:'Ver portada'}).click();
+ await expect(demo.getByRole('img',{name:/Portada de petal/})).toBeVisible();
  expect(requests).toHaveLength(0);
 });
 test('genre links open the animated genre explorer and filters remain local',async({page})=>{

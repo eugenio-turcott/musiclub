@@ -15,7 +15,7 @@ test.beforeEach(async ({page}) => {
 
 
 test('the needle follows touch and completes a three-genre pressing through the original capsule', async ({page,isMobile}) => {
-  await page.goto('/orbita-sonora');
+  await page.goto('/orbita-sonora/archivo');
   const board=page.getByRole('region',{name:'Prensa tu vinilo'});
   const needle=board.getByRole('button',{name:'Mover aguja'});
   await expect(needle).toBeEnabled();
@@ -61,7 +61,7 @@ test('the needle follows touch and completes a three-genre pressing through the 
 });
 
 test('selected genres persist on reload and a fresh route keeps the collected genres', async ({page}) => {
-  await page.goto('/orbita-sonora');
+  await page.goto('/orbita-sonora/archivo');
   await chooseFromLibrary(page,'Rock');
   await chooseFromLibrary(page,'Pop');
   await expect(page.locator('[data-explored-count]')).toHaveText('2');
@@ -79,7 +79,7 @@ test('selected genres persist on reload and a fresh route keeps the collected ge
 });
 
 test('the personal vinyl exports a full story and shares only genre IDs', async ({page}) => {
-  await page.goto('/orbita-sonora');
+  await page.goto('/orbita-sonora/archivo');
   for (const genre of ['Rock','Pop','Jazz']) await chooseFromLibrary(page,genre);
   await openVinyl(page);
   await page.getByRole('button',{name:'Compartir mi vinilo'}).click();
@@ -93,7 +93,7 @@ test('the personal vinyl exports a full story and shares only genre IDs', async 
   await page.context().grantPermissions(['clipboard-read','clipboard-write']);
   await dialog.getByRole('button',{name:'Copiar recorrido'}).click();
   const url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
-  expect(url.pathname).toBe('/orbita-sonora');
+  expect(url.pathname).toBe('/orbita-sonora/archivo');
   expect(JSON.parse(url.searchParams.get('viaje'))).toEqual(['rock','pop','jazz']);
   expect(url.searchParams.size).toBe(1);
   await dialog.press('Escape');
@@ -102,7 +102,7 @@ test('the personal vinyl exports a full story and shares only genre IDs', async 
 });
 
 test('opening a shared pressing adds no genres until choosing one', async ({page}) => {
-  await page.goto('/orbita-sonora?viaje='+encodeURIComponent(JSON.stringify(['rock','pop','jazz'])));
+  await page.goto('/orbita-sonora/archivo?viaje='+encodeURIComponent(JSON.stringify(['rock','pop','jazz'])));
   const shared = page.getByRole('region',{name:'Ruta compartida'});
   await expect(shared.getByRole('button')).toHaveCount(3);
   await expect(page.locator('[data-explored-count]')).toHaveText('0');
@@ -111,20 +111,25 @@ test('opening a shared pressing adds no genres until choosing one', async ({page
 });
 
 test('previous discovery links redirect to the new route with their selection intact', async ({request, page}) => {
+  for (const name of ['/orbita-sonora','/gashapon','/gacha']) {
+    const own = await request.get(name + '?genero=rock', {maxRedirects:0});
+    expect(own.status()).toBe(308);
+    expect(own.headers().location).toBe('/pintudisco?genero=rock');
+  }
   for (const alias of ['/gashapon','/gacha']) {
     const response = await request.get(alias + '?genero=rock&cruce=pop',{maxRedirects:0});
     expect(response.status()).toBe(308);
-    expect(response.headers().location).toBe('/orbita-sonora?genero=rock&cruce=pop');
+    expect(response.headers().location).toBe('/orbita-sonora/archivo?genero=rock&cruce=pop');
   }
   await page.goto('/gashapon?genero=rock&cruce=pop');
   await expect(page.locator('[data-current-genre] h2')).toHaveText('Rock × Pop');
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://www.musiclub.org/orbita-sonora');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://www.musiclub.org/orbita-sonora/archivo');
 });
 
 test('the complete board fits a narrow phone and preserves reduced motion', async ({page},info) => {
   await page.setViewportSize({width:320,height:660});
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/orbita-sonora');
+  await page.goto('/orbita-sonora/archivo');
   const board = page.getByRole('region',{name:'Prensa tu vinilo'});
   await expect(board.getByRole('button',{name:'Descubrir un release',exact:true})).toBeInViewport();
   await expect(board.getByRole('group',{name:'Surcos del vinilo'}).getByRole('button')).toHaveCount(3);

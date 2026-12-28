@@ -47,15 +47,20 @@ test('the release hero stacks top song and tracks, and places the queue directly
 });
 
 
-test('home explains Gashapon discovery, uses consistent contextual icons and a circular quick selector', async ({page}) => {
+test('home explains Pintudisco, uses consistent contextual icons and a circular quick selector', async ({page}) => {
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Encuentra tu órbita sonora.',exact:true})).toBeVisible();
-  await expect(page.getByText('Vinilos de géneros',{exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Pinta lo que escuchas.',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Jugar Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
   await expect(page.locator('body')).not.toContainText('Temporada 1');
   await expect(page.locator('body')).not.toContainText('Recepción de Propuestas: Cerrada');
   const plates=page.locator('[data-review-demo] [aria-label="Criterios de demostración"] button');
   await expect(plates).toHaveCount(7);
-  const geometry=await plates.evaluateAll(items=>items.map(el=>{const icon=el.querySelector('[data-ui-icon]'),rect=icon.getBoundingClientRect();return {width:rect.width,height:rect.height,color:getComputedStyle(icon).color,plateColor:getComputedStyle(el).color};}));
+  const geometry=await plates.evaluateAll(items=>items.map(el=>{
+    const icon=el.querySelector('[data-ui-icon]'),rect=icon.getBoundingClientRect();
+    const colorSample=document.createElement('span');
+    colorSample.style.color=getComputedStyle(el).getPropertyValue('--criterion').trim();
+    return {width:rect.width,height:rect.height,color:getComputedStyle(icon).color,plateColor:colorSample.style.color};
+  }));
   for(const item of geometry){expect(item.width).toBeGreaterThanOrEqual(22);expect(item.height).toBeGreaterThanOrEqual(22);expect(item.color).toBe(item.plateColor);}
   const quick=page.getByRole('button',{name:'Girar Selector Rápido',exact:true});
   await expect(quick.locator('[data-ui-icon="cycle"]')).toBeVisible();

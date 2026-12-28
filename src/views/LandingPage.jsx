@@ -1128,15 +1128,11 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               </button>
 
               <Link
-                to="/orbita-sonora"
+                to="/pintudisco"
                 className="px-5 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs sm:text-sm border border-white/10 hover:border-pink-500/40 hover:text-pink-200 transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 shadow-md group"
               >
-                <CoverImage
-                  src="/musiclub_logo_3.png"
-                  alt="Órbita Sonora"
-                  className="w-6 h-6 object-contain"
-                />
-                <span>Órbita Sonora</span>
+                <UiIcon name="brush" size={22}/>
+                <span>Pintudisco</span>
                 <span className="text-pink-400 group-hover:translate-x-0.5 transition-transform text-xs">
                   →
                 </span>

@@ -34,8 +34,10 @@
 @media(max-width:800px){.hero{grid-template-columns:1fr;gap:0;min-height:0}.hero h1{font-size:clamp(39px,7vw,60px)}.heroText{margin-inline:auto}.xpPath{flex-direction:column;align-items:stretch}.xpPath>svg{align-self:center;transform:rotate(90deg)}.xpPath>div{gap:16px}.xpPath span{font-size:14px}.xpPath b{font-size:17px}}
 @media(max-width:450px){.hero h1{font-size:40px;letter-spacing:-1.3px}.heroText{font-size:14px;line-height:1.7}.gashaponReveal{min-height:310px;padding-top:18px}.gashaponResult>strong{font-size:22px}.gashaponGenres button{font-size:11px;padding:7px 10px}.xpRules{gap:10px}.xpRules>div{padding:17px 13px;grid-template-columns:25px 1fr;gap:12px 8px;border-radius:16px}.xpRules svg{width:25px;height:25px}.xpRules strong{font-size:28px}.xpRules b{font-size:14px}.xpRules span{font-size:12px}.badgeStage .xpExample{font-size:13px!important}.badgeStage h3{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.root[data-motion-ready] [data-reveal]{opacity:1!important;transform:none!important}}
-.miniGashapon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:14px;width:100%;max-width:580px;min-height:250px;padding:20px 0;margin:auto}.gashaponExample{min-width:0;transform:translateY(-14px)}.gashaponExample:nth-child(2){transform:translateY(17px)}
-.chapter:has(.miniGashapon){min-height:360px}
+.pintuDemo{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,.62fr);align-items:center;gap:clamp(8px,2vw,20px);width:100%;min-width:0;padding:clamp(9px,2vw,20px);border:1px solid #ffadd945;border-radius:18px;background:linear-gradient(135deg,#2a2140,#171525)}
+.pintuSheet{min-width:0;background:#fffdf7;border-radius:8px;padding:7%;box-shadow:0 4px 0 #8b7896}.pintuSheet img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.pintuDemoControls{display:grid;gap:4px;min-width:0}.pintuDemoControls strong{font-size:clamp(1.1rem,3vw,2rem);line-height:1}.pintuDemoControls span{font-size:.84rem;color:#cfbbdc}
+.pintuDemoControls button{display:inline-flex;justify-content:center;align-items:center;gap:5px;width:fit-content;margin-top:8px;min-height:44px;padding:6px 9px;border-radius:9px;background:#ffb3d5;color:#241832;font-size:.78rem;font-weight:850}
 .hero h1,.genreRibbon h2,.sectionHeading h2,.chapterCopy h3,.badgeStage h3,.finale h2{line-height:1.15}
 .primary,.search button{--content-icon-ink:#261224}
 .root :global(main.landing-live){--ui-icon-size:22px}
@@ -55,8 +57,6 @@
 .shareStage{position:relative;width:100%;height:700px;transition:height .65s cubic-bezier(.22,.7,.25,1)}
 .shareLayer{position:absolute;top:20px;left:0;width:100%;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .4s ease,transform .6s cubic-bezier(.22,.7,.25,1),visibility 0s .6s}
 .shareLayer[data-active=true]{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition-delay:0s}
-@media(max-width:800px){.miniGashapon{max-width:560px;min-height:220px;gap:12px}}
-@media(max-width:450px){.miniGashapon{min-height:180px;gap:10px}}
 .badgeRails[data-badge-ready=false] .badgeTrack{animation:none}
 .badgeGalleryHeading{display:flex;gap:30px;justify-content:space-between;align-items:center}.badgeGalleryHeading .badgeIntro{max-width:680px;margin:0}.badgeGalleryHeading>.textLink{flex-shrink:0}
 .badgeMotionField{position:relative;isolation:isolate;min-width:0;margin:22px 0 12px;border-radius:28px;background:radial-gradient(ellipse at 15% 15%,#7e39821c,transparent 60%),radial-gradient(ellipse at 85% 95%,#1a777b1a,transparent 65%);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}

@@ -6,10 +6,37 @@ import identity from './releaseIdentity.cjs';
 const releaseId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 const localArtwork = /^\/(?:annual\/2026\/(?:covers|global)|editorial|grammys\/2027\/releases)\/[a-z\d_-]+\.(?:webp|jpe?g|png|avif)$/i;
 const platforms = [
-  ['Spotify', 'spotify_link', ['open.spotify.com'], /\/(album|track)\/[a-z\d]+\/?$/i],
-  ['Apple Music', 'apple_music_link', ['music.apple.com'], /\/(album|song)\/.+\/\d+\/?$/i],
-  ['YouTube Music', 'youtube_link', ['music.youtube.com', 'www.youtube.com', 'youtube.com', 'youtu.be'], /\/(playlist|watch|browse|shorts|[\w-]{11})(?:\/|$)/i],
-  ['Deezer', 'other_link', ['www.deezer.com', 'deezer.com', 'link.deezer.com'], /\/(album|track)\/\d+\/?$/i],
+  {id:'spotify', name:'Spotify', field:'spotify_link', hosts:['open.spotify.com'], check:(url, single) =>
+    /^\/(?:intl-[a-z-]+\/)?album\/[a-z\d]{22}\/?$/i.test(url.pathname) ||
+    (single && /^\/(?:intl-[a-z-]+\/)?track\/[a-z\d]{22}\/?$/i.test(url.pathname))},
+  {id:'apple', name:'Apple Music', field:'apple_music_link', hosts:['music.apple.com'], check:(url, single) => {
+    if (/^\/[a-z]{2}\/(?:album)\/(?:[^/]+\/)?\d+\/?$/i.test(url.pathname)) {
+      if (!single) url.searchParams.delete('i');
+      return true;
+    }
+    return single && /^\/[a-z]{2}\/song\/(?:[^/]+\/)?\d+\/?$/i.test(url.pathname);
+  }},
+  {id:'youtube', name:'YouTube Music', field:'youtube_link', hosts:['music.youtube.com', 'www.youtube.com', 'youtube.com', 'youtu.be'], check:(url, single) => {
+    const playlist = url.searchParams.get('list');
+    if (playlist && /^[\w-]{12,}$/.test(playlist) && ['/playlist','/watch'].includes(url.pathname)) {
+      url.hostname = 'music.youtube.com';
+      url.pathname = '/playlist';
+      url.search = new URLSearchParams({list:playlist}).toString();
+      return true;
+    }
+    if (url.hostname === 'music.youtube.com' && /^\/browse\/MPREb[\w-]+\/?$/.test(url.pathname)) return true;
+    if (!single) return false;
+    const video = url.hostname === 'youtu.be' ? url.pathname.slice(1)
+      : url.pathname === '/watch' ? url.searchParams.get('v') : null;
+    if (!/^[\w-]{11}$/.test(video || '')) return false;
+    url.hostname = 'music.youtube.com';
+    url.pathname = '/watch';
+    url.search = new URLSearchParams({v:video}).toString();
+    return true;
+  }},
+  {id:'deezer', name:'Deezer', field:'other_link', hosts:['www.deezer.com', 'deezer.com'], check:(url, single) =>
+    /^\/(?:[a-z]{2}\/)?album\/\d+\/?$/i.test(url.pathname) ||
+    (single && /^\/(?:[a-z]{2}\/)?track\/\d+\/?$/i.test(url.pathname))},
 ];
 
 export function drawingArtwork(value) {
@@ -19,9 +46,9 @@ export function drawingArtwork(value) {
   if (!remote || remote.port) return null;
   if (remote.hostname === 'www.musiclub.org') return localArtwork.test(remote.pathname) ? remote.pathname : null;
   if (remote.hostname.endsWith('.supabase.co') && !remote.pathname.startsWith('/storage/v1/object/public/')) return null;
-  if (remote.hostname === 'i.scdn.co') remote.pathname = remote.pathname.replace(/ab67616d0000(?:b273|1e02|4851)/i, 'ab67616d00001e02');
-  if (remote.hostname.endsWith('mzstatic.com')) remote.pathname = remote.pathname.replace(/\d+x\d+bb/i, '512x512bb');
-  if (remote.hostname.endsWith('dzcdn.net')) remote.pathname = remote.pathname.replace(/\d+x\d+-/i, '512x512-');
+  if (remote.hostname === 'i.scdn.co') remote.pathname = remote.pathname.replace(/ab67616d0000(?:1e02|4851)/i, 'ab67616d0000b273');
+  if (remote.hostname.endsWith('mzstatic.com')) remote.pathname = remote.pathname.replace(/\d+x\d+bb/i, '768x768bb');
+  if (remote.hostname.endsWith('dzcdn.net')) remote.pathname = remote.pathname.replace(/\d+x\d+-/i, '768x768-');
   return remote.href;
 }
 
@@ -32,15 +59,17 @@ export function drawingRelease(row, today) {
   const artworkUrl = drawingArtwork(row.image_url);
   const path = identity.releasePath(row);
   if (!artworkUrl || !path) return null;
-  const links = platforms.flatMap(([name, field, hosts, pathname]) => {
+  const single = Number(row.total_tracks) === 1;
+  const links = platforms.flatMap(({id, name, field, hosts, check}) => {
     try {
       const url = new URL(row[field]);
       return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
-        hosts.includes(url.hostname) && pathname.test(url.pathname) ? [{name, href:url.href}] : [];
+        hosts.includes(url.hostname) && check(url, single) ? [{id, name, href:url.href}] : [];
     } catch { return []; }
   });
   if (!links.length) return null;
   const colors = row.image_url === row.palette_image_url && Array.isArray(row.dominant_colors)
     ? row.dominant_colors.filter(color => /^#[a-f\d]{6}$/i.test(color)).slice(0, 5) : [];
-  return {id:row.id, title:row.album_name, artist:row.artist_name, artworkUrl, colors, links, path};
+  return {id:row.id, title:row.album_name, artist:row.artist_name, artworkUrl, colors, links, path,
+    genres:Array.isArray(row.genres) ? row.genres : []};
 }

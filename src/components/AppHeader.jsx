@@ -231,17 +231,17 @@ export function SiteNavigation({
               </span>
             </Link>
 
-            {/* 3. Gashapon Arcade (Pill Destacado - Minijuego & Cápsulas 3D) */}
+            {/* 3. Pintudisco */}
             <Link
-              to="/orbita-sonora"
+              to="/pintudisco"
               className={`relative text-xs font-bold flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${
-                isPathActive(['/orbita-sonora'])
+                isPathActive(['/pintudisco'])
                   ? 'bg-linear-to-r from-amber-400 to-amber-500 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.5)] font-black'
                   : 'text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30'
               }`}
             >
-              <span className="text-sm"><UiIcon name="disc" /></span>
-              <span>Órbita Sonora</span>
+              <span className="text-sm"><UiIcon name="brush" /></span>
+              <span>Pintudisco</span>
             </Link>
 
             {/* 4. Calificar Portadas */}
@@ -768,27 +768,27 @@ export function SiteNavigation({
                 </span>
               </Link>
 
-              {/* Gashapon Arcade */}
+              {/* Pintudisco */}
               <Link
-                to="/orbita-sonora"
+                to="/pintudisco"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex flex-col p-3 rounded-2xl border transition-all ${
-                  isPathActive(['/orbita-sonora'])
+                  isPathActive(['/pintudisco'])
                     ? 'bg-linear-to-r from-amber-500/30 to-yellow-500/30 border-amber-400/50 text-white shadow-lg shadow-amber-500/20'
                     : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/25 text-amber-300'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xl"><UiIcon name="disc" /></span>
+                  <span className="text-xl"><UiIcon name="brush" /></span>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-amber-400/30 text-amber-200 border border-amber-400/40">
-                    Géneros
+                    PC
                   </span>
                 </div>
                 <span className="font-black text-xs text-white">
-                  Órbita Sonora
+                  Pintudisco
                 </span>
                 <span className="text-[10px] text-amber-200/60 leading-tight mt-0.5">
-                  Tu viniloteca de géneros
+                  Recrea portadas del club
                 </span>
               </Link>
 

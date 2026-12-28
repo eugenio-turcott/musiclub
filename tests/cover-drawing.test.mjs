@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {coverOutline, fillRegion, fitCover} from '../src/utils/coverDrawing.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingRelease} from '../src/utils/coverDrawingSources.mjs';
+import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 
 const model = JSON.parse(readFileSync(new URL('../src/data/coverDrawingModel.json', import.meta.url)));
 const size = 64;
@@ -50,7 +51,7 @@ test('a round uses a published musical release and palette tied to its own artwo
   const release = {
     id: '7e7a8e93-7343-44c5-bf21-048f73f2b8d8', album_name: 'Test album', artist_name: 'Test artist',
     image_url: '/annual/2026/covers/angine.webp', total_tracks: 12, release_type: 'ALBUM', release_date: '2026-03-10',
-    spotify_link: 'https://open.spotify.com/album/AbCdEf01', dominant_colors: ['#123456', 'foo'],
+    spotify_link: 'https://open.spotify.com/album/0000000000000000000001', dominant_colors: ['#123456', 'foo'],
   };
   const today = '2026-12-28';
   assert.deepEqual(drawingRelease(release, today).colors, []);
@@ -61,5 +62,26 @@ test('a round uses a published musical release and palette tied to its own artwo
   assert.equal(drawingRelease({...release, spotify_link: 'https://other.example/album/123'}, today), null);
   assert.equal(drawingArtwork('https://pictures.supabase.co/auth/v1/user'), null);
   assert.equal(drawingArtwork('https://www.musiclub.org/api/profile'), null);
-  assert.equal(drawingArtwork('https://i.scdn.co/image/ab67616d0000b2730123'), 'https://i.scdn.co/image/ab67616d00001e020123');
+  assert.equal(drawingArtwork('https://i.scdn.co/image/ab67616d00001e020123'), 'https://i.scdn.co/image/ab67616d0000b2730123');
+  const links = drawingRelease({...release,
+    apple_music_link: 'https://music.apple.com/mx/album/album-name/1050?i=1051',
+    youtube_link: 'https://www.youtube.com/watch?v=aaaABBBCCCd&list=OLAK5uy_abc123defg',
+    other_link: 'https://www.deezer.com/fr/album/41200',
+  }, today).links;
+  assert.deepEqual(links.map(link => link.id), ['spotify', 'apple', 'youtube', 'deezer']);
+  assert.equal(links[1].href, 'https://music.apple.com/mx/album/album-name/1050');
+  assert.equal(links[2].href, 'https://music.youtube.com/playlist?list=OLAK5uy_abc123defg');
+  assert.equal(drawingRelease({...release, spotify_link:'', youtube_link:'https://music.youtube.com/watch?v=aaaABBBCCCd'}, today), null);
+  assert.equal(drawingRelease({...release, spotify_link:'', total_tracks:1, youtube_link:'https://youtu.be/aaaABBBCCCd'}, today).links[0].href,
+    'https://music.youtube.com/watch?v=aaaABBBCCCd');
+});
+
+test('the expanded palette preserves sampled colors across light and dark areas', () => {
+  const original = image((x, y) => [x * 4, y * 4, 120]);
+  const all = new Set(Array.from({length: size * size}, (_, i) =>
+    sampleDrawingColor(original, (i % size) / size, Math.floor(i / size) / size)));
+  const palette = extractDrawingPalette(original);
+  assert.equal(palette.length, 96);
+  assert.ok(palette.every(color => all.has(color)));
+  assert.equal(sampleDrawingColor(original, 1, 1), '#fcfc78');
 });

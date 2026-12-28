@@ -13,12 +13,12 @@ import {AchievementBadge} from './AchievementBadge';
 import {useBadgeMotion} from '../hooks/useBadgeMotion';
 import {ALL_BADGE_DESCRIPTORS} from '../utils/badgeIcons.mjs';
 import {LandingTurntable} from './LandingTurntable';
-import {GashaponReveal} from './GashaponReveal';
+import {PintudiscoDemo} from './PintudiscoDemo';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {getReleaseUrl, getWeightedReviewScore, getEmotionFromReview, getTrackDisplayName, EMOTIONS} from '../utils/ratingUtils';
 import {MELOMANO_LEVELS} from '../utils/badgeSystem';
 import {REVIEW_CRITERIA} from '../utils/reviewCriteria.mjs';
-import {landingSelection, discoverySelection, discoveryBatch, displayRelease, seededRandom} from '../utils/landingExperience.mjs';
+import {landingSelection, displayRelease, seededRandom} from '../utils/landingExperience.mjs';
 import genreRoutes from '../utils/genreRoutes.cjs';
 import visuals from '../utils/genreVisuals.cjs';
 import styles from './LandingExperience.module.css';
@@ -97,7 +97,7 @@ export function LandingHero({albums,reviews,stats,user,onLogin}){
      <form action="/catalogo#explorador-catalogo" className={styles.search} role="search"><label htmlFor="home-search" className="sr-only">Buscar álbum o artista</label>{icon('search')}<input id="home-search" name="q" required placeholder="Busca un álbum o artista"/><button type="submit">Buscar {icon('arrow',18)}</button></form>
      <div className={styles.actions}><Link to="/catalogo" className={styles.primary}>Explorar Catálogo {icon('arrow')}</Link>{!user?<button type="button" onClick={onLogin} className={styles.secondary}>Únete al Club {icon('users')}</button>:<Link to="/profile" className={styles.secondary}>Mi Perfil {icon('user')}</Link>}</div>
    </div>
-   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/orbita-sonora">{icon('disc',20)}Órbita Sonora</Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
+   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/pintudisco">{icon('brush',20)}Pintudisco</Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
    <div className={styles.motionControl}><span>{icon('disc',16)} Hecho para quienes escuchan más allá del sencillo.</span><button type="button" aria-pressed={motion.paused} onClick={motion.toggle}>{icon(motion.paused?'play':'pause',16)}{motion.paused?'Activar animaciones':'Pausar animaciones'}</button></div>
  </section>
  <section className={styles.stats} aria-label="Musiclub en cifras" data-reveal=""><Stat value={stats.total_reviewed_albums} label="Lanzamientos con Reviews" figure="disc"/><Stat value={stats.total_reviews} label="Reseñas publicadas" figure="review"/><Stat value={stats.total_users} label="Críticos & Miembros" figure="users"/><Stat value={stats.top_score} label="Top Score Comunitario" figure="star" decimal/></section>
@@ -110,28 +110,6 @@ function ReviewDemo({album,review}){
  const [criterion,setCriterion]=useState(0), [draft,setDraft]=useState(()=>({...review})), [mood,setMood]=useState(()=>review?getEmotionFromReview(review).id:'relajado');
  const [key,label,,max]=REVIEW_CRITERIA[criterion], release=displayRelease(album);
  return <div className={styles.reviewDemo} data-review-demo=""><div className={styles.demoTop}><span>{icon('review',18)} PRUEBA UNA RESEÑA</span><small>Sólo cambia esta vista previa</small></div><div className={styles.demoRelease}><CoverImage src={release.image} alt={release.title}/><div><h3>{release.title}</h3><p>{release.artist}</p><span>{icon('star',18)}{draft.rating_general??'—'}<small>/10 General</small></span></div></div><div className={styles.criteriaTabs} aria-label="Criterios de demostración">{REVIEW_CRITERIA.map(([field,name,glyph,limit,color],i)=><button type="button" key={field} style={{'--criterion':color,'--content-icon-ink':color}} aria-label={`Ajustar ${name}`} aria-pressed={i===criterion} onClick={()=>setCriterion(i)}>{icon(glyph,25)}<span>{draft[field]??'—'}</span></button>)}</div><label className={styles.demoSlider}>{label}<strong>{draft[key]??'—'} / {max}</strong><input aria-label={`${label} de la demostración`} type="range" min="1" max={max} value={draft[key]||1} style={{accentColor:REVIEW_CRITERIA[criterion][4]}} onChange={e=>setDraft(d=>({...d,[key]:Number(e.target.value)}))}/></label><div className={styles.moodPicker} aria-label="Estado de ánimo de demostración">{EMOTIONS.map(e=><button type="button" aria-label={e.label||e.text} key={e.id} aria-pressed={mood===e.id} onClick={()=>setMood(e.id)}><MoodIcon mood={e.id} size={38}/></button>)}</div><p className={styles.demoCaption}>Tu nota. Tus criterios. Tu forma de sentirlo.</p></div>;
-}
-
-function GashaponDemo({selection}) {
- const [selected,setSelected]=useState(0), [stage,setStage]=useState('READY'), [inView,setInView]=useState(false), motion=useContext(Motion), scene=useRef(null);
- const batch=useMemo(()=>discoveryBatch(selection,selected),[selection,selected]);
- useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting));if(scene.current)observer.observe(scene.current);return()=>observer.disconnect();},[]);
- useEffect(()=>{
-   if(!inView)return;
-   if(motion.inactive){setStage('REVEALED');return;}
-   const timer=setTimeout(()=>{
-     if(stage==='READY')setStage('OPENING');
-     else if(stage==='OPENING')setStage('REVEALED');
-     else{setSelected(index=>(index+1)%selection.length);setStage('READY');}
-   },stage==='READY'?2000:stage==='OPENING'?1200:3000);
-   return()=>clearTimeout(timer);
- },[stage,motion.inactive,inView,selection.length]);
- return <div ref={scene} className={styles.miniGashapon} data-gashapon-demo="" data-gashapon-active={inView&&!motion.inactive} aria-label="Descubrimientos de Órbita Sonora">
-   {batch.map(({album,edition},offset)=>{
-     const release=displayRelease(album);
-     return <div className={styles.gashaponExample} key={offset} data-discovery-release={album.id}><GashaponReveal key={album.id} compact edition={edition} genre={release.genres[0]||'Pop'} album={album} stage={stage} duration={1200} onOpen={()=>setStage(motion.inactive?'REVEALED':'OPENING')}/><span className="sr-only">{stage==='REVEALED'?`${release.title}, de ${release.artist}`:'Cápsula de un release del club'}</span></div>;
-   })}
- </div>;
 }
 
 function ShareDemo({album,review}){
@@ -152,7 +130,7 @@ function ShareDemo({album,review}){
    </div><p className={styles.demoCaption}>Reseña real del club · Vista previa del diseño</p></div>;
 }
 
-const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'disc',title:'Encuentra tu órbita sonora.',text:'Explora tu viniloteca de géneros, conecta sonidos y abre una cápsula para descubrir un release del club.',link:'/orbita-sonora',action:'Explorar Órbita Sonora',chips:['Vinilos de géneros','Cruces de sonidos','Nuevos descubrimientos']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
+const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'brush',title:'Pinta lo que escuchas.',text:'Escucha un release al azar y recrea su portada con los colores del original. Calca y colorea o dibuja de memoria.',link:'/pintudisco',action:'Jugar Pintudisco',chips:['Calco','Memoria','Sólo en PC']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
 
 function ReviewExamples({selection}) {
  const [index,setIndex]=useState(0), current=index%selection.length, entry=selection[current];
@@ -181,13 +159,10 @@ function BadgeShowcase() {
 
 export function LandingJourney({albums,reviews}) {
  const forReview=useRandomSelection(albums,reviews), forSharing=useRandomSelection(albums,reviews);
- const [discoverySeed,setDiscoverySeed]=useState(null);
- useEffect(()=>setDiscoverySeed(Math.floor(Math.random()*4294967296)),[]);
- const forDiscovery=useMemo(()=>discoverySelection(albums,{random:discoverySeed===null?undefined:seededRandom(discoverySeed)}),[albums,discoverySeed]);
  return <section className={styles.journey} id="musiclub-en-accion" aria-labelledby="journey-title">
    <header className={styles.sectionHeading} data-reveal=""><p className={styles.eyebrow}>{icon('sparkles',23)} MUSICLUB EN ACCIÓN</p><h2 id="journey-title">Todo lo que puedes hacer<br/><span>en Musiclub.</span></h2><p>Ejemplos reales de todo el club. Una selección nueva cada vez que nos visitas.</p></header>
-   <div className={styles.journeyLayout}><nav className={styles.chapterNav} aria-label="Demostraciones de Musiclub">{CHAPTERS.map(c=><a key={c.id} href={'#demo-'+c.id}><span>{c.num}</span>{icon(c.icon,26)}<strong>{c.id==='resenar'?'Reseñar':c.id==='descubrir'?'Descubrir':'Compartir'}</strong>{icon('arrow',20)}</a>)}<span className={styles.chapterVinyl}><MusiclubVinyl src="/musiclub_logo_4.png" alt=""/></span></nav>
-   <div className={styles.chapters}>{CHAPTERS.map((chapter,i)=><article className={styles.chapter} id={'demo-'+chapter.id} key={chapter.id} data-landing-scene="" data-reveal=""><div className={styles.chapterCopy}><span className={styles.chapterNumber}>{chapter.num} / 03</span><h3>{chapter.title}</h3><p>{chapter.text}</p><div className={styles.chips}>{chapter.chips.map((text,j)=><span key={text}>{icon([chapter.icon,'check','music'][j],19)}{text}</span>)}</div><Link className={styles.textLink} to={chapter.link}>{chapter.action}{icon('arrow',23)}</Link></div>{(i===1?forDiscovery.length:i===2?forSharing.length:forReview.length)?(i===0?<ReviewExamples selection={forReview}/>:i===1?<GashaponDemo selection={forDiscovery}/>:<ShareExamples selection={forSharing}/>):<div className={styles.emptyDemo}><MusiclubVinyl alt=""/><p>Explora el catálogo para conocer los releases del club.</p></div>}</article>)}</div></div>
+   <div className={styles.journeyLayout}><nav className={styles.chapterNav} aria-label="Demostraciones de Musiclub">{CHAPTERS.map(c=><a key={c.id} href={'#demo-'+c.id}><span>{c.num}</span>{icon(c.icon,26)}<strong>{c.id==='resenar'?'Reseñar':c.id==='descubrir'?'Pintar':'Compartir'}</strong>{icon('arrow',20)}</a>)}<span className={styles.chapterVinyl}><MusiclubVinyl src="/musiclub_logo_4.png" alt=""/></span></nav>
+   <div className={styles.chapters}>{CHAPTERS.map((chapter,i)=><article className={styles.chapter} id={'demo-'+chapter.id} key={chapter.id} data-landing-scene="" data-reveal=""><div className={styles.chapterCopy}><span className={styles.chapterNumber}>{chapter.num} / 03</span><h3>{chapter.title}</h3><p>{chapter.text}</p><div className={styles.chips}>{chapter.chips.map((text,j)=><span key={text}>{icon([chapter.icon,'check','music'][j],19)}{text}</span>)}</div><Link className={styles.textLink} to={chapter.link}>{chapter.action}{icon('arrow',23)}</Link></div>{i===1?<PintudiscoDemo/>:(i===0?forReview.length:forSharing.length)?(i===0?<ReviewExamples selection={forReview}/>:<ShareExamples selection={forSharing}/>):<div className={styles.emptyDemo}><MusiclubVinyl alt=""/><p>Explora el catálogo para conocer los releases del club.</p></div>}</article>)}</div></div>
    <Link to="/guias" className={styles.guideLink}><span>{icon('book',34)}</span><div><strong>Conoce Musiclub por dentro</strong><p>La guía completa: ejemplos reales, controles que puedes probar y todos los detalles.</p></div>{icon('arrow',30)}</Link>
    <BadgeShowcase/>
  </section>;

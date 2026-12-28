@@ -6,11 +6,9 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <!-- MUSICLUB_STATUS -->
 
-<a href="https://www.musiclub.org/orbita-sonora"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
+<a href="https://www.musiclub.org/catalogo"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Descubre.** Órbita Sonora empieza con tres vinilos. Toca uno para saltar a su género o desliza para cambiar las opciones. Abre cápsulas y reúne los colores de tu recorrido en Mi vinilo, que se guarda en tu cuenta. La viniloteca permite buscar todos los géneros, incluidos los que aún esperan discos en el club. [Explora Órbita Sonora](docs/genre-library.md).
-
-**Pinta el disco.** En computadora, pon un release al azar y recrea su portada en un lienzo amplio con los colores del original. Elige calcarla o dibujar de memoria y compara tu resultado. [Cómo funciona](docs/pinta-el-disco.md).
+**Pintudisco.** En computadora, escucha una edición del catálogo y recrea su portada con sus propios colores. Calca o dibuja de memoria y exporta una historia con ambas portadas y la nota. [Cómo funciona](docs/pintudisco.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
