@@ -36,12 +36,12 @@ function coverSample(image, aspect, resolution) {
   return ctx.getImageData(0, 0, element.width, element.height);
 }
 
-export function projectCoverZones(regions, frame) {
+function projectCoverZones(regions, frame) {
   const stride = regions.width * 2 + 1;
   const x = point => (point % stride) / (2 * regions.width) * frame.width;
   const y = point => Math.floor(point / stride) / (2 * regions.height) * frame.height;
   const loops = traceZoneLoops(regions);
-  const paths = loops.map(zone => {
+  return loops.map(zone => {
     const path = new Path2D();
     for (const loop of zone) {
       path.moveTo(x(loop[0]), y(loop[0]));
@@ -50,78 +50,43 @@ export function projectCoverZones(regions, frame) {
     }
     return path;
   });
-  const seams = new Path2D();
-  const {borders} = regions;
-  for (let i = 0; i < borders.length; i += 4) {
-    if (!borders[i + 3]) continue;
-    seams.moveTo(x(borders[i]), y(borders[i]));
-    seams.lineTo(x(borders[i + 1]), y(borders[i + 1]));
-  }
-  return {paths, seams};
 }
 
-export function paintCoverGuide(frame, seams) {
+export const COVER_GUIDE_OPACITY = 0.68;
+
+export function monochromeGuide({data, width, height}) {
+  const luma = new Float32Array(width * height);
+  const shades = new Uint8ClampedArray(data.length);
+  for (let i = 0; i < luma.length; i++) {
+    const offset = i * 4;
+    const gray = (.2126 * data[offset] + .7152 * data[offset + 1] + .0722 * data[offset + 2]) / 255;
+    luma[i] = 1 - (1 - gray) * data[offset + 3] / 255;
+  }
+  for (let y = 0; y < height; y++) {
+    const above = Math.max(0, y - 1) * width;
+    const below = Math.min(height - 1, y + 1) * width;
+    for (let x = 0; x < width; x++) {
+      const index = y * width + x;
+      const gray = luma[index];
+      const nearby = (luma[above + x] + luma[below + x] +
+        luma[index - Number(x > 0)] + luma[index + Number(x < width - 1)]) / 4;
+      // Lift shadows so pigment reads over them, while retaining fine local contrast.
+      const contrast = gray + .48 * (gray - nearby) * gray * (1 - gray);
+      shades[index * 4 + 3] = 229 * (1 - contrast ** .74);
+    }
+  }
+  return shades;
+}
+
+export function renderCoverGuide(image, frame) {
   const guide = canvas(frame.width, frame.height);
-  const ctx = guide.getContext('2d');
-  ctx.strokeStyle = '#302441d1';
-  ctx.lineWidth = Math.max(1.5, Math.max(frame.width, frame.height) * 0.003);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.stroke(seams);
+  const ctx = guide.getContext('2d', {willReadFrequently:true});
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, frame.width, frame.height);
+  const original = ctx.getImageData(0, 0, frame.width, frame.height);
+  const shades = new ImageData(monochromeGuide(original), frame.width, frame.height);
+  ctx.putImageData(shades, 0, 0);
   return guide;
-}
-
-export function renderCoverGuide(image, frame, resolution = 256) {
-  const regions = createCoverZones(coverSample(image, frame, resolution));
-  return paintCoverGuide(frame, projectCoverZones(regions, frame).seams);
-}
-
-function blurInk(values, width, height) {
-  const taps = [1, 4, 6, 4, 1];
-  const xPass = new Float32Array(values.length);
-  const output = new Float32Array(values.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      for (let n = -2; n <= 2; n++) {
-        xPass[y*width+x] += taps[n+2] * values[y*width+Math.max(0,Math.min(width-1,x+n))] / 16;
-      }
-    }
-  }
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      for (let n = -2; n <= 2; n++) {
-        output[y*width+x] += taps[n+2] * xPass[Math.max(0,Math.min(height-1,y+n))*width+x] / 16;
-      }
-    }
-  }
-  return output;
-}
-
-export function renderCoverDetails({frame, reference, seams}) {
-  const details = canvas(frame.width, frame.height);
-  const ctx = details.getContext('2d');
-  const {data,width,height} = coverSample(reference, frame, 448);
-  const luma = Float32Array.from({length:width*height}, (_,i) =>
-    (.2126*data[i*4] + .7152*data[i*4+1] + .0722*data[i*4+2]) / 255);
-  const near = blurInk(luma,width,height);
-  const broad = blurInk(blurInk(near,width,height),width,height);
-  const texture = canvas(width,height);
-  const stamp = texture.getContext('2d');
-  const image = stamp.createImageData(width,height);
-  for (let i = 0; i < near.length; i++) {
-    const dog = near[i] - .982*broad[i];
-    image.data[i*4] = 67;
-    image.data[i*4+1] = 56;
-    image.data[i*4+2] = 87;
-    image.data[i*4+3] = Math.round(152 * Math.max(0, -Math.tanh((dog + .0065) * 105)));
-  }
-  stamp.putImageData(image,0,0);
-  ctx.drawImage(texture,0,0,frame.width,frame.height);
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.lineWidth = Math.max(frame.width, frame.height) / 150;
-  ctx.strokeStyle = '#000';
-  ctx.stroke(seams);
-  return details;
 }
 
 async function prepareZones(sample, signal, progress, detail) {
@@ -166,8 +131,6 @@ export async function prepareCover(image, colors, trace, {signal, progress, leve
   const regions = await prepareZones(coverSample(image, frame, 256 + 32 * detail), signal,
     fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'), detail);
   signal.throwIfAborted();
-  progress(96, 'Trazando los contornos');
-  const {paths, seams} = projectCoverZones(regions, frame);
-  const lineArt = paintCoverGuide(frame, seams);
-  return {...base, lineArt, regions, paths, seams};
+  progress(96, 'Preparando la guía en blanco y negro');
+  return {...base, monoGuide:renderCoverGuide(reference, frame), regions, paths:projectCoverZones(regions, frame)};
 }

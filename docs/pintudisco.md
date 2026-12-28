@@ -2,15 +2,15 @@
 
 El juego vive en `/pintudisco`. Los recorridos compartidos de Órbita Sonora y el descubrimiento de Pools siguen en `/orbita-sonora/archivo`, junto al progreso guardado de las cuentas.
 
-El campo distribuye hasta 200 portadas por la ventana. El sorteo rota entre formatos y admite géneros, niveles y Azar. El navegador carga miniaturas por tandas mientras el vinilo muestra el avance. El arte completo se pide al capturar para comprobar el nivel de la portada y preparar la partida. La selección por nivel usa estimaciones de las miniaturas que el proveedor permite analizar.
+El campo distribuye hasta 200 portadas flotantes por la ventana. Al acercarte con el cursor a una, se amplía con el título y el artista mientras las vecinas se apartan. Puedes usar Tab para ver una portada y Enter para capturarla. El campo respeta la preferencia de movimiento reducido. El navegador carga miniaturas por tandas mientras el vinilo muestra el avance. El arte completo se pide al capturar para comprobar el nivel con la portada original.
 
 La partida se habilita a partir de 760 px con mouse o trackpad. La mesa se distribuye a lo ancho con herramientas, lienzo y portada original. El lienzo conserva las proporciones y el encuadre completo. El zoom de 50 a 300 % mantiene las coordenadas del dibujo.
 
-## Calco y escucha
+## Guía y escucha
 
-Fácil muestra el calco y habilita el relleno. Difícil abre un lienzo en blanco con la portada de referencia al lado. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Cuando falta el enlace de una edición en alguna plataforma, el botón abre la búsqueda del artista y el título.
+Fácil muestra la portada completa en blanco y negro con intensidad ajustable y habilita el relleno. Difícil abre un lienzo en blanco con la portada de referencia al lado. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Cuando falta el enlace de una edición en alguna plataforma, el botón abre la búsqueda del artista y el título.
 
-El calco híbrido crea máscaras automáticamente a partir del contraste local y los colores del marco. Una rama para portadas de tinta conserva trazos y figuras pequeñas de alto contraste. El grafo OKLab mantiene las fronteras de las máscaras y genera regiones cerradas. El trazo y el relleno se proyectan de la misma geometría. Los detalles finos se añaden con una diferencia de gaussianas extendida y se pueden activar desde el lienzo. [Segmentación por grafos](https://www.cs.cornell.edu/~dph/papers/seg-ijcv.pdf), [XDoG](https://www.cs.princeton.edu/courses/archive/spring16/cos426/papers/Winnemoeller12.pdf).
+La guía extrae la luminancia a resolución completa del lienzo, levanta las sombras y refuerza el contraste local. Se muestra como una capa neutra translúcida. Las máscaras de color definen las zonas cerradas de la herramienta de relleno. La calificación y la imagen que compartes usan sólo el dibujo. [Segmentación por grafos](https://www.cs.cornell.edu/~dph/papers/seg-ijcv.pdf).
 
 La paleta extrae hasta 96 tonos representativos junto con los dominantes y los neutros del lienzo. Las historias se generan en el navegador en PNG de 1080 × 1920 y muestran el dibujo, la portada, el modo y la nota.
 

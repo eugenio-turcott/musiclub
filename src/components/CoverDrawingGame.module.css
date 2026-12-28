@@ -269,7 +269,8 @@
 }
 .toolRow button[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .toolRow button:disabled, .primary:disabled { opacity: .48; cursor: default; }
-.guideActions { display: flex; gap: 5px; }
+.guideActions { display: flex; align-items: center; gap: 7px; }
+.guideActions input:disabled { opacity: .45; }
 .iconTool, .toolRow .iconTool, .adjustments .iconTool {
   display: grid;
   place-items: center;

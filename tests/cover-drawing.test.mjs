@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
+import {monochromeGuide} from '../src/utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
@@ -19,6 +20,24 @@ function image(colorAt) {
   }
   return {data, width: size, height: size};
 }
+
+test('the grayscale guide keeps shadows, highlights and fine marks as separate tones without adding pigment', () => {
+  const source = image((x,y) => {
+    if (x === 39 && y === 32) return [216,216,216];
+    if (x === 12 && y === 32) return [38,38,38];
+    if (x < 20) return [28,28,28];
+    return x < 44 ? [199,199,199] : [255,255,255];
+  });
+  const result = monochromeGuide(source);
+  const opacity = (x,y) => result[(y * size + x) * 4 + 3];
+  assert.equal(result.length, source.data.length);
+  assert.ok(result.every((value, index) => index % 4 === 3 || value === 0));
+  assert.ok(opacity(12,32) < opacity(9,32));
+  assert.ok(opacity(12,32) > opacity(35,32));
+  assert.ok(opacity(39,32) < opacity(35,32));
+  assert.ok(opacity(39,32) > opacity(60,32));
+  assert.equal(opacity(60,32), 0);
+});
 
 test('capture deals a cross-section of release formats and recognizes simple and dense covers', () => {
   const pool = ['ALBUM','ALBUM','ALBUM','EP','SENCILLO','REMIX'].map((format,id) => ({format,id}));

@@ -57,6 +57,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
   const [progress, setProgress] = useState({value:0,label:'Buscando portadas'});
   const [error, setError] = useState('');
   const [flight, setFlight] = useState(null);
+  const [focus, setFocus] = useState(null);
   const [ratio, setRatio] = useState(2);
   const field = useRef(null);
   const positions = useRef(new Map());
@@ -65,6 +66,8 @@ export default function PintudiscoField({genre, active, onCapture}) {
   const pending = useRef(null);
   const repelled = useRef(new Set());
   const moveFrame = useRef(null);
+  const pointer = useRef(null);
+  const spotlight = useRef(null);
   const lastCaptures = useRef([]);
 
   useEffect(() => {
@@ -174,29 +177,65 @@ export default function PintudiscoField({genre, active, onCapture}) {
     repelled.current.clear();
   }
 
-  function repel(event) {
-    if (event.pointerType === 'touch' || pending.current || reduceMotion()) return;
-    const {clientX,clientY} = event;
+  function leaveField() {
+    pointer.current = null;
+    resetMotion();
+    if (!pending.current) setFocus(null);
+  }
+
+  function showCover(card, rect) {
+    const node = positions.current.get(card.id);
+    if (!node) return;
+    setFocus(current => {
+      if (current?.card.id === card.id && current.fieldWidth === rect.width && current.fieldHeight === rect.height) return current;
+      const bounds = node.getBoundingClientRect();
+      const size = Math.min(176, Math.max(102, bounds.width * 2.25));
+      const left = Math.min(rect.width - 124, Math.max(124, bounds.left - rect.left + bounds.width / 2));
+      const above = bounds.top - rect.top > rect.height / 2;
+      const top = Math.min(rect.height - size / 2 - (above ? 12 : 84),
+        Math.max(size / 2 + (above ? 84 : 12), bounds.top - rect.top + bounds.height / 2));
+      return {card, size, left, top, above, fieldWidth:rect.width, fieldHeight:rect.height};
+    });
+  }
+
+  function followPointer(event) {
+    if (event.pointerType === 'touch' || pending.current) return;
+    pointer.current = {
+      x:event.clientX, y:event.clientY,
+      releaseId:event.target.closest('[data-release-id]')?.dataset.releaseId,
+    };
     if (moveFrame.current != null) return;
     moveFrame.current = requestAnimationFrame(() => {
       moveFrame.current = null;
       const rect = field.current?.getBoundingClientRect();
-      if (!rect?.width) return;
-      const nearby = new Set();
-      const radius = Math.min(122, Math.max(56, rect.width / layout.columns * 1.45));
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      visible.forEach((card, i) => {
-        const node = positions.current.get(card.id);
+      const position = pointer.current;
+      if (!rect?.width || !position || pending.current) return;
+      const x = position.x - rect.left;
+      const y = position.y - rect.top;
+      let closest = null;
+      let best = Math.max(26, Math.min(56, rect.width / layout.columns * .65));
+      const distances = visible.map((card, i) => {
         const dx = layout.slots[i].x * rect.width - x;
         const dy = layout.slots[i].y * rect.height - y;
-        const distance = Math.hypot(dx,dy);
-        if (!node || distance >= radius) return;
-        const strength = Math.min(31,radius * .28) * (1 - distance / radius) ** 1.2;
+        const distance = Math.hypot(dx, dy);
+        if (distance < best) {closest = card; best = distance;}
+        return {card, dx, dy, distance};
+      });
+      const aimed = visible.find(card => String(card.id) === position.releaseId) || closest;
+      if (aimed) showCover(aimed, rect);
+      else setFocus(null);
+      if (reduceMotion()) {resetMotion(); return;}
+      const nearby = new Set();
+      const radius = Math.min(174, Math.max(110, rect.width / layout.columns * 2.35));
+      for (const {card, dx, dy, distance} of distances) {
+        if (card === aimed || distance >= radius) continue;
+        const node = positions.current.get(card.id);
+        if (!node) continue;
+        const strength = 52 * (1 - distance / radius) ** 1.2;
         nearby.add(node);
         node.style.setProperty('--push-x', `${distance < .1 ? strength : strength * dx / distance}px`);
         node.style.setProperty('--push-y', `${distance < .1 ? 0 : strength * dy / distance}px`);
-      });
+      }
       for (const node of repelled.current) {
         if (nearby.has(node)) continue;
         node.style.removeProperty('--push-x');
@@ -211,7 +250,8 @@ export default function PintudiscoField({genre, active, onCapture}) {
     const controller = new AbortController();
     pending.current = controller;
     setError('');
-    const target = positions.current.get(card.id)?.getBoundingClientRect();
+    const target = (focus?.card.id === card.id ? spotlight.current : null)?.getBoundingClientRect()
+      || positions.current.get(card.id)?.getBoundingClientRect();
     const board = field.current?.getBoundingClientRect();
     const from = launch.current?.getBoundingClientRect();
     const motion = !reduceMotion() && target && board;
@@ -242,46 +282,69 @@ export default function PintudiscoField({genre, active, onCapture}) {
     } finally {
       if (!controller.signal.aborted) setFlight(null);
       pending.current = null;
-      resetMotion();
+      leaveField();
     }
   }
 
   return <section className={styles.field} hidden={!active} aria-label="Campo de portadas" aria-busy={Boolean(progress)}>
     <div className={styles.controls}>
       <div className={styles.levels} role="group" aria-label="Complejidad de la portada">
-        <button type="button" aria-pressed={filter === 0} onClick={() => setFilter(0)} disabled={!!flight}>Todas</button>
+        <button type="button" aria-pressed={filter === 0} onClick={() => {leaveField(); setFilter(0);}} disabled={!!flight}>Todas</button>
         {[1,2,3].map(level => <button key={level} type="button" data-level={level} aria-pressed={filter === level}
-          disabled={!!flight} onClick={() => setFilter(level)}>Nivel {level}</button>)}
+          disabled={!!flight} onClick={() => {leaveField(); setFilter(level);}}>Nivel {level}</button>)}
       </div>
       {cards.length > 0 && <span className={styles.count}>{visible.length} portadas</span>}
       <div className={styles.commands}>
         <button type="button" ref={launch} className={styles.random} disabled={!available.length || Boolean(flight)}
           onClick={() => capture(available[Math.floor(Math.random() * available.length)])}><VinylCapsule/> Azar</button>
         <button type="button" aria-label="Buscar más portadas" title="Buscar más portadas" disabled={Boolean(flight) || Boolean(progress)}
-          onClick={() => setPage(value => value + 1)}><UiIcon name="repeat" size={19} tone="inherit"/></button>
+          onClick={() => {leaveField(); setPage(value => value + 1);}}><UiIcon name="repeat" size={19} tone="inherit"/></button>
       </div>
     </div>
-    <div className={styles.shelf} ref={field} onPointerMove={repel} onPointerLeave={resetMotion}
+    <div className={styles.shelf} ref={field} onPointerMove={followPointer} onPointerLeave={leaveField}
+      onClick={event => {if (event.target === event.currentTarget && focus) capture(focus.card);}}
       style={{'--columns':layout.columns,'--rows':layout.rows}}>
       {visible.map((card, index) => {
         const slot = layout.slots[index];
         return <button key={card.id} type="button" className={styles.cover}
           ref={node => {if (node) positions.current.set(card.id, node); else positions.current.delete(card.id);}}
-          data-level={card.level || undefined} data-caught={flight?.id === card.id ? 'true' : undefined}
+          data-release-id={card.id} data-level={card.level || undefined}
+          data-aimed={focus?.card.id === card.id ? 'true' : undefined}
+          data-caught={flight?.id === card.id ? 'true' : undefined}
           aria-label={`Capturar ${card.title}${card.level ? `, Nivel ${card.level}` : ''}`}
+          aria-description={card.artist || undefined}
           disabled={Boolean(flight)} onClick={() => capture(card)}
-          style={{left:`${slot.x*100}%`,top:`${slot.y*100}%`,'--tilt':`${slot.tilt}deg`}}>
+          onFocus={event => {
+            if (event.currentTarget.matches(':focus-visible') && field.current) showCover(card, field.current.getBoundingClientRect());
+          }}
+          onBlur={() => {if (!pointer.current && !pending.current) setFocus(null);}}
+          style={{left:`${slot.x*100}%`,top:`${slot.y*100}%`,'--tilt':`${slot.tilt}deg`,
+            '--float-x':`${(index % 2 ? 1 : -1) * (4 + (index * 3) % 7)}px`,
+            '--float-y':`${(index % 3 ? 1 : -1) * (4 + (index * 2) % 5)}px`,
+            '--float-time':`${6.7 + (index * 29 % 56) / 10}s`,'--float-phase':`-${(index * 13 % 61) / 10}s`}}>
           <span className={styles.face}>
-            <span className={styles.sleeve}>
+            <span className={`${styles.sleeve} ${styles.drift}`}>
               <img src={card.artwork || card.thumb || card.cover} alt="" crossOrigin={card.cors ? 'anonymous' : undefined}
                 referrerPolicy="no-referrer" width={100} height={100} decoding="async"
                 onError={event => {event.currentTarget.style.visibility = 'hidden';}}/>
               {card.level && <b>{card.level}</b>}
             </span>
-            <span className={styles.caption}>{card.title}<small>{card.artist}</small></span>
           </span>
         </button>;
       })}
+      {focus && (!flight || flight.id === focus.card.id) && <div key={focus.card.id}
+        className={styles.spotlight} data-spotlight="" aria-hidden="true"
+        data-above={focus.above} data-capturing={flight?.id === focus.card.id ? 'true' : undefined}
+        data-level={focus.card.level || undefined} style={{left:focus.left,top:focus.top,'--preview-size':`${focus.size}px`}}>
+        <span ref={spotlight} className={styles.spotlightArt}>
+          <span className={styles.sleeve}>
+            <img src={focus.card.artwork || focus.card.thumb || focus.card.cover} alt=""
+              crossOrigin={focus.card.cors ? 'anonymous' : undefined} referrerPolicy="no-referrer" decoding="async"/>
+            {focus.card.level && <b>{focus.card.level}</b>}
+          </span>
+        </span>
+        <span className={styles.caption}><strong>{focus.card.title}</strong><small>{focus.card.artist}</small></span>
+      </div>}
       {flight?.left != null && <div className={styles.flight} aria-hidden="true"
         style={{left:flight.left,top:flight.top,'--from-x':`${flight.dx}px`,'--from-y':`${flight.dy}px`}}>
         <VinylCapsule size={32}/><span className={styles.captureRing}/>

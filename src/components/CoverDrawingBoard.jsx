@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {readDrawing, renderCoverDetails} from '../utils/coverDrawingCanvas.mjs';
+import {COVER_GUIDE_OPACITY, readDrawing} from '../utils/coverDrawingCanvas.mjs';
 import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './CoverDrawingGame.module.css';
@@ -23,7 +23,6 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   const workspace = useRef(null);
   const viewport = useRef(null);
   const zoomAnchor = useRef(null);
-  const detailGuide = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
   const [tool, setTool] = useState('brush');
@@ -33,9 +32,9 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
-  const [detailsVisible, setDetailsVisible] = useState(false);
+  const [guideOpacity, setGuideOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [zoom, setZoom] = useState(100);
-  const {frame, lineArt, regions, paths} = reference;
+  const {frame, monoGuide, regions, paths} = reference;
   const palette = [...new Set([...sampled, ...reference.palette])];
   const chooseColor = hue => {
     setColor(hue);
@@ -46,15 +45,11 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
     onClick={() => chooseColor(hue)}/>;
 
   useEffect(() => {
-    if (!lineArt || !guide.current) return;
+    if (!monoGuide || !guide.current) return;
     const context = guide.current.getContext('2d');
     context.clearRect(0, 0, frame.width, frame.height);
-    context.drawImage(lineArt, 0, 0);
-    if (detailsVisible) {
-      detailGuide.current ||= renderCoverDetails(reference);
-      context.drawImage(detailGuide.current, 0, 0);
-    }
-  }, [detailsVisible, frame, lineArt, reference]);
+    context.drawImage(monoGuide, 0, 0);
+  }, [frame, monoGuide]);
 
   useLayoutEffect(() => {
     const anchor = zoomAnchor.current;
@@ -215,7 +210,8 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
           <canvas ref={paint} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
             onPointerDown={start} onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
             onPointerCancel={finish} onLostPointerCapture={finish}/>
-          {easy && <canvas ref={guide} width={frame.width} height={frame.height} aria-hidden="true" hidden={!guideVisible}/>}
+          {easy && <canvas ref={guide} width={frame.width} height={frame.height} aria-hidden="true"
+            hidden={!guideVisible} style={{opacity:guideOpacity / 100}}/>}
         </div>
       </div>
       <div className={styles.zoomControls} role="group" aria-label="Zoom del lienzo">
@@ -246,11 +242,13 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
         <label title="Grosor del pincel"><UiIcon name="sliders" size={19} tone="inherit"/>
           <input aria-label="Grosor del pincel" type="range" min="3" max="112" value={size} disabled={tool === 'fill' || tool === 'dropper'}
           onChange={event => setSize(Number(event.target.value))}/></label>
-        {easy && <div className={styles.guideActions} role="group" aria-label="Capas del calco">
-          <Tool icon="eye" label={guideVisible ? 'Ocultar calco' : 'Ver calco'} aria-pressed={guideVisible}
+        {easy && <div className={styles.guideActions} role="group" aria-label="Guía en blanco y negro">
+          <Tool icon="eye" label={guideVisible ? 'Ocultar guía' : 'Ver guía'} aria-pressed={guideVisible}
             onClick={() => setGuideVisible(value => !value)}/>
-          <Tool icon="layers" label={detailsVisible ? 'Ocultar detalles finos' : 'Mostrar detalles finos'}
-            aria-pressed={detailsVisible} disabled={!guideVisible} onClick={() => setDetailsVisible(value => !value)}/>
+          <label title="Intensidad de la guía"><UiIcon name="image" size={19} tone="inherit"/>
+            <input aria-label="Intensidad de la guía" aria-valuetext={`${guideOpacity}%`} type="range"
+              min="15" max="100" value={guideOpacity} disabled={!guideVisible}
+              onChange={event => setGuideOpacity(Number(event.target.value))}/></label>
         </div>}
       </div>
       </div>

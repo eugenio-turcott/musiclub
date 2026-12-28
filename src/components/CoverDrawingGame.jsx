@@ -21,7 +21,7 @@ import styles from './CoverDrawingGame.module.css';
 const PintudiscoShare = dynamic(() => import('./PintudiscoShare'), {ssr: false});
 const providerIcons = {spotify: SpotifyLogo, apple: AppleMusicLogo, youtube: YouTubeMusicLogo, deezer: DeezerLogo};
 const MODES = [
-  {id: 'easy', title: 'Fácil', action: 'Calca y colorea', icon: 'brush', description: 'Pinta sobre los contornos de la portada con sus propios colores.'},
+  {id: 'easy', title: 'Fácil', action: 'Colorea la portada', icon: 'brush', description: 'Pinta encima de la portada en blanco y negro y ajusta la intensidad de la guía.'},
   {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
 ];
 

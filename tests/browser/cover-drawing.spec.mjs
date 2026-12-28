@@ -101,7 +101,13 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   });
   await page.goto('/pintudisco');
   await expect(page.getByRole('heading', {name: first.title})).toHaveCount(0);
-  await page.getByRole('button', {name: /^Capturar Primer disco/}).click();
+  const target = page.getByRole('button', {name: /^Capturar Primer disco/});
+  await target.hover();
+  const focused = page.locator('[data-spotlight]');
+  await expect(focused.getByText(first.title, {exact:true})).toBeVisible();
+  await expect(focused.getByText(first.artist, {exact:true})).toBeVisible();
+  expect((await focused.boundingBox()).width).toBeGreaterThan((await target.boundingBox()).width);
+  await target.click();
   await expect(page.getByRole('heading', {name: first.title})).toBeVisible();
   await expect(page.getByText('Nivel 1 · 500 XP base')).toBeVisible();
   coverDownload = Promise.withResolvers();
@@ -121,17 +127,18 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   const guide = page.locator('canvas[aria-hidden=true]');
   await expect(guide).toBeVisible();
   expect(workers.length).toBeGreaterThan(0);
-  await page.getByRole('button', {name: 'Ocultar calco'}).click();
+  await page.getByRole('button', {name: 'Ocultar guía'}).click();
   await expect(guide).toBeHidden();
-  await page.getByRole('button', {name: 'Ver calco'}).click();
+  await page.getByRole('button', {name: 'Ver guía'}).click();
   await expect(guide).toBeVisible();
   await expect.poll(() => guide.evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(true);
-  const contour = await guide.evaluate(element => element.toDataURL());
-  await page.getByRole('button', {name: 'Mostrar detalles finos'}).click();
-  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(contour);
-  await page.getByRole('button', {name: 'Ocultar detalles finos'}).click();
-  await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
+  const intensity = page.getByRole('slider', {name:'Intensidad de la guía'});
+  await expect(guide).toHaveCSS('opacity', '0.68');
+  await intensity.press('End');
+  await expect(guide).toHaveCSS('opacity', '1');
+  expect(await page.getByRole('img', {name:'Lienzo para dibujar'}).evaluate(element =>
+    element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(false);
 
   await expect(page.getByRole('button', {name: /contornos con IA/})).toHaveCount(0);
 

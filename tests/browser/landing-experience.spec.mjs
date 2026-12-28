@@ -81,8 +81,8 @@ test('landing simulations are local, use all seven criteria and retain a sticky 
  await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Pintar/}).click();
  const pintudisco=page.locator('[data-pintudisco-demo]');
  await expect(pintudisco.getByRole('img',{name:/Portada de petal/})).toBeVisible();
- await pintudisco.getByRole('button',{name:'Ver calco'}).click();
- await expect(pintudisco.getByRole('img',{name:/Calco de petal/})).toBeVisible();
+ await pintudisco.getByRole('button',{name:'Ver guía'}).click();
+ await expect(pintudisco.getByRole('img',{name:/Guía en blanco y negro de petal/})).toBeVisible();
  await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Jugar Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
  const nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub'});
  expect(await nav.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
@@ -216,8 +216,8 @@ test('Pintudisco previews the cover and trace without reading the catalog',async
  const demo=page.locator('[data-pintudisco-demo]'),requests=[];
  page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog/.test(r.url()))requests.push(r.url());});
  await page.getByRole('navigation',{name:'Demostraciones de Musiclub'}).getByRole('link',{name:/Pintar/}).click();
- await demo.getByRole('button',{name:'Ver calco'}).click();
- await expect(demo.getByRole('img',{name:/Calco de petal/})).toHaveAttribute('src', /^data:image\/png/);
+ await demo.getByRole('button',{name:'Ver guía'}).click();
+ await expect(demo.getByRole('img',{name:/Guía en blanco y negro de petal/})).toHaveAttribute('src', /^data:image\/png/);
  await demo.getByRole('button',{name:'Ver portada'}).click();
  await expect(demo.getByRole('img',{name:/Portada de petal/})).toBeVisible();
  expect(requests).toHaveLength(0);
