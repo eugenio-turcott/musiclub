@@ -14,27 +14,27 @@ async function memberPage(page,cloud){
   const {p_events}=route.request().postDataJSON();cloud.events=mergeJourneyEvents(cloud.events,p_events);return route.fulfill({json:{...projectSoundJourney({},cloud.events),account:user.id}});
  });
 }
-async function jump(page,name){await page.getByRole('searchbox',{name:'Saltar a un género'}).fill(name);await page.getByRole('region',{name:'Resultados de salto'}).getByRole('button',{name:`Saltar a ${name}`,exact:true}).click();}
+async function jump(page,name){await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();await page.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill(name);await page.getByRole('button',{name:'Explorar '+name,exact:true}).click();}
+const openVinyl=page=>page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();
 test('account journey survives a second device, offline close and reset while keeping all collected styles',async({page,browser},info)=>{
  const cloud={events:[]};await memberPage(page,cloud);await page.goto('/gashapon');
  const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
- await expect(sleeve).toContainText('Guardado en tu cuenta');
- await jump(page,'House');await jump(page,'Cumbia');await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(2);
+ await jump(page,'House');await jump(page,'Cumbia');await openVinyl(page);await expect(sleeve).toContainText('2 géneros explorados');
  await expect(sleeve).toContainText('Guardado en tu cuenta');
  const {viewport,isMobile,hasTouch,deviceScaleFactor,userAgent}=info.project.use;
  const context=await browser.newContext({viewport,isMobile,hasTouch,deviceScaleFactor,userAgent,baseURL:'http://127.0.0.1:3101'});
  try{
   const second=await context.newPage();await memberPage(second,cloud);await second.goto('/gashapon');
   const otherSleeve=second.getByRole('region',{name:'Tu vinilo del recorrido'});
-  await expect(otherSleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(2);
-  await expect(second.getByRole('button',{name:'Ver detalles de Cumbia',exact:true})).toBeVisible();
-  cloud.offline=true;await jump(second,'Techno');await expect(otherSleeve).toContainText('falta sincronizar');
-  await second.reload();await expect(otherSleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(3);
-  cloud.offline=false;await otherSleeve.getByRole('button',{name:'Reintentar guardado'}).click();await expect(otherSleeve).toContainText('Guardado en tu cuenta');
-  await page.reload();await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(3);
-  await sleeve.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve.getByRole('list',{name:'Géneros de tu recorrido'})).toHaveCount(0);
-  await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(3);
-  await expect(sleeve.getByRole('button',{name:'Compartir mi vinilo'})).toBeEnabled();
+  await expect(second.locator('[data-explored-count]')).toHaveText('2');
+  await expect(second.locator('[data-current-genre] h2')).toHaveText('Cumbia');
+  cloud.offline=true;await jump(second,'Techno');await openVinyl(second);await expect(otherSleeve).toContainText('Sin conexión');
+  await second.reload();await openVinyl(second);await expect(otherSleeve).toContainText('3 géneros explorados');
+  cloud.offline=false;await second.getByRole('button',{name:'Reintentar guardado'}).click();await expect(otherSleeve).toContainText('Guardado en tu cuenta');
+  await page.reload();await openVinyl(page);await expect(sleeve).toContainText('3 géneros explorados');
+  await page.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(page.getByRole('list',{name:'Géneros de tu recorrido'})).toHaveCount(0);
+  await expect(sleeve).toContainText('3 géneros explorados');
+  await expect(page.getByRole('button',{name:'Compartir mi vinilo'})).toBeEnabled();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   mkdirSync('outputs/v12160',{recursive:true});await sleeve.screenshot({path:`outputs/v12160/account-vinyl-${info.project.name}.png`});
  }finally{await context.close();}
@@ -42,10 +42,9 @@ test('account journey survives a second device, offline close and reset while ke
 
 test('the first orbit presents concrete styles with no Pop island and a bridge never invents double genre assignments',async({page})=>{
  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
- await page.goto('/gashapon');const field=page.getByRole('region',{name:'Vinilos conectados'});
- await expect(field.getByRole('button',{name:'Viajar a House',exact:true})).toBeVisible();
+ await page.goto('/gashapon');const field=page.getByRole('group',{name:'Vinilos conectados'});
+ await expect(field.getByRole('button')).toHaveCount(3);
  await expect(field.getByRole('button',{name:'Viajar a Pop',exact:true})).toHaveCount(0);
- await expect(page.getByRole('combobox',{name:'Familia de géneros'}).locator('option[value="pop"]')).toHaveCount(0);
- await jump(page,'Pop');await expect(page.getByRole('button',{name:'Ver detalles de Pop',exact:true})).toBeVisible();
+ await jump(page,'Pop');await expect(page.locator('[data-current-genre] h2')).toHaveText('Pop');
  const response=await page.request.get('/api/sound-routes');const {albums}=await response.json();expect(albums.every(row=>(row.genres||[]).length<=1)).toBe(true);
 });

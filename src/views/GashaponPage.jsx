@@ -70,7 +70,7 @@ export function GashaponPage({ initialAlbums = [] }) {
     <div className="min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden flex flex-col justify-between">
       <SEO
         title="Órbita Sonora — La viniloteca de Musiclub"
-        description="Gira la órbita de géneros, elige tu rumbo con la aguja y crea un vinilo personal con tus descubrimientos."
+        description="Elige vinilos de género, salta entre estilos y descubre discos. Cada género suma un color a tu vinilo personal."
         url="https://www.musiclub.org/gashapon"
         keywords="géneros musicales, vinilos de géneros, Órbita Sonora, descubrir música, Musiclub"
       />
@@ -102,7 +102,6 @@ export function GashaponPage({ initialAlbums = [] }) {
           {poolId && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-300/20 bg-purple-500/10 p-4 text-sm text-purple-100"><div><p className="font-bold"><InterfaceText>{"🎰 Releases del Pool"}</InterfaceText></p><p className="mt-1 text-xs text-slate-300">Solo propuestas activas, disco elegido e historial de esta temporada.</p></div><Link to="/gashapon" className="min-h-11 rounded-xl border border-white/15 px-3 py-3 text-xs font-bold hover:bg-white/10">Explorar catálogo completo</Link></div>}
           {!scopeReady ? <DetailLoading fullScreen={false} label="Cargando los releases del Pool…"/> : poolScope?.error ? <p role="alert" className="rounded-xl border border-rose-300/20 p-4 text-rose-200">Este Pool no está disponible para tu cuenta. Para una sala privada necesitas una invitación y una sesión válida.</p> : <GashaponMachine
             albums={scopedAlbums}
-            collectionLabel={poolId ? 'releases del Pool' : 'releases del catálogo'}
             user={user}
             userReviews={userReviews}
             refetchUserReviews={refetchUserReviews}

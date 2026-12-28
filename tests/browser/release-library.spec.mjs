@@ -30,15 +30,15 @@ test('the genre journal is isolated by account and counts saved and reviewed ope
   await page.route('**/api/sound-routes/me',route=>route.fulfill({json:{viewerId:user.id,reviews:[{album_id:'00000000-0000-4000-8000-000000000003',rating_general:9}]}}));
   await page.goto('/gashapon?genero=jazz');
   const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
-  await expect(sleeve.locator('[data-journey-vinyl] circle[pathLength]')).toHaveCount(1);
-  await expect(sleeve.getByRole('list',{name:'Géneros de tu recorrido'})).toContainText('Jazz');
+  await expect(page.locator('[data-explored-count]')).toHaveText('1');
+
   expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('musiclub:genre-journey:guest')).ids)).toEqual(['rock','pop']);
-  await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();
+  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();
   await page.getByRole('button',{name:'Descubrir un release',exact:true}).click();
   const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'Tu próxima escucha',exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Escuchar más tarde: Verde',exact:true}).click();await expect(dialog.getByRole('button',{name:'Quitar de Escuchar más tarde: Verde',exact:true})).toBeVisible();
-  await dialog.press('Escape');await expect(sleeve).toContainText('1 en tu cola');await expect(sleeve).toContainText('1 reseñados');
-  await sleeve.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve).not.toContainText('1 en tu cola');
+  await dialog.press('Escape');await page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();await expect(sleeve).toContainText('1 género explorado');await expect(sleeve).toContainText('1 en tu cola');await expect(sleeve).toContainText('1 reseñados');
+  await page.getByRole('button',{name:'Nuevo recorrido',exact:true}).click();await expect(sleeve).not.toContainText('1 en tu cola');
   await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Verde');
   await expect(sleeve).toContainText('Guardado en tu cuenta');
   expect(await page.evaluate(id=>JSON.parse(localStorage.getItem(`musiclub:sound-journey:v2:${id}`)).server.visits,user.id)).toEqual([]);
@@ -68,7 +68,7 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   // Another navigation test adds a Pop release. Use the single Jazz fixture so
   // expiry of the shared catalogue snapshot cannot change this test's pool.
   await page.goto('/gashapon?genero=jazz');
-  await page.getByRole('button', { name: 'Apertura rápida', exact: true }).click();
+  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();
   await page.getByRole('button', { name: 'Descubrir un release', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Tu próxima escucha', exact: true })).toBeVisible();
@@ -79,10 +79,10 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   await expect(dialog).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeDisabled();
-  await page.getByRole('link', { name: 'Historial de descartes (1)', exact: true }).click();
+  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByText('Historial de descartes (1)',{exact:true}).click();
   const history = page.getByRole('region', { name: 'Historial de descartes de Órbita Sonora', exact: true });
   await history.getByRole('button', { name: 'Reactivar en Órbita Sonora', exact: true }).click();
-  await expect(history.getByText('Reactivado en Órbita Sonora', { exact: true })).toBeVisible();
+  await expect(history.getByText('Reactivado en Órbita Sonora', { exact: true })).toBeVisible();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();
   await expect(page.getByRole('button', { name: 'Descubrir un release', exact: true })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

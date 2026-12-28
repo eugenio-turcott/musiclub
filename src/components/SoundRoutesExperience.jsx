@@ -1,88 +1,289 @@
 'use client';
-import {useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
+
+import {useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Link} from 'react-router-dom';
-import {UiIcon} from './UiIcon';
-import genreAssets from '../utils/genreAssetFiles.cjs';
-import {CoverImage} from './CoverImage';
-import {ListenLaterButton} from './ListenLaterButton';
-import {createGenreLibrary,searchGenreLibrary,relatedLibraryGenres,GENRE_SHELVES} from '../utils/genreLibrary.mjs';
-import {getReleaseUrl} from '../utils/ratingUtils';
 import dynamic from 'next/dynamic';
-import OrbitalExplorer,{JourneySleeve} from './OrbitalExplorer';
+import {UiIcon} from './UiIcon';
+import {CoverImage} from './CoverImage';
+import OrbitalExplorer, {OrbitRecord} from './OrbitalExplorer';
+import {ReleaseLibraryList} from './ReleaseLibraryList';
+import {useDialogFocus} from '../hooks/useDialogFocus';
 import {useSoundJourney} from '../hooks/useSoundJourney';
+import {createGenreLibrary, GENRE_SHELVES, relatedLibraryGenres, searchGenreLibrary} from '../utils/genreLibrary.mjs';
+import {genreJourneyModel, journeyReleaseCounts} from '../utils/orbitalJourney.mjs';
+import {ROUTE_MODES} from '../utils/soundRoutes.mjs';
+import {getWeightedReviewScore} from '../utils/ratingUtils';
 import catalog from '../utils/genreCatalog.cjs';
 import releaseLibrary from '../utils/releaseLibrary.cjs';
-const OrbitalJourneyShare=dynamic(()=>import('./OrbitalJourneyShare'),{ssr:false});
 import genreRoutes from '../utils/genreRoutes.cjs';
 import styles from './SoundRoutesExperience.module.css';
-const PAGE_SIZE=24;
-const number=value=>Number(value).toLocaleString('es-MX');
-// The same Musiclub vinyl, prebuilt as one immutable image: no dynamic SVG
-// rendering or provider requests when browsing the complete genre vocabulary.
-function GenreArtwork({genre,size=96}){
- return <img src={genreAssets.genreSvgAssetPath(genre)||'/musiclub_logo_corchea.png'} width={size} height={size} alt="" aria-hidden="true" decoding="async" loading="lazy"/>;
+
+const OrbitalJourneyShare = dynamic(() => import('./OrbitalJourneyShare'), {ssr:false});
+const PAGE_SIZE = 24;
+const countText = number => number.toLocaleString('es-MX');
+
+function Panel({title, onClose, children}) {
+  const ref = useDialogFocus(true, onClose);
+  return createPortal(<div className={styles.overlay} onClick={event => {
+    if (event.target === event.currentTarget) onClose();
+  }}>
+    <section ref={ref} className={styles.panel} role="dialog" aria-modal="true" aria-label={title}>
+      <header className={styles.panelHeader}>
+        <h2>{title}</h2>
+        <button type="button" className={styles.iconButton} onClick={onClose} aria-label={`Cerrar ${title.toLowerCase()}`}>
+          <UiIcon name="close" size={22} tone="inherit"/>
+        </button>
+      </header>
+      {children}
+    </section>
+  </div>, document.body);
 }
 
-function GenreVinyl({genre,onSelect,selected=false,large=false}){
- return <button type="button" className={`${styles.genreTile} ${large?styles.featuredTile:''}`} style={{'--genre-ink':genre.color}} aria-label={`Explorar ${genre.name}`} aria-pressed={selected} onClick={()=>onSelect(genre.id)} data-genre-vinyl={genre.id}><span className={styles.recordPocket}><span className={styles.recordShadow}/><GenreArtwork genre={genre.id} size={large?208:128}/><span className={styles.recordNumber}>{genre.count?number(genre.count):'↗'}</span>{selected&&<span className={styles.selectedMark}><UiIcon name="check" size={13}/></span>}</span><span className={styles.genreName}>{genre.name}</span><span className={styles.genreCount}>{genre.count?`${number(genre.count)} ${genre.count===1?'release':'releases'}`:'Por descubrir en el club'}</span></button>;
+function GenreLibrary({library, selected, explored, onChoose}) {
+  const [query, setQuery] = useState('');
+  const [shelf, setShelf] = useState('all');
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [sort, setSort] = useState('discovery');
+  const [page, setPage] = useState(0);
+  const deferred = useDeferredValue(query);
+  const exploredSet = useMemo(() => new Set(explored), [explored]);
+  const results = useMemo(() => searchGenreLibrary(library, {query:deferred, shelf, availableOnly, sort}), [library, deferred, shelf, availableOnly, sort]);
+  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pages - 1);
+
+  return <section aria-label="Viniloteca de géneros" data-genre-library className={styles.panelBody}>
+    <form onSubmit={event => {
+      event.preventDefault();
+      if (results[0]) onChoose(results[0].id);
+    }}>
+      <label className={styles.search}>
+        <UiIcon name="search" size={21} tone="inherit"/>
+        <input type="search" value={query} placeholder="Busca un género"
+          aria-label="Buscar entre todos los géneros" onChange={event => {setQuery(event.target.value);setPage(0);}}/>
+      </label>
+    </form>
+    <div className={styles.filters}>
+      <select aria-label="Familia de géneros" value={shelf} onChange={event => {setShelf(event.target.value);setPage(0);}}>
+        <option value="all">Todas las familias</option>
+        {GENRE_SHELVES.filter(row => row.id !== 'pop').map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+      </select>
+      <button type="button" aria-pressed={availableOnly} onClick={() => {setAvailableOnly(!availableOnly);setPage(0);}}>Con discos</button>
+      <button type="button" aria-label={sort === 'discovery' ? 'Ordenar géneros de A a Z' : 'Ordenar por releases disponibles'}
+        aria-pressed={sort === 'alphabetical'} onClick={() => {setSort(sort === 'discovery' ? 'alphabetical' : 'discovery');setPage(0);}}>A–Z</button>
+    </div>
+    <p role="status" className={styles.caption}>{countText(results.length)} {results.length === 1 ? 'género' : 'géneros'}</p>
+    <div className={styles.genreGrid}>
+      {results.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(genre =>
+        <button type="button" key={genre.id} data-genre-vinyl={genre.id} aria-label={`Explorar ${genre.name}`}
+          aria-pressed={genre.id === selected} onClick={() => onChoose(genre.id)}>
+          <OrbitRecord genre={genre.id} size={54}/>
+          <span><strong>{genre.name}</strong><small>{genre.count ? `${genre.count} ${genre.count === 1 ? 'release' : 'releases'}` : 'Sin discos'}</small></span>
+          {exploredSet.has(genre.id) && <UiIcon name="check" size={16} tone="inherit"/>}
+        </button>)}
+    </div>
+    {!results.length && <p className={styles.caption}>No encontramos ese género con estos filtros.</p>}
+    {pages > 1 && <nav className={styles.pagination} aria-label="Páginas de géneros">
+      <button type="button" disabled={!currentPage} onClick={() => setPage(currentPage - 1)} aria-label="Página anterior de géneros"><UiIcon name="arrowLeft" size={19} tone="inherit"/></button>
+      <span>{currentPage + 1} / {pages}</span>
+      <button type="button" disabled={currentPage === pages - 1} onClick={() => setPage(currentPage + 1)} aria-label="Página siguiente de géneros"><UiIcon name="arrow" size={19} tone="inherit"/></button>
+    </nav>}
+  </section>;
 }
 
-function DiscoveryDesk({primary,secondary,related,onCross,onGenre,candidates,onDraw,disabled,busy}){
- const selection=primary?[primary,secondary].filter(Boolean):[];
- const message=primary&&!primary.count?'Este género ya tiene su vinilo. Aún no hay releases etiquetados así en esta selección. Explora una afinidad o vuelve a todos los formatos.':secondary&&!candidates.length?'Todavía no hay discos disponibles en estos dos destinos. Prueba otro puente.':secondary?`${number(candidates.length)} ${candidates.length===1?'release':'releases'} entre estos dos destinos. Cada disco conserva un solo género.`:primary?`${number(primary.count)} ${primary.count===1?'release lleva':'releases llevan'} este género en tu selección del club.`:'Empieza por un estilo, conecta otro destino o deja que una cápsula te sorprenda.';
- return <section className={styles.desk} aria-label="Tu selección de géneros" style={{'--selected-ink':primary?.color||'#ec9bc5'}} data-genre-desk>
-  <div className={styles.deskRecords} aria-hidden="true" data-desk-art><div className={styles.deskGroove}/>{selection.length?selection.map((genre,i)=><div key={genre.id} className={styles.deskRecord} data-crossed={Boolean(secondary)} style={{'--record-order':i}}><GenreArtwork genre={genre.id} size={220}/></div>):<><div className={styles.deskRecord}><GenreArtwork genre="experimental" size={220}/></div><span className={styles.deskStar}><UiIcon name="sparkles" tone="inherit"/></span></>}</div>
-  <div className={styles.deskCopy} data-desk-copy><span className={styles.kicker}>{secondary?'UN PUENTE ENTRE DOS DESTINOS':primary?'AHORA, EN TU PLATO':'LA MÚSICA NO SE ACABA EN LO QUE CONOCES'}</span><h2>{primary?<>{primary.name}{secondary&&<><em> × </em>{secondary.name}</>}</>:<>Sigue el surco.<br/>Encuentra algo tuyo.</>}</h2><p>{message}</p><div className={styles.deskActions} data-desk-actions><button className={styles.primary} type="button" aria-label="Descubrir un release" onClick={()=>onDraw()} disabled={disabled}><UiIcon name={busy?'cycle':'sparkles'} size={22}/>{busy?'Preparando tu descubrimiento…':primary&&!candidates.length?'Sin releases con esta selección':'Descubrir un release'}<UiIcon name="arrow" size={21}/></button>{primary&&<button type="button" className={styles.reset} onClick={()=>onGenre('all')}><UiIcon name="close" size={16}/>Empezar de nuevo</button>}</div><span className={styles.capsuleNote}><i/>Una cápsula. Una nueva posibilidad.</span>{primary&&<Link className={styles.genreDetailLink} to={genreRoutes.genrePath(primary.id)}>Ver la página de {primary.name}<UiIcon name="arrow" size={14}/></Link>}</div>
-  {primary&&<div className={styles.crossings} data-desk-related><header><span><UiIcon name="route" size={18}/>Conecta dos destinos</span>{secondary&&<button type="button" onClick={()=>onCross(null)}>Quitar puente <UiIcon name="close" size={13}/></button>}</header><p>Alterna entre estilos afines. Cada release pertenece a un solo destino.</p><div>{related.map(genre=><button type="button" key={genre.id} aria-label={`Conectar con ${genre.name}`} aria-pressed={secondary?.id===genre.id} onClick={()=>onCross(secondary?.id===genre.id?null:genre.id)}><GenreArtwork genre={genre.id} size={35}/><span>{genre.name}<small>{genre.count?`${genre.count} releases en este destino`:'Explorar esta afinidad'}</small></span><UiIcon name={secondary?.id===genre.id?'check':'plus'} size={14}/></button>)}</div>{!related.length&&<p>Elige otro vinilo de la colección para seguir explorando.</p>}</div>}
-  {primary&&candidates.length>0&&<div className={styles.recommendations} aria-label="Discos de tu selección"><span>ALGUNOS DISCOS, MUCHOS CAMINOS</span><div>{candidates.slice(0,3).map(item=><article key={item.album.id}><CoverImage src={item.album.imagen||item.album.image_url} alt="" sizes="72px"/><div><h3>{item.album.album||item.album.album_name}</h3><p>{item.album.artista||item.album.artist_name}</p><Link to={getReleaseUrl(item.album)}>Ver release <UiIcon name="arrow" size={13}/></Link></div><ListenLaterButton album={item.album}/></article>)}</div></div>}
- </section>;
+function Collection({model, journal, discoveryHistory, journeyHistory, reviews, preferences, onChoose, onInspect, onShare, onReset, onCopy}) {
+  const counts = journeyReleaseCounts(journeyHistory, reviews, preferences);
+  const colors = model.unique.slice(-32).map(genre => genre.color);
+  const segments = colors.length ? colors.map((color, i) => `${color} ${i / colors.length * 100}% ${(i + 1) / colors.length * 100}%`).join(', ') : '#383544, #383544';
+  const syncLabel = {local:'Guardado en este dispositivo', offline:'Sin conexión · Guardado en este dispositivo', saved:'Guardado en tu cuenta'};
+  return <div className={styles.panelBody}>
+    <section className={styles.collection} aria-label="Tu vinilo del recorrido">
+      <div className={styles.personalRecord} data-journey-vinyl style={{'--segments':segments}} aria-hidden="true">
+        <img src="/musiclub_logo_corchea.png" width="52" height="52" alt=""/>
+      </div>
+      <div>
+        <h3>{countText(model.unique.length)} {model.unique.length === 1 ? 'género explorado' : 'géneros explorados'}</h3>
+        <p>{counts.opened} cápsulas · {counts.saved} en tu cola · {counts.reviewed} reseñados</p>
+        <p role="status">{syncLabel[journal.status] || 'Sincronizando…'}</p>
+      </div>
+    </section>
+    {journal.status === 'offline' && <button type="button" className={styles.textButton} onClick={journal.retry}>Reintentar guardado</button>}
+    {model.steps.length > 0 && <ol className={styles.historyGenres} aria-label="Géneros de tu recorrido">
+      {model.steps.map((genre, i) => <li key={genre.id + ':' + i}><button type="button" onClick={() => onChoose(genre.id)}>
+        <i style={{background:genre.color}}/>{genre.name}</button></li>)}
+    </ol>}
+    <div className={styles.filters}>
+      <button type="button" onClick={() => onShare(model)} disabled={!model.unique.length}><UiIcon name="share" size={17} tone="inherit"/>Compartir mi vinilo</button>
+      {model.steps.length > 0 && <button type="button" onClick={onReset}>Nuevo recorrido</button>}
+      {discoveryHistory.length > 0 && <button type="button" onClick={onCopy}>Copiar ruta</button>}
+    </div>
+    <section className={styles.history} aria-label="Tu ruta de descubrimientos">
+      <h3>Cápsulas abiertas</h3>
+      {discoveryHistory.length ? <ul>{discoveryHistory.slice().reverse().map(item =>
+        <li key={item.album.id}><button type="button" onClick={() => onInspect(item)}>
+          <CoverImage src={item.album.imagen} alt="" sizes="48px"/><span><strong>{item.album.album}</strong><small>{item.album.artista}</small></span>
+          <UiIcon name="arrow" size={18} tone="inherit"/>
+        </button></li>)}</ul> : <p className={styles.caption}>Aquí aparecerán tus descubrimientos.</p>}
+    </section>
+  </div>;
 }
 
-export default function SoundRoutesExperience({candidates,index,mode,onMode,seedId,onSeed,current,history,onInspect,onDraw,onReview,machineState,disabled,albums,selectedGenre,onGenre,crossGenre,onCross,filter,onFilter,sound,onSound,fast,onFast,account='guest',accountReady=true,onResumeHistory,reviews=[],preferences=[]}){
- const [query,setQuery]=useState(''),[shelf,setShelf]=useState('all'),[availableOnly,setAvailableOnly]=useState(false),[sort,setSort]=useState('discovery'),[page,setPage]=useState(0),[seedSearch,setSeedSearch]=useState(''),[copied,setCopied]=useState('');
- const deferredQuery=useDeferredValue(query),library=useMemo(()=>createGenreLibrary(albums),[albums]);
- const journal=useSoundJourney(account,selectedGenre,accountReady,history),[journeyShare,setJourneyShare]=useState(null),resumed=useRef(null);
- useEffect(()=>{
-  if(!journal.loaded||resumed.current===account)return;
-  resumed.current=account;
-  const params=new URLSearchParams(window.location.search);
-  if(!['genero','viaje','ruta'].some(key=>params.has(key)))onGenre(journal.selected||'all');
- },[journal.loaded,journal.selected,account,selectedGenre,onGenre]);
- useEffect(()=>{if(accountReady&&journal.loaded)onResumeHistory?.(journal.discoveries);},[accountReady,journal.loaded,journal.discoveries,onResumeHistory]);
- const discoveryHistory=useMemo(()=>{
-  const restored=journal.discoveries.map(row=>{
-   const album=index.byId.get(row.id)?.album;if(!album||releaseLibrary.isDismissed(album,preferences))return null;
-   const genre=catalog.albumGenreKeys(album)[0];
-   return {album,theme:genre?catalog.genreCapsule(genre):{genre:null},edition:'standard',pulledAt:row.at};
-  }).filter(Boolean);
-  return [...new Map([...restored,...history].sort((a,b)=>a.pulledAt-b.pulledAt).map(item=>[item.album.id,item])).values()].slice(-24);
- },[history,journal.discoveries,index,preferences]);
- const journeyHistory=useMemo(()=>discoveryHistory.filter(item=>!journal.since||item.pulledAt>journal.since),[discoveryHistory,journal.since]);
- const results=useMemo(()=>searchGenreLibrary(library,{query:deferredQuery,shelf,availableOnly,sort}),[library,deferredQuery,shelf,availableOnly,sort]);
- const primary=library.byId.get(selectedGenre),secondary=library.byId.get(crossGenre),related=useMemo(()=>relatedLibraryGenres(library,selectedGenre),[library,selectedGenre]);
- const pages=Math.max(1,Math.ceil(results.length/PAGE_SIZE)),currentPage=Math.min(page,pages-1),visible=results.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE),libraryTop=useRef(null);
- const seedOptions=seedSearch.trim().length>1?index.entries.filter(e=>`${e.album.album} ${e.album.artista}`.toLocaleLowerCase('es').includes(seedSearch.toLocaleLowerCase('es'))).slice(0,7):[];
- const busy=['CRANKING','DROPPING','OPENING'].includes(machineState);
- useEffect(()=>setPage(0),[deferredQuery,shelf,availableOnly,sort]);
- const chooseGenre=id=>{resumed.current=account;journal.visit(id);onGenre(id);setCopied('');};
- function changePage(next){setPage(next);libraryTop.current?.scrollIntoView({block:'start',behavior:'instant'});}
- async function share(kind){const url=new URL('/gashapon',window.location.origin);if(kind==='route')url.searchParams.set('ruta',discoveryHistory.slice(-8).map(h=>h.album.id).join(','));else{if(primary)url.searchParams.set('genero',primary.id);if(secondary)url.searchParams.set('cruce',secondary.id);}try{await navigator.clipboard.writeText(url.href);setCopied(kind==='route'?'Ruta copiada':'Selección copiada');}catch{setCopied('No se pudo copiar el enlace.');}}
- return <section className={styles.experience} aria-label="Órbita Sonora">
-  <OrbitalExplorer {...{library,primary,candidates,index,reviews,mode,onMode,disabled}} visits={journal.visits} onGenre={chooseGenre} onDraw={onDraw}>
-   <DiscoveryDesk {...{primary,secondary,related,candidates,onDraw,disabled,busy}} onGenre={chooseGenre} onCross={onCross}/>
-  </OrbitalExplorer>
-  <div className={styles.experienceTools}><span><UiIcon name="disc" size={18}/> Cada género, un destino. Cada vinilo, otro camino.</span><div><button type="button" aria-label={sound?'Silenciar sonidos':'Activar sonidos'} onClick={onSound}><UiIcon name={sound?'volume':'muted'} size={18}/></button><button type="button" aria-label="Apertura rápida" aria-pressed={fast} onClick={onFast}><UiIcon name="bolt" size={18}/></button><Link to="/profile?tab=later"><UiIcon name="queue" size={18}/>Tu cola</Link></div></div>
-  <JourneySleeve {...{library,reviews,preferences}} history={journeyHistory} visits={journal.visits} explored={journal.explored} syncStatus={journal.status} onRetry={journal.retry} shared={journal.shared} onGenre={chooseGenre} onReset={()=>{journal.reset();chooseGenre('all');}} onShare={model=>setJourneyShare({model,history:[...journeyHistory]})}/>
-  {journeyShare&&<OrbitalJourneyShare {...journeyShare} onClose={()=>setJourneyShare(null)}/>}
-  <section className={styles.library} id="viniloteca" ref={libraryTop} aria-label="Viniloteca de géneros" data-genre-library><header className={styles.libraryHeading}><div><span className={styles.kicker}>TODOS LOS GÉNEROS TIENEN UN LUGAR AQUÍ</span><h2>Un mundo de vinilos.</h2><p>De lo que te gusta a lo que todavía no tiene nombre para ti.</p></div><span className={styles.libraryTotal}>{number(library.rows.length)}<small>sonidos por explorar</small></span></header>
-   <div className={styles.searchBar}><label><UiIcon name="search" size={23}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Buscar entre todos los géneros" placeholder="Busca un género. De shoegaze a salsa…"/>{query&&<button type="button" aria-label="Limpiar búsqueda de géneros" onClick={()=>setQuery('')}><UiIcon name="close" size={18}/></button>}</label><select aria-label="Familia de géneros" value={shelf} onChange={e=>setShelf(e.target.value)}><option value="all">Todas las familias</option>{GENRE_SHELVES.filter(row=>row.id!=='pop').map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></div>
-   <div className={styles.libraryToolbar}><div role="group" aria-label="Disponibilidad de géneros"><button type="button" aria-pressed={!availableOnly} onClick={()=>setAvailableOnly(false)}>La colección completa <span>{number(library.rows.length)}</span></button><button type="button" aria-pressed={availableOnly} onClick={()=>setAvailableOnly(true)}>Con discos <span>{number(library.represented)}</span></button></div><button type="button" onClick={()=>setSort(sort==='discovery'?'alphabetical':'discovery')} aria-label={sort==='discovery'?'Ordenar géneros de A a Z':'Ordenar por releases disponibles'}><UiIcon name="sliders" size={16}/>{sort==='discovery'?'Más caminos primero':'De la A a la Z'}</button></div>
-   <p className={styles.resultCount} role="status">{number(results.length)} {results.length===1?'género':'géneros'}{query?` para «${query}»`:''}<span>{results.length?`${currentPage*PAGE_SIZE+1}–${Math.min((currentPage+1)*PAGE_SIZE,results.length)}`:''}</span></p><div className={styles.vinylGrid} aria-label="Vinilos de géneros">{visible.map(genre=><GenreVinyl key={genre.id} genre={genre} onSelect={chooseGenre} selected={selectedGenre===genre.id}/>)}</div>
-   {!results.length&&<div className={styles.noResults}><UiIcon name="search" size={35}/><h3>Prueba otro camino.</h3><p>No encontramos ese nombre con estos filtros.</p><button type="button" onClick={()=>{setQuery('');setShelf('all');setAvailableOnly(false);}}>Ver toda la colección</button></div>}{pages>1&&<nav className={styles.pagination} aria-label="Páginas de géneros"><button type="button" disabled={!currentPage} onClick={()=>changePage(currentPage-1)} aria-label="Página anterior de géneros"><UiIcon name="arrowLeft" size={20}/></button><span>{currentPage+1}<i>/</i>{pages}</span><button type="button" disabled={currentPage>=pages-1} onClick={()=>changePage(currentPage+1)} aria-label="Página siguiente de géneros"><UiIcon name="arrow" size={20}/></button></nav>}
-  </section>
-  <section className={styles.preferences} aria-label="Preferencias de descubrimiento"><div><span className={styles.kicker}>A TU MANERA</span><h2>¿Hacia dónde seguimos?</h2></div><details className={styles.filters}><summary><UiIcon name="sliders" size={18}/>Afinar mis descubrimientos<UiIcon name="plus" size={16}/></summary><div role="group" aria-label="Formatos de descubrimiento">{[['all','Todos los Releases'],['pending','Pendientes por Calificar'],['ALBUM','Solo Álbumes'],['EP','Solo EPs'],['SENCILLO','Solo Sencillos']].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>onFilter(id)}>{label}</button>)}</div></details><details className={styles.seedPicker}><summary><UiIcon name="disc" size={18}/>{seedId?index.byId.get(seedId)?.album.album:'Partir de un disco que ya conoces'}<UiIcon name="plus" size={16}/></summary><label>Disco o artista<input aria-label="Disco de partida" value={seedSearch} onChange={e=>setSeedSearch(e.target.value)} placeholder="¿Qué disco te trajo hasta aquí?"/></label>{seedOptions.map(entry=><button type="button" key={entry.key} onClick={()=>{onSeed(entry.album.id);setSeedSearch('');}}>{entry.album.album}<small>{entry.album.artista}</small></button>)}{seedId&&<button type="button" onClick={()=>onSeed(null)}>Quitar punto de partida</button>}</details></section>
-  <section className={styles.trail} aria-label="Tu ruta de descubrimientos"><header><div><span className={styles.kicker}>CADA DISCO DEJA UNA HUELLA</span><h2>Tus descubrimientos.</h2></div>{discoveryHistory.length>0&&<button type="button" onClick={()=>share('route')}><UiIcon name="share" size={18}/>{copied==='Ruta copiada'?copied:'Compartir ruta'}</button>}</header>{discoveryHistory.length?<ol>{discoveryHistory.map((item,i)=><li key={item.album.id}><button type="button" onClick={()=>onInspect(item)} aria-label={`Volver a ${item.album.album}`}><CoverImage src={item.album.imagen||item.album.image_url} alt="" sizes="72px"/><span><small>{String(i+1).padStart(2,'0')}</small><strong>{item.album.album}</strong><em>{item.album.artista}</em></span></button></li>)}</ol>:<p>Tu primera cápsula será el comienzo. La próxima escucha puede estar en un lugar que no esperabas.</p>}</section>
-  {current&&machineState==='REVEALED'&&<div className={styles.current}><GenreArtwork genre={current.theme.genre} size={58}/><div><small>TU ÚLTIMO DESCUBRIMIENTO</small><strong>{current.album.album}</strong><p>{current.connection?.reason||'Un nuevo disco en tu recorrido.'}</p></div><button type="button" onClick={onReview}><UiIcon name="edit" size={18}/>Reseñar</button></div>}
-  {primary&&<aside className={styles.selectionDock} aria-label="Selección actual" style={{'--selected-ink':primary.color}}><div className={styles.dockRecords}><GenreArtwork genre={primary.id} size={52}/>{secondary&&<GenreArtwork genre={secondary.id} size={52}/>}</div><div className={styles.dockTitle}><strong>{primary.name}{secondary&&` × ${secondary.name}`}</strong><small>{number(candidates.length)} {candidates.length===1?'release':'releases'} con esta selección</small></div><button type="button" className={styles.dockShare} aria-label="Compartir selección de géneros" onClick={()=>share('selection')}><UiIcon name="share" size={19}/></button><button type="button" className={styles.primary} onClick={()=>onDraw()} disabled={disabled}><UiIcon name={busy?'cycle':'sparkles'} size={19}/><span>{busy?'Preparando…':'Descubrir'}</span></button>{copied&&<span className="sr-only" role="status">{copied}</span>}</aside>}
- </section>;
+function Settings({library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index, preferences, onClose, onShareSelection}) {
+  const [seedSearch, setSeedSearch] = useState('');
+  const related = useMemo(() => relatedLibraryGenres(library, primary?.id, {limit:5}), [library, primary?.id]);
+  const needle = seedSearch.trim().toLocaleLowerCase('es');
+  const matches = needle.length > 1 ? index.entries.filter(({album}) =>
+    `${album.album} ${album.artista}`.toLocaleLowerCase('es').includes(needle)).slice(0, 5) : [];
+  return <div className={styles.panelBody}>
+    <fieldset className={styles.filters}><legend>Modo</legend>
+      {ROUTE_MODES.map(row => <button key={row.id} type="button" aria-pressed={row.id === mode} onClick={() => onMode(row.id)}>{row.name}</button>)}
+    </fieldset>
+    <fieldset className={styles.filters}><legend>Formato</legend>
+      {[['all','Todos los Releases'],['pending','Pendientes por calificar'],['ALBUM','Álbumes'],['EP','EPs'],['SENCILLO','Sencillos']].map(([id,label]) =>
+        <button key={id} type="button" aria-pressed={id === filter} onClick={() => onFilter(id)}>{label}</button>)}
+    </fieldset>
+    <fieldset className={styles.filters}><legend>Cápsula</legend>
+      <button type="button" aria-pressed={sound} aria-label={sound ? 'Silenciar sonidos' : 'Activar sonidos'} onClick={onSound}><UiIcon name={sound ? 'volume' : 'muted'} size={18}/>Sonido</button>
+      <button type="button" aria-pressed={fast} onClick={onFast}><UiIcon name="bolt" size={18}/>Apertura rápida</button>
+    </fieldset>
+    <details className={styles.details}>
+      <summary>Partir de un disco</summary>
+      {seedId && <p>{index.byId.get(seedId)?.album.album} <button className={styles.textButton} type="button" onClick={() => onSeed(null)}>Quitar</button></p>}
+      <label className={styles.search}><UiIcon name="search" size={18}/><input type="search" aria-label="Disco de partida" placeholder="Disco o artista"
+        value={seedSearch} onChange={event => setSeedSearch(event.target.value)}/></label>
+      <div className={styles.filters}>{matches.map(entry => <button key={entry.key} type="button" onClick={() => {onSeed(entry.album.id);onClose();}}>
+        {entry.album.album} · {entry.album.artista}
+      </button>)}</div>
+    </details>
+    {primary && <details className={styles.details}>
+      <summary>Conectar otro género</summary>
+      <div className={styles.filters}>
+        {secondary && <button type="button" onClick={() => onCross(null)}>Quitar {secondary.name}</button>}
+        {related.map(genre => <button key={genre.id} type="button" aria-pressed={secondary?.id === genre.id}
+          onClick={() => onCross(secondary?.id === genre.id ? null : genre.id)}>{genre.name}</button>)}
+      </div>
+    </details>}
+    {primary && <div className={styles.filters}>
+      <Link className={styles.textButton} to={genreRoutes.genrePath(primary.id)} onClick={onClose}>
+        Ver la página de {primary.name}<UiIcon name="arrow" size={16}/>
+      </Link>
+      <button type="button" onClick={onShareSelection}><UiIcon name="share" size={16}/>Copiar selección</button>
+    </div>}
+    <Link className={styles.textButton} to="/profile?tab=later" onClick={onClose}>Tu cola <UiIcon name="arrow" size={16}/></Link>
+    <details className={styles.details}><summary>Historial de descartes ({preferences.filter(row => row.gashapon_dismissed).length})</summary><ReleaseLibraryList mode="discarded"/></details>
+  </div>;
+}
+
+export default function SoundRoutesExperience({
+  albums, candidates, index, mode, onMode, seedId, onSeed, history, onInspect, onDraw,
+  machineState, disabled, selectedGenre, onGenre, crossGenre, onCross, filter, onFilter,
+  sound, onSound, fast, onFast, account = 'guest', accountReady = true, onResumeHistory,
+  reviews = [], preferences = [], sharedRoute = [],
+}) {
+  const library = useMemo(() => createGenreLibrary(albums), [albums]);
+  const journal = useSoundJourney(account, selectedGenre, accountReady, history);
+  const resumed = useRef(null);
+  const [panel, setPanel] = useState(null);
+  const [journeyShare, setJourneyShare] = useState(null);
+  const [notice, setNotice] = useState('');
+  const primary = library.byId.get(selectedGenre);
+  const secondary = library.byId.get(crossGenre);
+  const model = useMemo(() => genreJourneyModel(journal.visits, library, journal.explored), [journal.visits, library, journal.explored]);
+  const liked = useMemo(() => {
+    const likedIds = new Set(reviews.filter(review => getWeightedReviewScore(review) >= 7).map(review => review.album_id));
+    return index.entries.filter(entry => (entry.album.edition_member_ids || [entry.album.id]).some(id => likedIds.has(id))).flatMap(entry => entry.genres);
+  }, [index, reviews]);
+
+  useEffect(() => {
+    if (!journal.loaded || resumed.current === account) return;
+    resumed.current = account;
+    const params = new URLSearchParams(window.location.search);
+    if (!['genero','viaje','ruta'].some(key => params.has(key))) onGenre(journal.selected || 'all');
+  }, [journal.loaded, journal.selected, account, onGenre]);
+  useEffect(() => {
+    if (accountReady && journal.loaded) onResumeHistory?.(journal.discoveries);
+  }, [accountReady, journal.loaded, journal.discoveries, onResumeHistory]);
+
+  const discoveryHistory = useMemo(() => {
+    const restored = journal.discoveries.map(row => {
+      const album = index.byId.get(row.id)?.album;
+      if (!album || releaseLibrary.isDismissed(album, preferences)) return null;
+      const genre = catalog.albumGenreKeys(album)[0];
+      return {album, theme:genre ? catalog.genreCapsule(genre) : {genre:null}, edition:'standard', pulledAt:row.at};
+    }).filter(Boolean);
+    return [...new Map([...restored, ...history].sort((a,b) => a.pulledAt - b.pulledAt).map(item => [item.album.id,item])).values()].slice(-24);
+  }, [history, journal.discoveries, index, preferences]);
+
+  const journeyHistory = useMemo(() => discoveryHistory.filter(item => !journal.since || item.pulledAt > journal.since), [discoveryHistory,journal.since]);
+  const closePanel = () => setPanel(null);
+  function chooseGenre(id) {
+    resumed.current = account;
+    journal.visit(id);
+    onGenre(id);
+    closePanel();
+    setNotice('');
+  }
+  function surpriseGenre() {
+    const explored = new Set(journal.explored);
+    const available = library.rows.filter(row => row.count && row.id !== selectedGenre && row.id !== 'pop');
+    const fresh = available.filter(row => !explored.has(row.id));
+    const pool = fresh.length ? fresh : available;
+    if (pool.length) chooseGenre(pool[Math.floor(Math.random() * pool.length)].id);
+  }
+  async function copyRoute(selection = false) {
+    const url = new URL('/gashapon', window.location.origin);
+    if (selection) {
+      if (primary) url.searchParams.set('genero', primary.id);
+      if (secondary) url.searchParams.set('cruce', secondary.id);
+    } else {
+      url.searchParams.set('ruta', discoveryHistory.slice(-8).map(item => item.album.id).join(','));
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setNotice(selection ? 'Selección copiada' : 'Ruta copiada');
+    } catch {
+      setNotice('No se pudo copiar el enlace.');
+    }
+  }
+  const sharedGenres = [...new Set(journal.shared)].map(id => library.byId.get(id)).filter(Boolean);
+  const busy = ['CRANKING','DROPPING','OPENING'].includes(machineState);
+
+  return <section className={styles.experience} aria-label="Órbita Sonora">
+    <header className={styles.top}>
+      <h1>Órbita <em>Sonora</em></h1>
+      <div className={styles.topActions}>
+        <button type="button" onClick={() => setPanel('library')} aria-label="Abrir géneros" title="Explorar géneros"><UiIcon name="search" size={20} tone="inherit"/><span>Géneros</span></button>
+        <button type="button" className={styles.collectionButton} onClick={() => setPanel('collection')} aria-label="Abrir mi vinilo" title="Mi vinilo">
+          <UiIcon name="vinyl" size={21} tone="inherit"/><span>Mi vinilo</span><b data-explored-count>{journal.explored.length}</b>
+        </button>
+        <button type="button" onClick={() => setPanel('settings')} aria-label="Abrir ajustes" title="Ajustes"><UiIcon name="sliders" size={21} tone="inherit"/></button>
+      </div>
+    </header>
+    {(sharedRoute.length > 0 || sharedGenres.length > 0) && <section className={styles.shared} aria-label="Ruta compartida">
+      <UiIcon name="route" size={19}/>
+      {sharedGenres.map(genre => <button type="button" key={genre.id} onClick={() => chooseGenre(genre.id)}>Empezar por {genre.name}</button>)}
+      {sharedRoute.map(album => <button type="button" key={album.id} aria-pressed={seedId === album.id} onClick={() => onSeed(album.id)}>{album.album}</button>)}
+    </section>}
+    <OrbitalExplorer {...{library, primary, secondary, candidates, mode, liked, disabled, busy}}
+      explored={journal.explored} visits={journal.visits} onGenre={chooseGenre} onDraw={onDraw}
+      onLibrary={() => setPanel('library')} onSurprise={surpriseGenre}/>
+
+    {panel === 'library' && <Panel title="Géneros" onClose={closePanel}>
+      <GenreLibrary library={library} selected={selectedGenre} explored={journal.explored} onChoose={chooseGenre}/>
+    </Panel>}
+    {panel === 'collection' && <Panel title="Mi vinilo" onClose={closePanel}>
+      <Collection {...{model, journal, discoveryHistory, journeyHistory, reviews, preferences}}
+        onChoose={chooseGenre} onInspect={item => {closePanel();onInspect(item);}}
+        onShare={selection => {closePanel();setJourneyShare({model:selection,history:[...journeyHistory]});}}
+        onReset={() => {journal.reset();onGenre('all');setNotice('');}}
+        onCopy={() => copyRoute()}/>
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
+    </Panel>}
+    {panel === 'settings' && <Panel title="Ajustes" onClose={closePanel}>
+      <Settings {...{library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index, preferences}}
+        onClose={closePanel} onShareSelection={() => copyRoute(true)}/>
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
+    </Panel>}
+    {journeyShare && <OrbitalJourneyShare {...journeyShare} onClose={() => setJourneyShare(null)}/>}
+  </section>;
 }

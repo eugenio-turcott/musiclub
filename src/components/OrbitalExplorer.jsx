@@ -1,63 +1,154 @@
 'use client';
-import {useEffect,useMemo,useRef,useState} from 'react';
+
+import {useMemo, useRef, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {CoverImage} from './CoverImage';
+import {orbitalNeighbours} from '../utils/orbitalJourney.mjs';
 import genreAssets from '../utils/genreAssetFiles.cjs';
-import {searchGenreLibrary} from '../utils/genreLibrary.mjs';
-import {genreJourneyModel,orbitalNeighbours,orbitalGenreConnection,journeyReleaseCounts} from '../utils/orbitalJourney.mjs';
-import {ROUTE_MODES} from '../utils/soundRoutes.mjs';
-import {getWeightedReviewScore} from '../utils/ratingUtils';
+import catalog from '../utils/genreCatalog.cjs';
 import styles from './OrbitalExplorer.module.css';
 
-const artwork=genre=>genreAssets.genreSvgAssetPath(genre)||'/musiclub_logo_corchea.png';
-export function JourneyVinyl({genres=[],className=''}){
- const count=Math.max(1,Math.min(32,genres.length));
- return <svg viewBox="0 0 320 320" className={className} aria-hidden="true" data-journey-vinyl><circle cx="160" cy="160" r="152" fill="#151321" stroke="#eadde636"/>{Array.from({length:13},(_,i)=><circle key={i} cx="160" cy="160" r={75+i*5.6} fill="none" stroke="#eee0ed" strokeOpacity=".09"/>)}{genres.slice(0,32).map((genre,i)=><circle key={`${genre.id}-${i}`} cx="160" cy="160" r={104+(i%3)*13} pathLength="1" fill="none" stroke={genre.color} strokeWidth="20" strokeDasharray={`${.86/count} 1`} strokeDashoffset={-i/count} transform="rotate(-90 160 160)"/>)}{!genres.length&&<circle cx="160" cy="160" r="118" fill="none" stroke="#eaa9cc" strokeWidth="15" strokeDasharray="10 18" opacity=".45"/>}<circle cx="160" cy="160" r="64" fill="#262038" stroke="#f6e7da55"/><image href="/musiclub_logo_corchea.png" x="123" y="123" width="74" height="74"/><circle cx="160" cy="160" r="5" fill="#f6eedf"/></svg>;
+export function OrbitRecord({genre, size = 96, className}) {
+  return <img className={className} src={genreAssets.genreSvgAssetPath(genre) || '/musiclub_logo_corchea.png'}
+    width={size} height={size} alt="" decoding="async"/>;
 }
 
-export function JourneySleeve({library,visits,explored=visits,history,reviews,preferences,onGenre,onShare,onReset,shared=[],syncStatus='local',onRetry}){
- const model=useMemo(()=>genreJourneyModel(visits,library,explored),[visits,library,explored]);
- const guest=useMemo(()=>genreJourneyModel(shared,library),[shared,library]);
- const counts=useMemo(()=>journeyReleaseCounts(history,reviews,preferences),[history,reviews,preferences]);
- return <section className={styles.journey} aria-label="Tu vinilo del recorrido">
-  <div className={styles.sleeveArt}><span className={styles.sleeveYear}>LADO<br/>TUYO.</span><JourneyVinyl genres={model.unique}/><span className={styles.pressing}>UNA EDICIÓN QUE SÓLO TÚ PUEDES DIBUJAR</span></div>
-  <div className={styles.sleeveCopy}><span className={styles.eyebrow}>CADA SALTO DEJA UN SURCO</span><h2>Tu viaje,<br/><em>prensado en vinilo.</em></h2><p>{model.unique.length?'Los colores guardan los géneros que visitaste. Las portadas cuentan las cápsulas que abriste.':'Tu primer género será el primer surco. Elige un vinilo y empieza una edición irrepetible.'}</p><div className={styles.journeyStats}><span><strong>{model.unique.length}</strong>géneros visitados</span><span><strong>{counts.opened}</strong>cápsulas abiertas</span><span><strong>{model.families}</strong>familias exploradas</span></div>
-   {model.steps.length>0&&<ol className={styles.genreTrail} aria-label="Géneros de tu recorrido">{model.steps.map((genre,i)=><li key={`${genre.id}-${i}`}><button type="button" onClick={()=>onGenre(genre.id)} title={`Volver a ${genre.name}`}><span style={{background:genre.color}}/>{genre.name}</button></li>)}</ol>}
-   {history.length>0&&<div className={styles.openedCovers} aria-label="Cápsulas de tu recorrido">{history.slice(-4).map(item=><CoverImage key={item.album.id} src={item.album.imagen||item.album.image_url} alt={item.album.album||item.album.album_name} sizes="64px"/>)}<p><UiIcon name="queue" size={16}/>{counts.saved} en tu cola <span>·</span><UiIcon name="edit" size={16}/>{counts.reviewed} reseñados</p></div>}
-   <div className={styles.journeyActions}><button type="button" onClick={()=>onShare(model)} disabled={!model.unique.length}><UiIcon name="share" size={20}/>Compartir mi vinilo</button>{model.steps.length>0&&<button type="button" className={styles.resetJourney} onClick={onReset}>Nuevo recorrido</button>}</div><small role="status">{syncStatus==='local'?'En este dispositivo. Inicia sesión para continuar en otros.':syncStatus==='offline'?'Guardado en este dispositivo; falta sincronizar con tu cuenta.':syncStatus==='saved'?'Guardado en tu cuenta. Continúa desde cualquier dispositivo.':'Sincronizando tu recorrido…'} Visitar géneros no registra escuchas. Un nuevo recorrido conserva tu colección de géneros.</small>{syncStatus==='offline'&&<button type="button" className={styles.resetJourney} onClick={onRetry}>Reintentar guardado</button>}
-   {guest.steps.length>0&&<aside className={styles.sharedJourney} aria-label="Recorrido de géneros compartido"><UiIcon name="route" size={22}/><div><strong>Un recorrido compartido contigo</strong><p>{guest.unique.map(genre=>genre.name).join(' · ')}</p><button type="button" onClick={()=>onGenre(guest.steps[0].id)}>Empezar por {guest.steps[0].name}<UiIcon name="arrow" size={16}/></button></div></aside>}
-  </div>
- </section>;
+const OPENING_GENRES = ['house', 'post-punk', 'neo soul', 'boom bap', 'ambient', 'cumbia'];
+
+function destinations(library, primary, mode, liked) {
+  const related = primary
+    ? orbitalNeighbours(library, primary.id, {mode, liked, limit:24})
+    : OPENING_GENRES.map(name => library.byId.get(catalog.genreKey(name))).filter(Boolean);
+  const available = library.rows.filter(genre => genre.count > 0 && genre.id !== primary?.id && genre.id !== 'pop')
+    .sort((a,b) => Number(catalog.BROAD_GENRES.has(a.id)) - Number(catalog.BROAD_GENRES.has(b.id)) || b.count - a.count);
+  const styles = related.filter(genre => genre.count > 0 && (primary || genre.id !== 'pop'));
+  const choices = [...new Map([...styles, ...available, ...related].map(genre => [genre.id, genre])).values()];
+  if (primary) return choices;
+  // The launch choices cover different families even when one family has more releases.
+  const families = new Set();
+  const varied = choices.filter(genre => {
+    if (!genre.count || families.has(genre.shelf)) return false;
+    families.add(genre.shelf);
+    return true;
+  });
+  return [...new Map([...varied, ...choices].map(genre => [genre.id, genre])).values()];
 }
 
-export default function OrbitalExplorer({library,primary,candidates,visits,index,reviews,mode,onMode,onGenre,onDraw,disabled,children}){
- const [jump,setJump]=useState(''),[expanded,setExpanded]=useState(false),[turn,setTurn]=useState(0);
- const field=useRef(null),pointer=useRef(null),angle=useRef(0),frame=useRef(null);
- const liked=useMemo(()=>{const ids=new Set(reviews.filter(review=>getWeightedReviewScore(review)>=7).map(review=>review.album_id));return index.entries.filter(entry=>(entry.album.edition_member_ids||[entry.album.id]).some(id=>ids.has(id))).flatMap(entry=>entry.genres);},[index,reviews]);
- const neighbours=useMemo(()=>orbitalNeighbours(library,primary?.id,{mode,liked,limit:6}),[library,primary?.id,mode,liked]);
- const jumps=useMemo(()=>jump.trim()?searchGenreLibrary(library,{query:jump}).slice(0,6):[],[library,jump]);
- const visited=useMemo(()=>new Set(visits),[visits]);
- const fromId=visits.at(-1)===primary?.id?visits.at(-2):visits.at(-1);
- const arrival=useMemo(()=>orbitalGenreConnection(library,fromId,primary?.id),[library,fromId,primary?.id]);
- const position=ROUTE_MODES.findIndex(item=>item.id===mode);
- useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
- useEffect(()=>{setExpanded(false);},[primary?.id]);
- const rotate=delta=>{angle.current+=delta;setTurn(angle.current);};
- function down(event){if(event.button!==0||event.target.closest('button,a,input'))return;pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY,start:angle.current,dragging:false};}
- function move(event){const start=pointer.current;if(!start||start.id!==event.pointerId)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;if(!start.dragging){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>9){pointer.current=null;return;}if(Math.abs(dx)<9)return;start.dragging=true;field.current?.setPointerCapture?.(event.pointerId);field.current?.setAttribute('data-dragging','true');}angle.current=start.start+dx*.38;cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>field.current?.style.setProperty('--orbit-turn',`${angle.current}deg`));}
- function up(){if(!pointer.current)return;pointer.current=null;cancelAnimationFrame(frame.current);field.current?.removeAttribute('data-dragging');setTurn(angle.current);}
- function choose(id){onGenre(id);setJump('');requestAnimationFrame(()=>field.current?.focus({preventScroll:true}));}
- return <section className={styles.explorer} style={{'--orbit-ink':primary?.color||'#eaa9cc'}} aria-label="Explorador orbital">
-  <header className={styles.header}><div><span className={styles.eyebrow}>MUSICLUB · SIGUE TU CURIOSIDAD</span><h1>Órbita <em>Sonora.</em></h1></div><form className={styles.jump} onSubmit={event=>{event.preventDefault();if(jumps[0])choose(jumps[0].id);}}><label><UiIcon name="search" size={20}/><input type="search" aria-label="Saltar a un género" placeholder="¿A qué género viajamos?" value={jump} onChange={event=>setJump(event.target.value)} onKeyDown={event=>{if(event.key==='Escape')setJump('');}}/></label>{jump&&<div className={styles.jumpResults} role="region" aria-label="Resultados de salto">{jumps.map(genre=><button type="button" key={genre.id} aria-label={`Saltar a ${genre.name}`} onClick={()=>choose(genre.id)}><img src={artwork(genre.id)} width="32" height="32" alt=""/><span>{genre.name}<small>{genre.count} {genre.count===1?'release':'releases'}</small></span><UiIcon name="arrow" size={16}/></button>)}{!jumps.length&&<p>Prueba con otro nombre.</p>}</div>}</form></header>
-  <p role="status" className="sr-only">{primary?`${primary.name}, ${primary.count} releases disponibles en esta selección.`:'Elige un vinilo para comenzar tu recorrido.'}</p>
-  <div className={styles.scene}><div className={styles.stageColumn}><div ref={field} className={styles.field} style={{'--orbit-turn':`${turn}deg`}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="region" aria-label="Vinilos conectados" tabIndex="0" onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();rotate(event.key==='ArrowLeft'?-60:60);}}}>
-   <svg className={styles.connections} viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="222"/><circle cx="300" cy="300" r="150"/>{neighbours.map((genre,i)=>{const rad=(i*60+30-90)*Math.PI/180;return <path key={genre.id} d={`M300 300 Q${300+Math.cos(rad+.6)*120} ${300+Math.sin(rad+.6)*120} ${300+Math.cos(rad)*222} ${300+Math.sin(rad)*222}`} data-connection={genre.kind}/>;})}</svg>
-   <span className={styles.sideA}>LADO A <UiIcon name="sparkles" size={14}/></span><div className={styles.center} key={primary?.id||'start'}><button type="button" className={styles.centerRecord} onClick={()=>primary?setExpanded(value=>!value):choose(neighbours[0]?.id)} aria-label={primary?`Ver detalles de ${primary.name}`:`Empezar por ${neighbours[0]?.name||'un género'}`} disabled={!primary&&!neighbours.length}><img src={artwork(primary?.id||'experimental')} width="224" height="224" alt="" fetchPriority="high"/><span className={styles.centerHole}/></button></div>
-   {neighbours.map((genre,i)=><div className={styles.nodePosition} key={genre.id} style={{'--node-angle':`${i*60+30}deg`}}><button type="button" className={styles.node} onClick={()=>choose(genre.id)} aria-label={`Viajar a ${genre.name}`} title={genre.reason} data-visited={visited.has(genre.id)}><span className={styles.nodeArt}><img src={artwork(genre.id)} width="92" height="92" alt="" decoding="async"/>{visited.has(genre.id)&&<i><UiIcon name="check" size={11}/></i>}</span><strong>{genre.name}</strong><small>{genre.kind==='shared'?`${genre.shared} en común`:genre.kind==='family'?'Misma familia':genre.kind==='discovery'?'Otro camino':`${genre.count} ${genre.count===1?'release':'releases'}`}</small></button></div>)}
-   {candidates.slice(0,2).map((item,i)=><button key={item.album.id} type="button" className={`${styles.orbitCover} ${styles[`cover${i}`]}`} onClick={()=>onDraw(item.album.id)} disabled={disabled} aria-label={`Descubrir ${item.album.album||item.album.album_name}`} title={item.album.album||item.album.album_name}><CoverImage src={item.album.imagen||item.album.image_url} alt="" sizes="(max-width:760px) 40px, 62px"/><UiIcon name="sparkles" size={12}/></button>)}
-  </div><div className={styles.centerCaption} key={primary?.id||'start'}><strong>{primary?.name||'Tu siguiente universo'}</strong><span>{primary?`${primary.count} ${primary.count===1?'release':'releases'} · ${visited.has(primary.id)?'en tu recorrido':'por explorar'}`:'Elige un vinilo para empezar'}</span></div><div className={styles.rotationControls}><button type="button" aria-label="Girar órbita a la izquierda" onClick={()=>rotate(-60)}><UiIcon name="arrowLeft" size={19}/></button><span>Gira el espacio. Toca un vinilo.<small>{library.rows.length.toLocaleString('es-MX')} géneros y estilos a tu alcance</small></span><button type="button" aria-label="Girar órbita a la derecha" onClick={()=>rotate(60)}><UiIcon name="arrow" size={19}/></button></div>
-   {arrival&&<p className={styles.arrival} data-orbit-arrival><UiIcon name="route" size={18}/><span><strong>{arrival.from} → {arrival.to}</strong><small>{arrival.reason}</small></span></p>}
-   <div className={styles.needleControl}><div className={styles.needleIllustration} aria-hidden="true"><span className={styles.pivot}/><span className={styles.arm} style={{transform:`rotate(${-28+Math.max(0,position)*28}deg)`}}><i/></span><span className={styles.needleArc}/></div><div className={styles.needleCopy}><label htmlFor="orbit-distance">La aguja marca tu rumbo.<small>Elige qué tan lejos quieres ir.</small></label><input id="orbit-distance" type="range" min="0" max="2" step="1" value={Math.max(0,position)} aria-label="Distancia de exploración" aria-valuetext={ROUTE_MODES[Math.max(0,position)].name} onChange={event=>onMode(ROUTE_MODES[Number(event.target.value)].id)}/><div className={styles.modeLabels} role="group" aria-label="Cómo quieres descubrir">{ROUTE_MODES.map((item,i)=><button key={item.id} type="button" aria-pressed={mode===item.id} onClick={()=>onMode(item.id)} title={item.copy}><UiIcon name={item.icon} size={16}/><span>{['Lo familiar','Sonidos vecinos','Lo desconocido'][i]}<span className="sr-only"> · {item.name}</span></span></button>)}</div></div></div>
-  </div><div className={styles.detailTray} data-expanded={expanded}>{!expanded&&<div className={styles.mobilePrimary}><button type="button" aria-label="Descubrir un release" onClick={()=>onDraw()} disabled={disabled}><UiIcon name="sparkles" size={20}/>Descubrir un release<UiIcon name="arrow" size={18}/></button></div>}<button type="button" className={styles.trayToggle} aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}><span><UiIcon name="disc" size={21}/>{primary?`Conexiones y discos de ${primary.name}`:'Prepara tu descubrimiento'}</span><UiIcon name={expanded?'arrowUp':'arrowDown'} size={18}/></button><div className={styles.trayBody}>{children}</div></div></div>
- </section>;
+export default function OrbitalExplorer({
+  library, primary, secondary, candidates, mode, liked, explored, visits,
+  onGenre, onDraw, onLibrary, onSurprise, disabled, busy,
+}) {
+  const [offset, setOffset] = useState(0);
+  const drag = useRef(null);
+  const swiped = useRef(false);
+  const options = useMemo(() => destinations(library, primary, mode, liked), [library, primary, mode, liked]);
+  const visited = useMemo(() => new Set(explored), [explored]);
+  const start = options.length ? offset % options.length : 0;
+  const choices = [...options.slice(start), ...options.slice(0, start)].slice(0, 3);
+  const current = primary?.name ?? 'Descubre un disco';
+  const selection = secondary ? current + ' × ' + secondary.name : current;
+  const releaseCount = (primary?.count ?? 0) + (secondary?.count ?? 0);
+  const preview = primary && candidates[0]?.album;
+  const canShuffle = options.length > choices.length;
+  function shuffle(direction = 1) {
+    if (canShuffle) setOffset(value => (value + direction * 3 + options.length) % options.length);
+  }
+  function finishSwipe(event) {
+    const start = drag.current;
+    drag.current = null;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    swiped.current = true;
+    shuffle(dx < 0 ? 1 : -1);
+  }
+  const choose = (id, event) => {
+    setOffset(0);
+    onGenre(id);
+    if (event.detail === 0) requestAnimationFrame(() => currentHeading.current?.focus({preventScroll:true}));
+  };
+  const currentHeading = useRef(null);
+
+  return <section className={styles.board} aria-label="Tablero de Órbita Sonora"
+    style={{'--orbit-color':primary?.color || '#d7ff78'}}>
+    <div className={styles.playfield}>
+      <div className={styles.playTop}>
+        <span>{primary ? 'Siguiente salto' : 'Elige tu primer vinilo'}</span>
+        <button type="button" className={styles.shuffle} onClick={() => shuffle()}
+          disabled={!canShuffle} aria-label="Cambiar opciones de género" title="Cambiar opciones">
+          <UiIcon name="shuffle" size={20} tone="inherit"/>
+        </button>
+      </div>
+      <div className={styles.moves} role="group" aria-label="Vinilos conectados"
+        onPointerDown={event => {
+          swiped.current = false;
+          if (event.isPrimary && event.button === 0) drag.current = {id:event.pointerId,x:event.clientX,y:event.clientY};
+        }}
+        onPointerUp={finishSwipe} onPointerCancel={() => {drag.current = null;}}
+        onClickCapture={event => {
+          if (swiped.current && event.detail) {swiped.current = false;event.stopPropagation();}
+        }}>
+        {choices.map(genre => <button key={genre.id} type="button" className={styles.move}
+          style={{'--move-color':genre.color}} data-visited={visited.has(genre.id)}
+          onClick={event => choose(genre.id,event)} aria-label={`Viajar a ${genre.name}`}>
+          <span className={styles.moveArt}>
+            <OrbitRecord genre={genre.id}/>
+            {visited.has(genre.id) && <span className={styles.check} aria-label="Explorado"><UiIcon name="check" size={13} tone="inherit"/></span>}
+          </span>
+          <strong>{genre.name}</strong>
+          {genre.count === 0 && <small>Sin discos</small>}
+        </button>)}
+      </div>
+
+      <div className={styles.deck}>
+        <div className={styles.deckSurface} aria-hidden="true">
+          <span className={styles.deckRings}/>
+          <div className={styles.deckRecord} key={primary?.id || 'start'}>
+            <OrbitRecord genre={primary?.id || 'experimental'} size={288}/>
+          </div>
+          <i className={styles.tonearm}/>
+        </div>
+        <div className={styles.trail} aria-label="Últimos géneros">
+          {visits.slice(-4).map((id, i) => {
+            const genre = library.byId.get(id);
+            return genre && <button type="button" key={id + ':' + i} onClick={event => choose(id,event)}
+              aria-label={`Volver a ${genre.name}`} title={genre.name} style={{'--move-color':genre.color}}>
+              <span style={{background:genre.color}}/>
+            </button>;
+          })}
+        </div>
+      </div>
+    </div>
+
+    <div className={styles.console} aria-label="Tu selección de géneros" data-current-genre={primary?.id || 'all'}>
+      <div className={styles.consoleTop}>
+        <span><i/>{primary ? 'En el plato' : 'Tornamesa'}</span>
+        {primary && <button type="button" onClick={onLibrary} aria-label="Buscar otro género" title="Buscar otro género">
+          <UiIcon name="search" size={19} tone="inherit"/>
+        </button>}
+      </div>
+      <div className={styles.now} aria-live="polite">
+        <h2 ref={currentHeading} tabIndex={-1}>{selection}</h2>
+        {primary && <p>{releaseCount} {releaseCount === 1 ? 'release' : 'releases'}</p>}
+      </div>
+
+      {preview && <button type="button" className={styles.preview} onClick={() => onDraw(preview.id)} disabled={disabled}
+        aria-label={`Descubrir ${preview.album}`}>
+        <CoverImage src={preview.imagen} alt="" sizes="64px"/>
+        <span><strong>{preview.album}</strong><small>{preview.artista}</small></span>
+        <UiIcon name="arrow" size={18} tone="inherit"/>
+      </button>}
+      {primary && !candidates.length && <p className={styles.empty}>Prueba otro vinilo o cambia los filtros.</p>}
+      <button type="button" className={styles.action} aria-label="Descubrir un release" onClick={() => onDraw()} disabled={disabled}>
+        <UiIcon name={busy ? 'cycle' : 'sparkles'} size={20} tone="inherit"/>
+        {busy ? 'Preparando…' : 'Sacar cápsula'}
+        <UiIcon name="arrow" size={19} tone="inherit"/>
+      </button>
+      <button type="button" className={styles.secondary} onClick={onSurprise}
+        disabled={!options.some(genre => genre.count > 0 && genre.id !== 'pop')}>
+        <UiIcon name="dice" size={18} tone="inherit"/> Género al azar
+      </button>
+    </div>
+  </section>;
 }

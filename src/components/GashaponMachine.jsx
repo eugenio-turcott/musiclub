@@ -26,7 +26,6 @@ import genreCatalog from '../utils/genreCatalog.cjs';
 import vinylEditions from '../utils/vinylEditions.cjs';
 import { useReleaseLibrary } from './ReleaseLibraryProvider';
 import { GashaponReleaseActions } from './GashaponReleaseActions';
-import { ReleaseLibraryList } from './ReleaseLibraryList';
 import releaseLibraryHelpers from '../utils/releaseLibrary.cjs';
 
 const renderReleaseTypeBadge = (album) => {
@@ -86,7 +85,6 @@ const renderReleaseTypeBadge = (album) => {
 
 export function GashaponMachine({
   albums = [],
-  collectionLabel = 'releases del catálogo',
   user = null,
   userReviews = [],
   refetchUserReviews = null,
@@ -150,7 +148,6 @@ export function GashaponMachine({
   },[soundIndex,releaseLibrary.rows]);
 
   const [sparks, setSparks] = useState([]);
-  const [isCrankAnimating, setIsCrankAnimating] = useState(false);
   const [xpToast, setXpToast] = useState(null);
 
   // Modal / Popup épico para presentación y apertura cinematográfica
@@ -170,7 +167,6 @@ export function GashaponMachine({
   }, [releaseLibrary.account]);
   const clearDiscardedCapsule = () => {
     drawRef.current++; clearTimeout(openingTimerRef.current); openingRef.current = false;
-    setIsCrankAnimating(false);
     setIsModalOpen(false); setMachineState('IDLE'); setCurrentCapsule(null);
     const key = currentCapsule ? releaseLibraryHelpers.releaseKey(currentCapsule.album) : null;
     setSessionHistory(previous => previous.filter(item => releaseLibraryHelpers.releaseKey(item.album) !== key && !releaseLibraryHelpers.isDismissed(item.album, releaseLibrary.rows)));
@@ -371,16 +367,14 @@ export function GashaponMachine({
     clearTimeout(openingTimerRef.current);
     // 1. Iniciar giro en la máquina
     setMachineState('CRANKING');
-    setIsCrankAnimating(true);
     setIsModalOpen(false);
 
     // The physical machine is gone. Keep only the original capsule reveal.
 
     const choices=buildSoundCandidates(soundIndex,{anchorId,reviews:userReviews,visited:sessionHistory.map(c=>c.album.id),mode:routeMode,allowedIds:available.map(a=>a.id)});
     const selected=typeof requestedId==='string'?choices.find(c=>c.album.id===requestedId):drawSoundCandidate(choices);
-    if(!selected){setMachineState('IDLE');setIsCrankAnimating(false);return;}
+    if(!selected){setMachineState('IDLE');return;}
     const capsuleData=makeCapsule(selected.album,Date.now(),selected.connection);
-    if(selectedGenre!=='all')capsuleData.theme=genreCatalog.genreCapsule(selectedGenre);
 
     setCurrentCapsule(capsuleData);
 
@@ -389,7 +383,6 @@ export function GashaponMachine({
     // 2. Caída de la cápsula por el conducto y apertura del POPUP
     setTimeout(() => {
       if (!isMountedRef.current || drawRef.current !== drawId) return;
-      setIsCrankAnimating(false);
       setMachineState('DROPPING');
       setModalStage('DROPPING');
       setIsModalOpen(true);
@@ -472,10 +465,16 @@ export function GashaponMachine({
     {(preferenceMessage||releaseLibrary.error)&&<p role="status" className="rounded-xl border border-pink-300/20 bg-slate-950 p-4 text-sm text-pink-100">{preferenceMessage||releaseLibrary.error}</p>}
     {checkingPreferences&&<p role="status" className="text-sm text-slate-300">Comprobando tus descartes…</p>}
     {xpToast&&<p role="status" className="text-emerald-300">{xpToast.message}</p>}
-    <SoundRoutesExperience candidates={candidates} index={soundIndex} mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} current={currentCapsule} history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon} onReview={handleGoToReviewFromModal} machineState={machineState} disabled={disabled} albums={browsePool} selectedGenre={selectedGenre} onGenre={handleGenreChange} crossGenre={crossGenre} onCross={handleCrossChange} filter={activeFilter} onFilter={setActiveFilter} sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)} account={releaseLibrary.account||'guest'} accountReady={discoveryReady&&!releaseLibrary.loading} onResumeHistory={resumeAccountHistory} reviews={userReviews} preferences={releaseLibrary.rows}/>
-    {sharedRoute.length>0&&<section aria-label="Ruta compartida" className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><h2 className="font-bold text-pink-100">Una ruta compartida contigo</h2><p className="my-2 text-xs text-slate-400">Elige un disco como punto de partida. Esta ruta no cambia tus escuchas ni tus reseñas.</p><div className="flex gap-2 overflow-x-auto">{sharedRoute.map(album=><button key={album.id} type="button" onClick={()=>setSeedId(album.id)} className="min-h-11 shrink-0 rounded-xl border border-white/10 px-3 text-xs text-slate-200">{album.album}</button>)}</div></section>}
-    <a href="#gashapon-discard-history" onClick={()=>{document.getElementById('gashapon-discard-history').open=true;}} className="inline-flex min-h-11 items-center text-sm text-purple-200">Historial de descartes ({releaseLibrary.rows.filter(row=>row.gashapon_dismissed).length})</a>
-    <details id="gashapon-discard-history" className="scroll-mt-8 rounded-2xl border border-white/10 bg-black/20 p-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-purple-200">Historial permanente de descartes · ver y reactivar</summary><ReleaseLibraryList mode="discarded"/></details>
+    <SoundRoutesExperience
+      albums={browsePool} candidates={candidates} index={soundIndex} sharedRoute={sharedRoute}
+      selectedGenre={selectedGenre} onGenre={handleGenreChange} crossGenre={crossGenre} onCross={handleCrossChange}
+      mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} filter={activeFilter} onFilter={setActiveFilter}
+      sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)}
+      history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon}
+      machineState={machineState} disabled={disabled} account={releaseLibrary.account||'guest'}
+      accountReady={discoveryReady&&!releaseLibrary.loading} onResumeHistory={resumeAccountHistory}
+      reviews={userReviews} preferences={releaseLibrary.rows}
+    />
     <div ref={reviewSectionRef} className="scroll-mt-24">{reviewLoading&&<p role="status">Preparando el tracklist de tu cápsula…</p>}{reviewAlbum&&<ReviewSystem key={reviewAlbum.id} album={reviewAlbum} tracks={reviewAlbum.tracks} user={user} isIndividual onReviewSubmitted={async()=>{gashaponSound.playSuccess();setXpToast({message:'¡Reseña guardada! Tu ruta continúa.'});await refetchUserReviews?.();await refetchAlbums?.();await onReviewSubmitted?.();}}/>}</div>
       {/* =========================================================================
           MODAL POPUP ÉPICO DEL GASHAPON (PORTAL DIRECTO A DOCUMENT.BODY)

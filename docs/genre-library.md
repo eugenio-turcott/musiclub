@@ -1,4 +1,4 @@
-# Órbita Sonora · V.12.16.0
+# Órbita Sonora · V.12.17.0
 
 Los vinilos originales de Musiclub son los destinos de descubrimiento. Se conservan `/gashapon`, sus enlaces, filtros de formato, reseñas, cola, descartes y apertura de cápsulas.
 
@@ -6,7 +6,7 @@ Los vinilos originales de Musiclub son los destinos de descubrimiento. Se conser
 
 El vocabulario combina MusicBrainz y la concordancia pública de los 753 estilos de [Zig Zag](https://www.zig-zag.fm/genres), que declara Discogs como origen. Suma 2.473 nombres en esta revisión, sin cifra fija en la interfaz. No se copian mapa, posiciones, colores, audio ni clasificaciones de artista.
 
-House, Post-Punk, Neo Soul, Boom Bap, Ambient y Cumbia abren la órbita. Pop sigue siendo consultable cuando es la clasificación disponible, pero no es una isla inicial ni una familia principal del selector. El orden de descubrimiento antepone estilos específicos a etiquetas paraguas. Nunca rellena una clasificación vacía con Pop ni inventa subgéneros para aparentar variedad.
+La órbita muestra tres estilos a la vez y da prioridad a géneros con discos de familias distintas. Pop sigue siendo consultable cuando es la clasificación disponible, pero no es una isla inicial ni una familia principal del selector. El orden de descubrimiento antepone estilos específicos a etiquetas paraguas. Nunca rellena una clasificación vacía con Pop ni inventa subgéneros para aparentar variedad.
 
 `primaryReleaseGenres` selecciona un estilo aportado por la fuente, en su orden; si sólo hay etiquetas amplias conserva la primera. Esto no equivale a verificación externa. La normalización de evidencia sigue siendo multivaluada. La migración `20261224155307_single_release_genre.sql` archiva todas las etiquetas originales y su identidad, reduce el género asignado y protege también altas y ediciones posteriores. No combina ediciones ni modifica IDs, tracks, reseñas o notas. No escribe XP ni actividad nueva; las métricas de géneros usan la clasificación asignada. Las fichas sin evidencia de género quedan pendientes, sin etiquetas inventadas. La preparación de sólo lectura del 24 de diciembre abarcó las 2.063 fichas guardadas y 1.011 reseñas: 1.032 listas se reducen a un destino y seis siguen sin evidencia. La concordancia pública encontró 111 vínculos entre 182 páginas de artista; no constituye una verificación externa completa de todas las clasificaciones.
 
@@ -28,12 +28,12 @@ La bandeja local por cuenta conserva cambios sin conexión y muestra su estado y
 
 ## Rapidez y compartir
 
-La escena dibuja seis vecinos y dos portadas. El gesto cambia una propiedad CSS por fotograma y conserva el desplazamiento vertical nativo; no hay WebGL ni animación permanente. Aguja, flechas, búsqueda, filtros y cápsulas admiten teclado y movimiento reducido. La biblioteca pagina 24 estilos, sin consultas externas al navegar. Tracklists y editor cargan al reseñar.
+El tablero muestra tres próximos géneros y un vinilo central. Elegir un destino actualiza el tablero y registra el género en el recorrido. El botón de cambiar opciones y el gesto horizontal muestran otros destinos, mientras el desplazamiento vertical sigue siendo nativo. El azar busca estilos con discos y favorece los que faltan en la colección. Desde el tablero se puede abrir una cápsula o elegir el disco mostrado. Géneros, Mi vinilo y Ajustes abren paneles independientes. Los filtros de formato, afinidad, puentes y descartes siguen en Ajustes. La biblioteca pagina 24 estilos y el recorrido no consulta proveedores externos. El tracklist y el editor cargan al reseñar.
 
 El PNG 1080 × 1920 se genera al compartir. Incluye elementos propios, hasta 32 segmentos de color y tres portadas, con respaldo gráfico. Las cifras reflejan la colección completa. El enlace sólo lleva los últimos IDs de género, sin correos, identificadores de cuenta ni comentarios privados.
 
 ## Validación y activación
 
-PostgreSQL local verifica aislamiento, permisos, altas, reducción, archivo e integridad de reseñas. Las pruebas del almacén verifican dos dispositivos, reintentos, cierre sin conexión y colección mayor de 32 estilos. Navegador cubre escritorio, móvil, 320 px, compartir, apertura original y ausencia de Pop como isla inicial.
+PostgreSQL local verifica aislamiento, permisos, altas, reducción, archivo e integridad de reseñas. Las pruebas del almacén verifican dos dispositivos, reintentos, cierre sin conexión y colección mayor de 32 estilos. Navegador cubre los saltos, la colección por cuenta, la apertura original, el panel de géneros y los controles en una pantalla de 320 px.
 
-Las dos migraciones se preparan y prueban localmente antes de solicitar publicación. Los informes de sólo lectura no activan los cambios en producción.
+El tablero reutiliza la clasificación del catálogo y los recorridos guardados de cada cuenta.

@@ -2,14 +2,74 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.16.1",
+    "latestVersion": "V.12.17.0",
     "date": "2026-11-11",
-    "updatedAt": "2026-12-24",
+    "updatedAt": "2026-12-28",
     "title": "Grammy 2027 y el año del club",
     "summary": "Las predicciones de los Grammy y Musiclub 2026 reúnen música, reseñas, logros y recuerdos personales.",
     "tag": "Musiclub 12",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "Tu próximo salto está a un toque",
+            "description": "Cada turno ofrece tres géneros. Cambia las opciones con un botón o desliza entre los vinilos. El tablero actualiza el destino y el azar favorece estilos por explorar.",
+            "type": "design"
+          },
+          {
+            "title": "Tu colección en un solo lugar",
+            "description": "Mi vinilo reúne los géneros explorados, las cápsulas abiertas y la imagen para compartir. La viniloteca y los ajustes se abren desde el tablero cuando los necesitas.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tu recorrido continúa",
+            "description": "La colección de géneros y las cápsulas abiertas se guardan en tu cuenta. Los cambios sin conexión esperan para sincronizarse y un nuevo recorrido conserva los géneros explorados.",
+            "type": "feature"
+          },
+          {
+            "title": "Estilos, no un cajón de Pop",
+            "description": "La órbita abre con estilos concretos. Cada disco tiene un género principal; la ausencia de datos queda pendiente y las etiquetas anteriores permanecen en una auditoría reversible.",
+            "type": "improvement"
+          },
+          {
+            "title": "Concordancias comprobables",
+            "description": "El vocabulario reconoce los estilos públicos de Zig Zag y Discogs. Sus vínculos de álbum exigen título, artista y año compatibles, sin confundir Deluxe ni aplicar el género de una canción a todo el álbum.",
+            "type": "improvement"
+          }
+        ]
+      },
+      {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "Cada cápsula muestra su propio género",
+            "description": "En una selección que conecta dos géneros, la cápsula refleja el estilo real del release revelado.",
+            "type": "fix"
+          },
+          {
+            "title": "Los géneros, con evidencia",
+            "description": "La auditoría incluye todos los releases, también los ya clasificados. Las propuestas contrastan fuentes especializadas, actualizan sólo las coincidencias verificadas y conservan la clasificación anterior para revisión y reversión administrativa, sin alterar canciones ni reseñas.",
+            "type": "improvement"
+          },
+          {
+            "title": "Duplicados bajo la misma regla",
+            "description": "Los títulos y artistas coincidentes muestran la ficha con más pistas. Deluxe, remasterizaciones, grabaciones distintas y otros artistas siguen separados. Las fichas, reseñas, notas y cálculos de XP originales se conservan.",
+            "type": "fix"
+          },
+          {
+            "title": "Slayyyter también en Tendencias",
+            "description": "La referencia semanal de nueve pistas se resuelve a WOR$T GIRL IN AMERICA / wor$t man in america, con sus 23 canciones, portada y enlace correctos. La edición Sony sigue fuera del descubrimiento aunque un proveedor vuelva a enviarla.",
+            "type": "fix"
+          },
+          {
+            "title": "Búsqueda coherente entre plataformas",
+            "description": "Los resultados de Musiclub, Spotify, Deezer y Apple se comparan antes de mostrarse; una ficha pequeña ya guardada no oculta un release externo con más canciones ni recibe sus reseñas por error.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "La edición anual",
         "changes": [
@@ -36,66 +96,6 @@
           {
             "title": "Una carga que se puede recuperar",
             "description": "La edición valida la respuesta del servidor, reintenta una sola vez ante una interrupción temporal y ofrece un aviso claro si hace falta volver a cargar. Las respuestas inesperadas dejan de mostrarse como errores de JSON.",
-            "type": "fix"
-          }
-        ]
-      },
-      {
-        "title": "Mejoras del club",
-        "changes": [
-          {
-            "title": "Tu recorrido continúa",
-            "description": "La colección de géneros y las cápsulas abiertas se guardan en tu cuenta. Los cambios sin conexión esperan para sincronizarse y un nuevo recorrido conserva los géneros explorados.",
-            "type": "feature"
-          },
-          {
-            "title": "Estilos, no un cajón de Pop",
-            "description": "La órbita abre con estilos concretos. Cada disco tiene un género principal; la ausencia de datos queda pendiente y las etiquetas anteriores permanecen en una auditoría reversible.",
-            "type": "improvement"
-          },
-          {
-            "title": "Concordancias comprobables",
-            "description": "El vocabulario reconoce los estilos públicos de Zig Zag y Discogs. Sus vínculos de álbum exigen título, artista y año compatibles, sin confundir Deluxe ni aplicar el género de una canción a todo el álbum.",
-            "type": "improvement"
-          },
-          {
-            "title": "Los vinilos son el viaje",
-            "description": "Gira la órbita, lleva otro género al centro y descubre las portadas entre sus conexiones. La búsqueda permite saltar a cualquier estilo y la apertura de cápsulas se conserva.",
-            "type": "feature"
-          },
-          {
-            "title": "La aguja marca tu rumbo",
-            "description": "Elige lo familiar, sonidos vecinos o lo desconocido. Las conexiones explican sus discos compartidos, afinidad de familia o la exploración de otro territorio.",
-            "type": "feature"
-          }
-        ]
-      },
-      {
-        "title": "Catálogo y descubrimiento",
-        "changes": [
-          {
-            "title": "Los géneros, con evidencia",
-            "description": "La auditoría incluye todos los releases, también los ya clasificados. Las propuestas contrastan fuentes especializadas, actualizan sólo las coincidencias verificadas y conservan la clasificación anterior para revisión y reversión administrativa, sin alterar canciones ni reseñas.",
-            "type": "improvement"
-          },
-          {
-            "title": "Duplicados bajo la misma regla",
-            "description": "Los títulos y artistas coincidentes muestran la ficha con más pistas. Deluxe, remasterizaciones, grabaciones distintas y otros artistas siguen separados. Las fichas, reseñas, notas y cálculos de XP originales se conservan.",
-            "type": "fix"
-          },
-          {
-            "title": "Slayyyter también en Tendencias",
-            "description": "La referencia semanal de nueve pistas se resuelve a WOR$T GIRL IN AMERICA / wor$t man in america, con sus 23 canciones, portada y enlace correctos. La edición Sony sigue fuera del descubrimiento aunque un proveedor vuelva a enviarla.",
-            "type": "fix"
-          },
-          {
-            "title": "Búsqueda coherente entre plataformas",
-            "description": "Los resultados de Musiclub, Spotify, Deezer y Apple se comparan antes de mostrarse; una ficha pequeña ya guardada no oculta un release externo con más canciones ni recibe sus reseñas por error.",
-            "type": "improvement"
-          },
-          {
-            "title": "Ocho fichas con contenido verificado",
-            "description": "Se recuperaron 88 capítulos oficiales de cinco obras narradas y los enlaces de tres especiales completos. Se conservaron sus fichas, reseñas y notas. Life is Beautiful espera su tracklist oficial.",
             "type": "fix"
           }
         ]
