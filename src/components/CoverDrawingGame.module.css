@@ -341,6 +341,24 @@
 .resultScore dd { margin: 0; color: var(--lime); font-weight: 800; }
 .resultScore progress { grid-column: 1 / -1; width: 100%; height: 7px; accent-color: var(--lime); }
 .resultScore a { display: inline-flex; justify-content: center; align-items: center; min-height: 38px; color: var(--pink); font-size: .85rem; }
+.fieldXP, .xpResult {
+  align-items: center; gap: 7px; padding: 9px 13px;
+  background: #c8fa8310; border: 1px solid #c8fa8340; border-radius: 12px;
+  color: var(--lime); font-size: .78rem; font-weight: 800;
+}
+.xpResult { display: flex; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) { .header .fieldXP { display: flex; } }
+.capturedRelease {
+  display: flex; align-items: center; gap: clamp(12px, 2vw, 26px);
+  border: 1px solid #ffa2cb42; border-radius: 19px;
+  padding: 15px clamp(15px, 2.6vw, 28px); margin-bottom: 16px;
+  background: radial-gradient(ellipse at left, #532549, #20192f 66%);
+}
+.capturedRelease h2 { margin: 3px 0 0; font-size: clamp(1.35rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.capturedRelease p { margin: 2px 0 0; color: var(--muted); }
+.capturedRelease img { flex: none; margin-left: auto; border-radius: 10px; object-fit: cover; }
+.modeInfo small { color: #44344f; font-size: .76rem; font-weight: 800; }
+.neuralStatus { margin: 0; color: var(--muted); font-size: .76rem; }
 .resultScore .primary, .storyControls button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .comparison figure { margin: 0; min-width: 0; }

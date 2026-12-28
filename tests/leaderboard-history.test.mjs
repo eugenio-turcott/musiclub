@@ -14,7 +14,8 @@ test('published historical reviews count once in leaderboard statistics, XP, bad
  const from=supabase.from;
  try{
   supabase.from=table=>{
-   assert.ok(['public_profiles','public_reviews','public_grammy_progress'].includes(table),'Leaderboard must not read pending RYM ratings');
+   assert.ok(['public_profiles','public_reviews','public_grammy_progress','public_pintudisco_progress'].includes(table),'Leaderboard must not read pending RYM ratings');
+   if(table==='public_pintudisco_progress')return {select:async()=>({data:[{user_id:'jean',total_xp:1275,completed_count:1}],error:null})};
    return {select:async()=>({data:table==='public_profiles'?[{id:'jean',name:'Jean',email:'jean@example.test'},{id:'empty',name:'Empty'}]:table==='public_reviews'?reviews:[],error:null})};
   };
   const rows=await supabaseService.getDetailedLeaderboard(),jean=rows.find(r=>r.id==='jean'),empty=rows.find(r=>r.id==='empty');
@@ -22,7 +23,8 @@ test('published historical reviews count once in leaderboard statistics, XP, bad
   assert.equal(jean.activity_xp,9*500+9*50+9*21);
   const nativeOnly=reviews.map(r=>({...r,is_historical:false}));
   const expected=calculateUserGamification({reviews:nativeOnly,review_count:9,total_tracks_rated:18,avg_score:jean.avg_score},communityRecordMaxes([jean]));
-  assert.equal(jean.total_xp,expected.totalXp);assert.deepEqual(jean.badges.map(b=>b.id),expected.badges.map(b=>b.id));
+  assert.equal(jean.pintudisco_completed,1);assert.equal(jean.pintudisco_xp,1275);
+  assert.equal(jean.total_xp,expected.totalXp+1275);assert.deepEqual(jean.badges.map(b=>b.id),expected.badges.map(b=>b.id));
   assert.equal(empty.review_count,0);assert.equal(empty.total_xp,calculateUserGamification({reviews:[],review_count:0,total_tracks_rated:0}).totalXp);
   assert.equal(buildPersonalAnnual(reviews,reviews.map(r=>r.albums),{now:Date.parse('2026-12-10')}).reviewCount,9,'Completed imports participate in their Musiclub publication year');
  }finally{supabase.from=from;}

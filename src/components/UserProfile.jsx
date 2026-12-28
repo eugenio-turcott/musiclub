@@ -284,6 +284,8 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
           recordXp: matched.record_xp || 0,
           grammyXp:matched.grammy_xp||0,
           grammyProgress:matched.grammy_progress||{},
+          pintudiscoXp:matched.pintudisco_xp||0,
+          pintudiscoCompleted:matched.pintudisco_completed||0,
           badges: matched.badges || [],
           allBadgesProgress: matched.badges_progress || [],
         };

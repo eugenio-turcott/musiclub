@@ -7,6 +7,10 @@ import dynamic from 'next/dynamic';
 import {UiIcon} from './UiIcon';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {CoverDrawingBoard} from './CoverDrawingBoard';
+import PintudiscoField, {VinylCapsule} from './PintudiscoField';
+import {useAuth} from '../hooks/useAuth';
+import {authenticatedFetch} from '../services/authenticatedFetch';
+import {paintingXP, PINTUDISCO_LEVEL_XP, PINTUDISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
@@ -40,44 +44,42 @@ async function downloadCover(response, progress) {
   return new Blob(chunks, {type: response.headers.get('content-type') || 'application/octet-stream'});
 }
 
-async function loadRound(mode, seen, genre, signal, progress) {
-  const omit = new Set(seen.slice(-4));
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt) progress(0, 'Buscando otra portada');
-    const deadline = AbortSignal.any([signal, AbortSignal.timeout(12000)]);
-    try {
-      const query = new URLSearchParams({omitir: [...omit].join(',')});
-      if (genre) query.set('genero', genre);
-      const response = await fetch(`/api/pinta-el-disco?${query}`, {cache: 'no-store', signal: deadline});
-      if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        if (response.status === 404 && genre) throw new Error('Aún no hay portadas disponibles para este género.', {cause: 'genre'});
-        if (response.status === 429) throw new Error('Intenta de nuevo en un momento.', {cause: 'rate'});
-        throw new Error(error?.error || 'No pudimos cargar el catálogo.');
-      }
-      const release = await response.json();
-      omit.add(release.id);
-      progress(14, 'Disco elegido');
-      const artwork = await fetch(release.cover, {signal: deadline});
-      if (!artwork.ok) throw new Error('Portada no disponible.');
-      progress(20, 'Descargando la portada');
-      const source = URL.createObjectURL(await downloadCover(artwork, progress));
-      try {
-        progress(54, 'Abriendo la portada');
-        const image = new window.Image();
-        image.src = source;
-        await image.decode();
-        signal.throwIfAborted();
-        progress(62, 'Extrayendo los colores');
-        const reference = await prepareCover(image, release.colors, mode === 'easy', {signal, progress});
-        return {release, reference};
-      } finally {
-        URL.revokeObjectURL(source);
-      }
-    } catch (error) {
-      if (signal.aborted || attempt === 2 || ['genre', 'rate'].includes(error.cause)) throw error;
-    }
+async function loadRound(release, mode, signal, progress) {
+  progress(14, 'Disco capturado');
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const artwork = await fetch(release.cover, {signal:deadline});
+  if (!artwork.ok) throw new Error('Portada no disponible.');
+  progress(20, 'Cargando la portada');
+  const source = URL.createObjectURL(await downloadCover(artwork, progress));
+  try {
+    progress(54, 'Abriendo la portada');
+    const image = new window.Image();
+    image.src = source;
+    await image.decode();
+    signal.throwIfAborted();
+    progress(62, 'Extrayendo los colores');
+    const reference = await prepareCover(image, release.colors, mode === 'easy', {signal, progress, level:release.level});
+    return {release, reference};
+  } finally {
+    URL.revokeObjectURL(source);
   }
+}
+
+async function openXP(releaseId, mode, signal) {
+  const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
+    method:'POST', signal, headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode}),
+  });
+  if (!response.ok) throw new Error('No se pudo iniciar el registro de XP.');
+  return response.json();
+}
+
+async function completeXP(roundId, ink) {
+  const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
+    method:'PUT', headers:{'Content-Type':'application/octet-stream','X-Pintudisco-Round':roundId}, body:ink,
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'No se pudo guardar la XP.');
+  return payload;
 }
 
 function VinylProgress({value, label}) {
@@ -108,7 +110,7 @@ function ListeningLinks({release}) {
   </div>;
 }
 
-function RoundResult({release, frame, result, mode, onNext, onShare}) {
+function RoundResult({release, frame, result, mode, xp, onRetryXP, onNext, onShare}) {
   return <section className={styles.result} aria-label="Resultado">
     <div className={styles.resultScore}>
       <UiIcon name="sparkles" size={32}/>
@@ -116,10 +118,17 @@ function RoundResult({release, frame, result, mode, onNext, onShare}) {
       <span className={styles.modeBadge}>Modo {mode}</span>
       <strong>{result.total}<small>/100</small></strong>
       <span>de parecido visual</span>
+      <p className={styles.xpResult} role="status">
+        {xp.saved ? `+${xp.value.toLocaleString('es-MX')} XP · Nivel ${xp.level} · ${mode}`
+          : xp.pending ? 'Verificando tu XP…'
+          : xp.error ? xp.error
+          : `${xp.value.toLocaleString('es-MX')} XP posibles · Inicia sesión para sumar XP en tu próxima partida`}
+      </p>
+      {xp.error && <button type="button" className={styles.secondary} onClick={onRetryXP}>Reintentar guardar XP</button>}
       <dl>{[['Formas', result.shape], ['Color', result.color], ['Composición', result.composition]].map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value}</dd><progress max="100" value={value} aria-label={label}/></div>)}</dl>
       <button type="button" className={styles.primary} onClick={onShare}><UiIcon name="share" size={20} tone="inherit"/> Compartir a stories</button>
-      <button type="button" className={styles.secondary} onClick={onNext}>Jugar con otro disco <span aria-hidden="true">↗</span></button>
+      <button type="button" className={styles.secondary} onClick={onNext}>Volver al campo <span aria-hidden="true">↗</span></button>
       <Link href={release.path}>Ver el release en Musiclub</Link>
     </div>
     <div className={styles.comparison}>
@@ -136,25 +145,41 @@ function RoundResult({release, frame, result, mode, onNext, onShare}) {
 }
 
 export default function CoverDrawingGame({genre = ''}) {
+  const {user} = useAuth();
   const [mode, setMode] = useState(null);
+  const [captured, setCaptured] = useState(null);
   const [round, setRound] = useState(null);
-  const [phase, setPhase] = useState('choose');
+  const [phase, setPhase] = useState('field');
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
   const [sharing, setSharing] = useState(false);
   const [pickedColors, setPickedColors] = useState([]);
   const [loading, setLoading] = useState({value: 0, label: 'Sorteando un disco'});
+  const [xp, setXP] = useState(null);
+  const [totalXP, setTotalXP] = useState(null);
   const request = useRef(null);
-  const seen = useRef([]);
   const stage = useRef(null);
   const roundId = useRef(0);
+  const awardSession = useRef(null);
+  const drawingInk = useRef(null);
+  const saving = useRef(new Set());
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
-    if (['preview', 'draw', 'result', 'error'].includes(phase)) stage.current?.focus({preventScroll:true});
+    if (!user?.id) {setTotalXP(null); return;}
+    const controller = new AbortController();
+    authenticatedFetch('/api/pinta-el-disco/xp', {signal:controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {if (data && !controller.signal.aborted) setTotalXP(data.total);})
+      .catch(() => {});
+    return () => controller.abort();
+  }, [user?.id]);
+  useEffect(() => {
+    if (['choose','preview','draw','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
 
   async function start(nextMode) {
+    if (!captured) return;
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -164,35 +189,73 @@ export default function CoverDrawingGame({genre = ''}) {
     setRound(null);
     setResult(null);
     setPickedColors([]);
-    setLoading({value: 0, label: 'Sorteando un disco'});
+    setXP(null);
+    setLoading({value: 0, label: 'Abriendo la cápsula'});
+    awardSession.current = user?.id ? openXP(captured.id, nextMode, controller.signal).catch(() => null) : null;
     const progress = (value, label) => {if (!controller.signal.aborted) setLoading({value, label});};
     try {
-      const next = await loadRound(nextMode, seen.current, genre, controller.signal, progress);
+      const next = await loadRound(captured, nextMode, controller.signal, progress);
       progress(100, 'Todo listo');
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (controller.signal.aborted) return;
       roundId.current++;
-      seen.current = [...seen.current.slice(-3), next.release.id];
       setRound(next);
       setPhase(nextMode === 'hard' ? 'preview' : 'draw');
     } catch (error) {
       if (controller.signal.aborted) return;
-      setMessage(['genre', 'rate'].includes(error.cause) ? error.message : 'No encontramos una portada disponible. Prueba otro disco.');
+      setMessage('No pudimos preparar esta portada. Intenta de nuevo o vuelve al campo.');
       setPhase('error');
     }
   }
 
   function choose() {
     request.current?.abort();
+    roundId.current++;
     setRound(null);
     setResult(null);
     setPhase('choose');
   }
 
-  function submit({pixels, coverage, image}) {
+  function exitToField() {
+    choose();
+    setCaptured(null);
+    setPhase('field');
+  }
+
+  async function saveXP({retry = false} = {}) {
+    const version = roundId.current;
+    if (saving.current.has(version) || !round || !user?.id) return;
+    saving.current.add(version);
+    const ink = drawingInk.current;
+    setXP(previous => ({...previous, pending:true, error:''}));
+    try {
+      let session = await awardSession.current;
+      if (!session && retry && version === roundId.current) {
+        awardSession.current = openXP(round.release.id, mode, request.current?.signal).catch(() => null);
+        session = await awardSession.current;
+      }
+      if (!session || version !== roundId.current) throw new Error('No pudimos guardar la XP. Intenta de nuevo.');
+      const payload = await completeXP(session.roundId, ink);
+      if (payload.totalXP != null) setTotalXP(previous => Math.max(previous ?? 0, payload.totalXP));
+      if (version !== roundId.current) return;
+      const {total, shape, color, composition} = payload;
+      setResult(previous => ({...previous, total, shape, color, composition}));
+      setXP({saved:true, value:payload.xp, level:payload.level});
+    } catch (error) {
+      if (version === roundId.current) setXP(previous => ({...previous, pending:false, error:error.message}));
+    } finally {
+      saving.current.delete(version);
+    }
+  }
+
+  function submit({pixels, ink, coverage, image}) {
+    if (!coverage) return;
     const scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
+    drawingInk.current = ink;
     setResult({...scores, image});
+    setXP({saved:false, level:round.release.level, value:paintingXP(round.release.level, mode, scores.total)});
     setPhase('result');
+    if (user?.id) saveXP();
   }
 
   function pickColor(event) {
@@ -211,13 +274,13 @@ export default function CoverDrawingGame({genre = ''}) {
 
   const chosenMode = MODES.find(entry => entry.id === mode);
   const release = round?.release;
-  return <main className={styles.game} data-playing={phase !== 'choose' ? 'true' : undefined}
+  return <main className={styles.game} data-playing={['loading','preview','draw','result'].includes(phase) ? 'true' : undefined}
     data-workspace={phase === 'draw' ? 'true' : undefined}>
     <Link href="/catalogo" className={styles.back}><span aria-hidden="true">←</span> Catálogo</Link>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
         <h1>Pintu<em>disco.</em></h1>
-        {phase === 'choose' && <p>Un disco al azar, sus colores y un lienzo para ti.</p>}
+        {phase === 'field' && <p>Lanza tu cápsula a una portada.</p>}
         {genre && <Link href="/pintudisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
       </div>
       {release && <section className={`${styles.release} ${styles.desktopAction}`} aria-label="Disco de la partida">
@@ -228,7 +291,9 @@ export default function CoverDrawingGame({genre = ''}) {
         </div>
         <ListeningLinks release={release}/>
       </section>}
-      {phase !== 'choose' && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
+      {phase === 'field' && totalXP != null && <span className={`${styles.fieldXP} ${styles.desktopAction}`}><UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco</span>}
+      {phase === 'choose' && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={exitToField}>Volver al campo</button>}
+      {!['field','choose'].includes(phase) && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
     </header>
 
     <section className={styles.desktopNotice} aria-label="Disponibilidad del juego">
@@ -240,16 +305,27 @@ export default function CoverDrawingGame({genre = ''}) {
     </section>
 
     <div ref={stage} tabIndex={-1} className={styles.stage}>
-      {phase === 'choose' && <div className={styles.modes}>
+      <PintudiscoField genre={genre} active={phase === 'field'} onCapture={release => {setCaptured(release); setPhase('choose');}}/>
+      {phase === 'choose' && captured && <>
+        <div className={styles.capturedRelease}>
+          <VinylCapsule size={36}/>
+          <div><span className={styles.modeBadge}>Nivel {captured.level} · {PINTUDISCO_LEVEL_XP[captured.level].toLocaleString('es-MX')} XP base</span>
+            <h2>{captured.title}</h2><p>{captured.artist}</p></div>
+          <img src={captured.artwork} alt="" width={72} height={72}/>
+        </div>
+        <div className={styles.modes}>
         {MODES.map(entry => <button type="button" key={entry.id} className={`${styles.mode} ${styles[entry.id]}`} onClick={() => start(entry.id)}>
           <span className={styles.modeArt} aria-hidden="true"><UiIcon name={entry.icon} size={54} tone="inherit"/></span>
-          <span className={styles.modeInfo}><strong>{entry.title}</strong><b>{entry.action}</b><span>{entry.description}</span></span>
+          <span className={styles.modeInfo}><strong>{entry.title}</strong><b>{entry.action}</b><span>{entry.description}</span>
+            <small>{PINTUDISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP del modo</small></span>
           <span className={styles.modeArrow} aria-hidden="true">↗</span>
         </button>)}
-      </div>}
+        </div>
+      </>}
       {phase === 'loading' && <VinylProgress {...loading}/>}
       {phase === 'error' && <div className={styles.state}><p role="alert">{message}</p>
-        <button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar con otro disco</button>
+        <button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar de nuevo</button>
+        <button type="button" className={styles.secondary} onClick={exitToField}>Volver al campo</button>
       </div>}
 
       {release && <>
@@ -268,7 +344,8 @@ export default function CoverDrawingGame({genre = ''}) {
           </div>
         </section>}
         {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release} easy={mode === 'easy'} pickedColors={pickedColors} onSubmit={submit}/>}
-        {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title} onNext={() => start(mode)} onShare={() => setSharing(true)}/>}
+        {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title}
+          xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}
           mode={chosenMode.title} onClose={() => setSharing(false)}/>}
       </>}

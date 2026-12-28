@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.2.1",
+    "latestVersion": "V.13.3.0",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Tu próxima portada sale del campo",
+            "description": "Lanza la cápsula a cualquier portada o usa Azar. Cada portada muestra su nivel de complejidad antes de elegir Fácil o Difícil.",
+            "type": "feature"
+          },
+          {
+            "title": "Siluetas a tu medida",
+            "description": "El calco ajusta el detalle al nivel de la portada. Puedes activar los trazos finos y una capa opcional de contornos con IA.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tu dibujo suma al club",
+            "description": "La XP del nivel y del modo se multiplica por tu parecido con el original. El resultado se refleja en tu cuenta y el Leaderboard.",
+            "type": "feature"
+          },
+          {
             "title": "Contornos que se pueden colorear",
             "description": "Las siluetas parten de las mismas zonas que rellena el juego. Activa los detalles finos cuando los necesites.",
             "type": "improvement"
@@ -21,21 +36,6 @@
           {
             "title": "Tu mesa de dibujo",
             "description": "La ficha de escucha queda junto al título. La portada de referencia, la paleta y los íconos van al costado, con zoom en el lienzo.",
-            "type": "design"
-          },
-          {
-            "title": "Un vinilo que muestra el progreso",
-            "description": "El disco se llena al avanzar el sorteo, la descarga de la portada y la preparación de la partida.",
-            "type": "feature"
-          },
-          {
-            "title": "Tu dibujo en stories",
-            "description": "Descarga una historia vertical con tu dibujo, la portada original, tu calificación y el modo que jugaste.",
-            "type": "feature"
-          },
-          {
-            "title": "Más color y mejores contornos",
-            "description": "Una paleta extendida, un gotero y líneas en dos escalas hacen más fácil pintar la portada.",
             "type": "design"
           }
         ]

@@ -1,8 +1,10 @@
 {
   "name": "musiclub",
-  "version": "13.2.1",
+  "version": "13.3.0",
   "private": true,
   "dependencies": {
+    "@jsquash/avif": "2.0.0",
+    "@jsquash/webp": "1.5.0",
     "@supabase/supabase-js": "^2.111.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
@@ -14,6 +16,7 @@
     "jpeg-js": "0.4.4",
     "next": "16.4.5",
     "nodemailer": "^10.2.1",
+    "onnxruntime-web": "1.31.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-helmet-async": "^3.0.0",
@@ -22,11 +25,11 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "prebuild": "node scripts/build-genre-assets.mjs",
-    "predev": "node scripts/build-genre-assets.mjs",
+    "prebuild": "node scripts/build-genre-assets.mjs && node scripts/prepare-pintudisco-runtime.mjs",
+    "predev": "node scripts/build-genre-assets.mjs && node scripts/prepare-pintudisco-runtime.mjs",
     "pretest:critical": "node scripts/build-genre-assets.mjs",
-    "pretest:browser": "node scripts/build-genre-assets.mjs",
-    "cloudflare:build": "node scripts/build-genre-assets.mjs && node scripts/build-cloudflare.mjs",
+    "pretest:browser": "node scripts/build-genre-assets.mjs && node scripts/prepare-pintudisco-runtime.mjs",
+    "cloudflare:build": "node scripts/build-genre-assets.mjs && node scripts/prepare-pintudisco-runtime.mjs && node scripts/build-cloudflare.mjs",
     "cloudflare:preview": "opennextjs-cloudflare preview --port 3103",
     "cloudflare:deploy": "node scripts/deploy-cloudflare.mjs",
     "dev": "next dev",

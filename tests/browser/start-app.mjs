@@ -5,7 +5,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { tables } from './fixtures.mjs';
 
-const dbPort=54329;
+const dbPort=Number(process.env.PLAYWRIGHT_FIXTURE_PORT || 54329);
+const appPort=process.env.PLAYWRIGHT_APP_PORT || '3101';
 const server=http.createServer(async(request,response)=>{
   if (request.url === '/__fixture/cover-drawing' && ['POST', 'DELETE'].includes(request.method)) {
     const ids = ['00000000-0000-4000-8000-000000000091', '00000000-0000-4000-8000-000000000092'];
@@ -175,12 +176,12 @@ try {
     await fs.writeFile('outputs/cloudflare-browser.json',JSON.stringify(config));
     await fs.writeFile('outputs/cloudflare-browser.env','CLOUDFLARE_DEPLOYMENT=1\n');
     await run(['populateCache','local','--config','outputs/cloudflare-browser.json'], 'node_modules/@opennextjs/cloudflare/dist/cli/index.js');
-    await run(['dev','--local','--config','outputs/cloudflare-browser.json','--env-file','outputs/cloudflare-browser.env','--ip','127.0.0.1','--port','3101'], 'node_modules/wrangler/bin/wrangler.js');
+    await run(['dev','--local','--config','outputs/cloudflare-browser.json','--env-file','outputs/cloudflare-browser.env','--ip','127.0.0.1','--port',appPort], 'node_modules/wrangler/bin/wrangler.js');
   } else if(process.env.PLAYWRIGHT_DEV==='1') {
-    await run(['dev','--webpack','--hostname','127.0.0.1','--port','3101']);
+    await run(['dev','--webpack','--hostname','127.0.0.1','--port',appPort]);
   } else {
     await run(['build',...(process.env.PLAYWRIGHT_WEBPACK==='1'?['--webpack']:[])]);
-    await run(['start','--hostname','127.0.0.1','--port','3101']);
+    await run(['start','--hostname','127.0.0.1','--port',appPort]);
   }
 }
 catch(error) {console.error(error.message);server.close();process.exitCode=1;}

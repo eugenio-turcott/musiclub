@@ -2,6 +2,7 @@ import application from '../../.open-next/worker.js';
 import placements from '../utils/adsterraPlacements.cjs';
 import {scheduledPaths} from './scheduledPaths.mjs';
 import {annualAudioResponse,isAnnualAudioPath} from './annualAudio.mjs';
+import './pintudiscoCodecs.js';
 export {DOQueueHandler,DOShardedTagCache,BucketCachePurge} from '../../.open-next/worker.js';
 
 export default {

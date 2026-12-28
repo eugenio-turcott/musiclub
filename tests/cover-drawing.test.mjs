@@ -6,6 +6,10 @@ import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingRelease} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
+import {paintComplexity, paintingXP, sampleDrawingField} from '../src/utils/pintudiscoRules.mjs';
+import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
+import {thinNeuralContours} from '../src/utils/pintudiscoEdges.mjs';
+import {PGlite} from '@electric-sql/pglite';
 
 const model = JSON.parse(readFileSync(new URL('../src/data/coverDrawingModel.json', import.meta.url)));
 const size = 64;
@@ -16,6 +20,63 @@ function image(colorAt) {
   }
   return {data, width: size, height: size};
 }
+
+test('capture deals a cross-section of release formats and recognizes simple and dense covers', () => {
+  const pool = ['ALBUM','ALBUM','ALBUM','EP','SENCILLO','REMIX'].map((format,id) => ({format,id}));
+  const field = sampleDrawingField(pool, 4, () => 0);
+  assert.deepEqual(field.map(release => release.format), ['ALBUM','EP','SENCILLO','REMIX']);
+  assert.equal(new Set(sampleDrawingField(pool, 18, () => .99).map(release => release.id)).size, pool.length);
+  assert.equal(paintComplexity(image(() => [10,40,180])), 1);
+  assert.equal(paintComplexity(image((x,y) => (x >> 2) % 2 === (y >> 2) % 2 ? [255,40,20] : [20,220,180])), 3);
+});
+
+test('painting XP uses the chosen mode and cover level and verifies ink independently of its RGB bytes', () => {
+  assert.equal(paintingXP(1, 'easy', 85), 1275);
+  assert.equal(paintingXP(2, 'easy', 85), 935);
+  assert.equal(paintingXP(3, 'hard', 85), 5950);
+  assert.equal(paintingXP(2, 'hard', 101), 0);
+  const ink = new Uint8Array(64 * 64 * 4);
+  ink[0] = 123;
+  assert.equal(drawingOnPaper(ink).coverage, 0);
+  ink[3] = 255;
+  assert.equal(drawingOnPaper(ink).coverage, 1 / (64 * 64));
+});
+
+test('neural contours preserve the subject boundary without tracing sheen on a flat dark background', () => {
+  const prediction = {edges:new Float32Array(size * size).fill(.62), width:size, height:size};
+  assert.ok(!thinNeuralContours(prediction, image(() => [6,6,6])).some(Boolean));
+  const mask = thinNeuralContours(prediction, image(x => x < size / 2 ? [6,6,6] : [220,220,220]));
+  const kept = [...mask.keys()].filter(i => mask[i]);
+  assert.ok(kept.length >= size - 10);
+  assert.ok(kept.every(i => Math.abs(i % size - size / 2) <= 2));
+});
+
+test('the XP ledger hides pending rounds, restricts writes and credits a completed round only once', async () => {
+  const db = new PGlite();
+  const first = '00000000-0000-4000-8000-000000000011';
+  const other = '00000000-0000-4000-8000-000000000012';
+  const album = '00000000-0000-4000-8000-000000000013';
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+      grant usage on schema auth to authenticated;
+      insert into auth.users values ('${first}'), ('${other}');`);
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261228180000_pintudisco_xp.sql', import.meta.url), 'utf8'));
+    const {rows:[round]} = await db.query("insert into public.pintudisco_rounds(user_id,album_id,artwork_url,mode,level) values($1,$2,'/cover.webp','easy',1) returning id", [first,album]);
+    assert.equal((await db.query('select * from public.public_pintudisco_progress')).rows.length, 0);
+    await db.exec(`set role authenticated; set request.jwt.claim.sub = '${other}'`);
+    assert.equal((await db.query('select * from public.pintudisco_rounds')).rows.length, 0);
+    await db.exec(`set request.jwt.claim.sub = '${first}'`);
+    assert.equal((await db.query('select * from public.pintudisco_rounds')).rows.length, 1);
+    await assert.rejects(db.query('update public.pintudisco_rounds set score=100'), /permission denied/i);
+    await db.exec('set role service_role');
+    const finish = "update public.pintudisco_rounds set score=85,shape=85,color=85,composition=85,completed_at=now() where id=$1 and score is null";
+    assert.equal((await db.query(finish, [round.id])).affectedRows, 1);
+    assert.equal((await db.query(finish, [round.id])).affectedRows, 0);
+    assert.deepEqual((await db.query('select completed_count,total_xp from public.public_pintudisco_progress')).rows, [{completed_count:1,total_xp:1275}]);
+  } finally {await db.close();}
+});
 
 test('thin details retain colored contours and the game keeps the full aspect ratio without insets', () => {
   assert.deepEqual(fitCover(1000, 500, 512), {x: 31, y: 143, width: 450, height: 225});

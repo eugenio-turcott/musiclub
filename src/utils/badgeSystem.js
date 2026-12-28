@@ -665,7 +665,8 @@ export function calculateUserGamification(u, communityMaxes = {}) {
 
   const grammy=grammyGamification(u.grammy_progress);
   activeBadges.unshift(...grammy.badges);
-  const totalXp = Math.round(activityXp + badgesXp + recordXp + grammy.xp);
+  const pintudiscoXp = Number(u.pintudisco_xp) || 0;
+  const totalXp = Math.round(activityXp + badgesXp + recordXp + grammy.xp + pintudiscoXp);
 
   return {
     totalXp,

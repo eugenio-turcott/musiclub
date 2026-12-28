@@ -1,6 +1,5 @@
 import artwork from './artworkPalette.cjs';
 import catalog from './catalogVisibility.cjs';
-import content from './releaseContent.cjs';
 import identity from './releaseIdentity.cjs';
 
 const releaseId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -54,7 +53,7 @@ export function drawingArtwork(value) {
 
 export function drawingRelease(row, today) {
   if (!releaseId.test(row.id) || !row.album_name || !row.artist_name || row.canonical_album_id ||
-    !catalog.isCatalogListed(row) || content.releaseContent(row).nonMusic || !(Number(row.total_tracks) >= 1) ||
+    !catalog.isCatalogListed(row) || !(Number(row.total_tracks) >= 1) ||
     (row.release_date && row.release_date.slice(0, 10) > today) || Number(row.release_year) > Number(today.slice(0, 4))) return null;
   const artworkUrl = drawingArtwork(row.image_url);
   const path = identity.releasePath(row);
@@ -71,5 +70,6 @@ export function drawingRelease(row, today) {
   const colors = row.image_url === row.palette_image_url && Array.isArray(row.dominant_colors)
     ? row.dominant_colors.filter(color => /^#[a-f\d]{6}$/i.test(color)).slice(0, 5) : [];
   return {id:row.id, title:row.album_name, artist:row.artist_name, artworkUrl, colors, links, path,
+    format:String(row.release_type || 'ALBUM').trim().toUpperCase(),
     genres:Array.isArray(row.genres) ? row.genres : []};
 }

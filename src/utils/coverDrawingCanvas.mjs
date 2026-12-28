@@ -2,6 +2,7 @@ import artwork from './artworkPalette.cjs';
 import {ANALYSIS_SIZE, PAPER, coverOutline, fullCoverFrame} from './coverDrawing.mjs';
 import {distinctDrawingColors, extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
+import {thinNeuralContours} from './pintudiscoEdges.mjs';
 
 function canvas(width, height = width) {
   const element = document.createElement('canvas');
@@ -20,7 +21,7 @@ function paperPixels(source, frame) {
   ctx.globalCompositeOperation = 'destination-over';
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, sample.width, sample.height);
-  return {pixels: ctx.getImageData(0, 0, sample.width, sample.height), coverage: ink / (sample.width * sample.height * 255)};
+  return {pixels: ctx.getImageData(0, 0, sample.width, sample.height), ink:data, coverage: ink / (sample.width * sample.height * 255)};
 }
 
 export const readDrawing = paperPixels;
@@ -38,7 +39,10 @@ function coverSample(image, aspect, resolution) {
 
 function inkContours(ctx, sample, bounds, {strength, fragments, color, stroke}) {
   const edges = coverOutline(sample, {percentile: strength, fragment: fragments});
-  const {width, height} = sample;
+  strokeContours(ctx, edges, sample.width, sample.height, bounds, color, stroke);
+}
+
+function strokeContours(ctx, edges, width, height, bounds, color, stroke) {
   const scaleX = bounds.width / width;
   const scaleY = bounds.height / height;
   ctx.strokeStyle = color;
@@ -108,14 +112,50 @@ export function renderCoverDetails({frame, reference, seams}) {
   const ctx = details.getContext('2d');
   inkContours(ctx, coverSample(reference, frame, 320), details,
     {strength: .84, fragments: 14, color: '#71637e8f', stroke: Math.max(frame.width, frame.height) / 650});
+  eraseSeams(ctx, seams, frame);
+  return details;
+}
+
+function eraseSeams(ctx, seams, frame) {
   ctx.globalCompositeOperation = 'destination-out';
   ctx.lineWidth = Math.max(frame.width, frame.height) / 128;
   ctx.strokeStyle = '#000';
   ctx.stroke(seams);
-  return details;
 }
 
-async function prepareZones(sample, signal, progress) {
+export async function renderNeuralContours({frame, reference, seams}, signal) {
+  signal.throwIfAborted();
+  const scale = 192 / Math.max(frame.width, frame.height);
+  const width = Math.max(8, Math.round(frame.width * scale / 8) * 8);
+  const height = Math.max(8, Math.round(frame.height * scale / 8) * 8);
+  const sample = canvas(width,height);
+  const context = sample.getContext('2d', {willReadFrequently:true});
+  context.fillStyle = PAPER;
+  context.fillRect(0,0,width,height);
+  context.drawImage(reference,0,0,width,height);
+  const image = context.getImageData(0,0,width,height);
+  const worker = new Worker(new URL('./pintudiscoEdges.worker.js', import.meta.url), {type:'module'});
+  let abort;
+  try {
+    const confidence = await new Promise((resolve,reject) => {
+      abort = () => reject(signal.reason);
+      signal.addEventListener('abort', abort, {once:true});
+      worker.onmessage = ({data}) => data.error ? reject(new Error('Detector visual no disponible')) : resolve(data);
+      worker.onerror = reject;
+      worker.postMessage({data:image.data,width,height});
+    });
+    const layer = canvas(frame.width,frame.height);
+    const ctx = layer.getContext('2d');
+    strokeContours(ctx, thinNeuralContours(confidence, image), width, height, layer, '#685987bf', Math.max(frame.width,frame.height) / 490);
+    eraseSeams(ctx, seams, frame);
+    return layer;
+  } finally {
+    signal.removeEventListener('abort', abort);
+    worker.terminate();
+  }
+}
+
+async function prepareZones(sample, signal, progress, detail) {
   let worker;
   try {
     worker = new Worker(new URL('./coverZones.worker.js', import.meta.url), {type: 'module'});
@@ -129,17 +169,17 @@ async function prepareZones(sample, signal, progress) {
         else progress(data.progress);
       };
       worker.onerror = error => {signal.removeEventListener('abort', abort); reject(error);};
-      worker.postMessage({data:sample.data, width:sample.width, height:sample.height});
+      worker.postMessage({data:sample.data, width:sample.width, height:sample.height, detail});
     });
   } catch {
     signal.throwIfAborted();
-    return createCoverZones(sample, progress);
+    return createCoverZones(sample, progress, detail);
   } finally {
     worker?.terminate();
   }
 }
 
-export async function prepareCover(image, colors, trace, {signal, progress}) {
+export async function prepareCover(image, colors, trace, {signal, progress, level = 1}) {
   signal.throwIfAborted();
   const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
   const reference = canvas(frame.width, frame.height);
@@ -153,8 +193,9 @@ export async function prepareCover(image, colors, trace, {signal, progress}) {
   progress(72, 'Paleta lista');
   const base = {frame, palette, original, reference, sample};
   if (!trace) return base;
-  const regions = await prepareZones(coverSample(image, frame, 256), signal,
-    fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'));
+  const detail = level - 1;
+  const regions = await prepareZones(coverSample(image, frame, 256 + 32 * detail), signal,
+    fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'), detail);
   signal.throwIfAborted();
   progress(96, 'Trazando los contornos');
   const {paths, seams} = projectCoverZones(regions, frame);

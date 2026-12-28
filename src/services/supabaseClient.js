@@ -1548,12 +1548,18 @@ export const supabaseService = {
 
   getDetailedLeaderboard: async () => {
     try {
-      const [profiles,reviews,grammyRows]=await Promise.all([
+      const [profiles,reviews,grammyRows,paintingRows]=await Promise.all([
         readLeaderboardRows(supabase,'public_profiles'),
         readLeaderboardRows(supabase,'public_reviews','*, albums(id, album_name, artist_name, image_url, release_type, release_year, canonical_album_id, genres, tracks)'),
         readLeaderboardRows(supabase,'public_grammy_progress'),
+        readLeaderboardRows(supabase,'public_pintudisco_progress','user_id,total_xp,completed_count','user_id')
+          .catch(error => {
+            if (!['PGRST205','42P01'].includes(error.code)) throw error;
+            return [];
+          }),
       ]);
       const grammyByUser=new Map(grammyRows.map(row=>[row.user_id,row]));
+      const paintingsByUser=new Map(paintingRows.map(row=>[row.user_id,row]));
       // Pending RYM imports are private and never enter published XP. Completed
       // historical reviews are included, regardless of their original year.
 
@@ -1565,6 +1571,8 @@ export const supabaseService = {
           id: p.id,
           registered:true,
           grammy_progress:grammyByUser.get(p.id)||{},
+          pintudisco_xp:Number(paintingsByUser.get(p.id)?.total_xp || 0),
+          pintudisco_completed:Number(paintingsByUser.get(p.id)?.completed_count || 0),
           name: p.name || p.email?.split('@')[0] || 'Usuario',
           email: p.email || '',
           avatar_url: p.avatar_url || null,

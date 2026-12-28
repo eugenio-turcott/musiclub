@@ -4,6 +4,7 @@ import sharp from 'sharp';
 const first = {
   id: '34317cd5-72c1-45f0-924e-d8ef683bfb70',
   title: 'Primer disco',
+  format: 'ALBUM',
   artist: 'Música del club',
   cover: '/annual/2026/covers/angine.webp',
   colors: [],
@@ -15,10 +16,10 @@ const first = {
     {id:'deezer', name:'Deezer', href:'https://www.deezer.com/album/1234'},
   ],
 };
-const second = {...first, id: '6c8700fa-e878-4858-932d-bece7a8520f1', title: 'Segundo disco', cover: '/annual/2026/covers/ariana.webp'};
+const second = {...first, id: '6c8700fa-e878-4858-932d-bece7a8520f1', title: 'Segundo disco', format: 'EP', cover: '/annual/2026/covers/ariana.webp'};
 
 test('the real catalog API returns playable covers and excludes the previous release', async ({request}) => {
-  const fixture = 'http://127.0.0.1:54329/__fixture/cover-drawing';
+  const fixture = `http://127.0.0.1:${process.env.PLAYWRIGHT_FIXTURE_PORT || 54329}/__fixture/cover-drawing`;
   await request.post(fixture);
   try {
     const response = await request.get('/api/pinta-el-disco');
@@ -28,6 +29,14 @@ test('the real catalog API returns playable covers and excludes the previous rel
     expect(drawn.colors).toEqual(['#ce6928']);
     expect(drawn.links.some(link => link.name === 'Spotify')).toBeTruthy();
     expect((await request.get(drawn.cover)).headers()['content-type']).toContain('image/webp');
+    const field = await request.get('/api/pinta-el-disco?campo=1');
+    expect(field.ok()).toBeTruthy();
+    const {releases} = await field.json();
+    const card = releases.find(release => release.id === drawn.id);
+    const playableArt = await request.get(card.cover);
+    expect(playableArt.ok()).toBeTruthy();
+    expect(playableArt.headers()['x-pintudisco-level']).toMatch(/^[123]$/);
+    expect((await request.get('/api/pinta-el-disco/xp')).status()).toBe(401);
     const next = await request.get(`/api/pinta-el-disco?omitir=${drawn.id}`);
     expect((await next.json()).id).not.toBe(drawn.id);
     expect((await request.get('/api/pinta-el-disco?genero=hip-hop')).status()).toBe(404);
@@ -67,34 +76,40 @@ test('Pintudisco replaces the old game link and explains desktop availability', 
     await expect(page.getByRole('button', {name: /Fácil|Difícil/})).toHaveCount(0);
   } else {
     await expect(notice).toBeHidden();
-    await expect(page.getByRole('button', {name: /Fácil|Difícil/})).toHaveCount(2);
+    await expect(page.getByRole('region', {name: 'Campo de portadas'})).toBeVisible();
   }
-  expect(attempts).toEqual([]);
+  if (isMobile) expect(attempts).toEqual([]);
 });
 
 test('Pintudisco scores and exports trace and memory on desktop', async ({page, isMobile}) => {
   test.skip(isMobile, 'Gameplay requires a wide window and a fine pointer.');
   await page.setViewportSize({width: 1440, height: 800});
-  let round = Promise.withResolvers();
-  let coverDownload = Promise.withResolvers();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let coverDownload;
+  let waitForGameDownload = false;
   const workers = [];
   page.on('worker', worker => workers.push(worker.url()));
   await page.route('**/api/pinta-el-disco?*', async route => {
-    await round.promise;
-    const url = new URL(route.request().url());
-    await route.fulfill({json: url.searchParams.get('omitir').includes(first.id) ? second : first});
+    await route.fulfill({json: {releases:[first, second]}});
   });
   await page.route('**/annual/2026/covers/{angine,ariana}.webp', async route => {
-    await coverDownload.promise;
-    await route.continue();
+    if (waitForGameDownload) await coverDownload.promise;
+    const response = await route.fetch();
+    const level = route.request().url().endsWith('angine.webp') ? '1' : '3';
+    await route.fulfill({response, headers:{...response.headers(),'x-pintudisco-level':level}});
   });
   await page.goto('/pintudisco');
-  await page.getByRole('button', {name: /Fácil/}).click();
+  await expect(page.getByRole('heading', {name: first.title})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Capturar Primer disco, Nivel 1'}).click();
+  await expect(page.getByRole('heading', {name: first.title})).toBeVisible();
+  await expect(page.getByText('Nivel 1 · 500 XP base')).toBeVisible();
+  coverDownload = Promise.withResolvers();
+  waitForGameDownload = true;
+  await page.getByRole('button', {name: /^Fácil/}).click();
   const progress = page.getByRole('progressbar', {name: 'Preparando Pintudisco'});
-  await expect(progress).toHaveAttribute('aria-valuenow', '0');
-  round.resolve();
   await expect(progress).toHaveAttribute('aria-valuenow', '14');
   coverDownload.resolve();
+  waitForGameDownload = false;
   const listening = page.getByRole('link', {name: /Escuchar Primer disco en Spotify/});
   await expect(listening).toHaveAttribute('target', '_blank');
   for (const {name, href} of first.links) {
@@ -115,6 +130,14 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   await page.getByRole('button', {name: 'Mostrar detalles finos'}).click();
   await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(contour);
   await page.getByRole('button', {name: 'Ocultar detalles finos'}).click();
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
+
+  const neuralModel = page.waitForResponse(response => response.url().endsWith('/pintudisco-model/teed.onnx'));
+  await page.getByRole('button', {name: 'Mostrar contornos con IA'}).click();
+  expect((await neuralModel).ok()).toBeTruthy();
+  await expect(page.getByRole('button', {name: 'Ocultar contornos con IA'})).toBeVisible({timeout:30000});
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(contour);
+  await page.getByRole('button', {name: 'Ocultar contornos con IA'}).click();
   await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
 
   const board = page.getByRole('img', {name: 'Lienzo para dibujar'});
@@ -171,14 +194,17 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   await expect(dialog).toHaveCount(0);
   expect(uploads).toEqual([]);
 
-  await page.getByRole('button', {name: 'Cambiar dificultad'}).click();
-  round = Promise.withResolvers();
+  await result.getByRole('button', {name: /Volver al campo/}).click();
+  await page.getByRole('button', {name: 'Nivel 3', exact:true}).click();
+  await expect(page.getByRole('button', {name: /Capturar Primer disco/})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Azar'}).click();
+  await expect(page.getByText('Nivel 3 · 2,000 XP base')).toBeVisible();
   coverDownload = Promise.withResolvers();
-  await page.getByRole('button', {name: /Difícil/}).click();
-  await expect(progress).toHaveAttribute('aria-valuenow', '0');
-  round.resolve();
+  waitForGameDownload = true;
+  await page.getByRole('button', {name: /^Difícil/}).click();
   await expect(progress).toHaveAttribute('aria-valuenow', '14');
   coverDownload.resolve();
+  waitForGameDownload = false;
   await expect(page.getByRole('heading', {name: second.title})).toBeVisible();
   await expect(page.getByRole('img', {name: 'Portada de Segundo disco'})).toBeVisible();
   await page.getByRole('button', {name: 'Dibujar de memoria'}).click();

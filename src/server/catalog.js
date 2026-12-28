@@ -98,12 +98,18 @@ const getReleaseDetails=unstable_cache(async ids=>{
 
 export const getPublicCollection = unstable_cache(async () => cards.catalogCards(discovery.collapseReleaseDiscovery((await getPublicCatalog()).albums,{keepAll:true})), ['public-collection-cards-v1293', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
 
+const COVER_DRAWING_FIELDS = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,total_tracks,spotify_link,apple_music_link,youtube_link,other_link,canonical_album_id,dominant_colors,palette_image_url,genres';
 export const getCoverDrawingCollection = cache(async () => {
-  const fields = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,total_tracks,spotify_link,apple_music_link,youtube_link,other_link,canonical_album_id,dominant_colors,palette_image_url,genres';
   const today = new Date().toISOString().slice(0, 10);
-  const albums = await allRows(client(), 'albums', fields);
+  const albums = await allRows(client(), 'albums', COVER_DRAWING_FIELDS);
   return albums.map(album => drawingRelease(album, today)).filter(Boolean);
 });
+
+export async function getCoverDrawingRelease(id) {
+  const {data,error} = await client().from('albums').select(COVER_DRAWING_FIELDS).eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data ? drawingRelease(data, new Date().toISOString().slice(0, 10)) : null;
+}
 
 // Musical metadata only: suggestions do not read reviews or user preferences.
 export const getPublicRelatedReleases=unstable_cache(async id=>{
