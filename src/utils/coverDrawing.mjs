@@ -2,6 +2,11 @@ export const BOARD_SIZE = 896;
 export const ANALYSIS_SIZE = 64;
 export const PAPER = '#fffdf7';
 
+export function fullCoverFrame(width, height) {
+  const scale = BOARD_SIZE / Math.max(width, height);
+  return {x: 0, y: 0, width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale))};
+}
+
 export function fitCover(width, height, side) {
   const scale = (side - 2 * Math.round(side * 0.06)) / Math.max(width, height);
   const w = Math.max(1, Math.round(width * scale));
@@ -102,26 +107,4 @@ export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment =
     if (tail >= fragment) for (let i = 0; i < tail; i++) edges[component[i]] = 1;
   }
   return edges;
-}
-
-export function fillRegion({labels, width, height}, x, y) {
-  const selected = new Uint8Array(labels.length);
-  const queue = new Int32Array(labels.length);
-  const start = y * width + x;
-  const target = labels[start];
-  let tail = 1;
-  queue[0] = start;
-  selected[start] = 1;
-  for (let i = 0; i < tail; i++) {
-    const p = queue[i];
-    const col = p % width;
-    const neighbors = [col > 0 ? p - 1 : -1, col < width - 1 ? p + 1 : -1,
-      p >= width ? p - width : -1, p < width * (height - 1) ? p + width : -1];
-    for (const n of neighbors) {
-      if (n < 0 || selected[n] || labels[n] !== target) continue;
-      selected[n] = 1;
-      queue[tail++] = n;
-    }
-  }
-  return selected;
 }

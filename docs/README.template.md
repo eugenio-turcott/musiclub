@@ -8,7 +8,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/catalogo"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Pintudisco.** En computadora, escucha una edición del catálogo y recrea su portada con sus propios colores. Calca o dibuja de memoria y exporta una historia con ambas portadas y la nota. [Cómo funciona](docs/pintudisco.md).
+**Pintudisco.** En computadora, recrea una portada de borde a borde mientras escuchas el release. Colorea zonas cerradas con detalles opcionales o dibuja de memoria. Usa el zoom y comparte tu resultado en una historia. [Cómo funciona](docs/pintudisco.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 

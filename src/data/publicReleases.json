@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.2.0",
+    "latestVersion": "V.13.2.1",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Contornos que se pueden colorear",
+            "description": "Las siluetas parten de las mismas zonas que rellena el juego. Activa los detalles finos cuando los necesites.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tu mesa de dibujo",
+            "description": "La ficha de escucha queda junto al título. La portada de referencia, la paleta y los íconos van al costado, con zoom en el lienzo.",
+            "type": "design"
+          },
+          {
+            "title": "Un vinilo que muestra el progreso",
+            "description": "El disco se llena al avanzar el sorteo, la descarga de la portada y la preparación de la partida.",
+            "type": "feature"
+          },
+          {
             "title": "Tu dibujo en stories",
             "description": "Descarga una historia vertical con tu dibujo, la portada original, tu calificación y el modo que jugaste.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Más color y mejores contornos",
             "description": "Una paleta extendida, un gotero y líneas en dos escalas hacen más fácil pintar la portada.",
             "type": "design"
-          },
-          {
-            "title": "Escucha la edición del reto",
-            "description": "Los iconos de plataforma abren los enlaces directos disponibles para el release.",
-            "type": "improvement"
-          },
-          {
-            "title": "Dos formas de dibujar",
-            "description": "Colorea sobre un calco en Fácil o memoriza la portada y empieza con un lienzo limpio en Difícil.",
-            "type": "feature"
-          },
-          {
-            "title": "Compara las portadas",
-            "description": "Compara tu dibujo con el original y recibe una puntuación de parecido visual en formas, color y composición.",
-            "type": "feature"
           }
         ]
       },

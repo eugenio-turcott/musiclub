@@ -1,6 +1,7 @@
 import artwork from './artworkPalette.cjs';
-import {ANALYSIS_SIZE, BOARD_SIZE, PAPER, coverOutline, fitCover} from './coverDrawing.mjs';
+import {ANALYSIS_SIZE, PAPER, coverOutline, fullCoverFrame} from './coverDrawing.mjs';
 import {distinctDrawingColors, extractDrawingPalette} from './coverDrawingPalette.mjs';
+import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
 
 function canvas(width, height = width) {
   const element = document.createElement('canvas');
@@ -23,35 +24,6 @@ function paperPixels(source, frame) {
 }
 
 export const readDrawing = paperPixels;
-
-function colorRegions({data, width, height}, palette) {
-  const colors = palette.map(color => [1, 3, 5].map(start => Number.parseInt(color.slice(start, start + 2), 16)));
-  const labels = new Uint8Array(width * height);
-  for (let i = 0; i < labels.length; i++) {
-    let best = Infinity;
-    colors.forEach(([r, g, b], index) => {
-      const distance = (r - data[i * 4]) ** 2 * 0.3 + (g - data[i * 4 + 1]) ** 2 * 0.55 + (b - data[i * 4 + 2]) ** 2 * 0.15;
-      if (distance >= best) return;
-      best = distance;
-      labels[i] = index;
-    });
-  }
-  const smoothed = labels.slice();
-  const counts = new Uint8Array(colors.length);
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      counts.fill(0);
-      const p = y * width + x;
-      let winner = labels[p];
-      for (let row = -1; row <= 1; row++) {
-        for (let col = -1; col <= 1; col++) counts[labels[p + row * width + col]]++;
-      }
-      counts.forEach((count, index) => {if (count > counts[winner]) winner = index;});
-      smoothed[p] = winner;
-    }
-  }
-  return {labels:smoothed, width, height};
-}
 
 function coverSample(image, aspect, resolution) {
   const factor = resolution / Math.max(aspect.width, aspect.height);
@@ -91,30 +63,101 @@ function inkContours(ctx, sample, bounds, {strength, fragments, color, stroke}) 
   ctx.stroke();
 }
 
-export function renderCoverGuide(image, frame, maxContours = 320) {
+export function projectCoverZones(regions, frame) {
+  const stride = regions.width * 2 + 1;
+  const x = point => (point % stride) / (2 * regions.width) * frame.width;
+  const y = point => Math.floor(point / stride) / (2 * regions.height) * frame.height;
+  const loops = traceZoneLoops(regions);
+  const paths = loops.map(zone => {
+    const path = new Path2D();
+    for (const loop of zone) {
+      path.moveTo(x(loop[0]), y(loop[0]));
+      for (let i = 1; i < loop.length - 1; i++) path.lineTo(x(loop[i]), y(loop[i]));
+      path.closePath();
+    }
+    return path;
+  });
+  const seams = new Path2D();
+  const {borders} = regions;
+  for (let i = 0; i < borders.length; i += 4) {
+    if (!borders[i + 3]) continue;
+    seams.moveTo(x(borders[i]), y(borders[i]));
+    seams.lineTo(x(borders[i + 1]), y(borders[i + 1]));
+  }
+  return {paths, seams};
+}
+
+export function paintCoverGuide(frame, seams) {
   const guide = canvas(frame.width, frame.height);
   const ctx = guide.getContext('2d');
-  const scale = Math.max(frame.width, frame.height) / 800;
-  inkContours(ctx, coverSample(image, frame, Math.round(maxContours * .54)), guide,
-    {strength: .83, fragments: 7, color: '#392b4f9c', stroke: 1.9 * scale});
-  inkContours(ctx, coverSample(image, frame, maxContours), guide,
-    {strength: .73, fragments: 10, color: '#4e3b625a', stroke: 1.1 * scale});
+  ctx.strokeStyle = '#302441d1';
+  ctx.lineWidth = Math.max(1.5, Math.max(frame.width, frame.height) * 0.003);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(seams);
   return guide;
 }
 
-export function prepareCover(image, colors, trace) {
-  const frame = fitCover(image.naturalWidth, image.naturalHeight, BOARD_SIZE);
-  const reference = canvas(BOARD_SIZE);
-  reference.getContext('2d').drawImage(image, frame.x, frame.y, frame.width, frame.height);
+export function renderCoverGuide(image, frame, resolution = 256) {
+  const regions = createCoverZones(coverSample(image, frame, resolution));
+  return paintCoverGuide(frame, projectCoverZones(regions, frame).seams);
+}
+
+export function renderCoverDetails({frame, reference, seams}) {
+  const details = canvas(frame.width, frame.height);
+  const ctx = details.getContext('2d');
+  inkContours(ctx, coverSample(reference, frame, 320), details,
+    {strength: .84, fragments: 14, color: '#71637e8f', stroke: Math.max(frame.width, frame.height) / 650});
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.lineWidth = Math.max(frame.width, frame.height) / 128;
+  ctx.strokeStyle = '#000';
+  ctx.stroke(seams);
+  return details;
+}
+
+async function prepareZones(sample, signal, progress) {
+  let worker;
+  try {
+    worker = new Worker(new URL('./coverZones.worker.js', import.meta.url), {type: 'module'});
+    return await new Promise((resolve, reject) => {
+      const abort = () => reject(signal.reason);
+      signal.addEventListener('abort', abort, {once: true});
+      worker.onmessage = ({data}) => {
+        if (data.zones || data.error) signal.removeEventListener('abort', abort);
+        if (data.zones) resolve(data.zones);
+        else if (data.error) reject(new Error('No se pudo preparar el mapa de zonas.'));
+        else progress(data.progress);
+      };
+      worker.onerror = error => {signal.removeEventListener('abort', abort); reject(error);};
+      worker.postMessage({data:sample.data, width:sample.width, height:sample.height});
+    });
+  } catch {
+    signal.throwIfAborted();
+    return createCoverZones(sample, progress);
+  } finally {
+    worker?.terminate();
+  }
+}
+
+export async function prepareCover(image, colors, trace, {signal, progress}) {
+  signal.throwIfAborted();
+  const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
+  const reference = canvas(frame.width, frame.height);
+  reference.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
   const original = paperPixels(reference, frame).pixels;
   const sample = coverSample(image, frame, 288);
   const dominant = colors.length ? colors : artwork.paletteFromPixels(sample.data, sample);
   const extracted = extractDrawingPalette(sample, dominant);
   const broad = distinctDrawingColors(extracted, 12, 37);
   const palette = [...new Set([...broad, '#141220', PAPER, ...extracted])];
+  progress(72, 'Paleta lista');
   const base = {frame, palette, original, reference, sample};
   if (!trace) return base;
-  const lineArt = renderCoverGuide(image, frame);
-  const regions = colorRegions(coverSample(image, frame, 232), distinctDrawingColors(extracted, 12, 47));
-  return {...base, lineArt, regions};
+  const regions = await prepareZones(coverSample(image, frame, 256), signal,
+    fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'));
+  signal.throwIfAborted();
+  progress(96, 'Trazando los contornos');
+  const {paths, seams} = projectCoverZones(regions, frame);
+  const lineArt = paintCoverGuide(frame, seams);
+  return {...base, lineArt, regions, paths, seams};
 }

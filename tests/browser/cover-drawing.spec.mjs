@@ -40,8 +40,8 @@ test('the real catalog API returns playable covers and excludes the previous rel
 async function paint(page) {
   const canvas = page.getByRole('img', {name: 'Lienzo para dibujar'});
   await canvas.scrollIntoViewIfNeeded();
-  const {x, y, width} = await canvas.boundingBox();
-  const start = {x: x + width / 3, y: y + width / 3};
+  const {x, y, width, height} = await canvas.boundingBox();
+  const start = {x: x + width / 3, y: y + height / 3};
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 40, start.y + 35, {steps: 8});
@@ -74,13 +74,27 @@ test('Pintudisco replaces the old game link and explains desktop availability', 
 
 test('Pintudisco scores and exports trace and memory on desktop', async ({page, isMobile}) => {
   test.skip(isMobile, 'Gameplay requires a wide window and a fine pointer.');
-  await page.setViewportSize({width: 1440, height: 920});
+  await page.setViewportSize({width: 1440, height: 800});
+  let round = Promise.withResolvers();
+  let coverDownload = Promise.withResolvers();
+  const workers = [];
+  page.on('worker', worker => workers.push(worker.url()));
   await page.route('**/api/pinta-el-disco?*', async route => {
+    await round.promise;
     const url = new URL(route.request().url());
     await route.fulfill({json: url.searchParams.get('omitir').includes(first.id) ? second : first});
   });
+  await page.route('**/annual/2026/covers/{angine,ariana}.webp', async route => {
+    await coverDownload.promise;
+    await route.continue();
+  });
   await page.goto('/pintudisco');
   await page.getByRole('button', {name: /Fácil/}).click();
+  const progress = page.getByRole('progressbar', {name: 'Preparando Pintudisco'});
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  round.resolve();
+  await expect(progress).toHaveAttribute('aria-valuenow', '14');
+  coverDownload.resolve();
   const listening = page.getByRole('link', {name: /Escuchar Primer disco en Spotify/});
   await expect(listening).toHaveAttribute('target', '_blank');
   for (const {name, href} of first.links) {
@@ -90,18 +104,35 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   }
   const guide = page.locator('canvas[aria-hidden=true]');
   await expect(guide).toBeVisible();
+  expect(workers.length).toBeGreaterThan(0);
   await page.getByRole('button', {name: 'Ocultar calco'}).click();
   await expect(guide).toBeHidden();
   await page.getByRole('button', {name: 'Ver calco'}).click();
   await expect(guide).toBeVisible();
   await expect.poll(() => guide.evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(true);
+  const contour = await guide.evaluate(element => element.toDataURL());
+  await page.getByRole('button', {name: 'Mostrar detalles finos'}).click();
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(contour);
+  await page.getByRole('button', {name: 'Ocultar detalles finos'}).click();
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
 
   const board = page.getByRole('img', {name: 'Lienzo para dibujar'});
   await expect(board).toHaveAttribute('width', '896');
   const {width, height} = await board.boundingBox();
-  expect(width).toBeGreaterThanOrEqual(820);
+  expect(width).toBeGreaterThanOrEqual(425);
   expect(height).toBeCloseTo(width, 0);
+  const visible = await page.getByRole('region', {name: 'Área del lienzo'}).boundingBox();
+  expect(visible.y + visible.height).toBeLessThan(800);
+  await expect(page.getByRole('img', {name: 'Portada de referencia de Primer disco'})).toBeVisible();
+  const toolLabels = await page.getByRole('group', {name: 'Herramientas de dibujo'}).getByRole('button')
+    .evaluateAll(items => items.map(button => button.textContent.trim()));
+  expect(toolLabels.every(label => !label)).toBe(true);
+  await page.getByRole('button', {name: 'Acercar'}).click();
+  await expect(page.getByRole('button', {name: /Zoom 125%/})).toBeVisible();
+  expect((await board.boundingBox()).width).toBeGreaterThan(width);
+  await page.getByRole('button', {name: 'Alejar'}).click();
+  expect((await board.boundingBox()).width).toBeCloseTo(width, 0);
   await page.getByText('Más colores').click();
   expect(await page.getByRole('button', {name: /^Color #/}).count()).toBeGreaterThan(16);
   await page.getByText('Más colores').click();
@@ -115,6 +146,11 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeDisabled();
   await page.getByRole('button', {name: 'Rellenar'}).click();
   await paint(page);
+  const filled = await board.evaluate(element => element.toDataURL());
+  await page.getByRole('button', {name: 'Deshacer'}).click();
+  await page.getByRole('button', {name: 'Acercar'}).click();
+  await paint(page);
+  await expect.poll(() => board.evaluate(element => element.toDataURL())).toBe(filled);
   const uploads = [];
   page.on('request', request => {if (request.method() === 'POST' && request.postData()?.includes('data:image/png')) uploads.push(request.url());});
   await page.getByRole('button', {name: 'Calificar mi portada'}).click();
@@ -136,7 +172,13 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   expect(uploads).toEqual([]);
 
   await page.getByRole('button', {name: 'Cambiar dificultad'}).click();
+  round = Promise.withResolvers();
+  coverDownload = Promise.withResolvers();
   await page.getByRole('button', {name: /Difícil/}).click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  round.resolve();
+  await expect(progress).toHaveAttribute('aria-valuenow', '14');
+  coverDownload.resolve();
   await expect(page.getByRole('heading', {name: second.title})).toBeVisible();
   await expect(page.getByRole('img', {name: 'Portada de Segundo disco'})).toBeVisible();
   await page.getByRole('button', {name: 'Dibujar de memoria'}).click();

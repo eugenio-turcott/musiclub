@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {coverOutline, fillRegion, fitCover} from '../src/utils/coverDrawing.mjs';
+import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
+import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingRelease} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
@@ -16,8 +17,10 @@ function image(colorAt) {
   return {data, width: size, height: size};
 }
 
-test('the trace retains colored contours and leaves the board margin outside the artwork', () => {
+test('thin details retain colored contours and the game keeps the full aspect ratio without insets', () => {
   assert.deepEqual(fitCover(1000, 500, 512), {x: 31, y: 143, width: 450, height: 225});
+  assert.deepEqual(fullCoverFrame(1000, 500), {x: 0, y: 0, width: 896, height: 448});
+  assert.deepEqual(fullCoverFrame(1000, 1000), {x: 0, y: 0, width: 896, height: 896});
   const red = [220, 0, 0];
   const green = [0, 112, 0];
   const outline = coverOutline(image(x => x >= size / 2 ? red : green));
@@ -27,9 +30,25 @@ test('the trace retains colored contours and leaves the board margin outside the
   assert.ok(!coverOutline(image(() => red)).some(Boolean));
 });
 
-test('fill stays inside connected regions, even when matching colors reappear', () => {
-  assert.deepEqual([...fillRegion({labels: [0, 1, 0, 0, 1, 0, 1, 0, 0], width: 3, height: 3}, 0, 0)],
-    [1, 0, 0, 1, 0, 0, 0, 0, 0]);
+test('closed zones share borders and keep disconnected areas of the same color separate', () => {
+  const red = [220, 0, 0];
+  const green = [0, 112, 0];
+  const zones = createCoverZones(image(x => x < 20 || x > 43 ? red : green));
+  assert.notEqual(zones.labels[12], zones.labels[52]);
+  assert.notEqual(zones.labels[12], zones.labels[32]);
+  const loops = traceZoneLoops(zones);
+  const stride = zones.width * 2 + 1;
+  const x = point => (point % stride) / 2;
+  const y = point => Math.floor(point / stride) / 2;
+  let area = 0;
+  for (const zone of loops.slice(1)) {
+    assert.ok(zone.length);
+    for (const loop of zone) {
+      assert.equal(loop[0], loop.at(-1));
+      for (let i = 1; i < loop.length; i++) area += (x(loop[i - 1]) * y(loop[i]) - y(loop[i - 1]) * x(loop[i])) / 2;
+    }
+  }
+  assert.equal(area, size * size);
 });
 
 test('learned score prefers a close drawing over rearranged colors and ignores untouched paper', () => {

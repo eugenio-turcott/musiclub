@@ -1,16 +1,29 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
-import {BOARD_SIZE, fillRegion} from '../utils/coverDrawing.mjs';
-import {readDrawing} from '../utils/coverDrawingCanvas.mjs';
+import Image from 'next/image';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {readDrawing, renderCoverDetails} from '../utils/coverDrawingCanvas.mjs';
 import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
+import {UiIcon} from './UiIcon';
 import styles from './CoverDrawingGame.module.css';
 
 const MAX_UNDO = 10;
+const ZOOM_MIN = 50;
+const ZOOM_MAX = 300;
 
-export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
+function Tool({icon, label, ...props}) {
+  return <button type="button" className={styles.iconTool} aria-label={label} title={label} {...props}>
+    <UiIcon name={icon} size={20} tone="inherit"/>
+  </button>;
+}
+
+export function CoverDrawingBoard({reference, release, easy, pickedColors, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
+  const workspace = useRef(null);
+  const viewport = useRef(null);
+  const zoomAnchor = useRef(null);
+  const detailGuide = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
   const [tool, setTool] = useState('brush');
@@ -20,7 +33,9 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
-  const {frame, lineArt, regions} = reference;
+  const [detailsVisible, setDetailsVisible] = useState(false);
+  const [zoom, setZoom] = useState(100);
+  const {frame, lineArt, regions, paths} = reference;
   const palette = [...new Set([...sampled, ...reference.palette])];
   const chooseColor = hue => {
     setColor(hue);
@@ -33,16 +48,62 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
   useEffect(() => {
     if (!lineArt || !guide.current) return;
     const context = guide.current.getContext('2d');
-    context.clearRect(0, 0, BOARD_SIZE, BOARD_SIZE);
-    context.drawImage(lineArt, frame.x, frame.y, frame.width, frame.height);
-  }, [frame, lineArt]);
+    context.clearRect(0, 0, frame.width, frame.height);
+    context.drawImage(lineArt, 0, 0);
+    if (detailsVisible) {
+      detailGuide.current ||= renderCoverDetails(reference);
+      context.drawImage(detailGuide.current, 0, 0);
+    }
+  }, [detailsVisible, frame, lineArt, reference]);
+
+  useLayoutEffect(() => {
+    const anchor = zoomAnchor.current;
+    if (!anchor) return;
+    const view = viewport.current;
+    const old = view.getBoundingClientRect();
+    const board = paint.current.getBoundingClientRect();
+    view.scrollLeft += board.left + anchor.x * board.width - (old.left + view.clientWidth / 2);
+    view.scrollTop += board.top + anchor.y * board.height - (old.top + view.clientHeight / 2);
+    zoomAnchor.current = null;
+  }, [zoom]);
+
+  useLayoutEffect(() => {
+    const element = workspace.current;
+    const header = element.closest('main')?.querySelector('header');
+    function fitWorkspace() {
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      const height = Math.max(255, Math.round(window.innerHeight - top - 12));
+      element.style.setProperty('--workspace-height', `${height}px`);
+    }
+    const observer = new ResizeObserver(fitWorkspace);
+    if (header) observer.observe(header);
+    window.addEventListener('resize', fitWorkspace);
+    fitWorkspace();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fitWorkspace);
+    };
+  }, []);
+
+  function changeZoom(value) {
+    const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+    if (next === zoom) return;
+    const view = viewport.current;
+    const rect = view.getBoundingClientRect();
+    const board = paint.current.getBoundingClientRect();
+    zoomAnchor.current = {
+      x: (rect.left + view.clientWidth / 2 - board.left) / board.width,
+      y: (rect.top + view.clientHeight / 2 - board.top) / board.height,
+    };
+    setZoom(next);
+  }
 
   function context() {
     return paint.current.getContext('2d', {willReadFrequently: true});
   }
 
   function remember(ctx) {
-    history.current.push(ctx.getImageData(0, 0, BOARD_SIZE, BOARD_SIZE));
+    history.current.push(ctx.getImageData(0, 0, frame.width, frame.height));
     if (history.current.length > MAX_UNDO) history.current.shift();
     setSteps(previous => previous + 1);
     setUndoAvailable(true);
@@ -59,8 +120,8 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
 
   function point(event, rect) {
     return {
-      x: (event.clientX - rect.left) * BOARD_SIZE / rect.width,
-      y: (event.clientY - rect.top) * BOARD_SIZE / rect.height,
+      x: (event.clientX - rect.left) * frame.width / rect.width,
+      y: (event.clientY - rect.top) * frame.height / rect.height,
     };
   }
 
@@ -89,18 +150,15 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
 
   function fill(ctx, position) {
     const {width, height} = regions;
-    const x = Math.floor((position.x - frame.x) / frame.width * width);
-    const y = Math.floor((position.y - frame.y) / frame.height * height);
-    const selected = fillRegion(regions, x, y);
-    const mask = document.createElement('canvas');
-    mask.width = width;
-    mask.height = height;
-    const maskContext = mask.getContext('2d');
-    const pixels = maskContext.createImageData(width, height);
-    const rgb = [1, 3, 5].map(start => Number.parseInt(color.slice(start, start + 2), 16));
-    selected.forEach((inside, index) => {if (inside) pixels.data.set([...rgb, 255], index * 4);});
-    maskContext.putImageData(pixels, 0, 0);
-    ctx.drawImage(mask, frame.x, frame.y, frame.width, frame.height);
+    const x = Math.floor(position.x / frame.width * width);
+    const y = Math.floor(position.y / frame.height * height);
+    const inside = path => ctx.isPointInPath(path, position.x, position.y, 'evenodd');
+    const candidate = paths[regions.labels[y * width + x]];
+    const zone = inside(candidate) ? candidate : paths.find(inside);
+    if (!zone) return;
+    remember(ctx);
+    ctx.fillStyle = color;
+    ctx.fill(zone, 'evenodd');
   }
 
   function start(event) {
@@ -116,10 +174,10 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
       return;
     }
     const ctx = context();
-    remember(ctx);
     if (tool === 'fill') {fill(ctx, position); return;}
+    remember(ctx);
     event.currentTarget.setPointerCapture(event.pointerId);
-    stroke.current = {pointer: event.pointerId, rect, last: position, tool, color, size};
+    stroke.current = {pointer: event.pointerId, last: position, tool, color, size};
     mark(ctx, position, position, stroke.current);
   }
 
@@ -127,9 +185,10 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
     const current = stroke.current;
     if (!current || current.pointer !== event.pointerId) return;
     const ctx = context();
+    const rect = event.currentTarget.getBoundingClientRect();
     const samples = event.nativeEvent.getCoalescedEvents?.() || [];
     for (const sample of samples.length ? samples : [event]) {
-      const position = point(sample, current.rect);
+      const position = point(sample, rect);
       mark(ctx, current.last, position, current);
       current.last = position;
     }
@@ -144,14 +203,29 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
     onSubmit({...snapshot, image: paint.current.toDataURL()});
   }
 
-  return <div className={styles.workspace}>
-    <div className={styles.paper} data-tool={tool}>
-      <canvas ref={paint} width={BOARD_SIZE} height={BOARD_SIZE} role="img" aria-label="Lienzo para dibujar"
-        onPointerDown={start} onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
-        onPointerCancel={finish} onLostPointerCapture={finish}/>
-      {easy && <canvas ref={guide} width={BOARD_SIZE} height={BOARD_SIZE} aria-hidden="true" hidden={!guideVisible}/>}
+  return <div ref={workspace} className={styles.workspace}
+    style={{'--art-aspect': frame.width / frame.height, '--art-width': `${frame.width}px`}}>
+    <div className={styles.boardPanel}>
+      <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0}>
+        <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
+          <canvas ref={paint} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
+            onPointerDown={start} onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
+            onPointerCancel={finish} onLostPointerCapture={finish}/>
+          {easy && <canvas ref={guide} width={frame.width} height={frame.height} aria-hidden="true" hidden={!guideVisible}/>}
+        </div>
+      </div>
+      <div className={styles.zoomControls} role="group" aria-label="Zoom del lienzo">
+        <Tool icon="minus" label="Alejar" disabled={zoom <= ZOOM_MIN} onClick={() => changeZoom(zoom - 25)}/>
+        <button type="button" aria-label={`Zoom ${zoom}%. Restablecer a 100%`} title="Restablecer zoom"
+          className={styles.zoomValue} onClick={() => changeZoom(100)}>{zoom}%</button>
+        <Tool icon="plus" label="Acercar" disabled={zoom >= ZOOM_MAX} onClick={() => changeZoom(zoom + 25)}/>
+      </div>
     </div>
-    <div className={styles.tools}>
+    <aside className={styles.drawingSidebar} aria-label="Panel de dibujo">
+      {easy && <figure className={styles.sideReference}>
+        <Image src={release.cover} alt={`Portada de referencia de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
+      </figure>}
+      <div className={`${styles.tools} ${styles.drawingTools}`}>
       <fieldset className={styles.palette}>
         <legend>Colores de la portada</legend>
         {palette.slice(0, 12).map(swatch)}
@@ -161,21 +235,25 @@ export function CoverDrawingBoard({reference, easy, pickedColors, onSubmit}) {
         </details>}
       </fieldset>
       <div className={styles.toolRow} role="group" aria-label="Herramientas de dibujo">
-        <button type="button" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}>Pincel</button>
-        {easy && <button type="button" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}>Rellenar</button>}
-        {easy && <button type="button" title="Toma el color de la portada en el punto que elijas"
-          aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}>Gotero</button>}
-        <button type="button" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}>Borrar</button>
-        <button type="button" disabled={!undoAvailable} onClick={undo}>Deshacer</button>
+        <Tool icon="brush" label="Pincel" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}/>
+        {easy && <Tool icon="paintBucket" label="Rellenar" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}/>}
+        {easy && <Tool icon="eyedropper" label="Gotero" aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}/>}
+        <Tool icon="eraser" label="Borrar" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}/>
+        <Tool icon="undo" label="Deshacer" disabled={!undoAvailable} onClick={undo}/>
       </div>
       <div className={styles.adjustments}>
-        <label>Grosor <input type="range" min="3" max="112" value={size} disabled={tool === 'fill' || tool === 'dropper'}
+        <label title="Grosor del pincel"><UiIcon name="sliders" size={19} tone="inherit"/>
+          <input aria-label="Grosor del pincel" type="range" min="3" max="112" value={size} disabled={tool === 'fill' || tool === 'dropper'}
           onChange={event => setSize(Number(event.target.value))}/></label>
-        {easy && <button type="button" aria-pressed={guideVisible} onClick={() => setGuideVisible(value => !value)}>
-          {guideVisible ? 'Ocultar calco' : 'Ver calco'}
-        </button>}
+        {easy && <div className={styles.guideActions} role="group" aria-label="Capas del calco">
+          <Tool icon="eye" label={guideVisible ? 'Ocultar calco' : 'Ver calco'} aria-pressed={guideVisible}
+            onClick={() => setGuideVisible(value => !value)}/>
+          <Tool icon="layers" label={detailsVisible ? 'Ocultar detalles finos' : 'Mostrar detalles finos'}
+            aria-pressed={detailsVisible} disabled={!guideVisible} onClick={() => setDetailsVisible(value => !value)}/>
+        </div>}
+      </div>
       </div>
       <button type="button" className={styles.primary} disabled={!steps} onClick={submit}>Calificar mi portada</button>
-    </div>
+    </aside>
   </div>;
 }

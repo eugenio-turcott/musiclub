@@ -7,7 +7,6 @@ import dynamic from 'next/dynamic';
 import {UiIcon} from './UiIcon';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {CoverDrawingBoard} from './CoverDrawingBoard';
-import {BOARD_SIZE} from '../utils/coverDrawing.mjs';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
@@ -21,9 +20,30 @@ const MODES = [
   {id: 'hard', title: 'Difícil', action: 'Dibuja de memoria', icon: 'sparkles', description: 'Mira la portada cuanto quieras. Después, recréala con el lienzo en blanco.'},
 ];
 
-async function loadRound(mode, seen, genre, signal) {
+async function downloadCover(response, progress) {
+  const size = Number(response.headers.get('content-length'));
+  if (!response.body || !Number.isFinite(size) || size <= 0) return response.blob();
+  const chunks = [];
+  const reader = response.body.getReader();
+  let received = 0;
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      progress(20 + Math.round(32 * Math.min(1, received / size)), 'Descargando la portada');
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return new Blob(chunks, {type: response.headers.get('content-type') || 'application/octet-stream'});
+}
+
+async function loadRound(mode, seen, genre, signal, progress) {
   const omit = new Set(seen.slice(-4));
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) progress(0, 'Buscando otra portada');
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(12000)]);
     try {
       const query = new URLSearchParams({omitir: [...omit].join(',')});
@@ -37,15 +57,20 @@ async function loadRound(mode, seen, genre, signal) {
       }
       const release = await response.json();
       omit.add(release.id);
+      progress(14, 'Disco elegido');
       const artwork = await fetch(release.cover, {signal: deadline});
       if (!artwork.ok) throw new Error('Portada no disponible.');
-      const source = URL.createObjectURL(await artwork.blob());
+      progress(20, 'Descargando la portada');
+      const source = URL.createObjectURL(await downloadCover(artwork, progress));
       try {
+        progress(54, 'Abriendo la portada');
         const image = new window.Image();
         image.src = source;
         await image.decode();
         signal.throwIfAborted();
-        return {release, reference: prepareCover(image, release.colors, mode === 'easy')};
+        progress(62, 'Extrayendo los colores');
+        const reference = await prepareCover(image, release.colors, mode === 'easy', {signal, progress});
+        return {release, reference};
       } finally {
         URL.revokeObjectURL(source);
       }
@@ -53,6 +78,19 @@ async function loadRound(mode, seen, genre, signal) {
       if (signal.aborted || attempt === 2 || ['genre', 'rate'].includes(error.cause)) throw error;
     }
   }
+}
+
+function VinylProgress({value, label}) {
+  return <section className={styles.loading} aria-label="Preparación de la partida">
+    <div className={styles.loadingRecord} role="progressbar" aria-label="Preparando Pintudisco"
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value}% · ${label}`}
+      style={{'--vinyl-progress': `${value}%`}}>
+      <div className={styles.loadingFill} aria-hidden="true"/>
+      <div className={styles.loadingGrooves} aria-hidden="true"/>
+      <span aria-hidden="true">{value}<small>%</small></span>
+    </div>
+    <p>{label}</p>
+  </section>;
 }
 
 function ListeningLinks({release}) {
@@ -70,7 +108,7 @@ function ListeningLinks({release}) {
   </div>;
 }
 
-function RoundResult({release, result, mode, onNext, onShare}) {
+function RoundResult({release, frame, result, mode, onNext, onShare}) {
   return <section className={styles.result} aria-label="Resultado">
     <div className={styles.resultScore}>
       <UiIcon name="sparkles" size={32}/>
@@ -86,11 +124,11 @@ function RoundResult({release, result, mode, onNext, onShare}) {
     </div>
     <div className={styles.comparison}>
       <figure>
-        <Image src={result.image} alt="Tu dibujo terminado" width={BOARD_SIZE} height={BOARD_SIZE} unoptimized/>
+        <Image src={result.image} alt="Tu dibujo terminado" width={frame.width} height={frame.height} unoptimized/>
         <figcaption>Tu dibujo</figcaption>
       </figure>
       <figure>
-        <Image src={release.cover} alt={`Portada original de ${release.title}`} width={512} height={512} unoptimized/>
+        <Image src={release.cover} alt={`Portada original de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
         <figcaption>Portada original</figcaption>
       </figure>
     </div>
@@ -105,6 +143,7 @@ export default function CoverDrawingGame({genre = ''}) {
   const [message, setMessage] = useState('');
   const [sharing, setSharing] = useState(false);
   const [pickedColors, setPickedColors] = useState([]);
+  const [loading, setLoading] = useState({value: 0, label: 'Sorteando un disco'});
   const request = useRef(null);
   const seen = useRef([]);
   const stage = useRef(null);
@@ -112,7 +151,7 @@ export default function CoverDrawingGame({genre = ''}) {
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
-    if (['preview', 'draw', 'result', 'error'].includes(phase)) stage.current?.focus();
+    if (['preview', 'draw', 'result', 'error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
 
   async function start(nextMode) {
@@ -125,8 +164,12 @@ export default function CoverDrawingGame({genre = ''}) {
     setRound(null);
     setResult(null);
     setPickedColors([]);
+    setLoading({value: 0, label: 'Sorteando un disco'});
+    const progress = (value, label) => {if (!controller.signal.aborted) setLoading({value, label});};
     try {
-      const next = await loadRound(nextMode, seen.current, genre, controller.signal);
+      const next = await loadRound(nextMode, seen.current, genre, controller.signal, progress);
+      progress(100, 'Todo listo');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (controller.signal.aborted) return;
       roundId.current++;
       seen.current = [...seen.current.slice(-3), next.release.id];
@@ -168,14 +211,23 @@ export default function CoverDrawingGame({genre = ''}) {
 
   const chosenMode = MODES.find(entry => entry.id === mode);
   const release = round?.release;
-  return <main className={styles.game} data-playing={phase !== 'choose' ? 'true' : undefined}>
+  return <main className={styles.game} data-playing={phase !== 'choose' ? 'true' : undefined}
+    data-workspace={phase === 'draw' ? 'true' : undefined}>
     <Link href="/catalogo" className={styles.back}><span aria-hidden="true">←</span> Catálogo</Link>
-    <header className={styles.header}>
+    <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
         <h1>Pintu<em>disco.</em></h1>
         {phase === 'choose' && <p>Un disco al azar, sus colores y un lienzo para ti.</p>}
         {genre && <Link href="/pintudisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
       </div>
+      {release && <section className={`${styles.release} ${styles.desktopAction}`} aria-label="Disco de la partida">
+        <div>
+          <span className={styles.modeBadge}>{chosenMode.title}</span>
+          <h2>{release.title}</h2>
+          <p>{release.artist}</p>
+        </div>
+        <ListeningLinks release={release}/>
+      </section>}
       {phase !== 'choose' && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
     </header>
 
@@ -195,23 +247,15 @@ export default function CoverDrawingGame({genre = ''}) {
           <span className={styles.modeArrow} aria-hidden="true">↗</span>
         </button>)}
       </div>}
-      {phase === 'loading' && <p role="status" className={styles.state}><span className={styles.spinner}/> Preparando los colores…</p>}
+      {phase === 'loading' && <VinylProgress {...loading}/>}
       {phase === 'error' && <div className={styles.state}><p role="alert">{message}</p>
         <button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar con otro disco</button>
       </div>}
 
       {release && <>
-        <section className={styles.release} aria-label="Disco de la partida">
-          <div>
-            <span className={styles.modeBadge}>{chosenMode.title}</span>
-            <h2>{release.title}</h2>
-            <p>{release.artist}</p>
-          </div>
-          <ListeningLinks release={release}/>
-        </section>
         {phase === 'preview' && <section className={styles.preview} aria-label="Portada para memorizar">
-          <div className={styles.paper}>
-            <Image src={release.cover} alt={`Portada de ${release.title}`} width={BOARD_SIZE} height={BOARD_SIZE}
+          <div className={styles.paper} style={{aspectRatio: `${round.reference.frame.width} / ${round.reference.frame.height}`}}>
+            <Image src={release.cover} alt={`Portada de ${release.title}`} width={round.reference.frame.width} height={round.reference.frame.height}
               className={styles.sampleCover} onPointerDown={pickColor} unoptimized/>
           </div>
           <div className={styles.tools}>
@@ -223,8 +267,8 @@ export default function CoverDrawingGame({genre = ''}) {
             <button type="button" className={styles.primary} onClick={() => setPhase('draw')}>Dibujar de memoria</button>
           </div>
         </section>}
-        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} easy={mode === 'easy'} pickedColors={pickedColors} onSubmit={submit}/>}
-        {phase === 'result' && <RoundResult release={release} result={result} mode={chosenMode.title} onNext={() => start(mode)} onShare={() => setSharing(true)}/>}
+        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release} easy={mode === 'easy'} pickedColors={pickedColors} onSubmit={submit}/>}
+        {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title} onNext={() => start(mode)} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}
           mode={chosenMode.title} onClose={() => setSharing(false)}/>}
       </>}
