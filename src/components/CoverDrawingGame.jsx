@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {UiIcon} from './UiIcon';
 import {CoverDrawingBoard} from './CoverDrawingBoard';
+import {BOARD_SIZE} from '../utils/coverDrawing.mjs';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
 import model from '../data/coverDrawingModel.json';
@@ -70,7 +71,7 @@ function RoundResult({release, result, onNext}) {
     </div>
     <div className={styles.comparison}>
       <figure>
-        <Image src={result.image} alt="Tu dibujo terminado" width={512} height={512} unoptimized/>
+        <Image src={result.image} alt="Tu dibujo terminado" width={BOARD_SIZE} height={BOARD_SIZE} unoptimized/>
         <figcaption>Tu dibujo</figcaption>
       </figure>
       <figure>
@@ -135,15 +136,23 @@ export default function CoverDrawingGame() {
 
   const chosenMode = MODES.find(entry => entry.id === mode);
   const release = round?.release;
-  return <main className={styles.game}>
+  return <main className={styles.game} data-playing={phase !== 'choose' ? 'true' : undefined}>
     <Link href="/orbita-sonora" className={styles.back}><span aria-hidden="true">←</span> Órbita Sonora</Link>
     <header className={styles.header}>
       <div>
         <h1>Pinta el <em>disco.</em></h1>
         {phase === 'choose' && <p>Un disco al azar, sus colores y un lienzo para ti.</p>}
       </div>
-      {phase !== 'choose' && <button type="button" className={styles.secondary} onClick={choose}>Cambiar dificultad</button>}
+      {phase !== 'choose' && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
     </header>
+
+    <section className={styles.desktopNotice} aria-label="Disponibilidad del juego">
+      <span className={styles.noticeIcon}><UiIcon name="monitor" size={36} tone="inherit"/></span>
+      <div>
+        <h2>Disponible sólo en computadora</h2>
+        <p>Abre Pinta el disco en una ventana amplia y usa el mouse o el trackpad para jugar.</p>
+      </div>
+    </section>
 
     <div ref={stage} tabIndex={-1} className={styles.stage}>
       {phase === 'choose' && <div className={styles.modes}>
@@ -169,7 +178,7 @@ export default function CoverDrawingGame() {
         </section>
         {phase === 'preview' && <section className={styles.preview} aria-label="Portada para memorizar">
           <div className={styles.paper}>
-            <Image src={release.cover} alt={`Portada de ${release.title}`} width={512} height={512} unoptimized/>
+            <Image src={release.cover} alt={`Portada de ${release.title}`} width={BOARD_SIZE} height={BOARD_SIZE} unoptimized/>
           </div>
           <div className={styles.tools}>
             <h2>Mira bien la portada.</h2>

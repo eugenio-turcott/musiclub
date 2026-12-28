@@ -30,26 +30,42 @@ test('the real catalog API returns playable covers and excludes the previous rel
   }
 });
 
-async function paint(page, mobile) {
+async function paint(page) {
   const canvas = page.getByRole('img', {name: 'Lienzo para dibujar'});
   await canvas.scrollIntoViewIfNeeded();
   const {x, y, width} = await canvas.boundingBox();
   const start = {x: x + width / 3, y: y + width / 3};
-  if (mobile) {
-    const device = await page.context().newCDPSession(page);
-    await device.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [start]});
-    await device.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: start.x + 40, y: start.y + 35}]});
-    await device.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
-    await device.detach();
-  } else {
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(start.x + 40, start.y + 35, {steps: 8});
-    await page.mouse.up();
-  }
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 40, start.y + 35, {steps: 8});
+  await page.mouse.up();
 }
 
-test('Pinta el disco supports trace and memory without sending the drawing', async ({page, isMobile}) => {
+test('Pinta el disco explains desktop availability on touch screens and narrow windows', async ({page, isMobile}) => {
+  const attempts = [];
+  page.on('request', request => {if (new URL(request.url()).pathname === '/api/pinta-el-disco') attempts.push(request.url());});
+  await page.setViewportSize({width: 390, height: 830});
+  await page.goto('/pinta-el-disco');
+  const notice = page.getByRole('region', {name: 'Disponibilidad del juego'});
+  await expect(notice).toContainText('Disponible sólo en computadora');
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole('button', {name: /Fácil|Difícil/})).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+  await page.setViewportSize({width: 1120, height: 800});
+  if (isMobile) {
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole('button', {name: /Fácil|Difícil/})).toHaveCount(0);
+  } else {
+    await expect(notice).toBeHidden();
+    await expect(page.getByRole('button', {name: /Fácil|Difícil/})).toHaveCount(2);
+  }
+  expect(attempts).toEqual([]);
+});
+
+test('Pinta el disco scores trace and memory on the wide desktop canvas', async ({page, isMobile}) => {
+  test.skip(isMobile, 'Gameplay requires a wide window and a fine pointer.');
+  await page.setViewportSize({width: 1440, height: 920});
   await page.route('**/api/pinta-el-disco?*', async route => {
     const url = new URL(route.request().url());
     await route.fulfill({json: url.searchParams.get('omitir').includes(first.id) ? second : first});
@@ -64,20 +80,28 @@ test('Pinta el disco supports trace and memory without sending the drawing', asy
   await expect(guide).toBeHidden();
   await page.getByRole('button', {name: 'Ver calco'}).click();
   await expect(guide).toBeVisible();
-  await expect.poll(() => guide.evaluate(element => element.getContext('2d').getImageData(0, 0, 512, 512).data.some(Boolean))).toBe(true);
+  await expect.poll(() => guide.evaluate(element =>
+    element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(true);
 
-  await paint(page, isMobile);
+  const board = page.getByRole('img', {name: 'Lienzo para dibujar'});
+  await expect(board).toHaveAttribute('width', '896');
+  const {width, height} = await board.boundingBox();
+  expect(width).toBeGreaterThanOrEqual(820);
+  expect(height).toBeCloseTo(width, 0);
+
+  await paint(page);
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeEnabled();
   await page.getByRole('button', {name: 'Deshacer'}).click();
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeDisabled();
   await page.getByRole('button', {name: 'Rellenar'}).click();
-  await paint(page, isMobile);
+  await paint(page);
   const uploads = [];
   page.on('request', request => {if (request.method() === 'POST' && request.postData()?.includes('data:image/png')) uploads.push(request.url());});
   await page.getByRole('button', {name: 'Calificar mi portada'}).click();
   const result = page.getByRole('region', {name: 'Resultado'});
   await expect(result).toContainText('de parecido visual');
   await expect(result.getByRole('img')).toHaveCount(2);
+  await expect(result.getByRole('img', {name: 'Portada original de Primer disco'})).toBeVisible();
   expect(uploads).toEqual([]);
 
   await page.getByRole('button', {name: 'Cambiar dificultad'}).click();
@@ -88,7 +112,7 @@ test('Pinta el disco supports trace and memory without sending the drawing', asy
   await expect(page.getByRole('img', {name: 'Portada de Segundo disco'})).toHaveCount(0);
   await expect(guide).toHaveCount(0);
   await expect(page.getByRole('button', {name: 'Rellenar'})).toHaveCount(0);
-  await paint(page, isMobile);
+  await paint(page);
   await page.getByRole('button', {name: 'Calificar mi portada'}).click();
   await expect(result.getByRole('img', {name: 'Portada original de Segundo disco'})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();

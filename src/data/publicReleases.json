@@ -24,6 +24,11 @@
             "type": "feature"
           },
           {
+            "title": "Un lienzo amplio en computadora",
+            "description": "El tablero crece hasta 896 px y mantiene las herramientas al costado. En celular aparece un aviso de disponibilidad.",
+            "type": "design"
+          },
+          {
             "title": "Una revelación más grande",
             "description": "La portada y el vinilo crecen en móvil y escritorio. Prensar y reseñar están junto a la información del release, con iconos más grandes.",
             "type": "design"
@@ -32,11 +37,6 @@
             "title": "El release tiene el protagonismo",
             "description": "Desaparece el recuadro que explicaba el cruce de géneros. Los servicios de escucha, la cola y el descarte quedan agrupados al pie.",
             "type": "improvement"
-          },
-          {
-            "title": "La aguja descubre los discos",
-            "description": "Arrastra la aguja para ver fragmentos de portadas o toca un surco. La cápsula conserva su apertura animada y te muestra el release y su género.",
-            "type": "feature"
           }
         ]
       },

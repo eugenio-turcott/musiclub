@@ -10,7 +10,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 **Descubre.** Órbita Sonora empieza con tres vinilos. Toca uno para saltar a su género o desliza para cambiar las opciones. Abre cápsulas y reúne los colores de tu recorrido en Mi vinilo, que se guarda en tu cuenta. La viniloteca permite buscar todos los géneros, incluidos los que aún esperan discos en el club. [Explora Órbita Sonora](docs/genre-library.md).
 
-**Pinta el disco.** Pon un release al azar y recrea su portada con los colores del original. Elige calcarla o dibujar de memoria y compara tu resultado. [Cómo funciona](docs/pinta-el-disco.md).
+**Pinta el disco.** En computadora, pon un release al azar y recrea su portada en un lienzo amplio con los colores del original. Elige calcarla o dibujar de memoria y compara tu resultado. [Cómo funciona](docs/pinta-el-disco.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
@@ -33,4 +33,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: a03fd4dcdafe1da4 -->
+<!-- Musiclub documentation revision: fdabcde92a5d49d0 -->

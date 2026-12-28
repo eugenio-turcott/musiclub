@@ -1,4 +1,4 @@
-export const BOARD_SIZE = 512;
+export const BOARD_SIZE = 896;
 export const ANALYSIS_SIZE = 64;
 export const PAPER = '#fffdf7';
 

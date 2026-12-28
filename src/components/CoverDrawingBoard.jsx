@@ -14,7 +14,7 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
   const history = useRef([]);
   const [tool, setTool] = useState('brush');
   const [color, setColor] = useState(reference.palette[0]);
-  const [size, setSize] = useState(15);
+  const [size, setSize] = useState(26);
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
@@ -154,7 +154,7 @@ export function CoverDrawingBoard({reference, easy, onSubmit}) {
         <button type="button" disabled={!undoAvailable} onClick={undo}>Deshacer</button>
       </div>
       <div className={styles.adjustments}>
-        <label>Grosor <input type="range" min="2" max="64" value={size} disabled={tool === 'fill'}
+        <label>Grosor <input type="range" min="3" max="112" value={size} disabled={tool === 'fill'}
           onChange={event => setSize(Number(event.target.value))}/></label>
         {easy && <button type="button" aria-pressed={guideVisible} onClick={() => setGuideVisible(value => !value)}>
           {guideVisible ? 'Ocultar calco' : 'Ver calco'}
