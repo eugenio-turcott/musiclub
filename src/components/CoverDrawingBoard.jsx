@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {COVER_GUIDE_OPACITY, readDrawing} from '../utils/coverDrawingCanvas.mjs';
-import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
+import {drawingColorChannels, sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
+import {connectedDrawingArea, paintDrawingArea} from '../utils/drawingFloodFill.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './CoverDrawingGame.module.css';
 
@@ -20,6 +21,8 @@ function Tool({icon, label, ...props}) {
 export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
+  const brushCursor = useRef(null);
+  const zoneMask = useRef(null);
   const workspace = useRef(null);
   const viewport = useRef(null);
   const zoomAnchor = useRef(null);
@@ -35,6 +38,7 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   const [guideOpacity, setGuideOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [zoom, setZoom] = useState(100);
   const {frame, monoGuide, regions, paths} = reference;
+  const showBrushCursor = tool === 'brush' || tool === 'erase';
   const palette = [...new Set([...sampled, ...reference.palette])];
   const chooseColor = hue => {
     setColor(hue);
@@ -97,8 +101,8 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
     return paint.current.getContext('2d', {willReadFrequently: true});
   }
 
-  function remember(ctx) {
-    history.current.push(ctx.getImageData(0, 0, frame.width, frame.height));
+  function remember(ctx, pixels = ctx.getImageData(0, 0, frame.width, frame.height)) {
+    history.current.push(pixels);
     if (history.current.length > MAX_UNDO) history.current.shift();
     setSteps(previous => previous + 1);
     setUndoAvailable(true);
@@ -118,6 +122,38 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
       x: (event.clientX - rect.left) * frame.width / rect.width,
       y: (event.clientY - rect.top) * frame.height / rect.height,
     };
+  }
+
+  function placeBrushCursor(position) {
+    if (!brushCursor.current) return;
+    const cursor = brushCursor.current;
+    cursor.hidden = position.x < 0 || position.x >= frame.width || position.y < 0 || position.y >= frame.height;
+    cursor.style.left = `${position.x / frame.width * 100}%`;
+    cursor.style.top = `${position.y / frame.height * 100}%`;
+  }
+
+  function hideBrushCursor() {
+    if (brushCursor.current) brushCursor.current.hidden = true;
+  }
+
+  function pickColor(x, y) {
+    const cover = reference.reference;
+    const pixel = cover.getContext('2d').getImageData(Math.floor(x * cover.width), Math.floor(y * cover.height), 1, 1);
+    if (!pixel.data[3]) return;
+    const hue = sampleDrawingColor(pixel, 0, 0);
+    setSampled(values => [hue, ...values.filter(value => value !== hue)].slice(0, 20));
+    chooseColor(hue);
+  }
+
+  function pickFromReference(event) {
+    if (!event.detail) {pickColor(.5, .5); return;}
+    const rect = event.currentTarget.getBoundingClientRect();
+    const scale = Math.min(rect.width / frame.width, rect.height / frame.height);
+    const width = frame.width * scale;
+    const height = frame.height * scale;
+    const x = (event.clientX - rect.left - (rect.width - width) / 2) / width;
+    const y = (event.clientY - rect.top - (rect.height - height) / 2) / height;
+    if (x >= 0 && x < 1 && y >= 0 && y < 1) pickColor(x, y);
   }
 
   function mark(ctx, from, to, current) {
@@ -143,17 +179,53 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
     ctx.restore();
   }
 
-  function fill(ctx, position) {
+  function coverZone(ctx, position) {
     const {width, height} = regions;
     const x = Math.floor(position.x / frame.width * width);
     const y = Math.floor(position.y / frame.height * height);
     const inside = path => ctx.isPointInPath(path, position.x, position.y, 'evenodd');
     const candidate = paths[regions.labels[y * width + x]];
-    const zone = inside(candidate) ? candidate : paths.find(inside);
-    if (!zone) return;
-    remember(ctx);
-    ctx.fillStyle = color;
-    ctx.fill(zone, 'evenodd');
+    return candidate && inside(candidate) ? candidate : paths.find(inside);
+  }
+
+  function fill(ctx, position) {
+    const x = Math.floor(position.x);
+    const y = Math.floor(position.y);
+    const previous = ctx.getImageData(0, 0, frame.width, frame.height);
+    const rgb = drawingColorChannels(color);
+    const seed = (y * frame.width + x) * 4;
+    if (previous.data[seed + 3] === 255 && rgb.every((channel, index) => channel === previous.data[seed + index])) return;
+    let area = connectedDrawingArea(previous, x, y);
+    let mask;
+    if (area.empty && area.touchesEdge) {
+      const zone = coverZone(ctx, position);
+      if (zone) {
+        if (area.pixels.length === frame.width * frame.height) {
+          remember(ctx, previous);
+          ctx.fillStyle = color;
+          ctx.fill(zone, 'evenodd');
+          return;
+        }
+        if (!zoneMask.current) {
+          const layer = document.createElement('canvas');
+          layer.width = frame.width;
+          layer.height = frame.height;
+          zoneMask.current = layer.getContext('2d', {willReadFrequently:true});
+        }
+        const stencil = zoneMask.current;
+        stencil.clearRect(0, 0, frame.width, frame.height);
+        stencil.fill(zone, 'evenodd');
+        mask = stencil.getImageData(0, 0, frame.width, frame.height).data;
+        const withinZone = connectedDrawingArea(previous, x, y, mask);
+        if (withinZone.pixels.length) area = withinZone;
+        else mask = null;
+      }
+    }
+    if (!area.pixels.length) return;
+    const result = new ImageData(new Uint8ClampedArray(previous.data), frame.width, frame.height);
+    paintDrawingArea(result, area, rgb, mask);
+    remember(ctx, previous);
+    ctx.putImageData(result, 0, 0);
   }
 
   function start(event) {
@@ -162,12 +234,7 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
     const position = point(event, rect);
     if (position.x < frame.x || position.x >= frame.x + frame.width ||
         position.y < frame.y || position.y >= frame.y + frame.height) return;
-    if (tool === 'dropper') {
-      const hue = sampleDrawingColor(reference.sample, (position.x - frame.x) / frame.width, (position.y - frame.y) / frame.height);
-      setSampled(values => [hue, ...values.filter(value => value !== hue)].slice(0, 20));
-      chooseColor(hue);
-      return;
-    }
+    if (tool === 'dropper') {pickColor(position.x / frame.width, position.y / frame.height); return;}
     const ctx = context();
     if (tool === 'fill') {fill(ctx, position); return;}
     remember(ctx);
@@ -178,9 +245,11 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
 
   function move(event) {
     const current = stroke.current;
+    if (!brushCursor.current && current?.pointer !== event.pointerId) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    placeBrushCursor(point(event, rect));
     if (!current || current.pointer !== event.pointerId) return;
     const ctx = context();
-    const rect = event.currentTarget.getBoundingClientRect();
     const samples = event.nativeEvent.getCoalescedEvents?.() || [];
     for (const sample of samples.length ? samples : [event]) {
       const position = point(sample, rect);
@@ -201,17 +270,23 @@ export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   return <div ref={workspace} className={styles.workspace}
     style={{'--art-aspect': frame.width / frame.height, '--art-width': `${frame.width}px`}}>
     <figure className={styles.sideReference}>
-      <Image src={release.cover} alt={`Portada de referencia de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
-      <figcaption>Portada de referencia</figcaption>
+      <button type="button" className={styles.referenceSampler} aria-label="Tomar color de la portada"
+        disabled={tool !== 'dropper'} onClick={pickFromReference}>
+        <Image src={release.cover} alt={`Portada de referencia de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
+      </button>
+      <figcaption>{tool === 'dropper' ? 'Elige un color de la portada' : 'Portada de referencia'}</figcaption>
     </figure>
     <div className={styles.boardPanel}>
-      <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0}>
+      <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0} onScroll={hideBrushCursor}>
         <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
-          <canvas ref={paint} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
-            onPointerDown={start} onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
-            onPointerCancel={finish} onLostPointerCapture={finish}/>
-          {easy && <canvas ref={guide} width={frame.width} height={frame.height} aria-hidden="true"
+          {easy && <canvas ref={guide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true"
             hidden={!guideVisible} style={{opacity:guideOpacity / 100}}/>}
+          <canvas ref={paint} className={styles.paintLayer} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
+            onPointerEnter={move} onPointerLeave={hideBrushCursor} onPointerDown={start}
+            onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
+            onPointerCancel={event => {finish(event); hideBrushCursor();}} onLostPointerCapture={finish}/>
+          {showBrushCursor && <span ref={brushCursor} className={styles.brushCursor} aria-hidden="true" hidden
+            style={{width:`${size / frame.width * 100}%`}}/>}
         </div>
       </div>
       <div className={styles.zoomControls} role="group" aria-label="Zoom del lienzo">

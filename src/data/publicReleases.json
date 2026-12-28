@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.5.0",
+    "latestVersion": "V.13.5.1",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "El color que eliges",
+            "description": "La guía queda debajo de la pintura. El cursor muestra el tamaño del pincel, y el gotero toma el color de la portada original.",
+            "type": "improvement"
+          },
+          {
+            "title": "Tus trazos también delimitan el relleno",
+            "description": "Cierra una forma con el pincel y usa el bote dentro de ella.",
+            "type": "improvement"
+          },
+          {
+            "title": "Un atrape a pantalla completa",
+            "description": "La cápsula viaja hacia la portada y la captura en el centro. Los discos recorren distancias mayores por el campo.",
+            "type": "design"
+          },
+          {
             "title": "Encuentra el disco antes de atraparlo",
             "description": "Acércate a una portada para ampliarla. Las vecinas se apartan mientras apuntas con la cápsula.",
             "type": "design"
@@ -22,21 +37,6 @@
             "title": "Colorea sobre la foto original",
             "description": "Fácil conserva luces, sombras y texturas de la portada. Ajusta la intensidad de la guía mientras pintas.",
             "type": "improvement"
-          },
-          {
-            "title": "Portadas por toda la pantalla",
-            "description": "El campo llena la ventana con hasta 200 portadas. El vinilo muestra la carga y la cápsula anima el atrape.",
-            "type": "design"
-          },
-          {
-            "title": "Un calco híbrido",
-            "description": "Las máscaras automáticas definen zonas cerradas que se pueden rellenar. Activa los detalles finos cuando quieras dibujar texturas.",
-            "type": "improvement"
-          },
-          {
-            "title": "La portada siempre a la vista",
-            "description": "Fácil y Difícil muestran el original al lado del lienzo. La mesa aprovecha el ancho y ofrece los cuatro accesos de escucha.",
-            "type": "design"
           }
         ]
       },

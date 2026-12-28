@@ -8,6 +8,8 @@ import styles from './PintudiscoField.module.css';
 
 const desktopQuery = '(min-width: 760px) and (hover: hover) and (pointer: fine)';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CAPTURE_DURATION = 2400;
+const MAX_SWIM = 88;
 
 function openThumbnail(source, signal, cors) {
   return new Promise((resolve, reject) => {
@@ -47,6 +49,19 @@ export function VinylCapsule({className = '', size = 24}) {
   return <span className={`${styles.capsule} ${className}`} style={{'--glyph-size':`${size}px`}} aria-hidden="true">
     <UiIcon name="disc" size={size} tone="inherit"/>
   </span>;
+}
+
+function CaptureScene({flight}) {
+  return <div className={styles.captureScene} data-capture-scene="" aria-hidden="true"
+    style={{'--capture-time':`${CAPTURE_DURATION}ms`, '--capture-size':`${flight.size}px`,
+      '--target-x':`${flight.x}px`, '--target-y':`${flight.y}px`, '--target-scale':flight.scale,
+      '--launch-x':`${flight.launchX}px`, '--launch-y':`${flight.launchY}px`}}>
+    <div className={styles.captureCenter}>
+      <span className={styles.captureRing}/><span className={styles.captureRing}/>
+      <img src={flight.artwork} alt="" className={styles.captureArt} referrerPolicy="no-referrer"/>
+      <span className={styles.capsulePath}><VinylCapsule size={62}/></span>
+    </div>
+  </div>;
 }
 
 export default function PintudiscoField({genre, active, onCapture}) {
@@ -214,23 +229,28 @@ export default function PintudiscoField({genre, active, onCapture}) {
       const y = position.y - rect.top;
       let closest = null;
       let best = Math.max(26, Math.min(56, rect.width / layout.columns * .65));
-      const distances = visible.map((card, i) => {
-        const dx = layout.slots[i].x * rect.width - x;
-        const dy = layout.slots[i].y * rect.height - y;
+      const radius = Math.min(174, Math.max(110, rect.width / layout.columns * 2.35));
+      const reach = radius + MAX_SWIM + 22;
+      const distances = [];
+      visible.forEach((card, i) => {
+        const slot = layout.slots[i];
+        if (Math.abs(slot.x * rect.width - x) > reach || Math.abs(slot.y * rect.height - y) > reach) return;
+        const node = positions.current.get(card.id);
+        if (!node) return;
+        const bounds = node.getBoundingClientRect();
+        const dx = bounds.left + bounds.width / 2 - position.x;
+        const dy = bounds.top + bounds.height / 2 - position.y;
         const distance = Math.hypot(dx, dy);
         if (distance < best) {closest = card; best = distance;}
-        return {card, dx, dy, distance};
+        if (distance < radius) distances.push({card, node, dx, dy, distance});
       });
       const aimed = visible.find(card => String(card.id) === position.releaseId) || closest;
       if (aimed) showCover(aimed, rect);
       else setFocus(null);
       if (reduceMotion()) {resetMotion(); return;}
       const nearby = new Set();
-      const radius = Math.min(174, Math.max(110, rect.width / layout.columns * 2.35));
-      for (const {card, dx, dy, distance} of distances) {
-        if (card === aimed || distance >= radius) continue;
-        const node = positions.current.get(card.id);
-        if (!node) continue;
+      for (const {card, node, dx, dy, distance} of distances) {
+        if (card === aimed) continue;
         const strength = 52 * (1 - distance / radius) ** 1.2;
         nearby.add(node);
         node.style.setProperty('--push-x', `${distance < .1 ? strength : strength * dx / distance}px`);
@@ -251,26 +271,37 @@ export default function PintudiscoField({genre, active, onCapture}) {
     pending.current = controller;
     setError('');
     const target = (focus?.card.id === card.id ? spotlight.current : null)?.getBoundingClientRect()
-      || positions.current.get(card.id)?.getBoundingClientRect();
-    const board = field.current?.getBoundingClientRect();
+      || positions.current.get(card.id)?.firstElementChild?.getBoundingClientRect();
     const from = launch.current?.getBoundingClientRect();
-    const motion = !reduceMotion() && target && board;
+    const motion = !reduceMotion() && target;
     if (motion) {
-      const x = target.left + target.width / 2;
-      const y = target.top + target.height / 2;
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const size = Math.min(376, centerX * .84, centerY * .96);
       setFlight({
-        id:card.id, left:x-board.left, top:y-board.top,
-        dx:from ? from.left + from.width / 2 - x : 0,
-        dy:from ? from.top + from.height / 2 - y : -140,
+        id:card.id, size, artwork:card.artwork || card.thumb || card.cover,
+        x:target.left + target.width / 2 - centerX,
+        y:target.top + target.height / 2 - centerY,
+        scale:Math.min(target.width, target.height) / size,
+        launchX:from ? from.left + from.width / 2 - centerX : centerX * .75,
+        launchY:from ? from.top + from.height / 2 - centerY : -centerY * .7,
       });
     } else setFlight({id:card.id});
+    let artworkUrl;
     try {
-      const animation = motion ? new Promise(resolve => {flightTimer.current = setTimeout(resolve, 780);}) : Promise.resolve();
-      const [response] = await Promise.all([
-        fetch(card.cover, {signal:AbortSignal.any([controller.signal, AbortSignal.timeout(9500)])}),
-        animation,
-      ]);
-      if (!response.ok) throw new Error('No pudimos abrir esta portada. Prueba con otra.');
+      const animation = motion ? new Promise(resolve => {flightTimer.current = setTimeout(resolve, CAPTURE_DURATION);}) : Promise.resolve();
+      const download = fetch(card.cover, {signal:AbortSignal.any([controller.signal, AbortSignal.timeout(9500)])})
+        .then(async response => {
+          if (!response.ok) throw new Error('No pudimos abrir esta portada. Prueba con otra.');
+          if (motion) {
+            const artwork = await response.blob();
+            controller.signal.throwIfAborted();
+            artworkUrl = URL.createObjectURL(artwork);
+            setFlight(current => ({...current, artwork:artworkUrl}));
+          }
+          return response;
+        });
+      const [response] = await Promise.all([download, animation]);
       const realLevel = Number(response.headers.get('X-Pintudisco-Level'));
       const level = [1,2,3].includes(realLevel) ? realLevel : card.level;
       if (!level) throw new Error('No pudimos medir esta portada. Prueba con otra.');
@@ -280,6 +311,8 @@ export default function PintudiscoField({genre, active, onCapture}) {
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
     } finally {
+      clearTimeout(flightTimer.current);
+      if (artworkUrl) URL.revokeObjectURL(artworkUrl);
       if (!controller.signal.aborted) setFlight(null);
       pending.current = null;
       leaveField();
@@ -301,7 +334,8 @@ export default function PintudiscoField({genre, active, onCapture}) {
           onClick={() => {leaveField(); setPage(value => value + 1);}}><UiIcon name="repeat" size={19} tone="inherit"/></button>
       </div>
     </div>
-    <div className={styles.shelf} ref={field} onPointerMove={followPointer} onPointerLeave={leaveField}
+    <div className={styles.shelf} ref={field} data-capture-active={flight?.size ? 'true' : undefined}
+      onPointerMove={followPointer} onPointerLeave={leaveField}
       onClick={event => {if (event.target === event.currentTarget && focus) capture(focus.card);}}
       style={{'--columns':layout.columns,'--rows':layout.rows}}>
       {visible.map((card, index) => {
@@ -318,12 +352,12 @@ export default function PintudiscoField({genre, active, onCapture}) {
             if (event.currentTarget.matches(':focus-visible') && field.current) showCover(card, field.current.getBoundingClientRect());
           }}
           onBlur={() => {if (!pointer.current && !pending.current) setFocus(null);}}
-          style={{left:`${slot.x*100}%`,top:`${slot.y*100}%`,'--tilt':`${slot.tilt}deg`,
-            '--float-x':`${(index % 2 ? 1 : -1) * (4 + (index * 3) % 7)}px`,
-            '--float-y':`${(index % 3 ? 1 : -1) * (4 + (index * 2) % 5)}px`,
-            '--float-time':`${6.7 + (index * 29 % 56) / 10}s`,'--float-phase':`-${(index * 13 % 61) / 10}s`}}>
+          style={{'--slot-x':slot.x,'--slot-y':slot.y,'--tilt':`${slot.tilt}deg`,
+            '--float-x':`${(index % 2 ? 1 : -1) * (42 + (index * 17) % 46)}px`,
+            '--float-y':`${(index % 3 ? 1 : -1) * (25 + (index * 11) % 33)}px`,
+            '--float-time':`${7.1 + (index * 29 % 52) / 10}s`,'--float-phase':`-${(index * 13 % 97) / 10}s`}}>
           <span className={styles.face}>
-            <span className={`${styles.sleeve} ${styles.drift}`}>
+            <span className={styles.sleeve}>
               <img src={card.artwork || card.thumb || card.cover} alt="" crossOrigin={card.cors ? 'anonymous' : undefined}
                 referrerPolicy="no-referrer" width={100} height={100} decoding="async"
                 onError={event => {event.currentTarget.style.visibility = 'hidden';}}/>
@@ -332,9 +366,9 @@ export default function PintudiscoField({genre, active, onCapture}) {
           </span>
         </button>;
       })}
-      {focus && (!flight || flight.id === focus.card.id) && <div key={focus.card.id}
+      {focus && !flight && <div key={focus.card.id}
         className={styles.spotlight} data-spotlight="" aria-hidden="true"
-        data-above={focus.above} data-capturing={flight?.id === focus.card.id ? 'true' : undefined}
+        data-above={focus.above}
         data-level={focus.card.level || undefined} style={{left:focus.left,top:focus.top,'--preview-size':`${focus.size}px`}}>
         <span ref={spotlight} className={styles.spotlightArt}>
           <span className={styles.sleeve}>
@@ -345,13 +379,10 @@ export default function PintudiscoField({genre, active, onCapture}) {
         </span>
         <span className={styles.caption}><strong>{focus.card.title}</strong><small>{focus.card.artist}</small></span>
       </div>}
-      {flight?.left != null && <div className={styles.flight} aria-hidden="true"
-        style={{left:flight.left,top:flight.top,'--from-x':`${flight.dx}px`,'--from-y':`${flight.dy}px`}}>
-        <VinylCapsule size={32}/><span className={styles.captureRing}/>
-      </div>}
       {progress && <PintudiscoProgress {...progress}/>}
       {error && <p className={styles.message} role="alert">{error}</p>}
       {!progress && !error && !visible.length && <p className={styles.message}>No hay portadas de este nivel en el campo.</p>}
     </div>
+    {flight?.size && <CaptureScene flight={flight}/>}
   </section>;
 }

@@ -125,12 +125,12 @@ export async function prepareCover(image, colors, trace, {signal, progress, leve
   const broad = distinctDrawingColors(extracted, 12, 37);
   const palette = [...new Set([...broad, '#141220', PAPER, ...extracted])];
   progress(72, 'Paleta lista');
-  const base = {frame, palette, original, reference, sample};
+  const base = {frame, palette, original};
   if (!trace) return base;
   const detail = level - 1;
   const regions = await prepareZones(coverSample(image, frame, 256 + 32 * detail), signal,
     fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'), detail);
   signal.throwIfAborted();
   progress(96, 'Preparando la guía en blanco y negro');
-  return {...base, monoGuide:renderCoverGuide(reference, frame), regions, paths:projectCoverZones(regions, frame)};
+  return {...base, reference, monoGuide:renderCoverGuide(reference, frame), regions, paths:projectCoverZones(regions, frame)};
 }

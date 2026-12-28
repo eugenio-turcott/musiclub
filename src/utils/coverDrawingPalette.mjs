@@ -1,10 +1,10 @@
 const toHex = values => '#' + values.map(value => value.toString(16).padStart(2, '0')).join('');
-const channels = color => [1, 3, 5].map(start => Number.parseInt(color.slice(start, start + 2), 16));
+export const drawingColorChannels = color => [1, 3, 5].map(start => Number.parseInt(color.slice(start, start + 2), 16));
 
 export function distinctDrawingColors(colors, limit, distance = 25) {
   const chosen = [];
   for (const color of colors) {
-    const rgb = channels(color);
+    const rgb = drawingColorChannels(color);
     if (chosen.some(entry => Math.hypot(...rgb.map((value, index) => value - entry.rgb[index])) < distance)) continue;
     chosen.push({color, rgb});
     if (chosen.length === limit) break;

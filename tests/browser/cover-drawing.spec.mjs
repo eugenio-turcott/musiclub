@@ -162,13 +162,42 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   expect(await page.getByRole('button', {name: /^Color #/}).count()).toBeGreaterThan(16);
   await page.getByText('Más colores').click();
   await page.getByRole('button', {name: 'Gotero'}).click();
-  await paint(page);
+  const sampler = page.getByRole('button', {name: 'Tomar color de la portada'});
+  await expect(sampler).toBeEnabled();
+  await sampler.press('Enter');
+  await expect(page.getByRole('button', {name:'Pincel'})).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeDisabled();
 
   await paint(page);
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeEnabled();
   await page.getByRole('button', {name: 'Deshacer'}).click();
   await expect(page.getByRole('button', {name: 'Calificar mi portada'})).toBeDisabled();
+  const box = await board.boundingBox();
+  const pointer = (x, y) => page.mouse.move(box.x + x * box.width, box.y + y * box.height, {steps:6});
+  await pointer(.31, .31);
+  const cursor = board.locator('..').locator('span[aria-hidden="true"]');
+  await expect(cursor).toBeVisible();
+  expect((await cursor.boundingBox()).width).toBeCloseTo(26 * box.width / 896, 0);
+  await page.mouse.down();
+  await pointer(.68, .31);
+  await pointer(.68, .68);
+  await pointer(.31, .68);
+  await pointer(.31, .31);
+  await page.mouse.up();
+  const fillSwatch = page.getByRole('button', {name:/^Color #/}).nth(2);
+  const fillColor = (await fillSwatch.getAttribute('aria-label')).slice(-6);
+  await fillSwatch.click();
+  await page.getByRole('button', {name:'Rellenar'}).click();
+  await board.click({position:{x:box.width / 2, y:box.height / 2}});
+  const png = await board.locator('..').screenshot({scale:'css'});
+  const {data, info} = await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  const center = (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * 3;
+  expect(data.subarray(center, center + 3).toString('hex')).toBe(fillColor);
+  expect(await board.evaluate(element => element.getContext('2d').getImageData(
+    Math.floor(element.width * .22), Math.floor(element.height * .22), 1, 1).data[3])).toBe(0);
+  await page.getByRole('button', {name:'Deshacer'}).click();
+  await page.getByRole('button', {name:'Deshacer'}).click();
+
   await page.getByRole('button', {name: 'Rellenar'}).click();
   await paint(page);
   const filled = await board.evaluate(element => element.toDataURL());

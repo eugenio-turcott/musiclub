@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
 import {monochromeGuide} from '../src/utils/coverDrawingCanvas.mjs';
+import {connectedDrawingArea, paintDrawingArea} from '../src/utils/drawingFloodFill.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
@@ -37,6 +38,41 @@ test('the grayscale guide keeps shadows, highlights and fine marks as separate t
   assert.ok(opacity(39,32) < opacity(35,32));
   assert.ok(opacity(39,32) > opacity(60,32));
   assert.equal(opacity(60,32), 0);
+});
+
+test('the bucket uses closed brush borders and can recolor a filled region without crossing the outline', () => {
+  const drawing = {width:7, height:7, data:new Uint8ClampedArray(7 * 7 * 4)};
+  const set = (x, y, pixel) => drawing.data.set(pixel, (y * drawing.width + x) * 4);
+  const pixel = (x, y) => Array.from(drawing.data.slice((y * drawing.width + x) * 4, (y * drawing.width + x) * 4 + 4));
+  for (let i = 1; i <= 5; i++) {
+    for (const [x,y] of [[i,1],[i,5],[1,i],[5,i]]) set(x, y, [12, 14, 22, 255]);
+  }
+  const enclosed = connectedDrawingArea(drawing, 3, 3);
+  assert.equal(enclosed.touchesEdge, false);
+  assert.equal(enclosed.pixels.length, 9);
+  paintDrawingArea(drawing, enclosed, [232, 10, 89]);
+  assert.deepEqual(pixel(3, 3), [232, 10, 89, 255]);
+  assert.deepEqual(pixel(5, 3), [12, 14, 22, 255]);
+  assert.deepEqual(pixel(6, 3), [0, 0, 0, 0]);
+  paintDrawingArea(drawing, connectedDrawingArea(drawing, 3, 3), [20, 140, 220]);
+  assert.deepEqual(pixel(3, 3), [20, 140, 220, 255]);
+  assert.equal(connectedDrawingArea(drawing, 6, 3).touchesEdge, true);
+});
+
+test('a suggested region still stops at brush marks and preserves the alpha of its edge', () => {
+  const drawing = {width:6, height:5, data:new Uint8ClampedArray(6 * 5 * 4)};
+  const mask = new Uint8ClampedArray(drawing.data.length);
+  for (let y = 1; y <= 3; y++) {
+    for (let x = 1; x <= 4; x++) mask[(y * 6 + x) * 4 + 3] = y === 1 ? 96 : 255;
+    drawing.data.set([8, 15, 22, 255], (y * 6 + 3) * 4);
+  }
+  const open = connectedDrawingArea(drawing, 2, 2);
+  assert.equal(open.touchesEdge, true);
+  const constrained = connectedDrawingArea(drawing, 2, 2, mask);
+  assert.equal(constrained.pixels.length, 6);
+  paintDrawingArea(drawing, constrained, [195, 54, 200], mask);
+  assert.deepEqual(Array.from(drawing.data.slice((1 * 6 + 2) * 4, (1 * 6 + 2) * 4 + 4)), [195, 54, 200, 96]);
+  assert.equal(drawing.data[(2 * 6 + 4) * 4 + 3], 0);
 });
 
 test('capture deals a cross-section of release formats and recognizes simple and dense covers', () => {
