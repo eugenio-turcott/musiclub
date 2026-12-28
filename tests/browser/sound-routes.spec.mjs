@@ -56,7 +56,7 @@ test('capsule preserves review flow and only loads the full selected release whe
  await page.goto('/orbita-sonora?genero=jazz',{waitUntil:'domcontentloaded'});expect(details).toEqual([]);
  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();await page.getByRole('button',{name:'Descubrir un release',exact:true}).click();
  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'Tu próxima escucha',exact:true})).toBeVisible();expect(details).toEqual([]);
- await dialog.getByRole('button',{name:'¡Calificar Este Release Ahora!',exact:true}).click();
+ await dialog.getByRole('button',{name:'Reseñar release',exact:true}).click();
  await expect(page.getByText('Preparando el tracklist de tu cápsula…',{exact:true})).toHaveCount(0);
  await expect.poll(()=>details.length).toBe(1);expect(details[0]).toContain('slug=00000000-0000-4000-8000-000000000003');
  await page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Verde');

@@ -1,8 +1,10 @@
-# Órbita Sonora · V.13.0.0
+# Órbita Sonora · V.13.0.1
 
 La dirección de Órbita Sonora es `/orbita-sonora`. Los enlaces anteriores a `/gashapon` y `/gacha` redirigen con sus parámetros de género, Pool o recorrido. El tablero conserva los filtros, la cola, los descartes y la apertura de cápsulas.
 
 Prensa tu vinilo muestra una tornamesa con tres surcos. Arrastrar la aguja permite ver fragmentos de portadas y abre una cápsula al soltarla. También se puede tocar un surco o usar sus botones con el teclado. El botón de prensar aparece al revelar una cápsula de un género que todavía no forma parte de la edición.
+
+La cápsula revelada muestra el vinilo y la portada como pieza principal, con las acciones de prensar y reseñar junto a los datos del release. En móvil se apilan el arte y la ficha. Los servicios de escucha y las acciones de biblioteca ocupan su propia zona al pie.
 
 Mi vinilo guarda el prensado parcial o completo y la colección de géneros. Tres géneros distintos habilitan la historia de la edición. Empezar otro recorrido conserva la edición y los géneros guardados. La edición terminada permite seguir abriendo cápsulas.
 

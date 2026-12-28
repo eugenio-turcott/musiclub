@@ -63,7 +63,8 @@ test('listen later saves from a card without navigating, survives reload and can
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('Gashapon shows four platforms, permanently excludes a discard, and restores it only from history', async ({ page }) => {
+test('the expanded capsule keeps platform controls and discards usable on narrow screens', async ({ page, isMobile }, info) => {
+  if (isMobile) await page.setViewportSize({width:320,height:660});
   await libraryAccount(page);
   // Another navigation test adds a Pop release. Use the single Jazz fixture so
   // expiry of the shared catalogue snapshot cannot change this test's pool.
@@ -74,7 +75,14 @@ test('Gashapon shows four platforms, permanently excludes a discard, and restore
   await expect(dialog.getByRole('heading', { name: 'Tu próxima escucha', exact: true })).toBeVisible();
   await expect(dialog).toContainText('+500 XP base al publicar');
   await expect(dialog).not.toContainText('+120 XP');
-  for (const name of ['Spotify', 'Apple Music', 'YouTube Music', 'Deezer']) await expect(dialog.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(dialog.getByText('Un cruce entre familias musicales relacionadas.', {exact:true})).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Prensar en mi vinilo',exact:true})).toBeInViewport();
+  const artwork = dialog.locator('[data-vinyl-reveal]');
+  await expect.poll(async () => (await artwork.boundingBox()).width).toBeGreaterThanOrEqual(isMobile ? 225 : 335);
+  const fit = await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 1);
+  expect(fit).toBe(true);
+  await page.screenshot({path:`outputs/v13001/capsula-${info.project.name}.png`,animations:'disabled'});
+  for (const name of ['Spotify', 'Apple Music', 'YouTube Music', 'Deezer']) await expect(dialog.getByRole('link', { name, exact: true })).toBeInViewport();
   await dialog.getByRole('button', { name: 'Descartar release', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await page.reload();
