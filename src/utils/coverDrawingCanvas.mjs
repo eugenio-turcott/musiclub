@@ -1,8 +1,7 @@
 import artwork from './artworkPalette.cjs';
-import {ANALYSIS_SIZE, PAPER, coverOutline, fullCoverFrame} from './coverDrawing.mjs';
+import {ANALYSIS_SIZE, PAPER, fullCoverFrame} from './coverDrawing.mjs';
 import {distinctDrawingColors, extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
-import {thinNeuralContours} from './pintudiscoEdges.mjs';
 
 function canvas(width, height = width) {
   const element = document.createElement('canvas');
@@ -35,36 +34,6 @@ function coverSample(image, aspect, resolution) {
   ctx.fillRect(0, 0, element.width, element.height);
   ctx.drawImage(image, 0, 0, element.width, element.height);
   return ctx.getImageData(0, 0, element.width, element.height);
-}
-
-function inkContours(ctx, sample, bounds, {strength, fragments, color, stroke}) {
-  const edges = coverOutline(sample, {percentile: strength, fragment: fragments});
-  strokeContours(ctx, edges, sample.width, sample.height, bounds, color, stroke);
-}
-
-function strokeContours(ctx, edges, width, height, bounds, color, stroke) {
-  const scaleX = bounds.width / width;
-  const scaleY = bounds.height / height;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = stroke;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const p = y * width + x;
-      if (!edges[p]) continue;
-      const centerX = (x + 0.5) * scaleX;
-      const centerY = (y + 0.5) * scaleY;
-      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
-        if (!edges[p + dy * width + dx]) continue;
-        if (dx && dy && (edges[p + dx] || edges[p + width])) continue;
-        ctx.moveTo(centerX, centerY);
-        ctx.lineTo(centerX + dx * scaleX, centerY + dy * scaleY);
-      }
-    }
-  }
-  ctx.stroke();
 }
 
 export function projectCoverZones(regions, frame) {
@@ -107,52 +76,52 @@ export function renderCoverGuide(image, frame, resolution = 256) {
   return paintCoverGuide(frame, projectCoverZones(regions, frame).seams);
 }
 
+function blurInk(values, width, height) {
+  const taps = [1, 4, 6, 4, 1];
+  const xPass = new Float32Array(values.length);
+  const output = new Float32Array(values.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      for (let n = -2; n <= 2; n++) {
+        xPass[y*width+x] += taps[n+2] * values[y*width+Math.max(0,Math.min(width-1,x+n))] / 16;
+      }
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      for (let n = -2; n <= 2; n++) {
+        output[y*width+x] += taps[n+2] * xPass[Math.max(0,Math.min(height-1,y+n))*width+x] / 16;
+      }
+    }
+  }
+  return output;
+}
+
 export function renderCoverDetails({frame, reference, seams}) {
   const details = canvas(frame.width, frame.height);
   const ctx = details.getContext('2d');
-  inkContours(ctx, coverSample(reference, frame, 320), details,
-    {strength: .84, fragments: 14, color: '#71637e8f', stroke: Math.max(frame.width, frame.height) / 650});
-  eraseSeams(ctx, seams, frame);
-  return details;
-}
-
-function eraseSeams(ctx, seams, frame) {
+  const {data,width,height} = coverSample(reference, frame, 448);
+  const luma = Float32Array.from({length:width*height}, (_,i) =>
+    (.2126*data[i*4] + .7152*data[i*4+1] + .0722*data[i*4+2]) / 255);
+  const near = blurInk(luma,width,height);
+  const broad = blurInk(blurInk(near,width,height),width,height);
+  const texture = canvas(width,height);
+  const stamp = texture.getContext('2d');
+  const image = stamp.createImageData(width,height);
+  for (let i = 0; i < near.length; i++) {
+    const dog = near[i] - .982*broad[i];
+    image.data[i*4] = 67;
+    image.data[i*4+1] = 56;
+    image.data[i*4+2] = 87;
+    image.data[i*4+3] = Math.round(152 * Math.max(0, -Math.tanh((dog + .0065) * 105)));
+  }
+  stamp.putImageData(image,0,0);
+  ctx.drawImage(texture,0,0,frame.width,frame.height);
   ctx.globalCompositeOperation = 'destination-out';
-  ctx.lineWidth = Math.max(frame.width, frame.height) / 128;
+  ctx.lineWidth = Math.max(frame.width, frame.height) / 150;
   ctx.strokeStyle = '#000';
   ctx.stroke(seams);
-}
-
-export async function renderNeuralContours({frame, reference, seams}, signal) {
-  signal.throwIfAborted();
-  const scale = 192 / Math.max(frame.width, frame.height);
-  const width = Math.max(8, Math.round(frame.width * scale / 8) * 8);
-  const height = Math.max(8, Math.round(frame.height * scale / 8) * 8);
-  const sample = canvas(width,height);
-  const context = sample.getContext('2d', {willReadFrequently:true});
-  context.fillStyle = PAPER;
-  context.fillRect(0,0,width,height);
-  context.drawImage(reference,0,0,width,height);
-  const image = context.getImageData(0,0,width,height);
-  const worker = new Worker(new URL('./pintudiscoEdges.worker.js', import.meta.url), {type:'module'});
-  let abort;
-  try {
-    const confidence = await new Promise((resolve,reject) => {
-      abort = () => reject(signal.reason);
-      signal.addEventListener('abort', abort, {once:true});
-      worker.onmessage = ({data}) => data.error ? reject(new Error('Detector visual no disponible')) : resolve(data);
-      worker.onerror = reject;
-      worker.postMessage({data:image.data,width,height});
-    });
-    const layer = canvas(frame.width,frame.height);
-    const ctx = layer.getContext('2d');
-    strokeContours(ctx, thinNeuralContours(confidence, image), width, height, layer, '#685987bf', Math.max(frame.width,frame.height) / 490);
-    eraseSeams(ctx, seams, frame);
-    return layer;
-  } finally {
-    signal.removeEventListener('abort', abort);
-    worker.terminate();
-  }
+  return details;
 }
 
 async function prepareZones(sample, signal, progress, detail) {

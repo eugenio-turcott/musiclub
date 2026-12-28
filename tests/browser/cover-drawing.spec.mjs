@@ -81,16 +81,17 @@ test('Pintudisco replaces the old game link and explains desktop availability', 
   if (isMobile) expect(attempts).toEqual([]);
 });
 
-test('Pintudisco scores and exports trace and memory on desktop', async ({page, isMobile}) => {
+test('Pintudisco scores and exports trace and freehand on desktop', async ({page, isMobile}) => {
   test.skip(isMobile, 'Gameplay requires a wide window and a fine pointer.');
   await page.setViewportSize({width: 1440, height: 800});
   await page.emulateMedia({reducedMotion:'reduce'});
+  let served = [first, second];
   let coverDownload;
   let waitForGameDownload = false;
   const workers = [];
   page.on('worker', worker => workers.push(worker.url()));
   await page.route('**/api/pinta-el-disco?*', async route => {
-    await route.fulfill({json: {releases:[first, second]}});
+    await route.fulfill({json: {releases:served}});
   });
   await page.route('**/annual/2026/covers/{angine,ariana}.webp', async route => {
     if (waitForGameDownload) await coverDownload.promise;
@@ -100,7 +101,7 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   });
   await page.goto('/pintudisco');
   await expect(page.getByRole('heading', {name: first.title})).toHaveCount(0);
-  await page.getByRole('button', {name: 'Capturar Primer disco, Nivel 1'}).click();
+  await page.getByRole('button', {name: /^Capturar Primer disco/}).click();
   await expect(page.getByRole('heading', {name: first.title})).toBeVisible();
   await expect(page.getByText('Nivel 1 · 500 XP base')).toBeVisible();
   coverDownload = Promise.withResolvers();
@@ -132,13 +133,7 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   await page.getByRole('button', {name: 'Ocultar detalles finos'}).click();
   await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
 
-  const neuralModel = page.waitForResponse(response => response.url().endsWith('/pintudisco-model/teed.onnx'));
-  await page.getByRole('button', {name: 'Mostrar contornos con IA'}).click();
-  expect((await neuralModel).ok()).toBeTruthy();
-  await expect(page.getByRole('button', {name: 'Ocultar contornos con IA'})).toBeVisible({timeout:30000});
-  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(contour);
-  await page.getByRole('button', {name: 'Ocultar contornos con IA'}).click();
-  await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(contour);
+  await expect(page.getByRole('button', {name: /contornos con IA/})).toHaveCount(0);
 
   const board = page.getByRole('img', {name: 'Lienzo para dibujar'});
   await expect(board).toHaveAttribute('width', '896');
@@ -194,8 +189,10 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   await expect(dialog).toHaveCount(0);
   expect(uploads).toEqual([]);
 
-  await result.getByRole('button', {name: /Volver al campo/}).click();
-  await page.getByRole('button', {name: 'Nivel 3', exact:true}).click();
+  await page.getByRole('button', {name: 'Pintudisco', exact:true}).click();
+  await expect(page).toHaveURL(/\/pintudisco$/);
+  served = [{...second,links:[first.links[0]]}];
+  await page.getByRole('button', {name: 'Buscar más portadas'}).click();
   await expect(page.getByRole('button', {name: /Capturar Primer disco/})).toHaveCount(0);
   await page.getByRole('button', {name: 'Azar'}).click();
   await expect(page.getByText('Nivel 3 · 2,000 XP base')).toBeVisible();
@@ -206,9 +203,10 @@ test('Pintudisco scores and exports trace and memory on desktop', async ({page, 
   coverDownload.resolve();
   waitForGameDownload = false;
   await expect(page.getByRole('heading', {name: second.title})).toBeVisible();
-  await expect(page.getByRole('img', {name: 'Portada de Segundo disco'})).toBeVisible();
-  await page.getByRole('button', {name: 'Dibujar de memoria'}).click();
-  await expect(page.getByRole('img', {name: 'Portada de Segundo disco'})).toHaveCount(0);
+  await expect(page.getByRole('img', {name: 'Portada de referencia de Segundo disco'})).toBeVisible();
+  await expect(page.getByRole('link', {name: /Buscar Segundo disco en Apple Music/})).toHaveAttribute('href', /music\.apple\.com\/search\?term=/);
+  await expect(page.getByRole('link', {name: /Buscar Segundo disco en Deezer/})).toBeVisible();
+  await expect(page.getByRole('link', {name: /Buscar Segundo disco en YouTube Music/})).toBeVisible();
   await expect(guide).toHaveCount(0);
   await expect(page.getByRole('button', {name: 'Rellenar'})).toHaveCount(0);
   await paint(page);

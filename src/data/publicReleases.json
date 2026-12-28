@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.3.0",
+    "latestVersion": "V.13.4.0",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Portadas por toda la pantalla",
+            "description": "El campo llena la ventana con hasta 200 portadas. El vinilo muestra la carga y la cápsula anima el atrape.",
+            "type": "design"
+          },
+          {
+            "title": "Un calco híbrido",
+            "description": "Las máscaras automáticas definen zonas cerradas que se pueden rellenar. Activa los detalles finos cuando quieras dibujar texturas.",
+            "type": "improvement"
+          },
+          {
+            "title": "La portada siempre a la vista",
+            "description": "Fácil y Difícil muestran el original al lado del lienzo. La mesa aprovecha el ancho y ofrece los cuatro accesos de escucha.",
+            "type": "design"
+          },
+          {
             "title": "Tu próxima portada sale del campo",
             "description": "Lanza la cápsula a cualquier portada o usa Azar. Cada portada muestra su nivel de complejidad antes de elegir Fácil o Difícil.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Siluetas a tu medida",
             "description": "El calco ajusta el detalle al nivel de la portada. Puedes activar los trazos finos y una capa opcional de contornos con IA.",
             "type": "improvement"
-          },
-          {
-            "title": "Tu dibujo suma al club",
-            "description": "La XP del nivel y del modo se multiplica por tu parecido con el original. El resultado se refleja en tu cuenta y el Leaderboard.",
-            "type": "feature"
-          },
-          {
-            "title": "Contornos que se pueden colorear",
-            "description": "Las siluetas parten de las mismas zonas que rellena el juego. Activa los detalles finos cuando los necesites.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tu mesa de dibujo",
-            "description": "La ficha de escucha queda junto al título. La portada de referencia, la paleta y los íconos van al costado, con zoom en el lienzo.",
-            "type": "design"
           }
         ]
       },

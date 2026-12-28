@@ -2,21 +2,17 @@
 
 El juego vive en `/pintudisco`. Los recorridos compartidos de Órbita Sonora y el descubrimiento de Pools siguen en `/orbita-sonora/archivo`, junto al progreso guardado de las cuentas.
 
-El campo sortea hasta 18 portadas de releases publicados con una imagen disponible y al menos un enlace directo de escucha. El sorteo rota entre los formatos disponibles. Se carga por tandas en computadora y se puede filtrar por nivel antes de lanzar la cápsula. Azar elige entre las portadas disponibles con el filtro activo.
+El campo distribuye hasta 200 portadas por la ventana. El sorteo rota entre formatos y admite géneros, niveles y Azar. El navegador carga miniaturas por tandas mientras el vinilo muestra el avance. El arte completo se pide al capturar para comprobar el nivel de la portada y preparar la partida. La selección por nivel usa estimaciones de las miniaturas que el proveedor permite analizar.
 
-La partida se habilita a partir de 760 px con mouse o trackpad. El lienzo cubre toda la portada y conserva su proporción con un máximo de 896 px en el lado mayor. El zoom de 50 a 300 % conserva las coordenadas del dibujo. El vinilo de progreso muestra las etapas de descarga, apertura de la imagen, paleta y segmentación en Fácil.
+La partida se habilita a partir de 760 px con mouse o trackpad. La mesa se distribuye a lo ancho con herramientas, lienzo y portada original. El lienzo conserva las proporciones y el encuadre completo. El zoom de 50 a 300 % mantiene las coordenadas del dibujo.
 
-## Complejidad y calco
+## Calco y escucha
 
-La clasificación estima el trabajo de dibujar una portada a partir de la densidad de bordes, su distribución y la textura. Usa la imagen a 64 × 64 y tres rangos calibrados con portadas del catálogo. Fácil y Difícil son decisiones aparte. Fácil muestra el calco y habilita el relleno. Difícil muestra la referencia hasta que empieza el dibujo de memoria.
+Fácil muestra el calco y habilita el relleno. Difícil abre un lienzo en blanco con la portada de referencia al lado. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Cuando falta el enlace de una edición en alguna plataforma, el botón abre la búsqueda del artista y el título.
 
-El calco base segmenta en OKLab con un grafo de vecinos. El nivel ajusta la resolución y el tamaño mínimo de las zonas para conservar detalles en portadas más complejas. El contorno y el relleno comparten la geometría de cada zona cerrada. Los detalles finos se pueden activar de forma independiente. La capa neuronal usa TEED para detectar contornos, adelgaza la salida y retira los trazos superpuestos a las uniones del relleno. [Segmentación por grafos](https://www.cs.cornell.edu/~dph/papers/seg-ijcv.pdf), [Detección de contornos](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html).
+El calco híbrido crea máscaras automáticamente a partir del contraste local y los colores del marco. Una rama para portadas de tinta conserva trazos y figuras pequeñas de alto contraste. El grafo OKLab mantiene las fronteras de las máscaras y genera regiones cerradas. El trazo y el relleno se proyectan de la misma geometría. Los detalles finos se añaden con una diferencia de gaussianas extendida y se pueden activar desde el lienzo. [Segmentación por grafos](https://www.cs.cornell.edu/~dph/papers/seg-ijcv.pdf), [XDoG](https://www.cs.princeton.edu/courses/archive/spring16/cos426/papers/Winnemoeller12.pdf).
 
-La paleta extrae hasta 96 tonos representativos, además de los dominantes y los neutros del lienzo. El gotero permite elegir colores durante Fácil y guardar tonos durante la vista previa de Difícil. Las historias se generan en el navegador en PNG de 1080 × 1920 y muestran el dibujo, la portada, el modo y la nota.
-
-TEED aporta un detector de bordes ligero de 58 mil parámetros. El navegador carga ONNX Runtime cuando se pide la capa y ejecuta el modelo en un Worker. ControlNet se evaluó como referencia para las opciones de bordes y line art que condicionan un modelo de generación de imágenes. La arquitectura del juego necesita conservar coordenadas y zonas de la portada al colorear. [TEED](https://arxiv.org/abs/2308.06468), [ControlNet 1.1](https://github.com/lllyasviel/ControlNet-v1-1-nightly), [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html).
-
-El [modelo ONNX fijado a una revisión](https://huggingface.co/Shaboomi/teed-onnx/tree/21b62020eba372c54ef1d9c07f9a3eb8adc364ab) y su licencia MIT se sirven desde `public/pintudisco-model`. `scripts/prepare-pintudisco-runtime.mjs` prepara los recursos WASM de la versión de ONNX Runtime fijada en npm.
+La paleta extrae hasta 96 tonos representativos junto con los dominantes y los neutros del lienzo. Las historias se generan en el navegador en PNG de 1080 × 1920 y muestran el dibujo, la portada, el modo y la nota.
 
 ## Recompensas
 

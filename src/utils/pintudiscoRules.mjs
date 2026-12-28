@@ -55,3 +55,18 @@ export function sampleDrawingField(pool, limit = 18, random = Math.random) {
   }
   return result;
 }
+
+export function scatterDrawingField(count, aspect) {
+  const ratio = Math.max(.5, Math.min(5, aspect || 1));
+  const columns = Math.max(1, Math.min(count || 1, Math.ceil(Math.sqrt(count * ratio))));
+  const rows = Math.max(1, Math.ceil(count / columns));
+  const slots = Array.from({length:count}, (_, i) => {
+    const row = Math.floor(i / columns);
+    const onRow = Math.min(columns, count - row * columns);
+    const variation = ((i * 73 + 19) % 101) / 100 - .5;
+    const rise = ((i * 59 + 7) % 97) / 96 - .5;
+    return {x:(i % columns + .5 + variation * .24) / onRow,
+      y:(row + .5 + rise * .30) / rows, tilt:((i * 17 + 3) % 27) - 13};
+  });
+  return {columns, rows, slots};
+}

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {readDrawing, renderCoverDetails, renderNeuralContours} from '../utils/coverDrawingCanvas.mjs';
+import {readDrawing, renderCoverDetails} from '../utils/coverDrawingCanvas.mjs';
 import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './CoverDrawingGame.module.css';
@@ -17,27 +17,23 @@ function Tool({icon, label, ...props}) {
   </button>;
 }
 
-export function CoverDrawingBoard({reference, release, easy, pickedColors, onSubmit}) {
+export function CoverDrawingBoard({reference, release, easy, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
   const workspace = useRef(null);
   const viewport = useRef(null);
   const zoomAnchor = useRef(null);
   const detailGuide = useRef(null);
-  const neuralRequest = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
   const [tool, setTool] = useState('brush');
-  const [color, setColor] = useState(pickedColors[0] || reference.palette[0]);
-  const [sampled, setSampled] = useState(pickedColors);
+  const [color, setColor] = useState(reference.palette[0]);
+  const [sampled, setSampled] = useState([]);
   const [size, setSize] = useState(26);
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
   const [detailsVisible, setDetailsVisible] = useState(false);
-  const [neuralVisible, setNeuralVisible] = useState(false);
-  const [neuralGuide, setNeuralGuide] = useState(null);
-  const [neuralStatus, setNeuralStatus] = useState('');
   const [zoom, setZoom] = useState(100);
   const {frame, lineArt, regions, paths} = reference;
   const palette = [...new Set([...sampled, ...reference.palette])];
@@ -58,30 +54,7 @@ export function CoverDrawingBoard({reference, release, easy, pickedColors, onSub
       detailGuide.current ||= renderCoverDetails(reference);
       context.drawImage(detailGuide.current, 0, 0);
     }
-    if (neuralVisible && neuralGuide) context.drawImage(neuralGuide, 0, 0);
-  }, [detailsVisible, frame, lineArt, neuralGuide, neuralVisible, reference]);
-
-  useEffect(() => () => neuralRequest.current?.abort(), []);
-
-  async function toggleNeural() {
-    if (neuralVisible) {setNeuralVisible(false); return;}
-    if (neuralGuide) {setNeuralVisible(true); return;}
-    if (neuralRequest.current) return;
-    const controller = new AbortController();
-    neuralRequest.current = controller;
-    setNeuralStatus('Preparando contornos con IA…');
-    try {
-      const layer = await renderNeuralContours(reference, AbortSignal.any([controller.signal, AbortSignal.timeout(24000)]));
-      if (controller.signal.aborted) return;
-      setNeuralGuide(layer);
-      setNeuralVisible(true);
-      setNeuralStatus('');
-    } catch {
-      if (!controller.signal.aborted) setNeuralStatus('Contornos con IA no disponibles. Puedes volver a intentarlo.');
-    } finally {
-      if (neuralRequest.current === controller) neuralRequest.current = null;
-    }
-  }
+  }, [detailsVisible, frame, lineArt, reference]);
 
   useLayoutEffect(() => {
     const anchor = zoomAnchor.current;
@@ -232,6 +205,10 @@ export function CoverDrawingBoard({reference, release, easy, pickedColors, onSub
 
   return <div ref={workspace} className={styles.workspace}
     style={{'--art-aspect': frame.width / frame.height, '--art-width': `${frame.width}px`}}>
+    <figure className={styles.sideReference}>
+      <Image src={release.cover} alt={`Portada de referencia de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
+      <figcaption>Portada de referencia</figcaption>
+    </figure>
     <div className={styles.boardPanel}>
       <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0}>
         <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
@@ -249,9 +226,6 @@ export function CoverDrawingBoard({reference, release, easy, pickedColors, onSub
       </div>
     </div>
     <aside className={styles.drawingSidebar} aria-label="Panel de dibujo">
-      {easy && <figure className={styles.sideReference}>
-        <Image src={release.cover} alt={`Portada de referencia de ${release.title}`} width={frame.width} height={frame.height} unoptimized/>
-      </figure>}
       <div className={`${styles.tools} ${styles.drawingTools}`}>
       <fieldset className={styles.palette}>
         <legend>Colores de la portada</legend>
@@ -277,11 +251,8 @@ export function CoverDrawingBoard({reference, release, easy, pickedColors, onSub
             onClick={() => setGuideVisible(value => !value)}/>
           <Tool icon="layers" label={detailsVisible ? 'Ocultar detalles finos' : 'Mostrar detalles finos'}
             aria-pressed={detailsVisible} disabled={!guideVisible} onClick={() => setDetailsVisible(value => !value)}/>
-          <Tool icon="sparkles" label={neuralVisible ? 'Ocultar contornos con IA' : 'Mostrar contornos con IA'}
-            aria-pressed={neuralVisible} disabled={!guideVisible || neuralStatus.startsWith('Preparando')} onClick={toggleNeural}/>
         </div>}
       </div>
-      {neuralStatus && <small role="status" className={styles.neuralStatus}>{neuralStatus}</small>}
       </div>
       <button type="button" className={styles.primary} disabled={!steps} onClick={submit}>Calificar mi portada</button>
     </aside>

@@ -1,6 +1,7 @@
 import artwork from './artworkPalette.cjs';
 import catalog from './catalogVisibility.cjs';
 import identity from './releaseIdentity.cjs';
+import library from './releaseLibrary.cjs';
 
 const releaseId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 const localArtwork = /^\/(?:annual\/2026\/(?:covers|global)|editorial|grammys\/2027\/releases)\/[a-z\d_-]+\.(?:webp|jpe?g|png|avif)$/i;
@@ -49,6 +50,21 @@ export function drawingArtwork(value) {
   if (remote.hostname.endsWith('mzstatic.com')) remote.pathname = remote.pathname.replace(/\d+x\d+bb/i, '768x768bb');
   if (remote.hostname.endsWith('dzcdn.net')) remote.pathname = remote.pathname.replace(/\d+x\d+-/i, '768x768-');
   return remote.href;
+}
+
+export function drawingThumbnail(artworkUrl) {
+  if (artworkUrl.startsWith('/')) return artworkUrl;
+  const url = new URL(artworkUrl);
+  if (url.hostname === 'i.scdn.co') url.pathname = url.pathname.replace(/ab67616d0000b273/i, 'ab67616d00004851');
+  if (url.hostname.endsWith('mzstatic.com')) url.pathname = url.pathname.replace(/\d+x\d+bb/i, '160x160bb');
+  if (url.hostname.endsWith('dzcdn.net')) url.pathname = url.pathname.replace(/\d+x\d+-/i, '160x160-');
+  return url.href;
+}
+
+export function drawingListeningLinks(release) {
+  const direct = new Map(release.links.map(link => [link.id, link]));
+  return library.streamingLinks({album_name:release.title,artist_name:release.artist})
+    .map(link => direct.get(link.id) || {...link, search:true});
 }
 
 export function drawingRelease(row, today) {

@@ -2,7 +2,7 @@ import CoverDrawingGame from '../../components/CoverDrawingGame';
 
 export const metadata = {
   title: 'Pintudisco — Musiclub',
-  description: 'Juega en computadora. Escucha un disco al azar, recrea su portada y comparte el resultado.',
+  description: 'Explora hasta 200 portadas, captura un disco y recrea su arte en computadora. Comparte tu dibujo y suma XP.',
   alternates: {canonical: 'https://www.musiclub.org/pintudisco'},
 };
 

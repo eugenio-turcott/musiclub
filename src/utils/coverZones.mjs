@@ -1,3 +1,5 @@
+import {coverSubjectMask} from './coverSubjectMask.mjs';
+
 const luminance = new Float32Array(256);
 for (let value = 0; value < 256; value++) {
   const srgb = value / 255;
@@ -50,9 +52,10 @@ function smoothColors(input, width, height) {
   return output;
 }
 
-function gridEdges(colors, width, height) {
+function gridEdges(colors, width, height, mask) {
   const edges = [];
   const append = (a, b) => {
+    if (mask[a] !== mask[b]) return;
     const i = a * 3;
     const j = b * 3;
     edges.push({a, b, weight: Math.hypot(colors[i] - colors[j], colors[i + 1] - colors[j + 1], colors[i + 2] - colors[j + 2])});
@@ -67,9 +70,9 @@ function gridEdges(colors, width, height) {
   return edges.sort((a, b) => a.weight - b.weight);
 }
 
-function labelZones(colors, width, height, progress, detail) {
+function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
   const area = width * height;
-  const edges = gridEdges(colors, width, height);
+  const edges = gridEdges(colors, width, height, mask);
   const parent = Int32Array.from({length: area}, (_, i) => i);
   const size = new Uint32Array(area).fill(1);
   const internal = new Float32Array(area);
@@ -101,7 +104,7 @@ function labelZones(colors, width, height, progress, detail) {
   progress(.57);
 
   // Absorb isolated specks along their least contrasted shared edge.
-  const smallest = Math.max(5, Math.round(area * (.00135 - .00036 * detail)));
+  const smallest = Math.max(5, Math.round(area * (graphic ? .00019 : .00088 - .00020 * detail)));
   for (const {a, b, weight} of edges) {
     const left = root(a);
     const right = root(b);
@@ -178,9 +181,11 @@ function boundaries({labels, width, height}) {
 
 export function createCoverZones(image, progress = () => {}, detail = 0) {
   const {width, height} = image;
-  const colors = smoothColors(coverColors(image), width, height);
+  const original = coverColors(image);
+  const colors = smoothColors(original, width, height);
+  const subject = coverSubjectMask(original, width, height);
   progress(.25);
-  const zones = labelZones(colors, width, height, progress, detail);
+  const zones = labelZones(colors, width, height, progress, detail, subject);
   progress(.79);
   return {...zones, borders: boundaries(zones)};
 }

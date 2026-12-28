@@ -8,11 +8,12 @@ import {UiIcon} from './UiIcon';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {CoverDrawingBoard} from './CoverDrawingBoard';
 import PintudiscoField, {VinylCapsule} from './PintudiscoField';
+import {PintudiscoProgress} from './PintudiscoProgress';
+import {drawingListeningLinks} from '../utils/coverDrawingSources.mjs';
 import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {paintingXP, PINTUDISCO_LEVEL_XP, PINTUDISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
-import {sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
 import model from '../data/coverDrawingModel.json';
 import styles from './CoverDrawingGame.module.css';
@@ -21,7 +22,7 @@ const PintudiscoShare = dynamic(() => import('./PintudiscoShare'), {ssr: false})
 const providerIcons = {spotify: SpotifyLogo, apple: AppleMusicLogo, youtube: YouTubeMusicLogo, deezer: DeezerLogo};
 const MODES = [
   {id: 'easy', title: 'Fácil', action: 'Calca y colorea', icon: 'brush', description: 'Pinta sobre los contornos de la portada con sus propios colores.'},
-  {id: 'hard', title: 'Difícil', action: 'Dibuja de memoria', icon: 'sparkles', description: 'Mira la portada cuanto quieras. Después, recréala con el lienzo en blanco.'},
+  {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
 ];
 
 async function downloadCover(response, progress) {
@@ -82,27 +83,15 @@ async function completeXP(roundId, ink) {
   return payload;
 }
 
-function VinylProgress({value, label}) {
-  return <section className={styles.loading} aria-label="Preparación de la partida">
-    <div className={styles.loadingRecord} role="progressbar" aria-label="Preparando Pintudisco"
-      aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value}% · ${label}`}
-      style={{'--vinyl-progress': `${value}%`}}>
-      <div className={styles.loadingFill} aria-hidden="true"/>
-      <div className={styles.loadingGrooves} aria-hidden="true"/>
-      <span aria-hidden="true">{value}<small>%</small></span>
-    </div>
-    <p>{label}</p>
-  </section>;
-}
-
 function ListeningLinks({release}) {
   return <div className={styles.listening}>
     <span><UiIcon name="headphones" size={20}/> Escucha mientras pintas</span>
     <div className={styles.providers}>
-      {release.links.map(link => {
+      {drawingListeningLinks(release).map(link => {
         const Logo = providerIcons[link.id];
         return <a key={link.name} data-platform={link.id} href={link.href} target="_blank" rel="noopener noreferrer"
-          aria-label={`Escuchar ${release.title} en ${link.name}, abre otra pestaña`}>
+          aria-label={`${link.search ? "Buscar" : "Escuchar"} ${release.title} en ${link.name}, abre otra pestaña`}
+          title={link.search ? `Buscar esta edición en ${link.name}` : `Abrir en ${link.name}`}>
           {Logo && <Logo className={styles.providerIcon}/>} {link.name} <span aria-hidden="true">↗</span>
         </a>;
       })}
@@ -153,7 +142,6 @@ export default function CoverDrawingGame({genre = ''}) {
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
   const [sharing, setSharing] = useState(false);
-  const [pickedColors, setPickedColors] = useState([]);
   const [loading, setLoading] = useState({value: 0, label: 'Sorteando un disco'});
   const [xp, setXP] = useState(null);
   const [totalXP, setTotalXP] = useState(null);
@@ -175,7 +163,7 @@ export default function CoverDrawingGame({genre = ''}) {
     return () => controller.abort();
   }, [user?.id]);
   useEffect(() => {
-    if (['choose','preview','draw','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
+    if (['choose','draw','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
 
   async function start(nextMode) {
@@ -188,7 +176,6 @@ export default function CoverDrawingGame({genre = ''}) {
     setMessage('');
     setRound(null);
     setResult(null);
-    setPickedColors([]);
     setXP(null);
     setLoading({value: 0, label: 'Abriendo la cápsula'});
     awardSession.current = user?.id ? openXP(captured.id, nextMode, controller.signal).catch(() => null) : null;
@@ -200,7 +187,7 @@ export default function CoverDrawingGame({genre = ''}) {
       if (controller.signal.aborted) return;
       roundId.current++;
       setRound(next);
-      setPhase(nextMode === 'hard' ? 'preview' : 'draw');
+      setPhase('draw');
     } catch (error) {
       if (controller.signal.aborted) return;
       setMessage('No pudimos preparar esta portada. Intenta de nuevo o vuelve al campo.');
@@ -258,27 +245,13 @@ export default function CoverDrawingGame({genre = ''}) {
     if (user?.id) saveXP();
   }
 
-  function pickColor(event) {
-    const image = event.currentTarget;
-    const rect = image.getBoundingClientRect();
-    const {sample} = round.reference;
-    const scale = Math.min(rect.width / sample.width, rect.height / sample.height);
-    const width = sample.width * scale;
-    const height = sample.height * scale;
-    const x = (event.clientX - rect.left - (rect.width - width) / 2) / width;
-    const y = (event.clientY - rect.top - (rect.height - height) / 2) / height;
-    if (x < 0 || y < 0 || x > 1 || y > 1) return;
-    const hue = sampleDrawingColor(sample, x, y);
-    setPickedColors(values => [hue, ...values.filter(value => value !== hue)].slice(0, 20));
-  }
-
   const chosenMode = MODES.find(entry => entry.id === mode);
   const release = round?.release;
-  return <main className={styles.game} data-playing={['loading','preview','draw','result'].includes(phase) ? 'true' : undefined}
-    data-workspace={phase === 'draw' ? 'true' : undefined}>
-    <Link href="/catalogo" className={styles.back}><span aria-hidden="true">←</span> Catálogo</Link>
+  return <main className={styles.game} data-playing={['loading','draw','result'].includes(phase) ? 'true' : undefined}
+    data-workspace={phase === 'draw' ? 'true' : undefined} data-field={phase === 'field' ? 'true' : undefined}>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
+        {phase !== 'field' && <button type="button" className={`${styles.back} ${styles.desktopAction}`} onClick={exitToField}><span aria-hidden="true">←</span> Pintudisco</button>}
         <h1>Pintu<em>disco.</em></h1>
         {phase === 'field' && <p>Lanza tu cápsula a una portada.</p>}
         {genre && <Link href="/pintudisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
@@ -292,7 +265,6 @@ export default function CoverDrawingGame({genre = ''}) {
         <ListeningLinks release={release}/>
       </section>}
       {phase === 'field' && totalXP != null && <span className={`${styles.fieldXP} ${styles.desktopAction}`}><UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco</span>}
-      {phase === 'choose' && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={exitToField}>Volver al campo</button>}
       {!['field','choose'].includes(phase) && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
     </header>
 
@@ -322,28 +294,14 @@ export default function CoverDrawingGame({genre = ''}) {
         </button>)}
         </div>
       </>}
-      {phase === 'loading' && <VinylProgress {...loading}/>}
+      {phase === 'loading' && <PintudiscoProgress {...loading}/>}
       {phase === 'error' && <div className={styles.state}><p role="alert">{message}</p>
         <button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar de nuevo</button>
         <button type="button" className={styles.secondary} onClick={exitToField}>Volver al campo</button>
       </div>}
 
       {release && <>
-        {phase === 'preview' && <section className={styles.preview} aria-label="Portada para memorizar">
-          <div className={styles.paper} style={{aspectRatio: `${round.reference.frame.width} / ${round.reference.frame.height}`}}>
-            <Image src={release.cover} alt={`Portada de ${release.title}`} width={round.reference.frame.width} height={round.reference.frame.height}
-              className={styles.sampleCover} onPointerDown={pickColor} unoptimized/>
-          </div>
-          <div className={styles.tools}>
-            <h2>Mira bien la portada.</h2>
-            <p>Toca cualquier punto de la portada para guardar ese tono. Al dibujar, la portada se oculta.</p>
-            {pickedColors.length > 0 && <div className={styles.pickedColors} aria-label="Colores guardados">
-              {pickedColors.map(hue => <span key={hue} title={hue} style={{backgroundColor:hue}}/>)}
-            </div>}
-            <button type="button" className={styles.primary} onClick={() => setPhase('draw')}>Dibujar de memoria</button>
-          </div>
-        </section>}
-        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release} easy={mode === 'easy'} pickedColors={pickedColors} onSubmit={submit}/>}
+        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release} easy={mode === 'easy'} onSubmit={submit}/>}
         {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title}
           xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}

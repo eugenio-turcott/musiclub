@@ -4,11 +4,10 @@ import {readFileSync} from 'node:fs';
 import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
-import {drawingArtwork, drawingRelease} from '../src/utils/coverDrawingSources.mjs';
+import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
-import {paintComplexity, paintingXP, sampleDrawingField} from '../src/utils/pintudiscoRules.mjs';
+import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
-import {thinNeuralContours} from '../src/utils/pintudiscoEdges.mjs';
 import {PGlite} from '@electric-sql/pglite';
 
 const model = JSON.parse(readFileSync(new URL('../src/data/coverDrawingModel.json', import.meta.url)));
@@ -42,13 +41,40 @@ test('painting XP uses the chosen mode and cover level and verifies ink independ
   assert.equal(drawingOnPaper(ink).coverage, 1 / (64 * 64));
 });
 
-test('neural contours preserve the subject boundary without tracing sheen on a flat dark background', () => {
-  const prediction = {edges:new Float32Array(size * size).fill(.62), width:size, height:size};
-  assert.ok(!thinNeuralContours(prediction, image(() => [6,6,6])).some(Boolean));
-  const mask = thinNeuralContours(prediction, image(x => x < size / 2 ? [6,6,6] : [220,220,220]));
-  const kept = [...mask.keys()].filter(i => mask[i]);
-  assert.ok(kept.length >= size - 10);
-  assert.ok(kept.every(i => Math.abs(i % size - size / 2) <= 2));
+test('automatic masks preserve bright foreground islands and ink details as closed areas', () => {
+  const ink = createCoverZones(image((x,y) => y > 12 && y < 51 && x > 26 && x < 32 ? [12,12,12] : [246,246,246]));
+  const inkId = ink.labels[32*size+28];
+  assert.notEqual(inkId,ink.labels[0]);
+  assert.equal(ink.labels[32*size+25],ink.labels[0]);
+  assert.ok(traceZoneLoops(ink)[inkId].every(loop => loop[0] === loop.at(-1)));
+  const photo = createCoverZones(image((x,y) => (x-32)**2+(y-32)**2<145 ? [188,122,52] : [10+x/5,8,17+y/8]));
+  const foreground = photo.labels[32*size+32];
+  assert.notEqual(foreground,photo.labels[0]);
+  assert.equal(photo.labels[0],photo.labels[63]);
+  assert.ok(traceZoneLoops(photo)[foreground].some(loop => loop.length > 5 && loop[0] === loop.at(-1)));
+});
+
+test('spreads 200 cover positions across the viewport without losing edge rows', () => {
+  const {slots,rows,columns} = scatterDrawingField(200, 2.6);
+  assert.equal(slots.length,200);
+  assert.ok(rows>=8 && columns>=20);
+  assert.ok(Math.min(...slots.map(slot => slot.x)) < .07);
+  assert.ok(Math.max(...slots.map(slot => slot.x)) > .93);
+  assert.ok(Math.min(...slots.map(slot => slot.y)) < .08);
+  assert.ok(Math.max(...slots.map(slot => slot.y)) > .92);
+  assert.equal(new Set(slots.map(slot => `${slot.x},${slot.y}`)).size,200);
+});
+
+test('listening preserves verified direct links and searches for the exact artist and title on missing platforms', () => {
+  const href = 'https://open.spotify.com/album/0000000000000000000001';
+  const links = drawingListeningLinks({title:'Disco (Deluxe)',artist:'Artista',links:[{id:'spotify',name:'Spotify',href}]});
+  assert.deepEqual(links.map(link => link.id), ['spotify','apple','youtube','deezer']);
+  assert.equal(links[0].href,href);
+  for (const link of links.slice(1)) {
+    assert.equal(link.search,true);
+    assert.match(decodeURIComponent(link.href), /Artista Disco \(Deluxe\)/);
+  }
+  assert.equal(drawingThumbnail('https://i.scdn.co/image/ab67616d0000b2730123'),'https://i.scdn.co/image/ab67616d000048510123');
 });
 
 test('the XP ledger hides pending rounds, restricts writes and credits a completed round only once', async () => {
