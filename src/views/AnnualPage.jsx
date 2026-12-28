@@ -136,6 +136,7 @@ function PersonalSection({personal,onShare,readOnly=false}){
 export function AnnualPage({initialPublished=false}){
   const [chapter,setChapter]=useState('inicio');
   const [adminOpen,setAdminOpen]=useState(false);
+  const [journeyControlsOpen,setJourneyControlsOpen]=useState(false);
   const [published,setPublished]=useState(initialPublished);
   useEffect(()=>{const check=()=>setPublished(annualIsPublished());check();const timer=setInterval(check,30000);document.addEventListener('visibilitychange',check);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};},[]);
   const auth=useAuth(),[data,setData]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0),[publicPreview,setPublicPreview]=useState(false),[paused,setPaused]=useState(false),[share,setShare]=useState(null);
@@ -171,7 +172,7 @@ export function AnnualPage({initialPublished=false}){
 
   const retryLoad=()=>{previews.invalidate(requestKey);setRetry(v=>v+1);};
   const selectMember=value=>{setAdminOpen(false);setMember(value);setShare(null);setPublicPreview(false);const url=new URL(window.location.href);if(value)url.searchParams.set('member',value);else url.searchParams.delete('member');url.hash='mi-2026';window.history.replaceState(null,'',url);setChapter('mi-2026');};
-  return <AnnualJourney enabled={visible} published={published}><div className={styles.root} data-annual-icons="light" data-private={visible} data-admin={auth.isAdmin} data-opening={chapter==='inicio'||!visible&&chapter==='adelanto'}>
+  return <AnnualJourney enabled={visible} published={published}><div className={styles.root} data-annual-icons="light" data-private={visible} data-journey-controls={visible&&journeyControlsOpen} data-admin={auth.isAdmin} data-opening={chapter==='inicio'||!visible&&chapter==='adelanto'}>
     <EditionNav preview={visible} published={published} paused={paused} onToggle={()=>setPaused(v=>!v)} chapter={chapter} personalRankingVisible={personalRankingVisible} adminOpen={adminOpen} previewName={previewMember?(data?.personal?.name||members.find(m=>m.id===previewMember)?.name||'Miembro'):''} onAdmin={auth.isAdmin?()=>setAdminOpen(true):undefined}/>
     {auth.isAdmin&&adminOpen&&<AdminPanel onClose={()=>setAdminOpen(false)}><span><UiIcon name="shield"/>{previewMember?`VISTA DE ${data?.personal?.name||members.find(m=>m.id===previewMember)?.name||'MIEMBRO'} · SÓLO LECTURA`:'VISTA PREVIA · SÓLO ADMINISTRADORES'}</span><div><label className={styles.memberPreview}>Ver como<select aria-label="Ver Musiclub 2026 como" value={previewMember} onChange={e=>selectMember(e.target.value)}><option value="">Mi edición</option>{previewMember&&!members.some(m=>m.id===previewMember)&&<option value={previewMember}>Miembro seleccionado</option>}{members.filter(m=>m.id!==auth.user?.id).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>{!published&&<button type="button" onClick={()=>setPublicPreview(v=>!v)}>{publicPreview?'Volver a mi edición':'Ver adelanto'}<UiIcon name="eye"/></button>}<button type="button" onClick={retryLoad} disabled={loading}><UiIcon name="repeat"/>Actualizar datos</button></div>{memberError&&<small role="alert">{memberError}</small>}<AnnualSoundtrackAdmin/></AdminPanel>}
     {error&&(auth.isAdmin||published)&&<p role="alert" className={styles.loadNotice}>{error}<button type="button" onClick={retryLoad}>Reintentar</button></p>}
@@ -184,7 +185,7 @@ export function AnnualPage({initialPublished=false}){
       <ClubSection club={data.club}/><AnnualPodium members={data.leaders} onShare={setShare}/><AnnualWorld yearbook={data.yearbook} playlists={data.playlists} onShare={setShare}/>{auth.user?<PersonalSection key={previewMember||'self'} personal={data.personal} onShare={setShare} readOnly={!!previewMember}/>:<section id="mi-2026" className={styles.personal}><h2>Tu año, disco por disco.</h2><p>Entra a tu cuenta para descubrir tu edición personal.</p><button type="button" onClick={auth.loginWithGoogle} className={styles.primary}>Entrar a Musiclub <UiIcon name="arrow"/></button></section>}
       <section id="hasta-pronto" data-annual-scene data-stop-label="Nos queda mucho por escuchar" className={styles.ending}><img src="/musiclub_logo_corchea.png" alt="" width="58" height="58"/><h2>Nos queda mucho<br/>por escuchar.</h2><Link href="/catalogo" data-annual-icons="dark" className={styles.primary}>Volver al catálogo <UiIcon name="arrow"/></Link></section>
     </>}<Footer showAd={false}/></Motion>
-    <AnnualJourneyControls enabled={visible}/>
+    <AnnualJourneyControls enabled={visible} expanded={journeyControlsOpen} onToggle={()=>setJourneyControlsOpen(open=>!open)}/>
     {visible&&share&&<AnnualShare personal={share.personal} moment={share.moment} release={share.release} podium={share.podium} scope={share.scope} initialTheme={share.theme} onClose={()=>setShare(null)}/>}
     {noReviews&&dismissedFor!==requestKey&&<AnnualNoReviews key={requestKey} name={data?.personal?.name||auth.user?.user_metadata?.full_name||''} onClose={closeWelcome} onExplore={exploreEdition}/>}
   </div></AnnualJourney>;

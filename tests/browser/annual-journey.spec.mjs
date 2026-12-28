@@ -39,7 +39,7 @@ test('every ranking uses native, unclipped pages at phone, tablet and landscape 
  }
 });
 test('phone chapters keep identity visible, stats in one row, podium ordered and release rails readable',async({page},info)=>{
- test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await setup(page);await fs.mkdir('outputs/v12161',{recursive:true});
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await setup(page);await page.getByRole('button',{name:'Mostrar barra del recorrido'}).click();await fs.mkdir('outputs/v12161',{recursive:true});
  const sizes=info.project.name==='mobile'?[{width:320,height:568},{width:390,height:740},{width:430,height:932}]:[{width:768,height:1024},{width:1280,height:720}];
  for(const viewport of sizes){await page.setViewportSize(viewport);
   for(const id of ['mi-ranking','seleccion','panorama']){
@@ -67,7 +67,17 @@ test('phone chapters keep identity visible, stats in one row, podium ordered and
  }
 });
 test('arrows traverse actual ranking pages and chapter links jump directly',async({page})=>{
- await setup(page);await jump(page,'mi-ranking');const forward=page.getByRole('button',{name:'Siguiente pantalla del recorrido',exact:true});
+ await setup(page);
+ const bar=page.locator('#annual-journey-steps'),root=page.locator('[data-journey-controls]');
+ const show=page.getByRole('button',{name:'Mostrar barra del recorrido',exact:true});
+ await expect(show).toHaveAttribute('aria-expanded','false');
+ await expect(bar).toBeHidden();await expect(root).toHaveCSS('padding-bottom','0px');
+ await show.click();await expect(bar).toBeVisible();
+ const hide=page.getByRole('button',{name:'Ocultar barra del recorrido',exact:true});
+ await expect(hide).toHaveAttribute('aria-expanded','true');
+ await hide.click();await expect(bar).toBeHidden();await expect(root).toHaveCSS('padding-bottom','0px');
+ await show.click();
+ await jump(page,'mi-ranking');const forward=page.getByRole('button',{name:'Siguiente pantalla del recorrido',exact:true});
  await forward.click();await expect(page.locator('#mi-ranking-puesto-3')).toBeInViewport();
  await forward.click();await expect.poll(()=>page.locator('#mi-ranking-puesto-2').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('[data-annual-navigation]').getBoundingClientRect().bottom))).toBeLessThan(3);
  await page.getByRole('button',{name:'Pantalla anterior del recorrido',exact:true}).click();await expect(page.locator('#mi-ranking-puesto-3')).toBeInViewport();
@@ -133,7 +143,7 @@ test('an unavailable audio file advances to another song and three failures do n
  await jump(page,'meses');await expect(page.locator('#meses')).toBeInViewport();
 });
 test('header and welcome art stay still while scrolling in desktop and mobile',async({page})=>{
- await setup(page);await jump(page,'club');await page.getByRole('button',{name:'Pantalla anterior del recorrido',exact:true}).click();
+ await setup(page);await page.getByRole('button',{name:'Mostrar barra del recorrido'}).click();await jump(page,'club');await page.getByRole('button',{name:'Pantalla anterior del recorrido',exact:true}).click();
  await page.locator('#bienvenida').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
  const mark=page.locator('header a[aria-label="Volver a Musiclub"] i>img');await expect(mark).toHaveCount(1);
  const before=await mark.evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,transform:getComputedStyle(el).transform};});
@@ -152,7 +162,7 @@ test('the supplied full-length audio files decode as MP3 and support seeking ran
 });
 
 test('share and administrator dialogs stay above the journey controls',async({page})=>{
- await setup(page);const controls=page.getByRole('navigation',{name:'Avanzar por Musiclub 2026'});
+ await setup(page);await page.getByRole('button',{name:'Mostrar barra del recorrido'}).click();const controls=page.getByRole('navigation',{name:'Avanzar por Musiclub 2026'});
  const notCoveredByNavigation=()=>controls.evaluate(nav=>{const b=nav.getBoundingClientRect();return !document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)?.closest('nav[aria-label="Avanzar por Musiclub 2026"]');});
  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await expect(page.getByRole('dialog',{name:'Controles de vista previa anual'})).toBeVisible();expect(await notCoveredByNavigation()).toBe(true);await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();
  await jump(page,'mi-ranking');const card=page.locator('#mi-ranking article').first();

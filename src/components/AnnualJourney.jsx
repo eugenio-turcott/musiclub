@@ -30,9 +30,18 @@ export function AnnualJourney({children,enabled,published}){
 }
 
 // Keep the controls in the page's stacking context, below share/admin dialogs.
-export function AnnualJourneyControls({enabled}){
+export function AnnualJourneyControls({enabled,expanded,onToggle}){
   const journey=useAnnualJourney();
   if(!enabled||!journey)return null;
   const {index,total,label,go}=journey;
-  return <><nav className={styles.steps} data-annual-icons="light" aria-label="Avanzar por Musiclub 2026"><button type="button" aria-label="Pantalla anterior del recorrido" disabled={index===0} onClick={()=>go(-1)}><UiIcon name="arrowUp"/></button><span aria-live="polite">{label}<small>{index+1} / {total}</small></span><button type="button" aria-label="Siguiente pantalla del recorrido" disabled={index>=total-1} onClick={()=>go(1)}><UiIcon name="arrowDown"/></button></nav></>;
+  const toggleLabel=expanded?'Ocultar barra del recorrido':'Mostrar barra del recorrido';
+  return <>
+    <button type="button" className={styles.stepsToggle} data-annual-icons="light" aria-label={toggleLabel} title={toggleLabel}
+      aria-controls="annual-journey-steps" aria-expanded={expanded} onClick={onToggle}><UiIcon name="eye"/></button>
+    <nav id="annual-journey-steps" className={styles.steps} data-annual-icons="light" aria-label="Avanzar por Musiclub 2026" hidden={!expanded}>
+      <button type="button" aria-label="Pantalla anterior del recorrido" disabled={index===0} onClick={()=>go(-1)}><UiIcon name="arrowUp"/></button>
+      <span aria-live="polite">{label}<small>{index+1} / {total}</small></span>
+      <button type="button" aria-label="Siguiente pantalla del recorrido" disabled={index>=total-1} onClick={()=>go(1)}><UiIcon name="arrowDown"/></button>
+    </nav>
+  </>;
 }

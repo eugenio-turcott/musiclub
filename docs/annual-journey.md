@@ -4,6 +4,7 @@ V.12.12.0 adapta el flujo observado en [Record Club 2025](https://record.club/20
 
 - Un único `main` conserva el desplazamiento vertical nativo en todos los tamaños. Las fichas crecen con el texto; no hay un carril de desplazamiento artificial ni paneles con scroll interno.
 - Cada pantalla tiene un destino estable. Las flechas siguen su posición real, considerando el encabezado. El menú salta de inmediato al capítulo sin reproducir las animaciones del camino.
+- La barra inferior de flechas comienza oculta. El botón con el ojo, abajo a la izquierda, la muestra u oculta. Al ocultarla, el contenido recupera el espacio de la barra.
 - El observador mide posiciones cuando cambia el tamaño o el contenido; el scroll sólo actualiza el destino activo una vez por fotograma. Se respeta la pausa de movimiento y la preferencia de movimiento reducido.
 - En celular se apilan portada, identidad, estadísticas y acciones. Los meses usan filas legibles y el resumen personal no fija una altura que pueda recortar sus datos.
 

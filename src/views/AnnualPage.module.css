@@ -331,7 +331,7 @@
 .root.root[data-private=true] .experience [data-annual-scene]{scroll-margin-top:var(--annual-chrome)}
 
 /* Keep the journey controls in their own strip, never over the review links. */
-.root.root[data-private=true]{padding-bottom:72px;box-sizing:border-box}.root.root[data-private=true] .experience{min-height:0}
+.root.root[data-private=true] .experience{min-height:0}
 
 .root.root .editionNav{z-index:30}
 
@@ -340,7 +340,7 @@
 
 /* Match the visible browser height, including Safari's changing toolbars. */
 .root.root{height:100dvh}
-.root.root[data-private=true]{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.root.root[data-journey-controls=true]{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
 .root.root[data-opening=false] .editionNav:before{bottom:-12px;background:linear-gradient(to bottom,#f2eddf 25%,#f2eddfed 80%,#f2eddf00)}
 @media(max-width:760px){
  .root.root .clubNumbers{padding:20px 0;gap:10px;align-items:start}

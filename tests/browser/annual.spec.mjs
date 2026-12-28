@@ -233,6 +233,7 @@ test('administrators scroll the club ranking vertically from 20 to 1 with statis
   const trackStat=first.getByText(/^tracks? del release$/).locator('..');
   await expect(trackStat.locator('strong')).toHaveText(String(state.data.selection.at(-1).stats.trackCount));
   await expect(first).not.toContainText('tracks calificados');
+  await page.getByRole('button',{name:'Mostrar barra del recorrido',exact:true}).click();
   await page.getByRole('button',{name:'Siguiente pantalla del recorrido',exact:true}).click();
   await rail.locator('article').last().evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
   const winner=rail.locator('article').last();await expect(winner.getByRole('heading',{name:state.data.selection[0].title,exact:true})).toBeVisible();

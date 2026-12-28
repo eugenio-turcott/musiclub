@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.6.0",
+    "latestVersion": "V.13.6.1",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -13,6 +13,11 @@
       {
         "title": "La edición anual",
         "changes": [
+          {
+            "title": "Más espacio para el recorrido",
+            "description": "Activa las flechas con el ojo cuando las necesites y vuelve a tocarlo para recuperar el espacio de la barra.",
+            "type": "design"
+          },
           {
             "title": "Tu ranking y el del club en celular",
             "description": "Toca una portada para abrir sus detalles. El puesto se ve directamente sobre el disco.",
