@@ -503,7 +503,7 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
     <LandingMotion><div className="min-h-screen p-4 sm:p-6 w-full max-w-full flex flex-col justify-between">
       <SEO
         title="Musiclub — El Club Social de Álbumes, EPs y Reviews de Música"
-        description="En Musiclub descubre, califica y debate cada álbum, EP y canción. Calificaciones multi-criterio, Máquina Musical, Órbita Sonora, rankings y reviews de la comunidad."
+        description="En Musiclub descubre, califica y debate cada álbum, EP y canción. Calificaciones multi-criterio, Máquina Musical, Pintudisco, rankings y reseñas de la comunidad."
         url="https://www.musiclub.org"
         keywords="musica, albumes, reviews, calificaciones de musica, reseñas de discos, criticas musicales, spotify, discografias, rankings de albumes, musiclub"
       />
@@ -1072,7 +1072,7 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               </div>
               <p className="text-white/60 text-xs sm:text-sm">
                 Elige una sugerencia al azar de los releases disponibles o entra
-                a Órbita Sonora para explorar tu viniloteca de géneros.
+                a Pintudisco para capturar una portada y recrearla.
               </p>
             </div>
 

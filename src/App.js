@@ -6,7 +6,7 @@ import { AlbumsPage } from './views/AlbumsPage';
 import { AlbumDetailPage } from './views/AlbumDetailPage';
 import { ArtistDetailPage } from './views/ArtistDetailPage';
 import { RecommendationsPage } from './views/RecommendationsPage';
-import { GashaponPage } from './views/GashaponPage';
+import CoverDrawingGame from './components/CoverDrawingGame';
 import { PlaylistsPage } from './views/PlaylistsPage';
 import { LeaderboardPage } from './views/LeaderboardPage';
 import { ReviewsPage } from './views/ReviewsPage';
@@ -24,7 +24,7 @@ import { scheduleUniversalTranslation } from './utils/translateCrashGuard';
 
 function LegacyOrbitRedirect() {
   const {search, hash} = useLocation();
-  return <Navigate to={'/orbita-sonora' + search + hash} replace />;
+  return <Navigate to={'/pintudisco' + search + hash} replace />;
 }
 
 function AppContent() {
@@ -106,8 +106,8 @@ function AppContent() {
         <Route path="/artist/:slug" element={<ArtistDetailPage />} />
         <Route path="/artists/:slug" element={<ArtistDetailPage />} />
 
-        {/* Gashapon & Máquina Musical Arcade */}
-        <Route path="/orbita-sonora" element={<GashaponPage />} />
+        <Route path="/pintudisco" element={<CoverDrawingGame />} />
+        <Route path="/orbita-sonora/*" element={<LegacyOrbitRedirect />} />
         <Route path="/gashapon" element={<LegacyOrbitRedirect />} />
         <Route path="/gacha" element={<LegacyOrbitRedirect />} />
 

@@ -1,6 +1,6 @@
 # Pintudisco
 
-El juego vive en `/pintudisco`. Los recorridos compartidos de Órbita Sonora y el descubrimiento de Pools siguen en `/orbita-sonora/archivo`, junto al progreso guardado de las cuentas.
+El juego vive en `/pintudisco`. Los enlaces del juego anterior abren Pintudisco y conservan el filtro de género si lo traían. Los enlaces a una temporada abren Pool Musical. Las propuestas se consultan en la propia sala. Mi Perfil muestra Escuchar más tarde; los antiguos descartes quedan en el historial de datos.
 
 El campo distribuye hasta 200 portadas que se desplazan por la ventana. Al acercarte con el cursor a una, se amplía con el título y el artista mientras las vecinas se apartan. Al capturarla, la cápsula y la portada se encuentran en el centro de la pantalla y dejan paso a la elección de dificultad. Puedes usar Tab para ver una portada y Enter para capturarla. El campo respeta la preferencia de movimiento reducido. El navegador carga miniaturas por tandas mientras el vinilo muestra el avance. El arte completo se pide al capturar para comprobar el nivel con la portada original.
 
@@ -27,7 +27,7 @@ La paleta extrae hasta 96 tonos representativos junto con los dominantes y los n
 | Fácil | 1 000 |
 | Difícil | 5 000 |
 
-La recompensa entera es `(XP del nivel + XP del modo) × nota / 100`. Una portada de Nivel 1 en Fácil con 85 obtiene 1 275 XP. La nota combina formas, color y composición. Para guardar XP, el servidor compara una muestra del dibujo con la portada de la partida y acredita una sola vez por partida completada. Mi Perfil y el Leaderboard consultan el total de partidas completadas. La muestra se usa para calificar en el momento.
+La recompensa entera es `(XP del nivel + XP del modo) × nota / 100`. Una portada de Nivel 1 en Fácil con 85 obtiene 1 275 XP. La nota combina formas, color y composición. Para guardar XP, el servidor compara una muestra del dibujo con la portada de la partida y acredita una sola vez por partida completada. Cada partida cerrada aporta al Leaderboard. En Mi Perfil, abre Insignias & Niveles y busca la tarjeta Pintudisco dentro de Puntuación de Club. El contador del juego abre esa tarjeta. La muestra se usa para calificar en el momento.
 
 El evaluador usa muestras de 64 × 64, similitud estructural a dos escalas, coincidencia de contornos y distribución espacial y global de color. La cobertura de tinta ajusta la nota de los dibujos parciales. Se calibró con recreaciones sintéticas y su nota estima el parecido visual.
 

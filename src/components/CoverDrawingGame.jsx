@@ -264,7 +264,10 @@ export default function CoverDrawingGame({genre = ''}) {
         </div>
         <ListeningLinks release={release}/>
       </section>}
-      {phase === 'field' && totalXP != null && <span className={`${styles.fieldXP} ${styles.desktopAction}`}><UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco</span>}
+      {phase === 'field' && totalXP != null && <Link href="/profile?tab=badges#xp-pintudisco"
+        title="Ver mi XP de Pintudisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
+        <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco <UiIcon name="arrow" size={16}/>
+      </Link>}
       {!['field','choose'].includes(phase) && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
     </header>
 

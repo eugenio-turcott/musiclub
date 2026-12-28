@@ -47,9 +47,12 @@ export function PoolRoomDirectory({ renderRoom, code }) {
   useEffect(() => { if (!authLoading) refresh(); }, [authLoading, refresh]);
   const run = async action => { setBusy(true); setError(''); try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); } };
   const open = id => {const room=rooms.find(item=>item.id===id);prepare(room || {id},room?.active_pool);navigate(poolUrl(id,room?.active_pool));};
-  const coded=validPoolCode(code)?rooms.flatMap(room=>(room.pools || [room.active_pool,...(room.past_pools||[])]).filter(Boolean).map(season=>({room,season}))).find(item=>item.season.public_code===code):null;
-  const selected = coded?.room || rooms.find(room => room.id === roomId);
-  const selectedSeason = coded?.season || selected?.pools?.find(season=>season.id===params.get('temporada'));
+  const seasonId = params.get('temporada');
+  const roomSeasons = rooms.flatMap(room=>(room.pools || [room.active_pool,...(room.past_pools||[])]).filter(Boolean).map(season=>({room,season})));
+  const coded = validPoolCode(code) ? roomSeasons.find(item=>item.season.public_code===code) : null;
+  const bySeason = !roomId && seasonId && roomSeasons.find(item=>item.season.id===seasonId);
+  const selected = coded?.room || bySeason?.room || rooms.find(room => room.id === roomId);
+  const selectedSeason = coded?.season || bySeason?.season || selected?.pools?.find(season=>season.id===seasonId);
   const publicPools=rooms.filter(room=>room.visibility==='public' || room.id===selected?.id).flatMap(room=>(room.pools || [room.active_pool,...(room.past_pools||[])]).filter(Boolean).map(season=>({...season,room_id:room.id})));
   const prepare=(room,season)=>{if(!authLoading)void prefetchPool(identity,room.id,season?.id).catch(()=>{});};
   const ready = !authLoading && !loading && snapshot.userId === identity && (!code || snapshot.code===code);

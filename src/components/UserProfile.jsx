@@ -55,6 +55,12 @@ export const CRITERIA_METRICS = [
 export {MELOMANO_LEVELS} from '../utils/badgeSystem';
 import {MELOMANO_LEVELS} from '../utils/badgeSystem';
 
+function profileTab(search) {
+  const tab = new URLSearchParams(search).get('tab');
+  if (tab === 'discarded') return 'later';
+  return PROFILE_SECTIONS.some(section => section.id === tab) ? tab : 'reviews';
+}
+
 export function UserProfile({ isPage = false, memberUser = null, memberActions = null }) {
   const auth=useAuth();
   const isMember=Boolean(memberUser);
@@ -66,19 +72,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [activeTab, setActiveTab] = useState(() => {
-    if(memberUser)return 'reviews';
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get('tab');
-      if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'mailbox', 'later', 'discarded','imports'].includes(tabParam)) {
-        return tabParam;
-      }
-    } catch {
-      // fallback
-    }
-    return 'reviews';
-  }); // 'recommendations' | 'reviews' | 'badges' | 'stats' | 'mailbox'
+  const [activeTab, setActiveTab] = useState(() => isMember ? 'reviews' : profileTab(location.search));
 
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('date_desc'); // 'date_desc' | 'date_asc' | 'score_desc' | 'score_asc'
@@ -96,11 +90,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
   // Escuchar cambios en query params (?tab=mailbox)
   useEffect(() => {
     if(isMember)return;
-    const params = new URLSearchParams(location.search);
-    const tabParam = params.get('tab');
-    if (tabParam && ['reviews', 'recommendations', 'badges', 'stats', 'pending', 'mailbox', 'later', 'discarded','imports'].includes(tabParam)) {
-      setActiveTab(tabParam);
-    }
+    setActiveTab(profileTab(location.search));
   }, [location.search,isMember]);
 
   // Fetch detailed community leaderboard to sync global records & max XP
@@ -458,8 +448,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
           <header className="profile-panel-heading"><h2>{PROFILE_SECTIONS.find(section=>section.id===activeTab)?.title}</h2><p>{PROFILE_SECTIONS.find(section=>section.id===activeTab)?.description}</p></header>
 
       {/* CONTENIDO DE PESTAÑA: MIS REVIEWS */}
-      {activeTab === 'later' && <ReleaseLibraryList mode="later" />}
-      {activeTab === 'discarded' && <ReleaseLibraryList mode="discarded" />}
+      {activeTab === 'later' && <ReleaseLibraryList />}
       {activeTab === 'imports' && !isMember && <RYMImport key={user?.id} user={user} canAdmin={auth.isAdmin}/>}
       {activeTab === 'reviews' && (
         <div id="reviews-section" className="space-y-4 sm:space-y-6 scroll-mt-24">

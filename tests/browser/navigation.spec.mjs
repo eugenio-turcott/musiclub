@@ -300,17 +300,12 @@ test('anonymous ratings ask for a session without publishing a community vote',a
   expect(writes).toHaveLength(0);
 });
 
-test('the genre vinyl selection updates the board and genre-page link together',async({page})=>{
-  await page.goto('/orbita-sonora/archivo');
-  await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();
-  const library=page.getByRole('region',{name:'Viniloteca de géneros'});
-  await library.getByRole('searchbox').fill('rock');
-  await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
-  await expect(page.locator('[data-current-genre]')).toContainText('Rock');
-  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
-  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();
-  await expect(page.getByRole('link',{name:'Ver la página de Rock',exact:true})).toHaveAttribute('href','/generos/rock');
-
+test('genre pages open the same selection in Pintudisco',async({page})=>{
+  await page.goto('/generos/rock');
+  const link = page.getByRole('link',{name:'Jugar Pintudisco'});
+  await expect(link).toHaveAttribute('href','/pintudisco?genero=rock');
+  await link.click();
+  await expect(page).toHaveURL(/\/pintudisco\?genero=rock$/);
 });
 
 test('artist pages preserve club discography and review badges',async({page})=>{
@@ -388,7 +383,7 @@ test('artists with only an upcoming release open immediately from local metadata
 test('compact mobile pages keep navigation, filters and primary content within the viewport',async({page},testInfo)=>{
  test.skip(testInfo.project.name!=='mobile','Mobile layout audit');
  await page.setViewportSize({width:360,height:800});
- for(const [path,name] of [['/catalogo','catalogue'],['/artista/artista-de-prueba','artist'],['/orbita-sonora/archivo','gashapon'],['/pool','pool']]) {
+ for(const [path,name] of [['/catalogo','catalogue'],['/artista/artista-de-prueba','artist'],['/pintudisco','pintudisco'],['/pool','pool']]) {
   await page.goto(path);
   await expect(page.locator('h1').first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -413,28 +408,6 @@ test('historical listening-variant links open one canonical release without losi
  await page.goto('/artista/artista-de-prueba');
  await expect(page.getByRole('heading',{name:'Azul',exact:true})).toHaveCount(1);
  await expect(page.getByRole('heading',{name:'Azul (Clean)',exact:true})).toHaveCount(0);
-});
-
-
-test('Pool discovery keeps genre filters inside the selected season and accepts original edition IDs', async ({page}) => {
-  await page.route('**/rest/v1/rpc/musiclub_read_pool_season',route=>route.fulfill({json:true}));
-  await page.route('**/rest/v1/public_pool_entries*', route => route.fulfill({contentType:'application/json',body:JSON.stringify([
-    {album_id:'clean-variant-fixture',status:'GRADUADO'},
-    {album_id:'00000000-0000-4000-8000-000000000002',status:'ACTIVO'},
-  ])}));
-  await page.goto('/orbita-sonora/archivo?pool=temporada-1');
-  await expect(page.getByText('Releases del Pool',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Todos los Releases',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();
-  await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();
-  const library=page.getByRole('region',{name:'Viniloteca de géneros'});
-  await library.getByRole('searchbox').fill('pop');
-  await library.getByRole('button',{name:'Explorar Pop',exact:true}).click();
-  await expect(page.locator('[data-current-genre]')).toContainText('1 release');
-  await page.getByRole('link',{name:'Explorar catálogo completo',exact:true}).click();
-  await expect(page).toHaveURL(/\/orbita-sonora\/archivo$/);
-  await expect(page.getByText('Releases del Pool',{exact:true})).toHaveCount(0);
 });
 
 

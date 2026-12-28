@@ -1,6 +1,6 @@
 # Órbita Sonora · V.13.0.1
 
-La dirección de Órbita Sonora es `/orbita-sonora`. Los enlaces anteriores a `/gashapon` y `/gacha` redirigen con sus parámetros de género, Pool o recorrido. El tablero conserva los filtros, la cola, los descartes y la apertura de cápsulas.
+Órbita Sonora se retiró en V.13.5.1. Los enlaces antiguos abren Pintudisco, o Pool Musical si apuntaban a una temporada. Esta página describe el diseño y los datos históricos. La cola sigue disponible en Mi Perfil.
 
 Prensa tu vinilo muestra una tornamesa con tres surcos. Arrastrar la aguja permite ver fragmentos de portadas y abre una cápsula al soltarla. También se puede tocar un surco o usar sus botones con el teclado. El botón de prensar aparece al revelar una cápsula de un género que todavía no forma parte de la edición.
 

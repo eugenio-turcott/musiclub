@@ -49,12 +49,18 @@ test('leaderboard plates match their icons, one-review members have no severe la
 });
 
 test('profile navigation preserves personal sections and adapts to the screen',async({page},testInfo)=>{
- await account(page);await page.goto('/profile');
+ await account(page);
+ await page.route('**/rest/v1/public_pintudisco_progress*',route=>route.fulfill({json:[{user_id:memberId,total_xp:1275,completed_count:2}]}));
+ await page.goto('/profile?tab=badges#xp-pintudisco');
  await expect(page.getByRole('heading',{level:1,name:'Camila de Prueba'})).toBeVisible();
  const nav=page.getByRole('navigation',{name:'Secciones de Mi Perfil'});
+ const pintudisco=page.locator('#xp-pintudisco');
+ await expect(pintudisco).toContainText('1,275 XP');
+ await pintudisco.getByText('Ver más detalles',{exact:true}).click();
+ await expect(pintudisco).toContainText('2 portadas calificadas');
  await nav.getByRole('button',{name:'Para Ti',exact:true}).click();await expect(nav.getByRole('button',{name:'Para Ti',exact:true})).toHaveAttribute('aria-current','page');
  await nav.getByRole('button',{name:'Escuchar más tarde',exact:true}).click();await expect(page.getByRole('region',{name:'Escuchar más tarde',exact:true})).toBeVisible();
- await nav.getByRole('button',{name:'Descartes de Órbita Sonora',exact:true}).click();await expect(page.getByRole('region',{name:'Descartes de Órbita Sonora',exact:true})).toBeVisible();
+ await expect(nav.getByRole('button',{name:/Descartes/})).toHaveCount(0);
  await nav.getByRole('button',{name:/Mis Reviews/}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const original=page.viewportSize();

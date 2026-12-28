@@ -194,3 +194,5 @@ html:has(.account-page), body:has(.account-page) { overflow-x: clip; }
 #musiclub-auth-return-status{display:none}
 html[data-musiclub-auth-return="pending"] [data-musiclub-app]{display:none}
 html[data-musiclub-auth-return="pending"] #musiclub-auth-return-status{display:flex;min-height:100svh;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:#111126;color:#f7f2fb;font-weight:700}
+/* Leave space for the sticky navigation when opening the Pintudisco XP card. */
+#xp-pintudisco { scroll-margin-top: var(--account-sticky-top, 105px); }

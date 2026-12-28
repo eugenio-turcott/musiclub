@@ -684,7 +684,7 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
               {archived ? 'Este Pool forma parte de nuestra historia' : 'No hay un disco ganador seleccionado actualmente'}
             </h3>
             <p className="text-slate-400 text-xs sm:text-sm max-w-md mx-auto">
-              {archived ? 'Explora sus propuestas y los releases que se escucharon en comunidad.' : activePool.length ? <>Usa la Máquina Musical u Órbita Sonora para sortear el próximo release de los{' '}
+              {archived ? 'Explora sus propuestas y los releases que se escucharon en comunidad.' : activePool.length ? <>La Máquina Musical sortea el próximo release entre los{' '}
               <span
                 translate="no"
                 className="notranslate font-bold text-pink-400"
@@ -694,13 +694,13 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
               </span>{' '}
               candidatos activos en el Pool.</> : isPoolOpen ? 'Las propuestas están abiertas. El siguiente descubrimiento puede ser el tuyo.' : 'El próximo turno comenzará cuando el administrador abra las propuestas.'}
             </p>
-            {activePool.length > 0 && <Link
-              to={`/orbita-sonora/archivo?pool=${encodeURIComponent(season.id)}`}
+            {activePool.length > 0 && <a
+              href="#propuestas-del-pool"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-linear-to-r from-pink-500 to-purple-500 text-white font-bold text-sm shadow-lg hover:scale-105 transition-all"
             >
               <span><InterfaceText>{"🎲"}</InterfaceText></span>
-              <span>Explorar el Pool en Órbita Sonora</span>
-            </Link>}
+              <span>Explorar propuestas</span>
+            </a>}
           </div>
         )}
 
@@ -708,7 +708,7 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
             3. ACTIVE POOL NOMINATIONS (CANDIDATOS EN ESPERA EN LA TEMPORADA)
             ========================================================================= */}
         {(!archived || activePool.length>0)&&<>
-        <section className="space-y-6 text-left">
+        <section id="propuestas-del-pool" className="scroll-mt-28 space-y-6 text-left">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1">
               <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">

@@ -47,6 +47,7 @@
   animation: swim var(--float-time) ease-in-out var(--float-phase) infinite;
 }
 .cover:disabled { opacity: 1; }
+.cover[data-aimed='true'] { z-index: 5; }
 .cover[data-aimed='true'], .cover[data-caught='true'] { animation-play-state: paused; }
 .face {
   display: block; position: relative; width: 100%; height: 100%; border-radius: inherit;

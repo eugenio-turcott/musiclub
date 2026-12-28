@@ -95,12 +95,12 @@ const nextConfig = {
       { source: '/season', destination: '/pool', permanent: true },
 
       // Redirect misc aliases
-      ...['/orbita-sonora', '/gacha', '/gashapon'].flatMap(source => [
-        ...['pool', 'viaje', 'ruta', 'cruce'].map(key => ({
-          source, destination: '/orbita-sonora/archivo', permanent: true, has: [{type: 'query', key}],
-        })),
+      ...['/orbita-sonora', '/orbita-sonora/archivo', '/gacha', '/gashapon'].flatMap(source => [
+        {source, destination: '/pool?temporada=:season', permanent: true,
+          has: [{type:'query',key:'pool',value:'(?<season>[a-fA-F0-9-]{36})'}]},
         {source, destination: '/pintudisco', permanent: true},
       ]),
+      {source:'/profile', destination:'/profile?tab=later', permanent:true, has:[{type:'query',key:'tab',value:'discarded'}]},
       { source: '/pinta-el-disco', destination: '/pintudisco', permanent: true },
       { source: '/ranking', destination: '/leaderboard', permanent: true },
       { source: '/calificar-portadas', destination: '/portadas', permanent: true },

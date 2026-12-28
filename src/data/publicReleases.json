@@ -29,14 +29,14 @@
             "type": "design"
           },
           {
+            "title": "Tu XP de Pintudisco a la vista",
+            "description": "El contador del juego enlaza con su tarjeta en Mi Perfil. Los enlaces de la experiencia anterior abren Pintudisco o su Pool, y la cola se consulta en Escuchar más tarde.",
+            "type": "improvement"
+          },
+          {
             "title": "Encuentra el disco antes de atraparlo",
             "description": "Acércate a una portada para ampliarla. Las vecinas se apartan mientras apuntas con la cápsula.",
             "type": "design"
-          },
-          {
-            "title": "Colorea sobre la foto original",
-            "description": "Fácil conserva luces, sombras y texturas de la portada. Ajusta la intensidad de la guía mientras pintas.",
-            "type": "improvement"
           }
         ]
       },

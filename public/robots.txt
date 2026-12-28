@@ -16,7 +16,6 @@ Allow: /ranking
 Allow: /reviews
 Allow: /portadas
 Allow: /recomendaciones
-Allow: /orbita-sonora
 Allow: /playlists
 Allow: /faq
 Allow: /patch-notes

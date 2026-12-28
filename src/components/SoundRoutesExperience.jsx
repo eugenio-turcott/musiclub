@@ -7,7 +7,6 @@ import dynamic from 'next/dynamic';
 import {UiIcon} from './UiIcon';
 import {CoverImage} from './CoverImage';
 import OrbitalExplorer, {OrbitRecord, PressedDisc} from './OrbitalExplorer';
-import {ReleaseLibraryList} from './ReleaseLibraryList';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {PRESS_GROOVES} from '../utils/soundJourneyState.mjs';
 import {createGenreLibrary, GENRE_SHELVES, relatedLibraryGenres, searchGenreLibrary} from '../utils/genreLibrary.mjs';
@@ -150,7 +149,7 @@ function Collection({model, journal, grooves, discoveryHistory, journeyHistory, 
   </div>;
 }
 
-function Settings({library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index, preferences, onClose, onShareSelection}) {
+function Settings({library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index, onClose, onShareSelection}) {
   const [seedSearch, setSeedSearch] = useState('');
   const related = useMemo(() => relatedLibraryGenres(library, primary?.id, {limit:5}), [library, primary?.id]);
   const needle = seedSearch.trim().toLocaleLowerCase('es');
@@ -192,7 +191,6 @@ function Settings({library, primary, secondary, mode, onMode, filter, onFilter, 
       <button type="button" onClick={onShareSelection}><UiIcon name="share" size={16}/>Copiar selección</button>
     </div>}
     <Link className={styles.textButton} to="/profile?tab=later" onClick={onClose}>Tu cola <UiIcon name="arrow" size={16}/></Link>
-    <details className={styles.details}><summary>Historial de descartes ({preferences.filter(row => row.gashapon_dismissed).length})</summary><ReleaseLibraryList mode="discarded"/></details>
   </div>;
 }
 
@@ -336,7 +334,7 @@ export default function SoundRoutesExperience({
       {notice && <p className={styles.notice} role="status">{notice}</p>}
     </Panel>}
     {panel === 'settings' && <Panel title="Ajustes" onClose={closePanel}>
-      <Settings {...{library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index, preferences}}
+      <Settings {...{library, primary, secondary, mode, onMode, filter, onFilter, sound, onSound, fast, onFast, seedId, onSeed, onCross, index}}
         onClose={closePanel} onShareSelection={() => copyRoute(true)}/>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
     </Panel>}

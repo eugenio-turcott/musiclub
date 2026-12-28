@@ -1,6 +1,5 @@
 'use client';
 import { InterfaceText } from './UiIcon';
-import { Link } from 'react-router-dom';
 import {PoolVinyl} from './PoolVinyl';
 import {UiIcon} from './UiIcon';
 import presentation from '../utils/poolPresentation.cjs';
@@ -32,7 +31,7 @@ export function PoolHero({ season, waiting = 0, winners = 0, isOpen = false, isA
     {!preview && <>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         {!archived && <button type="button" disabled={busy || (hasEntry ? !canEdit : !isOpen)} onClick={onDeposit} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#f5576c] to-[#f093fb] px-5 text-sm font-black text-white shadow-lg shadow-pink-500/10 transition hover:brightness-110 disabled:cursor-not-allowed disabled:from-white/5 disabled:to-white/5 disabled:text-slate-500 disabled:shadow-none"><InterfaceText>{hasEntry ? canEdit ? '✎ Editar mi cápsula' : 'Mi cápsula ya está registrada' : isOpen ? '＋ Depositar cápsula' : '🔒 Propuestas cerradas'}</InterfaceText></button>}
-        <Link to={`/orbita-sonora/archivo?pool=${encodeURIComponent(season.id)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-sm font-bold text-white transition hover:bg-white/10"><InterfaceText>{"🎰 Descubrir releases del Pool"}</InterfaceText></Link>
+        {Number(waiting) > 0 && <a href="#propuestas-del-pool" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-sm font-bold text-white transition hover:bg-white/10"><UiIcon name="disc"/>Ver propuestas del Pool</a>}
         {!archived && !isOpen && isAdmin && <button type="button" disabled={busy || capacity.full} onClick={onOpen} className="min-h-11 rounded-xl px-3 text-xs font-bold text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-40">Abrir propuestas</button>}
       </div>
       {archived ? <p className="mt-3 text-sm leading-relaxed text-slate-300">Este Pool ya terminó. Sus propuestas y discos elegidos quedan disponibles para explorar; no recibe nuevas cápsulas.</p> : <>

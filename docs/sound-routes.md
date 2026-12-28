@@ -37,7 +37,7 @@ Las dos claves de aplicación de Discogs se guardaron el 23 de diciembre de 2026
 
 ## Validación
 
-`tests/sound-routes.test.mjs` comprueba afinidades, azar sobre todo el pool, ediciones, restauración, consenso, caché, pausas y migración reversible en PostgreSQL local. `tests/browser/sound-routes.spec.mjs` cubre escritorio/celular, mapa, enlaces compartidos, payload público y carga diferida. Las pruebas anteriores conservan descartes y filtros.
+`tests/sound-routes.test.mjs` comprueba afinidades, azar sobre todo el pool, ediciones, restauración, consenso, caché, pausas y migración reversible en PostgreSQL local. `tests/browser/sound-routes.spec.mjs` comprueba el contrato de lectura de las rutas históricas. `tests/browser/orbital-journey.spec.mjs` comprueba las redirecciones hacia Pintudisco y Pool Musical.
 
 ## Evolución V.12.16.0
 
