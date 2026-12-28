@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {CoverImage} from './CoverImage';
 import {orbitalNeighbours} from '../utils/orbitalJourney.mjs';
@@ -10,7 +10,7 @@ import styles from './OrbitalExplorer.module.css';
 
 export function OrbitRecord({genre, size = 96, className}) {
   return <img className={className} src={genreAssets.genreSvgAssetPath(genre) || '/musiclub_logo_corchea.png'}
-    width={size} height={size} alt="" decoding="async"/>;
+    width={size} height={size} alt="" decoding="async" draggable={false}/>;
 }
 
 const OPENING_GENRES = ['house', 'post-punk', 'neo soul', 'boom bap', 'ambient', 'cumbia'];
@@ -34,77 +34,156 @@ function destinations(library, primary, mode, liked) {
   return [...new Map([...varied, ...choices].map(genre => [genre.id, genre])).values()];
 }
 
+const SLOT_COUNT = 3;
+const slide = x => `translate3d(${x}px,0,0)`;
+const tileAt = (options, position) => options[((position % options.length) + options.length) % options.length];
+
+function VinylRail({options, visited, onChoose, hasSelection}) {
+  const [offset, setOffset] = useState(0);
+  const track = useRef(null);
+  const drag = useRef(null);
+  const snap = useRef(null);
+  const swiped = useRef(false);
+  const canShuffle = options.length > SLOT_COUNT;
+  const start = canShuffle ? offset % options.length : 0;
+  const choices = Array.from({length:Math.min(SLOT_COUNT,options.length)}, (_, i) => tileAt(options,start + i));
+  const buffer = windowStart => Array.from({length:SLOT_COUNT}, (_, i) => tileAt(options, windowStart + i));
+
+  useEffect(() => () => snap.current?.cancel(), []);
+  useLayoutEffect(() => {
+    snap.current?.cancel();
+    snap.current = null;
+    track.current.style.transform = '';
+  }, [offset]);
+
+  function stride(element) {
+    return (element.clientWidth + parseFloat(getComputedStyle(element).columnGap)) / SLOT_COUNT;
+  }
+
+  function settle(steps, from = 0) {
+    const element = track.current;
+    if (snap.current) return;
+    const advance = () => {
+      if (steps) setOffset(value => (value + steps + options.length) % options.length);
+      else {
+        element.style.transform = '';
+        snap.current?.cancel();
+        snap.current = null;
+      }
+    };
+    if ((!from && !steps) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      advance();
+      return;
+    }
+    const animation = element.animate([{transform:slide(from)},{transform:slide(-steps * stride(element))}], {
+      duration:steps ? 280 : 200, easing:'cubic-bezier(.18,.78,.22,1)',fill:'forwards',
+    });
+    snap.current = animation;
+    animation.onfinish = advance;
+  }
+
+  function beginSwipe(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    swiped.current = false;
+    if (!canShuffle || snap.current) return;
+    drag.current = {id:event.pointerId,x:event.clientX,y:event.clientY,distance:0,active:false, limit:stride(track.current),
+      reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  }
+
+  function moveSwipe(event) {
+    const gesture = drag.current;
+    if (gesture?.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (!gesture.active) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) {drag.current = null;return;}
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      gesture.active = true;
+      swiped.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (gesture.reduced) return;
+    const limit = gesture.limit;
+    gesture.distance = Math.max(-limit, Math.min(limit, dx));
+    track.current.style.transform = slide(gesture.distance);
+    track.current.style.setProperty('--swipe-tilt', `${12 * gesture.distance / limit}deg`);
+  }
+
+  function finishSwipe(event, cancelled = false) {
+    const gesture = drag.current;
+    if (gesture?.id !== event.pointerId) return;
+    drag.current = null;
+    if (!gesture.active) return;
+    const dx = event.clientX - gesture.x;
+    const steps = !cancelled && Math.abs(dx) >= 35 ? -Math.sign(dx) : 0;
+    track.current.style.removeProperty('--swipe-tilt');
+    settle(steps, gesture.distance);
+  }
+
+  function vinyl(genre, key, playable) {
+    const Tile = playable ? 'button' : 'div';
+    return <Tile key={key} className={styles.move} style={{'--move-color':genre.color}}
+      {...(playable ? {type:'button','data-visited':visited.has(genre.id),'aria-label':`Viajar a ${genre.name}`,
+        onClick:event => onChoose(genre.id,event)} : {'aria-hidden':true})}>
+      <span className={styles.moveArt}>
+        <OrbitRecord genre={genre.id}/>
+        {visited.has(genre.id) && <span className={styles.check} aria-label="Explorado"><UiIcon name="check" size={13} tone="inherit"/></span>}
+      </span>
+      <strong>{genre.name}</strong>
+      {genre.count === 0 && <small>Sin discos</small>}
+    </Tile>;
+  }
+
+  return <>
+    <div className={styles.playTop}>
+      <span>{hasSelection ? 'Siguiente salto' : 'Elige tu primer vinilo'}</span>
+      <button type="button" className={styles.shuffle} onClick={() => {if (!drag.current) settle(SLOT_COUNT);}}
+        disabled={!canShuffle} aria-label="Cambiar opciones de género" title="Cambiar opciones">
+        <UiIcon name="shuffle" size={20} tone="inherit"/>
+      </button>
+    </div>
+    <div className={styles.moves} role="group" aria-label="Vinilos conectados"
+      onPointerDown={beginSwipe} onPointerMove={moveSwipe} onPointerUp={finishSwipe}
+      onPointerLeave={event => {if (!drag.current?.active) finishSwipe(event,true);}}
+      onPointerCancel={event => finishSwipe(event,true)}
+      onLostPointerCapture={event => {if (event.currentTarget === event.target) finishSwipe(event,true);}}
+      onClickCapture={event => {
+        if (event.detail && (swiped.current || snap.current)) event.stopPropagation();
+      }}>
+      <div ref={track} className={styles.track} data-loop={canShuffle}>
+        {canShuffle && buffer(start - SLOT_COUNT).map((genre,i) => vinyl(genre,`before-${i}`,false))}
+        {choices.map(genre => vinyl(genre,genre.id,true))}
+        {canShuffle && buffer(start + SLOT_COUNT).map((genre,i) => vinyl(genre,`after-${i}`,false))}
+      </div>
+    </div>
+  </>;
+}
+
 export default function OrbitalExplorer({
   library, primary, secondary, candidates, mode, liked, explored, visits,
   onGenre, onDraw, onLibrary, onSurprise, disabled, busy,
 }) {
-  const [offset, setOffset] = useState(0);
-  const drag = useRef(null);
-  const swiped = useRef(false);
   const options = useMemo(() => destinations(library, primary, mode, liked), [library, primary, mode, liked]);
   const visited = useMemo(() => new Set(explored), [explored]);
-  const start = options.length ? offset % options.length : 0;
-  const choices = [...options.slice(start), ...options.slice(0, start)].slice(0, 3);
   const current = primary?.name ?? 'Descubre un disco';
   const selection = secondary ? current + ' × ' + secondary.name : current;
   const releaseCount = (primary?.count ?? 0) + (secondary?.count ?? 0);
   const preview = primary && candidates[0]?.album;
-  const canShuffle = options.length > choices.length;
-  function shuffle(direction = 1) {
-    if (canShuffle) setOffset(value => (value + direction * 3 + options.length) % options.length);
-  }
-  function finishSwipe(event) {
-    const start = drag.current;
-    drag.current = null;
-    if (!start || start.id !== event.pointerId) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    swiped.current = true;
-    shuffle(dx < 0 ? 1 : -1);
-  }
-  const choose = (id, event) => {
-    setOffset(0);
-    onGenre(id);
-    if (event.detail === 0) requestAnimationFrame(() => currentHeading.current?.focus({preventScroll:true}));
-  };
   const currentHeading = useRef(null);
+  function choose(id, event) {
+    onGenre(id, event.currentTarget.querySelector('img') ?? event.currentTarget);
+    if (event.detail === 0) requestAnimationFrame(() => currentHeading.current?.focus({preventScroll:true}));
+  }
 
   return <section className={styles.board} aria-label="Tablero de Órbita Sonora"
     style={{'--orbit-color':primary?.color || '#d7ff78'}}>
     <div className={styles.playfield}>
-      <div className={styles.playTop}>
-        <span>{primary ? 'Siguiente salto' : 'Elige tu primer vinilo'}</span>
-        <button type="button" className={styles.shuffle} onClick={() => shuffle()}
-          disabled={!canShuffle} aria-label="Cambiar opciones de género" title="Cambiar opciones">
-          <UiIcon name="shuffle" size={20} tone="inherit"/>
-        </button>
-      </div>
-      <div className={styles.moves} role="group" aria-label="Vinilos conectados"
-        onPointerDown={event => {
-          swiped.current = false;
-          if (event.isPrimary && event.button === 0) drag.current = {id:event.pointerId,x:event.clientX,y:event.clientY};
-        }}
-        onPointerUp={finishSwipe} onPointerCancel={() => {drag.current = null;}}
-        onClickCapture={event => {
-          if (swiped.current && event.detail) {swiped.current = false;event.stopPropagation();}
-        }}>
-        {choices.map(genre => <button key={genre.id} type="button" className={styles.move}
-          style={{'--move-color':genre.color}} data-visited={visited.has(genre.id)}
-          onClick={event => choose(genre.id,event)} aria-label={`Viajar a ${genre.name}`}>
-          <span className={styles.moveArt}>
-            <OrbitRecord genre={genre.id}/>
-            {visited.has(genre.id) && <span className={styles.check} aria-label="Explorado"><UiIcon name="check" size={13} tone="inherit"/></span>}
-          </span>
-          <strong>{genre.name}</strong>
-          {genre.count === 0 && <small>Sin discos</small>}
-        </button>)}
-      </div>
+      <VinylRail key={`${primary?.id ?? 'start'}:${mode}`} options={options} visited={visited} onChoose={choose} hasSelection={!!primary}/>
 
       <div className={styles.deck}>
-        <div className={styles.deckSurface} aria-hidden="true">
+        <div className={styles.deckSurface} aria-hidden="true" key={primary?.id || 'start'}>
           <span className={styles.deckRings}/>
-          <div className={styles.deckRecord} key={primary?.id || 'start'}>
+          <div className={styles.deckRecord}>
             <OrbitRecord genre={primary?.id || 'experimental'} size={288}/>
           </div>
           <i className={styles.tonearm}/>

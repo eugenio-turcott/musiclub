@@ -17,14 +17,14 @@ async function memberPage(page,cloud){
 async function jump(page,name){await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();await page.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill(name);await page.getByRole('button',{name:'Explorar '+name,exact:true}).click();}
 const openVinyl=page=>page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();
 test('account journey survives a second device, offline close and reset while keeping all collected styles',async({page,browser},info)=>{
- const cloud={events:[]};await memberPage(page,cloud);await page.goto('/gashapon');
+ const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora');
  const sleeve=page.getByRole('region',{name:'Tu vinilo del recorrido'});
  await jump(page,'House');await jump(page,'Cumbia');await openVinyl(page);await expect(sleeve).toContainText('2 géneros explorados');
  await expect(sleeve).toContainText('Guardado en tu cuenta');
  const {viewport,isMobile,hasTouch,deviceScaleFactor,userAgent}=info.project.use;
  const context=await browser.newContext({viewport,isMobile,hasTouch,deviceScaleFactor,userAgent,baseURL:'http://127.0.0.1:3101'});
  try{
-  const second=await context.newPage();await memberPage(second,cloud);await second.goto('/gashapon');
+  const second=await context.newPage();await memberPage(second,cloud);await second.goto('/orbita-sonora');
   const otherSleeve=second.getByRole('region',{name:'Tu vinilo del recorrido'});
   await expect(second.locator('[data-explored-count]')).toHaveText('2');
   await expect(second.locator('[data-current-genre] h2')).toHaveText('Cumbia');
@@ -42,7 +42,7 @@ test('account journey survives a second device, offline close and reset while ke
 
 test('the first orbit presents concrete styles with no Pop island and a bridge never invents double genre assignments',async({page})=>{
  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
- await page.goto('/gashapon');const field=page.getByRole('group',{name:'Vinilos conectados'});
+ await page.goto('/orbita-sonora');const field=page.getByRole('group',{name:'Vinilos conectados'});
  await expect(field.getByRole('button')).toHaveCount(3);
  await expect(field.getByRole('button',{name:'Viajar a Pop',exact:true})).toHaveCount(0);
  await jump(page,'Pop');await expect(page.locator('[data-current-genre] h2')).toHaveText('Pop');

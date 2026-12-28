@@ -4,9 +4,9 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y un recorrido por capítulos para descubrir el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM, archiva pendientes sin perder sus notas y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.12.17.0** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
+**V.12.17.1** · Novedades agrupadas en [V.12](https://www.musiclub.org/patch-notes).
 
-<a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
+<a href="https://www.musiclub.org/orbita-sonora"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
 **Descubre.** Órbita Sonora empieza con tres vinilos. Toca uno para saltar a su género o desliza para cambiar las opciones. Abre cápsulas y reúne los colores de tu recorrido en Mi vinilo, que se guarda en tu cuenta. La viniloteca permite buscar todos los géneros, incluidos los que aún esperan discos en el club. [Explora Órbita Sonora](docs/genre-library.md).
 
@@ -31,4 +31,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: e919932077975eae -->
+<!-- Musiclub documentation revision: b82f7daac3dcd32f -->

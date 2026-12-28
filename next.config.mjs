@@ -95,7 +95,8 @@ const nextConfig = {
       { source: '/season', destination: '/pool', permanent: true },
 
       // Redirect misc aliases
-      { source: '/gacha', destination: '/gashapon', permanent: true },
+      { source: '/gacha', destination: '/orbita-sonora', permanent: true },
+      { source: '/gashapon', destination: '/orbita-sonora', permanent: true },
       { source: '/ranking', destination: '/leaderboard', permanent: true },
       { source: '/calificar-portadas', destination: '/portadas', permanent: true },
       { source: '/cover-ratings', destination: '/portadas', permanent: true },

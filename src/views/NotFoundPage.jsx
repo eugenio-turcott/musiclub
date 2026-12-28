@@ -108,16 +108,16 @@ export function NotFoundPage() {
             </Link>
 
             <Link
-              to="/gashapon"
+              to="/orbita-sonora"
               className="p-4 rounded-2xl bg-linear-to-br from-white/5 to-white/[0.02] hover:from-rose-500/20 hover:to-red-500/10 border border-white/10 hover:border-rose-500/40 transition-all text-left group flex flex-col justify-between shadow-lg"
             >
               <div>
                 <span className="text-2xl mb-2 block group-hover:scale-110 transition-transform"><InterfaceText>{"🎲"}</InterfaceText></span>
-                <p className="font-bold text-white text-sm">Gashapon</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Máquina Musical y descubrimientos</p>
+                <p className="font-bold text-white text-sm">Órbita Sonora</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Géneros y cápsulas musicales</p>
               </div>
               <span className="text-[10px] text-rose-400 font-bold mt-3 block group-hover:translate-x-1 transition-transform">
-                Tirar Máquina Musical →
+                Explorar géneros →
               </span>
             </Link>
           </div>

@@ -9,7 +9,7 @@ export const metadata = {
   description:
     'Elige vinilos de género, salta entre estilos y abre cápsulas. Tu recorrido dibuja un vinilo propio para compartir en Musiclub.',
   alternates: {
-    canonical: 'https://www.musiclub.org/gashapon',
+    canonical: 'https://www.musiclub.org/orbita-sonora',
   },
   robots: {
     index: true,
@@ -17,7 +17,7 @@ export const metadata = {
   },
 };
 
-export default async function GashaponRoutePage() {
+export default async function OrbitaSonoraPage() {
   let albums=[];
   try{albums=await readSoundRouteCollection();}catch{/* The client offers a recoverable collection load. */}
   return <GashaponPage initialAlbums={albums} />;

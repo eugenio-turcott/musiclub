@@ -38,7 +38,7 @@ test('a regional default never overrides rejection or a browser privacy signal',
 
 test('ad placements cover public content without enabling private, legal or error pages', () => {
   for(const path of ['/','/catalogo','/reviews','/leaderboard','/albumes/azul','/artista/the-weeknd','/generos/pop','/portadas','/guias/como-resenar']) assert.equal(policy.publicAdvertisingPath(path),true,path);
-  for(const path of ['/settings','/profile','/admin','/pool','/gashapon','/privacy','/terms','/contacto','/redes','/api/advertising/policy','/404']) assert.equal(policy.publicAdvertisingPath(path),false,path);
+  for(const path of ['/settings','/profile','/admin','/pool','/gashapon','/orbita-sonora','/privacy','/terms','/contacto','/redes','/api/advertising/policy','/404']) assert.equal(policy.publicAdvertisingPath(path),false,path);
 });
 
 test('Adsterra selects only fitting official sizes and keeps vertical ads off small screens',()=>{

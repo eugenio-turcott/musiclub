@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LandingPage } from './views/LandingPage';
 import { PoolPage } from './views/PoolPage';
 import { AlbumsPage } from './views/AlbumsPage';
@@ -21,6 +21,11 @@ import { CoverRatingsPage } from './views/CoverRatingsPage';
 import { NotFoundPage } from './views/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { scheduleUniversalTranslation } from './utils/translateCrashGuard';
+
+function LegacyOrbitRedirect() {
+  const {search, hash} = useLocation();
+  return <Navigate to={'/orbita-sonora' + search + hash} replace />;
+}
 
 function AppContent() {
   const location = useLocation();
@@ -102,8 +107,9 @@ function AppContent() {
         <Route path="/artists/:slug" element={<ArtistDetailPage />} />
 
         {/* Gashapon & Máquina Musical Arcade */}
-        <Route path="/gashapon" element={<GashaponPage />} />
-        <Route path="/gacha" element={<GashaponPage />} />
+        <Route path="/orbita-sonora" element={<GashaponPage />} />
+        <Route path="/gashapon" element={<LegacyOrbitRedirect />} />
+        <Route path="/gacha" element={<LegacyOrbitRedirect />} />
 
         {/* Leaderboard & Salón de la Fama */}
         <Route path="/leaderboard" element={<LeaderboardPage />} />

@@ -20,7 +20,10 @@
 .shuffle,.consoleTop>button {display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #ffffff26;border-radius:12px;background:#161922;color:#f2f3fa}
 .shuffle:hover,.consoleTop>button:hover {border-color:var(--orbit-color);color:var(--orbit-color)}
 .shuffle:disabled {opacity:.4}
-.moves {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.3vw,15px);position:relative;z-index:1;touch-action:pan-y;user-select:none}
+.moves {position:relative;z-index:1;overflow:clip;padding-block:4px;touch-action:pan-y pinch-zoom;user-select:none}
+.track {--rail-gap:clamp(7px,1.3vw,15px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--rail-gap)) / 3);gap:var(--rail-gap);width:100%}
+.track[data-loop=true] {margin-inline-start:calc(-100% - var(--rail-gap))}
+.track>div {pointer-events:none}
 .moveArt img {pointer-events:none}
 .move {
   display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -29,10 +32,11 @@
   box-shadow:0 3px 0 #090b11;color:#f8f6f9;position:relative;
   transition:transform .18s,border-color .18s,background .18s;
 }
-.move:hover {border-color:var(--move-color);transform:translateY(-3px)}
-.move:active {transform:translateY(2px)}
+.move:is(button):hover {border-color:var(--move-color);transform:translateY(-2px)}
+.move:is(button):active {transform:translateY(2px)}
 .moveArt {position:relative;display:block;width:min(74%,82px);aspect-ratio:1}
-.moveArt img {width:100%;height:100%;object-fit:contain;display:block}
+.moveArt img {width:100%;height:100%;object-fit:contain;display:block;rotate:var(--swipe-tilt,0deg);transition:rotate .14s ease-out}
+.move:hover img {rotate:var(--swipe-tilt,-12deg)}
 .move strong {font-size:clamp(.73rem,1.4vw,.99rem);line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
 .move small {font-size:.62rem;color:#c3c4d1}
 .check {position:absolute;display:grid;place-items:center;right:-3px;top:-3px;width:21px;height:21px;border:2px solid #1b2027;border-radius:50%;color:#101416;background:var(--move-color)}
@@ -44,10 +48,11 @@
   position:absolute;inset:0;z-index:-1;border:1px solid #ffffff19;border-radius:17px;
   background:repeating-radial-gradient(ellipse at 48% 50%,transparent 0 12px,#b8c2da10 13px 14px),linear-gradient(145deg,#20242d,#10131c);
   box-shadow:0 7px 0 #0c0e15,inset 0 0 28px #090b13af;
+  animation:deckGlow .65s ease-out;
 }
 .deckRecord {width:min(49%,200px);aspect-ratio:1;animation:dropIn .35s cubic-bezier(.2,.7,.25,1) both;filter:drop-shadow(0 5px 8px #080910a8)}
 .deckRecord img {display:block;width:100%;height:100%;object-fit:contain}
-.tonearm {width:5px;height:58%;position:absolute;right:17%;top:15%;background:linear-gradient(90deg,#575964,#d7dbe6,#636776);border-radius:5px;transform:rotate(21deg);transform-origin:top center;box-shadow:3px 3px 5px #0008}
+.tonearm {width:5px;height:58%;position:absolute;right:17%;top:15%;background:linear-gradient(90deg,#575964,#d7dbe6,#636776);border-radius:5px;transform:rotate(21deg);transform-origin:top center;box-shadow:3px 3px 5px #0008;animation:needleDrop .54s ease-out}
 .tonearm::before,.tonearm::after {content:'';position:absolute;left:50%;translate:-50% 0;background:#c6cbda;border:3px solid #4d5060}
 .tonearm::before {width:20px;height:20px;top:-5px;border-radius:50%}
 .tonearm::after {width:10px;height:22px;bottom:-3px;border-radius:3px}
@@ -84,7 +89,10 @@
 .secondary:hover:not(:disabled) {border-color:var(--orbit-color)}
 .action:disabled,.secondary:disabled,.preview:disabled {cursor:default;opacity:.5}
 .board :is(button,a):focus-visible {outline:2px solid #f9f9ff;outline-offset:3px}
-@keyframes dropIn {from{opacity:.55;transform:translateY(-12px) rotate(-21deg) scale(.91)}to{opacity:1;transform:none}}
+.board .move:focus-visible {outline-offset:-3px}
+@keyframes dropIn {0%{opacity:.55;transform:translateY(-12px) rotate(-34deg) scale(.88)}65%{opacity:1;transform:rotate(5deg) scale(1.04)}100%{transform:none}}
+@keyframes needleDrop {0%,30%{transform:rotate(3deg)}75%{transform:rotate(24deg)}100%{transform:rotate(21deg)}}
+@keyframes deckGlow {20%{border-color:var(--orbit-color)}}
 
 @media(max-width:760px) {
   .board {grid-template-columns:minmax(0,1fr);border-radius:20px}
@@ -114,6 +122,7 @@
   .action svg:first-child {margin:0}
 }
 @media(prefers-reduced-motion:reduce) {
-  .deckRecord {animation:none}
-  .move,.trail button>span {transition:none}
+  .deckRecord,.deckRings,.tonearm {animation:none}
+  .move,.moveArt img,.trail button>span {transition:none}
+  .move:hover img {rotate:none}
 }

@@ -6,7 +6,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <!-- MUSICLUB_STATUS -->
 
-<a href="https://www.musiclub.org/gashapon"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
+<a href="https://www.musiclub.org/orbita-sonora"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
 **Descubre.** Órbita Sonora empieza con tres vinilos. Toca uno para saltar a su género o desliza para cambiar las opciones. Abre cápsulas y reúne los colores de tu recorrido en Mi vinilo, que se guarda en tu cuenta. La viniloteca permite buscar todos los géneros, incluidos los que aún esperan discos en el club. [Explora Órbita Sonora](docs/genre-library.md).
 

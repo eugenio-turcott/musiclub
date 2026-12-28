@@ -23,6 +23,17 @@ const OrbitalJourneyShare = dynamic(() => import('./OrbitalJourneyShare'), {ssr:
 const PAGE_SIZE = 24;
 const countText = number => number.toLocaleString('es-MX');
 
+function VinylFlight({flight, onLand}) {
+  return createPortal(<div key={flight.id} data-vinyl-flight aria-hidden="true"
+    className={styles.vinylFlight} style={{
+      left:flight.x, top:flight.y, width:flight.size,
+      '--flight-x':`${flight.dx}px`, '--flight-y':`${flight.dy}px`, '--flight-color':flight.genre.color,
+    }}
+    onAnimationEnd={event => {if (event.target === event.currentTarget) onLand(flight);}}>
+    <OrbitRecord genre={flight.genre.id} size={96}/>
+  </div>, document.body);
+}
+
 function Panel({title, onClose, children}) {
   const ref = useDialogFocus(true, onClose);
   return createPortal(<div className={styles.overlay} onClick={event => {
@@ -55,7 +66,7 @@ function GenreLibrary({library, selected, explored, onChoose}) {
   return <section aria-label="Viniloteca de géneros" data-genre-library className={styles.panelBody}>
     <form onSubmit={event => {
       event.preventDefault();
-      if (results[0]) onChoose(results[0].id);
+      if (results[0]) onChoose(results[0].id, event.currentTarget);
     }}>
       <label className={styles.search}>
         <UiIcon name="search" size={21} tone="inherit"/>
@@ -76,7 +87,7 @@ function GenreLibrary({library, selected, explored, onChoose}) {
     <div className={styles.genreGrid}>
       {results.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(genre =>
         <button type="button" key={genre.id} data-genre-vinyl={genre.id} aria-label={`Explorar ${genre.name}`}
-          aria-pressed={genre.id === selected} onClick={() => onChoose(genre.id)}>
+          aria-pressed={genre.id === selected} onClick={event => onChoose(genre.id, event.currentTarget.querySelector('img'))}>
           <OrbitRecord genre={genre.id} size={54}/>
           <span><strong>{genre.name}</strong><small>{genre.count ? `${genre.count} ${genre.count === 1 ? 'release' : 'releases'}` : 'Sin discos'}</small></span>
           {exploredSet.has(genre.id) && <UiIcon name="check" size={16} tone="inherit"/>}
@@ -183,6 +194,10 @@ export default function SoundRoutesExperience({
   const library = useMemo(() => createGenreLibrary(albums), [albums]);
   const journal = useSoundJourney(account, selectedGenre, accountReady, history);
   const resumed = useRef(null);
+  const collectionIcon = useRef(null);
+  const flightId = useRef(0);
+  const [flight, setFlight] = useState(null);
+  const [arrival, setArrival] = useState(null);
   const [panel, setPanel] = useState(null);
   const [journeyShare, setJourneyShare] = useState(null);
   const [notice, setNotice] = useState('');
@@ -216,22 +231,44 @@ export default function SoundRoutesExperience({
 
   const journeyHistory = useMemo(() => discoveryHistory.filter(item => !journal.since || item.pulledAt > journal.since), [discoveryHistory,journal.since]);
   const closePanel = () => setPanel(null);
-  function chooseGenre(id) {
+  const currentFlight = flight?.account === account && journal.explored.includes(flight.genre.id) ? flight : null;
+  const collectedCount = journal.explored.length - Number(!!currentFlight);
+
+  function chooseGenre(id, source) {
+    const genre = library.byId.get(id);
+    const target = collectionIcon.current;
+    if (genre && target && journal.loaded && accountReady && !journal.explored.includes(id)
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const destination = target.getBoundingClientRect();
+      const origin = (source || target).getBoundingClientRect();
+      const x = origin.left + origin.width / 2;
+      const y = origin.top + origin.height / 2;
+      setFlight({
+        id:++flightId.current, genre, account, x, y,
+        size:Math.max(38, Math.min(84, origin.height)),
+        dx:destination.left + destination.width / 2 - x,
+        dy:destination.top + destination.height / 2 - y,
+      });
+    }
     resumed.current = account;
     journal.visit(id);
     onGenre(id);
     closePanel();
     setNotice('');
   }
-  function surpriseGenre() {
+  function landVinyl(landed) {
+    setFlight(value => value?.id === landed.id ? null : value);
+    setArrival(landed);
+  }
+  function surpriseGenre(event) {
     const explored = new Set(journal.explored);
     const available = library.rows.filter(row => row.count && row.id !== selectedGenre && row.id !== 'pop');
     const fresh = available.filter(row => !explored.has(row.id));
     const pool = fresh.length ? fresh : available;
-    if (pool.length) chooseGenre(pool[Math.floor(Math.random() * pool.length)].id);
+    if (pool.length) chooseGenre(pool[Math.floor(Math.random() * pool.length)].id, event.currentTarget);
   }
   async function copyRoute(selection = false) {
-    const url = new URL('/gashapon', window.location.origin);
+    const url = new URL('/orbita-sonora', window.location.origin);
     if (selection) {
       if (primary) url.searchParams.set('genero', primary.id);
       if (secondary) url.searchParams.set('cruce', secondary.id);
@@ -254,14 +291,18 @@ export default function SoundRoutesExperience({
       <div className={styles.topActions}>
         <button type="button" onClick={() => setPanel('library')} aria-label="Abrir géneros" title="Explorar géneros"><UiIcon name="search" size={20} tone="inherit"/><span>Géneros</span></button>
         <button type="button" className={styles.collectionButton} onClick={() => setPanel('collection')} aria-label="Abrir mi vinilo" title="Mi vinilo">
-          <UiIcon name="vinyl" size={21} tone="inherit"/><span>Mi vinilo</span><b data-explored-count>{journal.explored.length}</b>
+          <i ref={collectionIcon} aria-hidden="true"><UiIcon name="vinyl" size={21} tone="inherit"/></i>
+          <span>Mi vinilo</span><b data-explored-count>{collectedCount}</b>
+          {arrival?.account === account && <i key={arrival.id} className={styles.vinylArrival}
+            style={{'--flight-color':arrival.genre.color}} aria-hidden="true"
+            onAnimationEnd={event => {if (event.target === event.currentTarget) setArrival(null);}}/>}
         </button>
         <button type="button" onClick={() => setPanel('settings')} aria-label="Abrir ajustes" title="Ajustes"><UiIcon name="sliders" size={21} tone="inherit"/></button>
       </div>
     </header>
     {(sharedRoute.length > 0 || sharedGenres.length > 0) && <section className={styles.shared} aria-label="Ruta compartida">
       <UiIcon name="route" size={19}/>
-      {sharedGenres.map(genre => <button type="button" key={genre.id} onClick={() => chooseGenre(genre.id)}>Empezar por {genre.name}</button>)}
+      {sharedGenres.map(genre => <button type="button" key={genre.id} onClick={event => chooseGenre(genre.id,event.currentTarget)}>Empezar por {genre.name}</button>)}
       {sharedRoute.map(album => <button type="button" key={album.id} aria-pressed={seedId === album.id} onClick={() => onSeed(album.id)}>{album.album}</button>)}
     </section>}
     <OrbitalExplorer {...{library, primary, secondary, candidates, mode, liked, disabled, busy}}
@@ -285,5 +326,6 @@ export default function SoundRoutesExperience({
       {notice && <p className={styles.notice} role="status">{notice}</p>}
     </Panel>}
     {journeyShare && <OrbitalJourneyShare {...journeyShare} onClose={() => setJourneyShare(null)}/>}
+    {currentFlight && <VinylFlight flight={currentFlight} onLand={landVinyl}/>}
   </section>;
 }

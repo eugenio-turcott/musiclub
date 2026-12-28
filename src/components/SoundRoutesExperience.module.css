@@ -9,8 +9,40 @@
   min-height:44px;padding:7px 11px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.8rem;font-weight:750;
 }
 .topActions button:hover,.iconButton:hover,.pagination button:hover:not(:disabled),.filters button:hover {border-color:#d7ff78}
-.topActions .collectionButton {border-color:#d7ff7850}
+.topActions .collectionButton {border-color:#d7ff7850;position:relative}
+.collectionButton>i:first-child {display:grid;place-items:center;flex:none}
 .collectionButton b {display:grid;place-items:center;padding:2px 6px;min-width:20px;border-radius:30px;background:#d7ff78;color:#171a1d;font-size:.68rem;font-variant-numeric:tabular-nums}
+.vinylFlight {
+  position:fixed;z-index:5100;aspect-ratio:1;display:grid;place-items:center;pointer-events:none;
+  translate:-50% -50%;animation:vinylFlight .74s cubic-bezier(.3,.16,.42,1) both;
+}
+.vinylFlight img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 9px var(--flight-color))}
+.vinylArrival {
+  position:absolute;inset:-2px;border:2px solid var(--flight-color);border-radius:inherit;
+  pointer-events:none;animation:arrivalRing .52s ease-out both;
+}
+.vinylArrival::before,.vinylArrival::after {
+  content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--flight-color);
+  box-shadow:-28px -20px var(--flight-color),28px 22px #fff,39px -18px var(--flight-color);
+  animation:arrivalSpark .52s ease-out both;
+}
+.vinylArrival::after {rotate:180deg}
+.collectionButton:has(.vinylArrival)>i:first-child {animation:vinylCatch .5s ease-out}
+.collectionButton:has(.vinylArrival)>b {animation:countCatch .42s ease-out}
+@keyframes vinylFlight {
+  0% {transform:translate3d(0,0,0) rotate(-14deg) scale(.9)}
+  47% {transform:translate3d(calc(var(--flight-x) * .46 - 14px),calc(var(--flight-y) * .46 - 28px),0) rotate(130deg) scale(1.13)}
+  92% {opacity:1}
+  100% {transform:translate3d(var(--flight-x),var(--flight-y),0) rotate(285deg) scale(.19);opacity:0}
+}
+@keyframes arrivalRing {0%{opacity:1;scale:.94}100%{opacity:0;scale:1.25}}
+@keyframes arrivalSpark {0%{transform:scale(.35);opacity:1}100%{transform:scale(1.28);opacity:0}}
+@keyframes vinylCatch {38%{transform:rotate(32deg) scale(1.25)}}
+@keyframes countCatch {42%{transform:translateY(-4px) scale(1.22)}}
+@media (prefers-reduced-motion:reduce) {
+ .vinylFlight,.vinylArrival,.vinylArrival::before,.vinylArrival::after,
+ .collectionButton:has(.vinylArrival)>i:first-child,.collectionButton:has(.vinylArrival)>b {animation-duration:1ms}
+}
 .shared {display:flex;align-items:center;gap:10px;overflow-x:auto;margin-bottom:12px;color:#dddcf4}
 .shared button {min-height:44px;padding:5px 10px;flex-shrink:0;border:1px solid #ffffff27;border-radius:12px;font-size:.8rem}
 .shared button[aria-pressed=true] {border-color:#d7ff78;color:#d7ff78}

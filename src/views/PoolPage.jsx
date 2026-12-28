@@ -684,7 +684,7 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
               {archived ? 'Este Pool forma parte de nuestra historia' : 'No hay un disco ganador seleccionado actualmente'}
             </h3>
             <p className="text-slate-400 text-xs sm:text-sm max-w-md mx-auto">
-              {archived ? 'Explora sus propuestas y los releases que se escucharon en comunidad.' : activePool.length ? <>Usa la Máquina Musical o el Gashapon Arcade para sortear el próximo release de los{' '}
+              {archived ? 'Explora sus propuestas y los releases que se escucharon en comunidad.' : activePool.length ? <>Usa la Máquina Musical u Órbita Sonora para sortear el próximo release de los{' '}
               <span
                 translate="no"
                 className="notranslate font-bold text-pink-400"
@@ -695,7 +695,7 @@ function PoolRoomView({ room, onBack, onRefreshRooms, requestedSeasonId,publicPo
               candidatos activos en el Pool.</> : isPoolOpen ? 'Las propuestas están abiertas. El siguiente descubrimiento puede ser el tuyo.' : 'El próximo turno comenzará cuando el administrador abra las propuestas.'}
             </p>
             {activePool.length > 0 && <Link
-              to={`/gashapon?pool=${encodeURIComponent(season.id)}`}
+              to={`/orbita-sonora?pool=${encodeURIComponent(season.id)}`}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-linear-to-r from-pink-500 to-purple-500 text-white font-bold text-sm shadow-lg hover:scale-105 transition-all"
             >
               <span><InterfaceText>{"🎲"}</InterfaceText></span>

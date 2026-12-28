@@ -2,7 +2,7 @@
   {
     "version": "V.12.0.0",
     "major": 12,
-    "latestVersion": "V.12.17.0",
+    "latestVersion": "V.12.17.1",
     "date": "2026-11-11",
     "updatedAt": "2026-12-28",
     "title": "Grammy 2027 y el año del club",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Desliza los vinilos",
+            "description": "Los discos se desplazan y giran con el dedo. Al soltar, el tablero encaja en las siguientes opciones.",
+            "type": "design"
+          },
+          {
+            "title": "Tu colección, en movimiento",
+            "description": "Cada género que exploras por primera vez vuela hasta Mi vinilo y enciende el contador. El recorrido se guarda al elegirlo.",
+            "type": "feature"
+          },
+          {
+            "title": "Una dirección para Órbita Sonora",
+            "description": "Órbita Sonora estrena /orbita-sonora. Los enlaces anteriores redirigen conservando su destino compartido.",
+            "type": "improvement"
+          },
+          {
             "title": "Tu próximo salto está a un toque",
             "description": "Cada turno ofrece tres géneros. Cambia las opciones con un botón o desliza entre los vinilos. El tablero actualiza el destino y el azar favorece estilos por explorar.",
             "type": "design"
@@ -21,21 +36,6 @@
           {
             "title": "Tu colección en un solo lugar",
             "description": "Mi vinilo reúne los géneros explorados, las cápsulas abiertas y la imagen para compartir. La viniloteca y los ajustes se abren desde el tablero cuando los necesitas.",
-            "type": "improvement"
-          },
-          {
-            "title": "Tu recorrido continúa",
-            "description": "La colección de géneros y las cápsulas abiertas se guardan en tu cuenta. Los cambios sin conexión esperan para sincronizarse y un nuevo recorrido conserva los géneros explorados.",
-            "type": "feature"
-          },
-          {
-            "title": "Estilos, no un cajón de Pop",
-            "description": "La órbita abre con estilos concretos. Cada disco tiene un género principal; la ausencia de datos queda pendiente y las etiquetas anteriores permanecen en una auditoría reversible.",
-            "type": "improvement"
-          },
-          {
-            "title": "Concordancias comprobables",
-            "description": "El vocabulario reconoce los estilos públicos de Zig Zag y Discogs. Sus vínculos de álbum exigen título, artista y año compatibles, sin confundir Deluxe ni aplicar el género de una canción a todo el álbum.",
             "type": "improvement"
           }
         ]

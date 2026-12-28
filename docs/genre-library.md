@@ -1,6 +1,8 @@
-# Órbita Sonora · V.12.17.0
+# Órbita Sonora · V.12.17.1
 
-Los vinilos originales de Musiclub son los destinos de descubrimiento. Se conservan `/gashapon`, sus enlaces, filtros de formato, reseñas, cola, descartes y apertura de cápsulas.
+La dirección de Órbita Sonora es `/orbita-sonora`. Los enlaces anteriores a `/gashapon` y `/gacha` redirigen con sus parámetros de género, Pool o recorrido. El tablero conserva los filtros, la cola, los descartes y la apertura de cápsulas.
+
+Al deslizar, los vinilos siguen el gesto y el tablero avanza un lugar. El botón de cambio muestra tres opciones más. Cada género nuevo vuela hasta Mi vinilo mientras se guarda con el recorrido. Con movimiento reducido, el cambio y el contador son inmediatos.
 
 ## Un destino por release
 

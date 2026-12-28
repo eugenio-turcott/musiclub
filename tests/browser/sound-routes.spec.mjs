@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 test('the viniloteca shows the complete genre collection, original records and a responsive discovery desk',async({page},info)=>{
- const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/gashapon',{waitUntil:'domcontentloaded'});
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/orbita-sonora',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:/Órbita.*Sonora/})).toBeVisible();await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
  const recordsFit=await page.locator('[aria-label="Vinilos conectados"]').evaluate(element=>{
@@ -22,7 +22,7 @@ test('the viniloteca shows the complete genre collection, original records and a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
 });
 test('genre pagination reaches beyond the first page and searching resets it',async({page})=>{
- await page.goto('/gashapon');await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();const library=page.getByRole('region',{name:'Viniloteca de géneros'});
+ await page.goto('/orbita-sonora');await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();const library=page.getByRole('region',{name:'Viniloteca de géneros'});
  await library.getByRole('button',{name:'Ordenar géneros de A a Z'}).click();
  const first=await library.locator('[data-genre-vinyl]').first().getAttribute('data-genre-vinyl');
  await library.getByRole('button',{name:'Página siguiente de géneros'}).click();
@@ -36,7 +36,7 @@ test('a shared bridge explores either destination while each release keeps a sin
  const headers={Authorization:'Bearer annual-fixture-member'};
  await request.post('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});
  try{
-  await page.goto('/gashapon?genero=rock&cruce=pop');
+  await page.goto('/orbita-sonora?genero=rock&cruce=pop');
   const desk=page.locator('[data-current-genre]');
   await expect(desk).toContainText('Rock × Pop');
   await expect(desk).toContainText('releases');
@@ -45,7 +45,7 @@ test('a shared bridge explores either destination while each release keeps a sin
  }finally{await request.delete('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});}
 });
 test('unrepresented styles remain searchable and cannot produce a false genre recommendation',async({page})=>{
- await page.goto('/gashapon');await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();const library=page.getByRole('region',{name:'Viniloteca de géneros'});
+ await page.goto('/orbita-sonora');await page.getByRole('button',{name:'Abrir géneros',exact:true}).click();const library=page.getByRole('region',{name:'Viniloteca de géneros'});
  await library.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill('aak');
  await library.getByRole('button',{name:'Explorar Aak',exact:true}).click();
  const desk=page.locator('[data-current-genre]');await expect(desk).toContainText('0 releases');
@@ -53,7 +53,7 @@ test('unrepresented styles remain searchable and cannot produce a false genre re
 });
 test('capsule preserves review flow and only loads the full selected release when requested',async({page})=>{
  const details=[];page.on('request',request=>{if(request.url().includes('/api/catalog?'))details.push(request.url());});
- await page.goto('/gashapon?genero=jazz',{waitUntil:'domcontentloaded'});expect(details).toEqual([]);
+ await page.goto('/orbita-sonora?genero=jazz',{waitUntil:'domcontentloaded'});expect(details).toEqual([]);
  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();await page.getByRole('button',{name:'Descubrir un release',exact:true}).click();
  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('heading',{name:'Tu próxima escucha',exact:true})).toBeVisible();expect(details).toEqual([]);
  await dialog.getByRole('button',{name:'¡Calificar Este Release Ahora!',exact:true}).click();
@@ -63,7 +63,7 @@ test('capsule preserves review flow and only loads the full selected release whe
  await page.reload();await page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Verde');
 });
 test('shared routes provide a seed without claiming their releases were opened or reviewed',async({page})=>{
- await page.goto('/gashapon?ruta=00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002',{waitUntil:'domcontentloaded'});
+ await page.goto('/orbita-sonora?ruta=00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002',{waitUntil:'domcontentloaded'});
  const shared=page.getByRole('region',{name:'Ruta compartida',exact:true});await expect(shared).toContainText('Azul');await expect(shared).toContainText('Rojo');
  await page.getByRole('button',{name:'Abrir mi vinilo',exact:true}).click();await expect(page.getByRole('region',{name:'Tu ruta de descubrimientos'})).toContainText('Aquí aparecerán tus descubrimientos');await page.getByRole('button',{name:'Cerrar mi vinilo',exact:true}).click();
  await shared.getByRole('button',{name:'Azul',exact:true}).click();await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Cerca de mis gustos',exact:true}).click();
