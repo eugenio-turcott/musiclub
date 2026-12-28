@@ -38,6 +38,9 @@
 .method summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:850;color:var(--album-mint)}
 .method a{display:inline-flex;align-items:center;gap:8px;text-decoration:underline}
 .atlas a:focus-visible,.atlas button:focus-visible,.method summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media(min-width:761px){
+ .row{grid-template-columns:repeat(2,minmax(0,clamp(250px,calc(100cqh - 274px),405px)));justify-content:center}
+}
 @media(max-width:600px){
  .atlas>header{padding:26px 18px;min-height:330px}
  .decorativeDisc{right:-45%;bottom:-57%;opacity:.36}

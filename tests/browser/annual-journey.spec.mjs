@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import {ANNUAL_SOUNDTRACK} from '../../src/data/annual2026Soundtrack.mjs';
 import {defaultAnnualTracks} from '../../src/utils/annualSoundtrackConfig.mjs';
 
-async function setup(page,{blocked=false,pauseEdition=null}={}){
+async function setup(page,{blocked=false,pauseEdition=null,configure=null}={}){
  await mockAudio(page,{blocked});
  const {profile,own}=await communityAccount(page,{admin:true});
  const rows=Array.from({length:3},(_,i)=>{const album={...own[0].albums,id:`journey-${i}`,album_name:i===2?'Una historia interminable sobre todas las canciones que todavía nos quedan por descubrir (Edición especial del club)':'Disco del recorrido '+(i+1),artist_name:i===2?'Un artista con un nombre que también merece espacio':'Artista '+(i+1),image_url:['/annual/2026/covers/raye.webp','/annual/2026/covers/phoebe.webp','/annual/2026/covers/underscores.webp'][i],release_type:'ALBUM',release_year:2026,release_date:'2026-05-01',tracks:[{id:'favorite-song',name:'La favorita '+(i+1)}]};return {...own[0],id:'review-'+i,album_id:album.id,albums:album,rating_general:9-i,favorite_track:'favorite-song',track_ratings:{'favorite-song':9},created_at:'2026-08-01T12:00:00Z'};});
@@ -15,6 +15,7 @@ async function setup(page,{blocked=false,pauseEdition=null}={}){
  await page.route('**/api/annual/2026/preview',r=>r.fulfill({json:{members:[]}}));
  const leaders=Array.from({length:5},(_,i)=>({id:'leader-'+i,rank:i+1,name:['Abel','Eugenio','El vertedero de Santi','Jean','Otra integrante'][i],xp:283496-i*40000,reviews:407-i*60,tracks:4924-i*800}));
  await page.route('**/api/annual/2026',async r=>{if(pauseEdition)await pauseEdition;await r.fulfill({json:{viewerId:profile.id,selection:yearbook.clubRanking,yearbook,personal,club:buildClubAnnual(catalog),leaders,playlists:[],errors:[]}});});
+ await configure?.(page);
  await page.goto('/2026');await expect(page.locator('[data-private=true]')).toHaveCount(1);
  return {personal,yearbook};
 }
@@ -43,7 +44,7 @@ test('phone chapters keep identity visible, stats in one row, podium ordered and
  for(const viewport of sizes){await page.setViewportSize(viewport);
   for(const id of ['mi-ranking','seleccion','panorama']){
    await jump(page,id);const stop=page.locator(`#${id} [data-annual-stop]`).nth(1);await stop.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
-   const bounds=await stop.evaluate((el,isPhone)=>{const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width};};const sleeve=isPhone&&el.querySelector('[data-mobile-sleeve]');return {heading:rect(el.querySelector(sleeve?'summary strong':'h3')),artist:rect(el.querySelector(sleeve?'summary strong + span':'h3+p')),image:rect(el.querySelector(sleeve?'summary img':'article img')),header:rect(document.querySelector('[data-annual-navigation]')),main:rect(el.closest('main')),dock:rect(document.querySelector('nav[aria-label="Avanzar por Musiclub 2026"]'))};},viewport.width<=760);
+   const bounds=await stop.evaluate((el,isPhone)=>{const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width};};const sleeve=isPhone&&el.querySelector('[data-mobile-sleeve]');const image=[...el.querySelectorAll('article img')].find(img=>img.getBoundingClientRect().width>0);return {heading:rect(el.querySelector(sleeve?'summary strong':'h3')),artist:rect(el.querySelector(sleeve?'summary strong + span':'h3+p')),image:rect(image),header:rect(document.querySelector('[data-annual-navigation]')),main:rect(el.closest('main')),dock:rect(document.querySelector('nav[aria-label="Avanzar por Musiclub 2026"]'))};},viewport.width<=760);
    expect(bounds.heading.top,JSON.stringify({id,viewport,bounds})).toBeGreaterThanOrEqual(bounds.header.bottom-1);
    expect(bounds.artist.bottom,JSON.stringify({id,viewport,bounds})).toBeLessThanOrEqual(Math.min(bounds.main.bottom,bounds.dock.top)+1);
    expect(bounds.image.top).toBeGreaterThanOrEqual(bounds.header.bottom-1);expect(bounds.image.bottom).toBeLessThanOrEqual(bounds.main.bottom+1);
@@ -192,11 +193,11 @@ test('opens sleeves on a phone and shows a vinyl over the wall during loading',a
 test('administrator saves MP3s with a five-track cap and updates the player after saving',async({page})=>{
  const picked={id:'a2cb00ea-0363-41a0-abc9-918eb5d5eff2',src:'/annual/2026/audio/custom/a2cb00ea-0363-41a0-abc9-918eb5d5eff2.mp3',title:'Pista de prueba',artist:''};
  let uploads=0,draft;
- await page.route('**/api/annual/2026/soundtrack',async route=>{
+ await setup(page,{configure:()=>page.route('**/api/annual/2026/soundtrack',async route=>{
   const req=route.request();
   if(req.method()==='POST'){
    expect(req.headers()['content-type']).toContain('multipart/form-data');
-   const track=uploads++?{...picked,id:'second-fixture',title:'Otra pista'}:picked;
+   const track=uploads++?{...picked,id:'b27300ea-0363-41a0-abc9-918eb5d5eff2',src:picked.src.replace(picked.id,'b27300ea-0363-41a0-abc9-918eb5d5eff2'),title:'Otra pista'}:picked;
    return route.fulfill({json:{track},status:201});
   }
   if(req.method()==='PUT'){
@@ -204,8 +205,7 @@ test('administrator saves MP3s with a five-track cap and updates the player afte
    return route.fulfill({json:{version:'aabbccddeeff00112233445566778899',tracks:draft.tracks}});
   }
   return route.fulfill({json:{version:null,tracks:defaultAnnualTracks}});
- });
- await setup(page);
+ })});
  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();
  const panel=page.getByRole('region',{name:'Música del recorrido'});
  await expect(panel.getByText('3/5',{exact:true})).toBeVisible();
@@ -222,4 +222,12 @@ test('administrator saves MP3s with a five-track cap and updates the player afte
  await expect(panel.getByRole('status')).toContainText('Música del recorrido actualizada');
  expect(draft.tracks).toHaveLength(5);
  expect(draft.tracks.find(track=>track.id===picked.id).artist).toBe('Artista de prueba');
+ const audio=page.locator('[data-annual-audio]'),played=[];
+ for(let i=0;i<5;i++){
+  const id=await audio.getAttribute('data-track-id');
+  played.push(id);
+  await audio.evaluate(el=>el.dispatchEvent(new Event('ended')));
+  await expect.poll(()=>audio.getAttribute('data-track-id')).not.toBe(id);
+ }
+ expect(played).toContain(picked.id);
 });
