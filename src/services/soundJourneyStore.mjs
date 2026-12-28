@@ -1,4 +1,4 @@
-import {emptySoundJourney,mergeJourneyEvents,projectSoundJourney,JOURNEY_BATCH} from '../utils/soundJourneyState.mjs';
+import {emptySoundJourney,mergeJourneyEvents,projectSoundJourney,safeJourneyEvent,JOURNEY_BATCH,PRESS_GROOVES} from '../utils/soundJourneyState.mjs';
 
 // Immutable events make retries and simultaneous devices additive, never
 // last-writer-wins replacements. The per-account outbox survives a closed tab.
@@ -61,6 +61,14 @@ export function createSoundJourneyStore(client,{storage,legacyStorage,now=Date.n
   if(events.length){add(events);void sync();}
  }
  function reset(){if(!scope)return;add([{id:uuid(),kind:'reset',at:timestamp()}]);void sync();}
- return {getSnapshot:()=>snapshot,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},setAccount,sync,visit,opened,reset};
+ function press(genre,albumId){
+  if(!scope||snapshot.presses.length>=PRESS_GROOVES||snapshot.presses.some(row=>row.genre===genre))return false;
+  const event=safeJourneyEvent({id:uuid(),kind:'press',genre,albumId,at:timestamp()});
+  if(!event)return false;
+  add([event]);
+  void sync();
+  return true;
+ }
+ return {getSnapshot:()=>snapshot,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},setAccount,sync,visit,opened,reset,press};
 }
 const catalogId=value=>String(value||'').replace(/[^a-zA-Z0-9:._-]/g,'_').slice(0,120);

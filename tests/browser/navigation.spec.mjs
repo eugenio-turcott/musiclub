@@ -306,7 +306,8 @@ test('the genre vinyl selection updates the board and genre-page link together',
   const library=page.getByRole('region',{name:'Viniloteca de géneros'});
   await library.getByRole('searchbox').fill('rock');
   await library.getByRole('button',{name:'Explorar Rock',exact:true}).click();
-  await expect(page.locator('[data-current-genre]')).toContainText('Rojo');
+  await expect(page.locator('[data-current-genre]')).toContainText('Rock');
+  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
   await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();
   await expect(page.getByRole('link',{name:'Ver la página de Rock',exact:true})).toHaveAttribute('href','/generos/rock');
 

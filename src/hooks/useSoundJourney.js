@@ -33,5 +33,5 @@ export function useSoundJourney(scope,selected,ready,history=[]){
   store.opened(history.map(row=>({id:row.album.id,at:row.pulledAt})));
  },[store,ready,scope,snapshot.scope,history]);
  const valid=ready&&snapshot.scope===scope;
- return {...snapshot,visits:valid?snapshot.visits:[],explored:valid?snapshot.explored:[],opened:valid?snapshot.opened:[],discoveries:valid?snapshot.discoveries:[],selected:valid?snapshot.selected:null,since:valid?snapshot.since:0,shared,loaded:loaded===scope,visit:id=>{if(valid)store.visit(id);},reset:store.reset,retry:store.sync};
+ return {...snapshot,visits:valid?snapshot.visits:[],explored:valid?snapshot.explored:[],opened:valid?snapshot.opened:[],discoveries:valid?snapshot.discoveries:[],presses:valid?snapshot.presses:[],selected:valid?snapshot.selected:null,since:valid?snapshot.since:0,shared,loaded:valid&&loaded===scope,visit:id=>{if(valid)store.visit(id);},press:(genre,albumId)=>valid&&store.press(genre,albumId),reset:store.reset,retry:store.sync};
 }

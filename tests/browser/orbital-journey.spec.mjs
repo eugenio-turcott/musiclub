@@ -13,51 +13,51 @@ test.beforeEach(async ({page}) => {
   await page.route('**/*', route => ['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
 });
 
-test('the vinyls follow a swipe before it changes choices, without loading the catalogue again', async ({page, isMobile}) => {
-  const writes = [], reads = [];
-  page.on('request', request => {
-    if (request.url().includes('/api/sound-routes')) reads.push(request.url());
-    if (request.method() !== 'GET' && request.url().includes('/api/')) writes.push(request.url());
-  });
+
+test('the needle follows touch and completes a three-genre pressing through the original capsule', async ({page,isMobile}) => {
   await page.goto('/orbita-sonora');
-  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
-  const initial = reads.length;
-  const row = page.getByRole('group',{name:'Vinilos conectados'});
-  const choices = row.getByRole('button');
-  await expect(choices).toHaveCount(3);
-  const names = await choices.allTextContents();
-  await page.getByRole('button',{name:'Cambiar opciones de género'}).click();
-  await expect.poll(() => choices.allTextContents()).not.toEqual(names);
-  const next = await choices.allTextContents();
-  const frame = await row.boundingBox();
-  const firstX = (await choices.first().boundingBox()).x;
-  const startX = frame.x + frame.width * .75;
-  const endX = frame.x + frame.width * .30;
-  const y = frame.y + frame.height * .5;
+  const board=page.getByRole('region',{name:'Prensa tu vinilo'});
+  const needle=board.getByRole('button',{name:'Mover aguja'});
+  await expect(needle).toBeEnabled();
+  const first=await needle.boundingBox();
+  const x=first.x+first.width/2,y=first.y+first.height/2;
+  const count=board.locator('[data-pressed-count]');
+  const dialog=page.locator('[data-gashapon-dialog]');
   if (isMobile) {
-    const input = await page.context().newCDPSession(page);
-    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:startX,y}]});
-    await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:endX,y}]});
-    await expect.poll(async () => (await choices.first().boundingBox()).x).toBeLessThan(firstX - 30);
+    const input=await page.context().newCDPSession(page);
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-37,y:y-23}]});
+    await expect.poll(async()=> (await needle.boundingBox()).x).toBeLessThan(first.x-25);
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await input.detach();
   } else {
-    await page.mouse.move(startX,y);
+    await page.mouse.move(x,y);
     await page.mouse.down();
-    await page.mouse.move(endX,y,{steps:6});
-    await expect.poll(async () => (await choices.first().boundingBox()).x).toBeLessThan(firstX - 30);
+    await page.mouse.move(x-37,y-23,{steps:5});
+    await expect.poll(async()=> (await needle.boundingBox()).x).toBeLessThan(first.x-25);
     await page.mouse.up();
   }
-  await expect.poll(() => choices.allTextContents()).not.toEqual(next);
-  await expect(page.locator('[data-explored-count]')).toHaveText('0');
-  const label = await choices.first().getAttribute('aria-label');
-  await choices.first().press('Enter');
-  await expect(page.locator('[data-current-genre] h2')).toHaveText(label.replace('Viajar a ',''));
-  await expect(page.locator('[data-vinyl-flight]')).toBeVisible();
-  await expect(page.locator('[data-explored-count]')).toHaveText('1');
-  await expect(page.locator('[data-vinyl-flight]')).toHaveCount(0);
-  expect(reads.length).toBe(initial);
-  expect(writes).toEqual([]);
+  await dialog.getByRole('button',{name:'Abrir mi cápsula',exact:true}).click();
+  const press=dialog.getByRole('button',{name:'Prensar en mi vinilo',exact:true});
+  await expect(press).toBeVisible();
+  await expect(count).toHaveAttribute('data-pressed-count','0');
+  await press.click();
+  await expect(count).toHaveAttribute('data-pressed-count','1');
+  await page.reload();
+  await expect(count).toHaveAttribute('data-pressed-count','1');
+  for (const next of ['2','3']) {
+    await board.getByRole('button',{name:'Explorar surco 1',exact:true}).click();
+    await dialog.getByRole('button',{name:'Abrir mi cápsula',exact:true}).click();
+    await press.click();
+    await expect(count).toHaveAttribute('data-pressed-count',next);
+  }
+  await board.getByRole('button',{name:'Compartir edición'}).click();
+  const share=page.getByRole('dialog',{name:'Compartir mi vinilo del recorrido'});
+  await expect(share.getByRole('heading',{name:'Prensa tu vinilo'})).toBeVisible();
+  await expect(share.getByRole('img')).toBeVisible();
+  await share.press('Escape');
+  await openVinyl(page);
+  await expect(page.getByRole('region',{name:'Tu edición prensada'}).locator('[data-pressed=true]')).toHaveCount(3);
 });
 
 test('selected genres persist on reload and a fresh route keeps the collected genres', async ({page}) => {
@@ -125,9 +125,9 @@ test('the complete board fits a narrow phone and preserves reduced motion', asyn
   await page.setViewportSize({width:320,height:660});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/orbita-sonora');
-  const board = page.getByRole('region',{name:'Tablero de Órbita Sonora'});
+  const board = page.getByRole('region',{name:'Prensa tu vinilo'});
   await expect(board.getByRole('button',{name:'Descubrir un release',exact:true})).toBeInViewport();
-  await expect(board.getByRole('group',{name:'Vinilos conectados'}).getByRole('button')).toHaveCount(3);
+  await expect(board.getByRole('group',{name:'Surcos del vinilo'}).getByRole('button')).toHaveCount(3);
   const geometry = await board.evaluate(el => ({
     width:el.getBoundingClientRect().width, scroll:el.scrollWidth,
     running:el.getAnimations({subtree:true}).filter(animation => animation.playState==='running').length,
@@ -136,9 +136,7 @@ test('the complete board fits a narrow phone and preserves reduced motion', asyn
   expect(geometry.scroll).toBeLessThanOrEqual(geometry.width + 1);
   expect(geometry.document).toBeLessThanOrEqual(geometry.viewport);
   expect(geometry.running).toBe(0);
-  mkdirSync('outputs/v12171',{recursive:true});
-  await page.screenshot({path:'outputs/v12171/narrow-'+info.project.name+'.png',animations:'disabled'});
-  await board.getByRole('group',{name:'Vinilos conectados'}).getByRole('button').first().click();
-  await expect(page.locator('[data-explored-count]')).toHaveText('1');
-  await expect(page.locator('[data-vinyl-flight]')).toHaveCount(0);
+  mkdirSync('outputs/v13000',{recursive:true});
+  await page.screenshot({path:'outputs/v13000/narrow-'+info.project.name+'.png',animations:'disabled'});
+  await expect(board.locator('[data-pressed-count]')).toHaveAttribute('data-pressed-count','0');
 });

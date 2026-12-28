@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {CURATED_PATCH_NOTES} from '../src/data/patchNotesData.js';
-import {consolidateMajorReleases,releaseBody} from '../scripts/lib/major-releases.mjs';
+import {consolidateMajorReleases,releaseBody,versionParts} from '../scripts/lib/major-releases.mjs';
 import queue from '../src/utils/artistRefreshQueue.cjs';
 
 test('maintenance resumes the oldest due artists and skips fresh or leased profiles',()=>{
@@ -20,10 +20,12 @@ test('maintenance resumes the oldest due artists and skips fresh or leased profi
 test('public releases consolidate every recorded major exactly once, in numeric order',async()=>{
  const releases=consolidateMajorReleases(CURATED_PATCH_NOTES);
  assert.equal(new Set(releases.map(n=>n.major)).size,releases.length);
- assert.deepEqual(releases.map(n=>n.major),[12,11,10,9,8,7,6,5,4,3,2,1,0]);
+ const expectedMajors=[...new Set(CURATED_PATCH_NOTES.map(note=>versionParts(note.version)[0]))].sort((a,b)=>b-a);
+ assert.deepEqual(releases.map(n=>n.major),expectedMajors);
  assert.ok(releases.every(n=>/^V\.\d+\.0\.0$/.test(n.version)&&n.changes.length<=8));
  assert.equal(releases[0].latestVersion,CURATED_PATCH_NOTES[0].version);
- assert.match(releaseBody(releases[0]),/Grammy 2027/);
+ assert.match(releaseBody(releases.find(note=>note.major===12)),/Grammy 2027/);
+ assert.match(releaseBody(releases.find(note=>note.major===13)),/Prensa tu vinilo/);
  const shuffled=consolidateMajorReleases([...CURATED_PATCH_NOTES].reverse());
  assert.deepEqual(shuffled,releases);
  assert.throws(()=>consolidateMajorReleases([{version:'V.99.0.0'}]),/Write a consolidated summary/);

@@ -1,5 +1,60 @@
 [
   {
+    "version": "V.13.0.0",
+    "major": 13,
+    "latestVersion": "V.13.0.0",
+    "date": "2026-12-28",
+    "updatedAt": "2026-12-28",
+    "title": "Prensa tu vinilo",
+    "summary": "Prensa tu vinilo lleva una tornamesa a Órbita Sonora para descubrir releases y crear una edición propia.",
+    "tag": "Musiclub 13",
+    "authorName": "Eugenio Turcott",
+    "details": [
+      {
+        "title": "Mejoras del club",
+        "changes": [
+          {
+            "title": "La aguja descubre los discos",
+            "description": "Arrastra la aguja para ver fragmentos de portadas o toca un surco. La cápsula conserva su apertura animada y te muestra el release y su género.",
+            "type": "feature"
+          },
+          {
+            "title": "Tu prensado sigue contigo",
+            "description": "Mi vinilo conserva los surcos de una edición empezada o terminada y sincroniza el avance cuando vuelves a tu cuenta. Las reseñas y los descubrimientos anteriores siguen disponibles.",
+            "type": "improvement"
+          }
+        ]
+      },
+      {
+        "title": "Catálogo y descubrimiento",
+        "changes": [
+          {
+            "title": "Tres géneros en una edición",
+            "description": "Elige qué prensar. Cada género colorea un surco y, al completar los tres, puedes compartir el vinilo y las portadas que lo acompañan.",
+            "type": "feature"
+          }
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "type": "feature",
+        "title": "Tú mueves la aguja",
+        "description": "Arrastra para ver fragmentos de portadas o toca un surco para abrir su cápsula."
+      },
+      {
+        "type": "design",
+        "title": "Tres surcos con tus géneros",
+        "description": "Elige qué género prensar después de cada descubrimiento. Completa los tres surcos y comparte tu edición."
+      },
+      {
+        "type": "improvement",
+        "title": "Sigue donde lo dejaste",
+        "description": "Mi vinilo recupera el prensado en curso y conserva los descubrimientos de tu recorrido."
+      }
+    ]
+  },
+  {
     "version": "V.12.0.0",
     "major": 12,
     "latestVersion": "V.12.17.1",

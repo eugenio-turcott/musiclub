@@ -6,14 +6,13 @@ import {Link} from 'react-router-dom';
 import dynamic from 'next/dynamic';
 import {UiIcon} from './UiIcon';
 import {CoverImage} from './CoverImage';
-import OrbitalExplorer, {OrbitRecord} from './OrbitalExplorer';
+import OrbitalExplorer, {OrbitRecord, PressedDisc} from './OrbitalExplorer';
 import {ReleaseLibraryList} from './ReleaseLibraryList';
 import {useDialogFocus} from '../hooks/useDialogFocus';
-import {useSoundJourney} from '../hooks/useSoundJourney';
+import {PRESS_GROOVES} from '../utils/soundJourneyState.mjs';
 import {createGenreLibrary, GENRE_SHELVES, relatedLibraryGenres, searchGenreLibrary} from '../utils/genreLibrary.mjs';
 import {genreJourneyModel, journeyReleaseCounts} from '../utils/orbitalJourney.mjs';
 import {ROUTE_MODES} from '../utils/soundRoutes.mjs';
-import {getWeightedReviewScore} from '../utils/ratingUtils';
 import catalog from '../utils/genreCatalog.cjs';
 import releaseLibrary from '../utils/releaseLibrary.cjs';
 import genreRoutes from '../utils/genreRoutes.cjs';
@@ -102,12 +101,24 @@ function GenreLibrary({library, selected, explored, onChoose}) {
   </section>;
 }
 
-function Collection({model, journal, discoveryHistory, journeyHistory, reviews, preferences, onChoose, onInspect, onShare, onReset, onCopy}) {
+function Collection({model, journal, grooves, discoveryHistory, journeyHistory, reviews, preferences, onChoose, onInspect, onShare, onShareEdition, onReset, onCopy}) {
   const counts = journeyReleaseCounts(journeyHistory, reviews, preferences);
   const colors = model.unique.slice(-32).map(genre => genre.color);
   const segments = colors.length ? colors.map((color, i) => `${color} ${i / colors.length * 100}% ${(i + 1) / colors.length * 100}%`).join(', ') : '#383544, #383544';
   const syncLabel = {local:'Guardado en este dispositivo', offline:'Sin conexión · Guardado en este dispositivo', saved:'Guardado en tu cuenta'};
   return <div className={styles.panelBody}>
+    <section className={styles.edition} aria-label="Tu edición prensada">
+      <div className={styles.editionDisc}><PressedDisc grooves={grooves} miniature/></div>
+      <div className={styles.editionGrooves} aria-label={`${grooves.length} de ${PRESS_GROOVES} surcos prensados`}>
+        {Array.from({length:PRESS_GROOVES},(_,i) => <span key={i} data-pressed={!!grooves[i]}
+          title={grooves[i] ? [grooves[i].genre.name,grooves[i].album?.album].filter(Boolean).join(' · ') : undefined}>
+          {grooves[i] ? <OrbitRecord genre={grooves[i].genre.id} size={34}/> : <UiIcon name="vinyl" size={21}/>}
+          {grooves[i] && <span className="sr-only">{grooves[i].genre.name}</span>}
+        </span>)}
+      </div>
+      <button className={styles.iconButton} type="button" disabled={grooves.length !== PRESS_GROOVES}
+        aria-label="Compartir edición" title="Compartir edición" onClick={onShareEdition}><UiIcon name="share" size={20} tone="inherit"/></button>
+    </section>
     <section className={styles.collection} aria-label="Tu vinilo del recorrido">
       <div className={styles.personalRecord} data-journey-vinyl style={{'--segments':segments}} aria-hidden="true">
         <img src="/musiclub_logo_corchea.png" width="52" height="52" alt=""/>
@@ -188,11 +199,10 @@ function Settings({library, primary, secondary, mode, onMode, filter, onFilter, 
 export default function SoundRoutesExperience({
   albums, candidates, index, mode, onMode, seedId, onSeed, history, onInspect, onDraw,
   machineState, disabled, selectedGenre, onGenre, crossGenre, onCross, filter, onFilter,
-  sound, onSound, fast, onFast, account = 'guest', accountReady = true, onResumeHistory,
+  sound, onSound, fast, onFast, account = 'guest', accountReady = true, onResumeHistory, journal, pressArrival,
   reviews = [], preferences = [], sharedRoute = [],
 }) {
   const library = useMemo(() => createGenreLibrary(albums), [albums]);
-  const journal = useSoundJourney(account, selectedGenre, accountReady, history);
   const resumed = useRef(null);
   const collectionIcon = useRef(null);
   const flightId = useRef(0);
@@ -204,10 +214,10 @@ export default function SoundRoutesExperience({
   const primary = library.byId.get(selectedGenre);
   const secondary = library.byId.get(crossGenre);
   const model = useMemo(() => genreJourneyModel(journal.visits, library, journal.explored), [journal.visits, library, journal.explored]);
-  const liked = useMemo(() => {
-    const likedIds = new Set(reviews.filter(review => getWeightedReviewScore(review) >= 7).map(review => review.album_id));
-    return index.entries.filter(entry => (entry.album.edition_member_ids || [entry.album.id]).some(id => likedIds.has(id))).flatMap(entry => entry.genres);
-  }, [index, reviews]);
+  const grooves = useMemo(() => journal.presses.map(row => ({
+    id:row.id, genre:library.byId.get(row.genre), album:index.byId.get(row.albumId)?.album,
+  })).filter(row => row.genre), [journal.presses, library, index]);
+  const arrivalGroove = pressArrival && grooves.find(row => row.album?.id === pressArrival.id && row.genre.id === pressArrival.genre);
 
   useEffect(() => {
     if (!journal.loaded || resumed.current === account) return;
@@ -260,12 +270,14 @@ export default function SoundRoutesExperience({
     setFlight(value => value?.id === landed.id ? null : value);
     setArrival(landed);
   }
-  function surpriseGenre(event) {
-    const explored = new Set(journal.explored);
-    const available = library.rows.filter(row => row.count && row.id !== selectedGenre && row.id !== 'pop');
-    const fresh = available.filter(row => !explored.has(row.id));
-    const pool = fresh.length ? fresh : available;
-    if (pool.length) chooseGenre(pool[Math.floor(Math.random() * pool.length)].id, event.currentTarget);
+  function shareEdition() {
+    closePanel();
+    const ids = grooves.map(row => row.genre.id);
+    setJourneyShare({
+      model:genreJourneyModel(ids,library),
+      history:grooves.filter(row => row.album).map(row => ({album:row.album})),
+      pressing:true,
+    });
   }
   async function copyRoute(selection = false) {
     const url = new URL('/orbita-sonora', window.location.origin);
@@ -305,17 +317,17 @@ export default function SoundRoutesExperience({
       {sharedGenres.map(genre => <button type="button" key={genre.id} onClick={event => chooseGenre(genre.id,event.currentTarget)}>Empezar por {genre.name}</button>)}
       {sharedRoute.map(album => <button type="button" key={album.id} aria-pressed={seedId === album.id} onClick={() => onSeed(album.id)}>{album.album}</button>)}
     </section>}
-    <OrbitalExplorer {...{library, primary, secondary, candidates, mode, liked, disabled, busy}}
-      explored={journal.explored} visits={journal.visits} onGenre={chooseGenre} onDraw={onDraw}
-      onLibrary={() => setPanel('library')} onSurprise={surpriseGenre}/>
+    <OrbitalExplorer key={account} {...{primary, secondary, candidates, grooves, disabled, busy, onDraw}}
+      arrival={arrivalGroove} onClear={() => chooseGenre('all')} onShare={shareEdition}/>
 
     {panel === 'library' && <Panel title="Géneros" onClose={closePanel}>
       <GenreLibrary library={library} selected={selectedGenre} explored={journal.explored} onChoose={chooseGenre}/>
     </Panel>}
     {panel === 'collection' && <Panel title="Mi vinilo" onClose={closePanel}>
-      <Collection {...{model, journal, discoveryHistory, journeyHistory, reviews, preferences}}
+      <Collection {...{model, journal, grooves, discoveryHistory, journeyHistory, reviews, preferences}}
         onChoose={chooseGenre} onInspect={item => {closePanel();onInspect(item);}}
         onShare={selection => {closePanel();setJourneyShare({model:selection,history:[...journeyHistory]});}}
+        onShareEdition={shareEdition}
         onReset={() => {journal.reset();onGenre('all');setNotice('');}}
         onCopy={() => copyRoute()}/>
       {notice && <p className={styles.notice} role="status">{notice}</p>}

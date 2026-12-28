@@ -5,9 +5,9 @@ import { readSoundRouteCollection } from '../../server/soundRoutes';
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Órbita Sonora — La viniloteca de Musiclub',
+  title: 'Órbita Sonora — Prensa tu vinilo en Musiclub',
   description:
-    'Elige vinilos de género, salta entre estilos y abre cápsulas. Tu recorrido dibuja un vinilo propio para compartir en Musiclub.',
+    'Mueve la aguja, abre cápsulas y prensa tres géneros en un vinilo propio para compartir.',
   alternates: {
     canonical: 'https://www.musiclub.org/orbita-sonora',
   },

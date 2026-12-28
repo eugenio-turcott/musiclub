@@ -1,14 +1,18 @@
-# Órbita Sonora · V.12.17.1
+# Órbita Sonora · V.13.0.0
 
 La dirección de Órbita Sonora es `/orbita-sonora`. Los enlaces anteriores a `/gashapon` y `/gacha` redirigen con sus parámetros de género, Pool o recorrido. El tablero conserva los filtros, la cola, los descartes y la apertura de cápsulas.
 
-Al deslizar, los vinilos siguen el gesto y el tablero avanza un lugar. El botón de cambio muestra tres opciones más. Cada género nuevo vuela hasta Mi vinilo mientras se guarda con el recorrido. Con movimiento reducido, el cambio y el contador son inmediatos.
+Prensa tu vinilo muestra una tornamesa con tres surcos. Arrastrar la aguja permite ver fragmentos de portadas y abre una cápsula al soltarla. También se puede tocar un surco o usar sus botones con el teclado. El botón de prensar aparece al revelar una cápsula de un género que todavía no forma parte de la edición.
+
+Mi vinilo guarda el prensado parcial o completo y la colección de géneros. Tres géneros distintos habilitan la historia de la edición. Empezar otro recorrido conserva la edición y los géneros guardados. La edición terminada permite seguir abriendo cápsulas.
+
+Aplicar `supabase/migrations/20261228153431_vinyl_press.sql` antes de publicar la V.13.0.0. La función del recorrido admite eventos de prensado con los permisos privados existentes. La sincronización ordena los eventos por fecha e identificador y conserva los primeros tres géneros distintos al reunir actividad de varios dispositivos.
 
 ## Un destino por release
 
 El vocabulario combina MusicBrainz y la concordancia pública de los 753 estilos de [Zig Zag](https://www.zig-zag.fm/genres), que declara Discogs como origen. Suma 2.473 nombres en esta revisión, sin cifra fija en la interfaz. No se copian mapa, posiciones, colores, audio ni clasificaciones de artista.
 
-La órbita muestra tres estilos a la vez y da prioridad a géneros con discos de familias distintas. Pop sigue siendo consultable cuando es la clasificación disponible, pero no es una isla inicial ni una familia principal del selector. El orden de descubrimiento antepone estilos específicos a etiquetas paraguas. Nunca rellena una clasificación vacía con Pop ni inventa subgéneros para aparentar variedad.
+La aguja ofrece hasta tres releases, con preferencia por géneros distintos que falten en la edición. Pop sigue siendo consultable cuando es la clasificación disponible. El sistema nunca rellena una clasificación vacía con Pop ni inventa subgéneros para aparentar variedad.
 
 `primaryReleaseGenres` selecciona un estilo aportado por la fuente, en su orden; si sólo hay etiquetas amplias conserva la primera. Esto no equivale a verificación externa. La normalización de evidencia sigue siendo multivaluada. La migración `20261224155307_single_release_genre.sql` archiva todas las etiquetas originales y su identidad, reduce el género asignado y protege también altas y ediciones posteriores. No combina ediciones ni modifica IDs, tracks, reseñas o notas. No escribe XP ni actividad nueva; las métricas de géneros usan la clasificación asignada. Las fichas sin evidencia de género quedan pendientes, sin etiquetas inventadas. La preparación de sólo lectura del 24 de diciembre abarcó las 2.063 fichas guardadas y 1.011 reseñas: 1.032 listas se reducen a un destino y seis siguen sin evidencia. La concordancia pública encontró 111 vínculos entre 182 páginas de artista; no constituye una verificación externa completa de todas las clasificaciones.
 

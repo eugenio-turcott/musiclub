@@ -40,11 +40,20 @@ test('account journey survives a second device, offline close and reset while ke
  }finally{await context.close();}
 });
 
-test('the first orbit presents concrete styles with no Pop island and a bridge never invents double genre assignments',async({page})=>{
- await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
- await page.goto('/orbita-sonora');const field=page.getByRole('group',{name:'Vinilos conectados'});
- await expect(field.getByRole('button')).toHaveCount(3);
- await expect(field.getByRole('button',{name:'Viajar a Pop',exact:true})).toHaveCount(0);
- await jump(page,'Pop');await expect(page.locator('[data-current-genre] h2')).toHaveText('Pop');
+test('a partial pressing resumes on a second signed-in device',async({page,browser},info)=>{
+ const cloud={events:[]};await memberPage(page,cloud);await page.goto('/orbita-sonora');
+ await page.getByRole('button',{name:'Explorar surco 1',exact:true}).click();
+ const capsule=page.locator('[data-gashapon-dialog]');
+ await capsule.getByRole('button',{name:'Abrir mi cápsula',exact:true}).click();
+ await capsule.getByRole('button',{name:'Prensar en mi vinilo',exact:true}).click();
+ await expect.poll(()=>cloud.events.filter(event=>event.kind==='press').length).toBe(1);
+ const {viewport,isMobile,hasTouch,deviceScaleFactor,userAgent}=info.project.use;
+ const second=await browser.newContext({viewport,isMobile,hasTouch,deviceScaleFactor,userAgent,baseURL:'http://127.0.0.1:3101'});
+ try {
+  const restored=await second.newPage();await memberPage(restored,cloud);await restored.goto('/orbita-sonora');
+  await expect(restored.locator('[data-pressed-count]')).toHaveAttribute('data-pressed-count','1');
+  await openVinyl(restored);
+  await expect(restored.getByRole('region',{name:'Tu edición prensada'}).locator('[data-pressed=true]')).toHaveCount(1);
+ } finally {await second.close();}
  const response=await page.request.get('/api/sound-routes');const {albums}=await response.json();expect(albums.every(row=>(row.genres||[]).length<=1)).toBe(true);
 });

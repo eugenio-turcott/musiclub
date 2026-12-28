@@ -1,7 +1,7 @@
 
 import {displayScore} from '../utils/displayScore.mjs';
 import {reviewXPLabel} from '../utils/xpConfig.mjs';
-import { InterfaceText } from './UiIcon';
+import { InterfaceText, UiIcon } from './UiIcon';
 // src/components/GashaponMachine.jsx
 import React, {
   useState,
@@ -25,6 +25,8 @@ import { GenreArtwork } from './GenreArtwork';
 import genreCatalog from '../utils/genreCatalog.cjs';
 import vinylEditions from '../utils/vinylEditions.cjs';
 import { useReleaseLibrary } from './ReleaseLibraryProvider';
+import { useSoundJourney } from '../hooks/useSoundJourney';
+import { PRESS_GROOVES } from '../utils/soundJourneyState.mjs';
 import { GashaponReleaseActions } from './GashaponReleaseActions';
 import releaseLibraryHelpers from '../utils/releaseLibrary.cjs';
 
@@ -118,6 +120,15 @@ export function GashaponMachine({
   // Cápsula seleccionada actualmente
   const [currentCapsule, setCurrentCapsule] = useState(null);
   const [sessionHistory, setSessionHistory] = useState([]);
+  const journalAccount = releaseLibrary.account || 'guest';
+  const accountReady = discoveryReady && !releaseLibrary.loading;
+  const journal = useSoundJourney(journalAccount, selectedGenre, accountReady, sessionHistory);
+  const [pressArrival,setPressArrival] = useState(null);
+  useEffect(() => {
+    if (!pressArrival) return;
+    const timer = setTimeout(() => setPressArrival(null),900);
+    return () => clearTimeout(timer);
+  }, [pressArrival]);
   const [routeMode,setRouteMode]=useState('bridge'),[seedId,setSeedId]=useState(null);
   const [reviewAlbum,setReviewAlbum]=useState(null),[reviewLoading,setReviewLoading]=useState(false);
   const routeStorage=useRef(null),reviewRequest=useRef(0);
@@ -460,6 +471,15 @@ export function GashaponMachine({
     setIsModalOpen(true);
   };
 
+  const revealedGenre = currentCapsule?.theme.genre;
+  const canPress = revealedGenre && journal.scope === journalAccount && accountReady &&
+    journal.presses.length < PRESS_GROOVES && !journal.presses.some(row => row.genre === revealedGenre);
+  function pressCapsule() {
+    if (modalStage !== 'REVEALED' || !canPress || !journal.press(revealedGenre,currentCapsule.album.id)) return;
+    setPressArrival({id:currentCapsule.album.id,genre:revealedGenre,account:journalAccount});
+    setIsModalOpen(false);
+  }
+
   const disabled=checkingPreferences||releaseLibrary.loading||Boolean(releaseLibrary.error)||releaseLibrary.pending.length>0||['CRANKING','DROPPING','OPENING'].includes(machineState)||!candidates.length;
   return <div ref={containerRef} className="w-full max-w-7xl mx-auto space-y-6 pb-12">
     {(preferenceMessage||releaseLibrary.error)&&<p role="status" className="rounded-xl border border-pink-300/20 bg-slate-950 p-4 text-sm text-pink-100">{preferenceMessage||releaseLibrary.error}</p>}
@@ -471,8 +491,9 @@ export function GashaponMachine({
       mode={routeMode} onMode={setRouteMode} seedId={seedId} onSeed={setSeedId} filter={activeFilter} onFilter={setActiveFilter}
       sound={soundEnabled} onSound={handleToggleSound} fast={isFastMode} onFast={()=>setIsFastMode(value=>!value)}
       history={[...sessionHistory].reverse()} onInspect={handleInspectCapsule} onDraw={handleSpinGashapon}
-      machineState={machineState} disabled={disabled} account={releaseLibrary.account||'guest'}
-      accountReady={discoveryReady&&!releaseLibrary.loading} onResumeHistory={resumeAccountHistory}
+      machineState={machineState} disabled={disabled} account={journalAccount}
+      accountReady={accountReady} journal={journal} onResumeHistory={resumeAccountHistory}
+      pressArrival={pressArrival?.account === journalAccount ? pressArrival : null}
       reviews={userReviews} preferences={releaseLibrary.rows}
     />
     <div ref={reviewSectionRef} className="scroll-mt-24">{reviewLoading&&<p role="status">Preparando el tracklist de tu cápsula…</p>}{reviewAlbum&&<ReviewSystem key={reviewAlbum.id} album={reviewAlbum} tracks={reviewAlbum.tracks} user={user} isIndividual onReviewSubmitted={async()=>{gashaponSound.playSuccess();setXpToast({message:'¡Reseña guardada! Tu ruta continúa.'});await refetchUserReviews?.();await refetchAlbums?.();await onReviewSubmitted?.();}}/>}</div>
@@ -549,24 +570,28 @@ export function GashaponMachine({
                   <div className="w-full py-2">
                     {/* Información del Álbum */}
                     <div className="min-w-0 space-y-2.5 text-center">
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-pink-400 bg-pink-500/20 px-2.5 py-0.5 rounded-full border border-pink-500/30 inline-block">
-                          RELEASE DESCUBIERTO
-                        </span>
-                        <h3
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        <div className="min-w-0">
+                          <h3
                           translate="no"
                           className="notranslate music-title text-xl sm:text-2xl font-black text-white leading-tight"
                           title={currentCapsule.album.album}
                         >
                           {currentCapsule.album.album}
-                        </h3>
-                        <p
+                          </h3>
+                          <p
                           translate="no"
                           className="notranslate artist-name text-base font-bold text-white/70"
                           title={currentCapsule.album.artista}
                         >
                           {currentCapsule.album.artista}
-                        </p>
+                          </p>
+                        </div>
+                        {canPress && <button type="button" onClick={pressCapsule}
+                          aria-label="Prensar en mi vinilo" title="Prensar en mi vinilo"
+                          className="relative grid h-12 w-14 shrink-0 place-items-center rounded-xl border border-[#e5ffbf] bg-[#caff98] text-[#192918] shadow-[0_0_20px_#b4f77b66] transition-transform hover:scale-105 active:scale-95">
+                          <UiIcon name="vinyl" size={28} tone="inherit"/><UiIcon name="plus" size={13} tone="inherit" className="absolute right-1.5 top-1.5"/>
+                        </button>}
                       </div>
 
                       {/* Badges de soporte */}
@@ -617,20 +642,20 @@ export function GashaponMachine({
                   {currentCapsule.connection?.reason&&<p className="w-full rounded-xl border border-pink-300/20 bg-pink-300/10 p-3 text-sm text-pink-100">{currentCapsule.connection.reason}</p>}
                   {/* BOTONES DE ACCIÓN DEL MODAL */}
                   <GashaponReleaseActions album={currentCapsule.album} onDiscard={clearDiscardedCapsule} />
-                  <div className="w-full pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="w-full pt-4 border-t border-white/10 flex flex-wrap items-stretch justify-center gap-2">
                     <button
                       type="button"
-                      onClick={handleSpinGashapon}
-                      className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                      onClick={() => setIsModalOpen(false)}
+                      aria-label="Volver a la aguja" title="Volver a la aguja"
+                      className="grid h-12 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95"
                     >
-                      <span>↻</span>
-                      <span>Girar Otra Cápsula</span>
+                      <UiIcon name="arrowLeft" size={22} tone="inherit"/>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleGoToReviewFromModal}
-                      className="w-full sm:w-auto px-6 py-3 rounded-xl bg-linear-to-r from-[#f5576c] via-[#e11d48] to-[#f093fb] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-xl shadow-[#f5576c]/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="min-h-12 max-w-full px-4 py-2.5 rounded-xl bg-linear-to-r from-[#f5576c] via-[#e11d48] to-[#f093fb] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-xl shadow-[#f5576c]/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span><InterfaceText>{"⭐"}</InterfaceText></span>
                       <span>¡Calificar Este Release Ahora!</span>

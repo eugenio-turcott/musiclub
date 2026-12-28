@@ -5,7 +5,7 @@ test('the viniloteca shows the complete genre collection, original records and a
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/orbita-sonora',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:/Órbita.*Sonora/})).toBeVisible();await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeEnabled();
- const recordsFit=await page.locator('[aria-label="Vinilos conectados"]').evaluate(element=>{
+ const recordsFit=await page.locator('[aria-label="Surcos del vinilo"]').evaluate(element=>{
   const frame=element.getBoundingClientRect();return [...element.querySelectorAll('button')].every(button=>{const record=button.getBoundingClientRect();return record.left>=frame.left-1&&record.right<=frame.right+1&&record.top>=frame.top-1&&record.bottom<=frame.bottom+1;});
  });expect(recordsFit).toBe(true);
  await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -39,8 +39,8 @@ test('a shared bridge explores either destination while each release keeps a sin
   await page.goto('/orbita-sonora?genero=rock&cruce=pop');
   const desk=page.locator('[data-current-genre]');
   await expect(desk).toContainText('Rock × Pop');
-  await expect(desk).toContainText('releases');
-  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();await desk.getByRole('button',{name:'Descubrir un release',exact:true}).click();
+  await expect(desk).toContainText(/releases?/);
+  await page.getByRole('button',{name:'Abrir ajustes',exact:true}).click();await page.getByRole('button',{name:'Apertura rápida',exact:true}).click();await page.getByRole('button',{name:'Cerrar ajustes',exact:true}).click();await page.getByRole('button',{name:'Descubrir un release',exact:true}).click();
   await expect(page.getByRole('dialog').getByRole('heading',{name:/^(Portada con muchos géneros|Rojo|Azul)$/})).toBeVisible();
  }finally{await request.delete('http://127.0.0.1:54329/__fixture/cover-metadata');await request.post('/api/catalog',{headers});}
 });
@@ -49,7 +49,7 @@ test('unrepresented styles remain searchable and cannot produce a false genre re
  await library.getByRole('searchbox',{name:'Buscar entre todos los géneros'}).fill('aak');
  await library.getByRole('button',{name:'Explorar Aak',exact:true}).click();
  const desk=page.locator('[data-current-genre]');await expect(desk).toContainText('0 releases');
- await expect(desk.getByRole('button',{name:'Descubrir un release',exact:true})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Descubrir un release',exact:true})).toBeDisabled();
 });
 test('capsule preserves review flow and only loads the full selected release when requested',async({page})=>{
  const details=[];page.on('request',request=>{if(request.url().includes('/api/catalog?'))details.push(request.url());});
