@@ -41,7 +41,7 @@
 .showcase {display:grid;align-items:center;gap:var(--panel-gap);padding-block:var(--panel-gap)}
 .artwork {
   --reveal-size:clamp(224px, min(76vw,63svh),410px);
-  position:relative;isolation:isolate;display:grid;place-items:center;
+  position:relative;isolation:isolate;display:grid;place-items:center;overflow:clip;
   min-width:0;padding:clamp(6px,1.5vw,16px) 5px;
   border:1px solid #f4cefa24;border-radius:clamp(14px,3vw,24px);
   background:

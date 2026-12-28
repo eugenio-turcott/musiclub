@@ -82,6 +82,11 @@ test('the expanded capsule keeps platform controls and discards usable on narrow
   const fit = await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 1);
   expect(fit).toBe(true);
   await page.screenshot({path:`outputs/v13001/capsula-${info.project.name}.png`,animations:'disabled'});
+  if (isMobile) {
+    await page.setViewportSize({width:390,height:844});
+    await expect.poll(async () => (await artwork.boundingBox()).width).toBeGreaterThanOrEqual(275);
+    expect(await dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  }
   for (const name of ['Spotify', 'Apple Music', 'YouTube Music', 'Deezer']) await expect(dialog.getByRole('link', { name, exact: true })).toBeInViewport();
   await dialog.getByRole('button', { name: 'Descartar release', exact: true }).click();
   await expect(dialog).toHaveCount(0);
