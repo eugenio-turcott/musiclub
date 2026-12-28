@@ -293,14 +293,13 @@
 .toolRow button[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .toolRow button:disabled, .primary:disabled { opacity: .48; cursor: default; }
 .guideActions { display: grid; gap: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
-.guideChoice { position: relative; }
-.guideSelect, .layerSlider { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .73rem; font-weight: 700; }
-.guideSelect > span { min-height: 28px; padding: 5px 38px 0 0; }
-.guideSelect select {
-  width: 100%; min-height: 36px; min-width: 0; padding: 4px 6px;
-  font: inherit;
-  border: 1px solid var(--line); border-radius: 8px; background: #292135; color: var(--ink);
+.guideChoice, .layerSlider { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .73rem; font-weight: 700; }
+.guideChoice button {
+  display: flex; gap: 7px; align-items: center; text-align: left; min-height: 34px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: #292135; color: var(--ink); line-height: 1.25;
 }
+.guideChoice button svg { flex: none; }
+.guideChoice button[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .layerSlider > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .layerSlider b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 .layerSlider input { width: 100%; min-height: 28px; accent-color: var(--pink); }
@@ -319,8 +318,6 @@
 }
 .iconTool:hover:not(:disabled) { border-color: var(--pink); }
 .iconTool:disabled { opacity: .42; cursor: default; }
-.guideChoice .iconTool { position: absolute; top: 0; right: 0; width: 32px; height: 28px; min-height: 28px; }
-.guideChoice .iconTool[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .adjustments { align-items: center; justify-content: space-between; }
 .adjustments label { display: flex; align-items: center; gap: 8px; font-size: .83rem; color: var(--muted); }
 .adjustments input { accent-color: var(--pink); width: clamp(95px, 15vw, 145px); min-height: 44px; }

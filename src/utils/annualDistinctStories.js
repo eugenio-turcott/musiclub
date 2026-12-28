@@ -38,7 +38,6 @@ export async function renderDistinctAnnualStory(personal,card,{format='story',th
   drawUiIcon(ctx,card.id==='identity'?'globe':'headphones',aw-u*.21,ah-u*.2,u*.19,accent);
  }else if(card.id==='eras'){
   const columns=short?2:Math.min(3,Math.max(1,items.length)),rows=Math.ceil(items.length/columns)||1,s=Math.min(aw/(columns+.3),ah/(short?rows*1.5:rows+.7));
-  ctx.strokeStyle=accent;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,ah*.5);ctx.lineTo(aw,ah*.5);ctx.stroke();
   items.forEach((a,i)=>{const x=(i%columns)*aw/columns,y=Math.floor(i/columns)*ah/rows+Math.min(25,ah*.06);text(a.label,x,y,Math.min(W*.038,s*.18),accent,s);photo(i,x,y+W*.02,s,(i%2?.05:-.05),String(a.year));});
  }else if(card.id==='artist'){
   const s=u*.78;vinyl(aw*.36,ah*.02,u*.9,.65);items.slice(0,4).reverse().forEach((a,k)=>{const i=Math.min(3,items.length-1)-k;photo(i,(aw-s)/2+i*u*.055-u*.08,ah*.05+i*u*.035,s,-.19+i*.12,a.title);});drawUiIcon(ctx,'mic',aw-u*.22,ah-u*.24,u*.2,accent);

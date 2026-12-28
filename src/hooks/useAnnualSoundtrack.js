@@ -1,15 +1,28 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ANNUAL_SOUNDTRACK} from '../data/annual2026Soundtrack.mjs';
 import {annualSoundtrackOrder} from '../utils/annualSoundtrack.mjs';
+import {ANNUAL_SOUNDTRACK_API,ANNUAL_SOUNDTRACK_CHANGED,defaultAnnualTracks} from '../utils/annualSoundtrackConfig.mjs';
 
-export function useAnnualSoundtrack(audioRef,rootRef){
-  const actions=useRef(null),[state,setState]=useState({status:'idle',track:null});
+export function useAnnualSoundtrack(audioRef,rootRef,published){
+  const actions=useRef(null),[state,setState]=useState({status:'idle',track:null}),[tracks,setTracks]=useState(published?null:defaultAnnualTracks);
   useEffect(()=>{
+    if(!published)return;
+    const controller=new AbortController();
+    const refresh=event=>{controller.abort();setTracks(event.detail);};
+    window.addEventListener(ANNUAL_SOUNDTRACK_CHANGED,refresh);
+    fetch(ANNUAL_SOUNDTRACK_API,{signal:controller.signal,cache:'no-store'}).then(response=>{
+      if(!response.ok)throw new Error('Soundtrack unavailable');
+      return response.json();
+    }).then(data=>{if(!controller.signal.aborted)setTracks(Array.isArray(data.tracks)?data.tracks:defaultAnnualTracks);})
+      .catch(()=>{if(!controller.signal.aborted)setTracks(defaultAnnualTracks);});
+    return()=>{controller.abort();window.removeEventListener(ANNUAL_SOUNDTRACK_CHANGED,refresh);};
+  },[published]);
+  useEffect(()=>{
+    if(!tracks?.length){setState({status:'idle',track:null});return;}
     const audio=audioRef.current,root=rootRef.current;
-    let order=annualSoundtrackOrder(ANNUAL_SOUNDTRACK.length),position=0,index=order[0],disposed=false,manualPause=false,status='idle',request=0,pending=false;
+    let order=annualSoundtrackOrder(tracks.length),position=0,index=order[0],disposed=false,manualPause=false,status='idle',request=0,pending=false;
     const failed=new Set();
-    const update=next=>{status=next;if(!disposed)setState({status,track:ANNUAL_SOUNDTRACK[index]});};
+    const update=next=>{status=next;if(!disposed)setState({status,track:tracks[index]});};
     const play=()=>{
       if(disposed||manualPause||pending)return;
       if(document.hidden){update('suspended');return;}
@@ -20,10 +33,10 @@ export function useAnnualSoundtrack(audioRef,rootRef){
         update(error.name==='NotAllowedError'?'blocked':'error');
       });}catch{pending=false;update('error');}
     };
-    const choose=()=>{request++;pending=false;audio.src=ANNUAL_SOUNDTRACK[index].src;update('idle');};
+    const choose=()=>{request++;pending=false;audio.src=tracks[index].src;update('idle');};
     const next=()=>{
-      if(failed.size===ANNUAL_SOUNDTRACK.length){update('error');return;}
-      do{position++;if(position>=order.length){order=annualSoundtrackOrder(ANNUAL_SOUNDTRACK.length,index);position=0;}index=order[position];}while(failed.has(index));
+      if(failed.size===tracks.length){update('error');return;}
+      do{position++;if(position>=order.length){order=annualSoundtrackOrder(tracks.length,index);position=0;}index=order[position];}while(failed.has(index));
       choose();play();
     };
     const playing=()=>{pending=false;update('playing');};
@@ -35,7 +48,7 @@ export function useAnnualSoundtrack(audioRef,rootRef){
     const visibility=()=>{if(document.hidden){request++;pending=false;audio.pause();if(status==='playing'||status==='starting')update('suspended');}else if(status==='suspended'&&!manualPause)play();};
     actions.current={toggle:()=>{
       if(!audio.paused||status==='starting'){manualPause=true;request++;pending=false;audio.pause();update('paused');}
-      else{manualPause=false;if(failed.size===ANNUAL_SOUNDTRACK.length){failed.clear();choose();}play();}
+      else{manualPause=false;if(failed.size===tracks.length){failed.clear();choose();}play();}
     }};
     audio.volume=.45;
     audio.addEventListener('playing',playing);audio.addEventListener('ended',next);audio.addEventListener('error',error);
@@ -49,7 +62,7 @@ export function useAnnualSoundtrack(audioRef,rootRef){
       audio.removeEventListener('playing',playing);audio.removeEventListener('ended',next);audio.removeEventListener('error',error);
       audio.pause();audio.removeAttribute('src');audio.load();
     };
-  },[audioRef,rootRef]);
+  },[audioRef,rootRef,tracks]);
   const toggleMusic=useCallback(()=>actions.current?.toggle(),[]);
-  return {...state,music:state.status==='playing'||state.status==='starting',canPlay:true,toggleMusic};
+  return {...state,music:state.status==='playing'||state.status==='starting',canPlay:Boolean(tracks?.length),toggleMusic};
 }

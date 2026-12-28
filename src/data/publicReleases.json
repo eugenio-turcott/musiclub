@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.5.2",
+    "latestVersion": "V.13.6.0",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -10,6 +10,31 @@
     "tag": "Musiclub 13",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "La edición anual",
+        "changes": [
+          {
+            "title": "Tu ranking y el del club en celular",
+            "description": "Toca una portada para abrir sus detalles. El puesto se ve directamente sobre el disco.",
+            "type": "design"
+          },
+          {
+            "title": "El mundo y el podio",
+            "description": "Explora los discos de la crítica del 20 al 1. El podio pone al primer lugar a la izquierda y da a cada posición su propio tamaño.",
+            "type": "improvement"
+          },
+          {
+            "title": "Música del recorrido",
+            "description": "La administración de Musiclub 2026 puede elegir hasta cinco MP3 desde su panel.",
+            "type": "feature"
+          },
+          {
+            "title": "Guías independientes en Pintudisco",
+            "description": "Enciende por separado el blanco y negro y la guía de máscaras, zonas y tinta.",
+            "type": "improvement"
+          }
+        ]
+      },
       {
         "title": "Mejoras del club",
         "changes": [

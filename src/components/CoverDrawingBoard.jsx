@@ -38,7 +38,7 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(easy);
-  const [guideStyle, setGuideStyle] = useState('mono');
+  const [hybridVisible, setHybridVisible] = useState(false);
   const [guideOpacity, setGuideOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [paintOpacity, setPaintOpacity] = useState(100);
   const [zoom, setZoom] = useState(100);
@@ -54,12 +54,13 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
     onClick={() => chooseColor(hue)}/>;
 
   useEffect(() => {
-    if (!guideVisible || !monoGuide || !guide.current) return;
-    if (guideStyle === 'hybrid' && !hybridGuide.current) hybridGuide.current = renderHybridGuide(reference);
+    if ((!guideVisible && !hybridVisible) || !monoGuide || !guide.current) return;
+    if (hybridVisible && !hybridGuide.current) hybridGuide.current = renderHybridGuide(reference);
     const context = guide.current.getContext('2d');
     context.clearRect(0, 0, frame.width, frame.height);
-    context.drawImage(guideStyle === 'hybrid' ? hybridGuide.current : monoGuide, 0, 0);
-  }, [frame, guideStyle, guideVisible, monoGuide, reference]);
+    if (guideVisible) context.drawImage(monoGuide, 0, 0);
+    if (hybridVisible) context.drawImage(hybridGuide.current, 0, 0);
+  }, [frame, hybridVisible, guideVisible, monoGuide, reference]);
 
   useEffect(() => () => clearTimeout(measureTimer.current), []);
 
@@ -302,7 +303,7 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
       <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0} onScroll={hideBrushCursor}>
         <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
           {easy && <canvas ref={guide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true"
-            hidden={!guideVisible} style={{opacity:guideOpacity / 100}}/>}
+            hidden={!guideVisible && !hybridVisible} style={{opacity:guideOpacity / 100}}/>}
           <canvas ref={paint} className={styles.paintLayer} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
             style={{opacity:paintOpacity / 100}}
             onPointerEnter={move} onPointerLeave={hideBrushCursor} onPointerDown={start}
@@ -348,22 +349,18 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
       </label>
       {easy && <div className={styles.guideActions} role="group" aria-label="Guía de calcado">
         <div className={styles.guideChoice}>
-          <label className={styles.guideSelect}><span>Guía de calcado</span>
-            <select aria-label="Tipo de guía" value={guideStyle} onChange={event => {
-              setGuideStyle(event.target.value);
-              setGuideVisible(true);
-            }}>
-              <option value="mono">Blanco y negro</option>
-              <option value="hybrid">Máscaras guiadas + zonas + tinta</option>
-            </select>
-          </label>
-          <Tool icon="eye" label={guideVisible ? 'Ocultar guía' : 'Ver guía'} aria-pressed={guideVisible}
-            onClick={() => setGuideVisible(value => !value)}/>
+          <span>Guías de calcado</span>
+          <button type="button" aria-pressed={guideVisible} onClick={() => setGuideVisible(value => !value)}>
+            <UiIcon name="image" size={16}/> Blanco y negro
+          </button>
+          <button type="button" aria-pressed={hybridVisible} onClick={() => setHybridVisible(value => !value)}>
+            <UiIcon name="layers" size={16}/> Máscaras guiadas + zonas + tinta
+          </button>
         </div>
         <label className={styles.layerSlider}>
           <span><UiIcon name="layers" size={16} tone="inherit"/> Intensidad de la guía <b aria-hidden="true">{guideOpacity}%</b></span>
           <input aria-label="Intensidad de la guía" aria-valuetext={`${guideOpacity}%`} type="range"
-            min="15" max="100" value={guideOpacity} disabled={!guideVisible}
+            min="15" max="100" value={guideOpacity} disabled={!guideVisible && !hybridVisible}
             onChange={event => setGuideOpacity(Number(event.target.value))}/>
         </label>
       </div>}

@@ -17,6 +17,23 @@ const pathFor=r=>r.catalogPath||(r.catalogId?getReleaseUrl({id:r.catalogId,album
 const ReleaseCard=memo(function ReleaseCard({release,index,scope,collectionId,message,onShare}){
   const [official,setOfficial]=useState(false),genre=(genres.normalizeGenres([release.genre])[0]||release.genre||'Música').replace(/\br&b\b/gi,'R&B'),stats=release.stats;
   return <article id={`release-${collectionId}-${release.id}`} data-rank={release.rank} data-long-title={release.title.length>75} className={`${styles.releaseCard} ${rail.card}`} style={{'--scene-color':['#ed9dbe','#a3dfcf','#d0c1eb','#eed47f'][index%4]}}>
+    <details className={rail.mobileSleeve} data-mobile-sleeve>
+      <summary aria-label={`Ver detalles del puesto ${release.rank}: ${release.title}`}>
+        <span className={rail.mobileCover}><CoverImage src={release.cover} alt="" sizes="(max-width: 760px) 86vw, 1px"/></span>
+        <b className={rail.mobileRank}>#{String(release.rank).padStart(2,'0')}</b>
+        <span className={rail.mobileTitle}><strong>{release.title}</strong><span>{release.artist}</span></span>
+        <UiIcon name="arrowDown" className={rail.mobileReveal} size={21}/>
+      </summary>
+      <div className={rail.mobileLiner}>
+        <div className={rail.mobileMeta}><span>{genre}</span><time dateTime={release.releaseDate||undefined}>{annualReleaseDateLabel(release)}</time></div>
+        <dl><div><dt>{scope==='personal'?'Tu nota':'Nota del club'}</dt><dd>{stats?.meanScore==null?'—':displayScore(stats.meanScore.toFixed(2))}</dd></div>
+          <div><dt>{scope==='personal'?'Calificadas':'Reseñas'}</dt><dd>{scope==='personal'?stats?.trackRatingCount??0:stats?.reviewCount??0}</dd></div>
+          <div><dt>Pistas</dt><dd>{stats?.trackCount??'—'}</dd></div></dl>
+        {stats?.favoriteTrack&&<p><UiIcon name="heart" size={18}/> <span><small>{scope==='personal'?'Tu canción favorita':'Favorita del club'}</small><strong>{stats.favoriteTrack.name}</strong></span></p>}
+        <div className={rail.mobileActions}><Link href={pathFor(release)}>{scope==='personal'?'Ver tu reseña':'Ver álbum'} <UiIcon name="arrow" size={18}/></Link>
+          {onShare&&<button type="button" aria-label={`Compartir el puesto de ${release.title}`} onClick={()=>onShare({release,scope,theme:'paper'})}><UiIcon name="share" size={20}/> Compartir</button>}</div>
+      </div>
+    </details>
     <span data-genre-backdrop className={styles.releaseBackdrop} style={{"--genre-length":Math.max(6,Array.from(genre||"Música").length)}} aria-hidden="true">{genre}</span>
     <div className={styles.releaseArt}>{official?<CoverImage src={release.cover} alt={`Portada de ${release.title}`} sizes="(max-width: 600px) 72vw, 400px"/>:<div className={styles.sleeve}><GenreArtwork genre={genre} size={340} animated rotateLabel className={styles.sleeveVinyl}/><div className={styles.sleeveFront}><CoverImage src={release.cover} alt={`Portada de ${release.title}`} sizes="(max-width: 700px) 64vw, 480px"/></div></div>}<span className={styles.genreArt}><GenreArtwork genre={genre} size={100} animated rotateLabel/></span><button type="button" onClick={()=>setOfficial(v=>!v)} aria-label={`${official?'Ver edición Musiclub':'Ver portada original'} de ${release.title}`} className={styles.artToggle}><UiIcon name={official?'disc':'image'} size={25}/>{official?'Edición Musiclub':'Portada'}</button></div>
     <div className={styles.releaseCopy}>

@@ -8,7 +8,7 @@ La partida se habilita a partir de 760 px con mouse o trackpad. La mesa se distr
 
 ## Guía y escucha
 
-Fácil permite cambiar entre la portada en blanco y negro y «Máscaras guiadas + zonas + tinta». El contorno de la segunda guía sale de las mismas zonas cerradas que usa el bote de pintura. La tinta fina recupera detalles de la portada. El ojo oculta la guía seleccionada, y su intensidad tiene un control aparte. Difícil abre un lienzo en blanco con la portada de referencia al lado.
+Fácil permite activar por separado «Blanco y negro» y «Máscaras guiadas + zonas + tinta». Puedes superponer las dos guías u ocultarlas. El contorno de la segunda sale de las mismas zonas cerradas que usa el bote de pintura, y la tinta fina recupera detalles de la portada. El control de intensidad ajusta las guías visibles. Difícil abre un lienzo en blanco con la portada de referencia al lado.
 
 En ambos modos, «Opacidad del dibujo» ajusta cómo se ve la pintura sobre el fondo. «Lienzo pintado», al lado de «Cambiar dificultad», muestra la proporción del lienzo cubierta por tinta. Se actualiza al pintar, rellenar, borrar y deshacer. Los ajustes de vista quedan fuera del porcentaje, la calificación y la imagen compartida.
 

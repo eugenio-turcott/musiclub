@@ -75,7 +75,7 @@ test('all rankings share the chapter journey and preserve their independent orde
  await expect(page.locator('#mi-ranking')).toHaveAttribute('data-ranking-layout','vertical-journey');await expect(page.locator('#seleccion')).toHaveAttribute('data-ranking-layout','vertical-journey');await expect(page.locator('#panorama')).toHaveAttribute('data-ranking-layout','critical-journey');
  await jump(page,'panorama');await expect(page.locator('[data-critical-rank]')).toHaveCount(20);await expect(page.locator('[data-critical-rank="1"]')).toContainText('Popstar');await expect(page.locator('#panorama [data-ranking-track]')).toHaveCount(0);
  await page.getByText('Cómo se eligieron estos veinte discos',{exact:true}).click();await expect(page.locator('#panorama')).toContainText('2026-12-11');
- await expect(page.locator('#meses [data-month]')).toHaveCount(12);await expect(page.locator('#meses [data-month="12"]')).toContainText('NITROUS');
+ await expect(page.locator('#meses [data-month]')).toHaveCount(12);await expect(page.locator('#meses [data-month="12"]')).toContainText('wor$t man in america');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await fs.mkdir('outputs/v1290',{recursive:true});await page.screenshot({path:`outputs/v1290/critics-${info.project.name}.png`,animations:'disabled'});
 });
 

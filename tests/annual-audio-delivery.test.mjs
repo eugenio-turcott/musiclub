@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {annualAudioResponse,audioByteRange,isAnnualAudioPath} from '../src/cloudflare/annualAudio.mjs';
 import {ANNUAL_SOUNDTRACK} from '../src/data/annual2026Soundtrack.mjs';
+import {annualSoundtrackTracks,isAnnualMp3,readAnnualSoundtrack,soundtrackKey,trackStorageKey} from '../src/utils/annualSoundtrackConfig.mjs';
 const url='https://www.musiclub.org'+ANNUAL_SOUNDTRACK[0].src;
 function assets({status=200}={}){
   const calls=[];
@@ -39,4 +40,60 @@ test('missing assets and conditional responses stay unchanged and only known son
   for(const t of ANNUAL_SOUNDTRACK)assert.equal(isAnnualAudioPath(t.src),true);
   assert.equal(isAnnualAudioPath('/annual/2026/audio/other.mp3'),false);assert.equal(isAnnualAudioPath('/api/version'),false);
   const config=JSON.parse(fs.readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));assert.ok(config.assets.run_worker_first.includes('/annual/2026/audio/*'));
+});
+
+const uploadedId='a2cb00ea-0363-41a0-abc9-918eb5d5eff2';
+const uploadedPath=`/annual/2026/audio/custom/${uploadedId}.mp3`;
+const upload={id:uploadedId,title:'Pista de prueba',artist:'Artista de prueba',src:'https://example.test/forged.mp3'};
+
+test('the soundtrack accepts at most five distinct tracks and derives same-origin URLs',async()=>{
+  const stored=annualSoundtrackTracks([...ANNUAL_SOUNDTRACK,upload]);
+  assert.equal(stored.length,4);
+  assert.equal(stored[3].src,uploadedPath);
+  assert.equal(annualSoundtrackTracks([...stored,upload]),null);
+  assert.equal(annualSoundtrackTracks(Array(6).fill(upload)),null);
+  assert.equal(annualSoundtrackTracks([{...upload,id:'../unexpected'}]),null);
+  assert.deepEqual(await readAnnualSoundtrack({get:async()=>null}),{version:null,tracks:annualSoundtrackTracks(ANNUAL_SOUNDTRACK)});
+  assert.deepEqual(await readAnnualSoundtrack({get:async()=>({etag:'empty',json:async()=>[]})}),{version:'empty',tracks:[]});
+});
+
+test('only the published manifest can expose an uploaded MP3 and supports exact byte ranges',async()=>{
+  const bytes='0123456789',key=trackStorageKey(uploadedId),calls=[];
+  let published=false;
+  const bucket={
+    head:async requested=>requested===key?{size:bytes.length,httpEtag:'"uploaded"',uploaded:new Date('2026-12-28T12:00:00Z')}:null,
+    get:async(requested,options)=>{
+      if(requested===soundtrackKey)return {etag:'manifest',json:async()=>published?[upload]:[]};
+      calls.push({requested,options});
+      const range=options?.range;
+      return {body:new Response(range?bytes.slice(range.offset,range.offset+range.length):bytes).body};
+    },
+  };
+  const env={NEXT_INC_CACHE_R2_BUCKET:bucket},file='https://www.musiclub.org'+uploadedPath;
+  assert.equal(isAnnualAudioPath(uploadedPath),true);
+  assert.equal((await annualAudioResponse(new Request(file),env)).status,404);
+  assert.equal(calls.length,0);
+  published=true;
+  const head=await annualAudioResponse(new Request(file,{method:'HEAD'}),env);
+  assert.equal(head.status,200);
+  assert.equal(head.headers.get('content-length'),'10');
+  assert.equal(calls.length,0);
+  const part=await annualAudioResponse(new Request(file,{headers:{Range:'bytes=1-4'}}),env);
+  assert.equal(part.status,206);
+  assert.equal(part.headers.get('content-range'),'bytes 1-4/10');
+  assert.equal(await part.text(),'1234');
+  assert.deepEqual(calls,[{requested:key,options:{range:{offset:1,length:4}}}]);
+  const invalid=await annualAudioResponse(new Request(file,{headers:{Range:'bytes=99-'}}),env);
+  assert.equal(invalid.status,416);
+  assert.equal(invalid.headers.get('content-range'),'bytes */10');
+});
+
+test('MP3 validation looks for a Layer III frame after an optional ID3 tag',async()=>{
+  const frame=new Uint8Array(64);frame.set([0xff,0xfb,0x90,0x64]);
+  const tag=new Uint8Array([0x49,0x44,0x33,3,0,0,0,0,0,3,0,0,0]);
+  assert.equal(await isAnnualMp3(new Blob([frame])),true);
+  assert.equal(await isAnnualMp3(new Blob([tag,frame])),true);
+  assert.equal(await isAnnualMp3(new Blob([tag,new Uint8Array(64)])),false);
+  assert.equal(await isAnnualMp3(new Blob([frame.slice(0,4)])),false);
+  assert.equal(await isAnnualMp3(new Blob(['not an mp3'])),false);
 });

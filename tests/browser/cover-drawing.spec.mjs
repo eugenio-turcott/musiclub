@@ -127,9 +127,11 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   const guide = page.locator('canvas[aria-hidden=true]');
   await expect(guide).toBeVisible();
   expect(workers.length).toBeGreaterThan(0);
-  await page.getByRole('button', {name: 'Ocultar guía'}).click();
+  const grayscaleGuide = page.getByRole('button', {name: 'Blanco y negro'});
+  const hybridGuide = page.getByRole('button', {name: 'Máscaras guiadas + zonas + tinta'});
+  await grayscaleGuide.click();
   await expect(guide).toBeHidden();
-  await page.getByRole('button', {name: 'Ver guía'}).click();
+  await grayscaleGuide.click();
   await expect(guide).toBeVisible();
   await expect.poll(() => guide.evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(true);
@@ -140,12 +142,18 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   await intensity.press('End');
   await expect(guide).toHaveCSS('opacity', '1');
   const grayscale = await guide.evaluate(element => element.toDataURL());
-  await page.getByRole('combobox', {name:'Tipo de guía'}).selectOption('hybrid');
+  await hybridGuide.click();
+  await expect(grayscaleGuide).toHaveAttribute('aria-pressed','true');
+  await expect(hybridGuide).toHaveAttribute('aria-pressed','true');
   await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(grayscale);
+  const combined = await guide.evaluate(element => element.toDataURL());
+  await grayscaleGuide.click();
+  await expect(guide).toBeVisible();
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(combined);
   const hybrid = await guide.evaluate(element => element.toDataURL());
-  await page.getByRole('button', {name:'Ocultar guía'}).click();
+  await hybridGuide.click();
   await expect(guide).toBeHidden();
-  await page.getByRole('button', {name:'Ver guía'}).click();
+  await hybridGuide.click();
   await expect(guide).toBeVisible();
   await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(hybrid);
   await expect(paintMeter).toHaveAttribute('value','0');

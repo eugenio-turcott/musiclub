@@ -253,7 +253,7 @@ test('administrators scroll the club ranking vertically from 20 to 1 with statis
   await expect(page.getByRole('region',{name:'Mi XP de actividad',exact:true})).toBeVisible();
   await page.getByRole('region',{name:'Mi XP de actividad',exact:true}).evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
   await page.screenshot({path:'outputs/annual-personal-stats-'+info.project.name+'.png',animations:'disabled'});
-  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await page.getByRole('button',{name:'Ver Próximamente',exact:true}).click();await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();await revealSoon(page);await expect(page.getByText('PRÓXIMAMENTE',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await page.getByRole('button',{name:'Ver adelanto',exact:true}).click();await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();await revealSoon(page);await expect(page.getByText('PRÓXIMAMENTE',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await page.getByRole('button',{name:'Volver a la vista previa',exact:true}).click();await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();await expect(rail.locator('article')).toHaveCount(20);expect(state.reads()).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -285,7 +285,7 @@ test('native icons stay readable across release scenes, personal themes and the 
     await expect(page.locator(`#mi-2026 [aria-live="polite"][data-theme="${theme}"]`)).toHaveCSS('background-color',bg);
     await expectReadableIcons(page.locator(`#mi-2026 [aria-live="polite"][data-theme="${theme}"]`));
   }
-  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await page.getByRole('button',{name:'Ver Próximamente',exact:true}).click();await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();await revealSoon(page);
+  await page.getByRole('button',{name:'Abrir vista de administrador',exact:true}).click();await page.getByRole('button',{name:'Ver adelanto',exact:true}).click();await page.getByRole('button',{name:'Cerrar vista de administrador',exact:true}).click();await revealSoon(page);
   await expectReadableIcons(page.locator('[aria-label="Edición anual de Musiclub"]'));
 });
 test('own annual cards export every format and keep the correct image proportions',async({page},info)=>{

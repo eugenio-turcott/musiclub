@@ -1,7 +1,8 @@
 import {ANNUAL_SOUNDTRACK} from '../data/annual2026Soundtrack.mjs';
+import {customTrackId,readAnnualSoundtrack,trackStorageKey} from '../utils/annualSoundtrackConfig.mjs';
 
 const tracks=new Map(ANNUAL_SOUNDTRACK.map(track=>[track.src,track]));
-export const isAnnualAudioPath=pathname=>tracks.has(pathname);
+export const isAnnualAudioPath=pathname=>tracks.has(pathname)||Boolean(customTrackId(pathname));
 
 export function audioByteRange(value,size){
   if(!value||!/^bytes=/i.test(value.trim())||value.includes(','))return null;
@@ -44,9 +45,12 @@ function rangeValidatorMatches(value,headers){
   return Number.isFinite(modified)&&Number.isFinite(requested)&&modified<=requested;
 }
 export async function annualAudioResponse(request,env){
-  const track=tracks.get(new URL(request.url).pathname);
-  if(!track)return new Response(null,{status:404});
+  const path=new URL(request.url).pathname;
+  if(!isAnnualAudioPath(path))return new Response(null,{status:404});
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+  const customId=customTrackId(path);
+  if(customId)return uploadedAudioResponse(request,env.NEXT_INC_CACHE_R2_BUCKET,customId);
+  const track=tracks.get(path);
   const assetHeaders=new Headers(request.headers);assetHeaders.delete('range');assetHeaders.delete('if-range');assetHeaders.set('accept-encoding','identity');
   const asset=await env.ASSETS.fetch(new Request(request,{headers:assetHeaders}));
   if(asset.status!==200)return asset;
@@ -57,4 +61,32 @@ export async function annualAudioResponse(request,env){
   if(!range)return new Response(request.method==='HEAD'?null:fixedBody(asset.body,size),{status:200,headers});
   const length=range.end-range.start+1;headers.set('content-range',`bytes ${range.start}-${range.end}/${size}`);headers.set('content-length',String(length));
   return new Response(fixedBody(sliceBody(asset.body,range.start,range.end),length),{status:206,headers});
+}
+
+async function uploadedAudioResponse(request,bucket,id){
+  try{
+    const soundtrack=await readAnnualSoundtrack(bucket);
+    if(!soundtrack.tracks.some(track=>track.id===id))return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+    const key=trackStorageKey(id),asset=await bucket.head(key);
+    if(!asset)return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+    const headers=new Headers({
+      'content-type':'audio/mpeg','accept-ranges':'bytes','content-length':String(asset.size),
+      etag:asset.httpEtag,'last-modified':asset.uploaded.toUTCString(),'cache-control':'public, max-age=300',
+      'x-content-type-options':'nosniff',
+    });
+    if(request.method==='HEAD')return new Response(null,{headers});
+    const range=rangeValidatorMatches(request.headers.get('if-range'),headers)?audioByteRange(request.headers.get('range'),asset.size):null;
+    if(range?.invalid){
+      headers.set('content-range',`bytes */${asset.size}`);headers.set('content-length','0');headers.set('cache-control','no-store');
+      return new Response(null,{status:416,headers});
+    }
+    const length=range?range.end-range.start+1:asset.size;
+    const result=range?await bucket.get(key,{range:{offset:range.start,length}}):await bucket.get(key);
+    if(!result?.body)return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+    if(range){
+      headers.set('content-range',`bytes ${range.start}-${range.end}/${asset.size}`);
+      headers.set('content-length',String(length));
+    }
+    return new Response(fixedBody(result.body,length),{status:range?206:200,headers});
+  }catch{return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});}
 }

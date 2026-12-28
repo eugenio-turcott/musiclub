@@ -40,7 +40,7 @@ test('the club ranks by its own annual score while global notes and scales remai
 test('global sections retain the reference sequence, their observed source and real metadata',async()=>{
  for(const key of ['albums','eps','singles','popular','critics','live','soundtracks','compilations','upcoming'])assert.ok(snapshot.groups[key]?.length,`${key} needs verified releases`);
  assert.equal(snapshot.source,'AOTY');assert.equal(snapshot.asOf,'2026-11-19');assert.equal(new Set(snapshot.releases.map(r=>r.id)).size,snapshot.releases.length);
- for(const r of snapshot.releases){assert.match(r.sourceUrl,/^https:\/\/(www\.albumoftheyear\.org\/album\/\d+|record\.club\/2026\/critics\/releases\/albums$)/);assert.ok(r.title&&r.artist);assert.match(r.releaseDate,/^202[67]-\d{2}-\d{2}$/);if(r.image)await fs.access(new URL('../public'+r.image,import.meta.url));for(const rating of Object.values(r.global)){assert.ok(rating.score>=0&&rating.score<=100);assert.ok(rating.count>=0);}}
+ for(const r of snapshot.releases){assert.match(r.sourceUrl,/^https:\/\/(www\.albumoftheyear\.org\/album\/\d+|record\.club\/2026\/critics\/releases\/albums$|pitchfork\.com\/reviews\/albums\/[^/]+\/$)/);assert.ok(r.title&&r.artist);assert.match(r.releaseDate,/^202[67]-\d{2}-\d{2}$/);if(r.image)await fs.access(new URL('../public'+r.image,import.meta.url));for(const rating of Object.values(r.global)){assert.ok(rating.score>=0&&rating.score<=100);assert.ok(rating.count>=0);}}
  const view=await fs.readFile(new URL('../src/components/AnnualWorld.jsx',import.meta.url),'utf8');const ids=['<AnnualWorldAtlas','id="eps"','id="sencillos"','<AnnualMonthly','<Reviews voices=','id="listas"','id="generos"','id="categorias"','id="proximo-2027"'];assert.ok(ids.every((id,i)=>!i||view.indexOf(id)>view.indexOf(ids[i-1])));
 });
 test('the main club ranking excludes singles, EPs, compilations and albums from other years',()=>{
@@ -56,6 +56,6 @@ test('the twenty-album critic consensus is independent of user scores and every 
  assert.equal(y.albums[0].title,'Popstar');assert.equal(y.albums[0].rank,1);assert.equal(y.criticalResearch.asOf,'2026-12-11');
  assert.ok(y.albums.every(r=>r.releaseDate.startsWith('2026-')&&r.type==='lp'));
  for(const m of y.monthly){assert.ok(m.release);assert.equal(Number(m.release.releaseDate.slice(5,7)),m.month);}
- assert.equal(y.monthly[11].release.title,'NITROUS');
+ assert.equal(y.monthly[11].release.title,'wor$t man in america');
  const modified=structuredClone(snapshot);modified.releases.forEach(r=>{if(r.global.user)r.global.user.score=100-r.global.user.score;});assert.deepEqual(buildAnnualYearbook(null,modified,{now:Date.parse('2026-12-11')}).albums.map(r=>r.id),y.albums.map(r=>r.id));
 });

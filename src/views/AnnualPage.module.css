@@ -350,3 +350,9 @@
  .root.root .clubNumbers :global(.ui-icon){width:26px;height:26px}
  .root.root .experience :is(h1,h2,h3,h4,p,strong,blockquote,dt,dd){word-break:normal}
 }
+.openingLoad {position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;gap:17px;background:radial-gradient(circle,#181126e8 0%,#1c142cb5 26%,#20162855 64%,#100d2233 100%);color:#fff3e8;text-shadow:0 3px 12px #0e0a13;pointer-events:none}
+.loadingVinyl {width:clamp(94px,24vw,155px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px solid #ffe9e080;box-shadow:0 10px 38px #0e081a,0 0 33px #f9a6cc65;background:repeating-radial-gradient(circle,transparent 0px 3px,#fff3 4px,#1116 5px),conic-gradient(#25203c 0 17%,#fab5c5 17% 38%,#242037 38% 62%,#a1ddc8 62% 81%,#25203c 81%);animation:annual-loading-spin 2s linear infinite}
+.loadingVinyl img {width:43%;height:43%;object-fit:contain;padding:6%;border-radius:50%;background:#2b2148}
+.openingLoad strong {font-size:clamp(15px,4vw,20px);text-align:center}
+@keyframes annual-loading-spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loadingVinyl{animation:none}}

@@ -4159,6 +4159,25 @@
       "sourceUrl": "https://www.albumoftheyear.org/album/2043585-2hollis-pirouette.php"
     },
     {
+      "id": "slayyyter-december-2026",
+      "title": "wor$t man in america",
+      "artist": "Slayyyter",
+      "type": "lp",
+      "releaseDate": "2026-12-04",
+      "genres": [
+        "Dance-Pop",
+        "Electroclash"
+      ],
+      "catalogId": "cb28a97e-7c3d-43fc-94d6-b0f0211442b3",
+      "release_type": "ALBUM",
+      "global": {},
+      "catalogPath": "/albumes/slayyyter-wor-t-girl-in-america-wor-t-man-in-america",
+      "image": "/annual/2026/covers/worst-man-december.webp",
+      "imageSource": "https://i.scdn.co/image/ab67616d0000b273ae88eba898aaa0458dc2806b",
+      "imageWidth": 640,
+      "sourceUrl": "https://pitchfork.com/reviews/albums/slayyyter-worst-man-in-america/"
+    },
+    {
       "id": "club-nitrous-2026",
       "title": "NITROUS",
       "artist": "Don Toliver",
@@ -4338,7 +4357,7 @@
     "9": "aoty-1919866",
     "10": "aoty-2010013",
     "11": "club-pirouette-2026",
-    "12": "club-nitrous-2026"
+    "12": "slayyyter-december-2026"
   },
   "curatedAsOf": "2026-12-11",
   "criticalResearch": {

@@ -7,9 +7,9 @@ import {useAnnualSoundtrack} from '../hooks/useAnnualSoundtrack';
 
 const Journey=createContext(null);
 export const useAnnualJourney=()=>useContext(Journey);
-export function AnnualJourney({children,enabled}){
+export function AnnualJourney({children,enabled,published}){
   const root=useRef(null),audio=useRef(null),stops=useRef([]),[position,setPosition]=useState({index:0,total:0,label:'Inicio',activeId:null});
-  const soundtrack=useAnnualSoundtrack(audio,root);
+  const soundtrack=useAnnualSoundtrack(audio,root,published);
   useEffect(()=>{
     const main=root.current.querySelector('main');if(!main)return;
     let frame=0,measureFrame=0,last='',disposed=false,chrome=0;
