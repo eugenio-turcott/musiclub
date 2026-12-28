@@ -134,9 +134,21 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   await expect.poll(() => guide.evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(true);
   const intensity = page.getByRole('slider', {name:'Intensidad de la guía'});
+  const paintMeter = page.getByRole('progressbar', {name:'Porcentaje del lienzo pintado'});
+  await expect(paintMeter).toHaveAttribute('value','0');
   await expect(guide).toHaveCSS('opacity', '0.68');
   await intensity.press('End');
   await expect(guide).toHaveCSS('opacity', '1');
+  const grayscale = await guide.evaluate(element => element.toDataURL());
+  await page.getByRole('combobox', {name:'Tipo de guía'}).selectOption('hybrid');
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).not.toBe(grayscale);
+  const hybrid = await guide.evaluate(element => element.toDataURL());
+  await page.getByRole('button', {name:'Ocultar guía'}).click();
+  await expect(guide).toBeHidden();
+  await page.getByRole('button', {name:'Ver guía'}).click();
+  await expect(guide).toBeVisible();
+  await expect.poll(() => guide.evaluate(element => element.toDataURL())).toBe(hybrid);
+  await expect(paintMeter).toHaveAttribute('value','0');
   expect(await page.getByRole('img', {name:'Lienzo para dibujar'}).evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(false);
 
@@ -195,8 +207,24 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   expect(data.subarray(center, center + 3).toString('hex')).toBe(fillColor);
   expect(await board.evaluate(element => element.getContext('2d').getImageData(
     Math.floor(element.width * .22), Math.floor(element.height * .22), 1, 1).data[3])).toBe(0);
+  await expect.poll(async () => Number(await paintMeter.getAttribute('value'))).toBeGreaterThan(12);
+  const painted = Number(await paintMeter.getAttribute('value'));
+  const paintOpacity = page.getByRole('slider', {name:'Opacidad del dibujo'});
+  const paintedImage = await board.evaluate(element => element.toDataURL());
+  await paintOpacity.press('Home');
+  await expect(board).toHaveCSS('opacity','0');
+  await expect(paintMeter).toHaveAttribute('value',String(painted));
+  expect(await board.evaluate(element => element.toDataURL())).toBe(paintedImage);
+  await paintOpacity.press('End');
+  await expect(board).toHaveCSS('opacity','1');
+  await page.getByRole('button', {name:'Borrar'}).click();
+  await paint(page);
+  await expect.poll(async () => Number(await paintMeter.getAttribute('value'))).toBeLessThan(painted);
+  await page.getByRole('button', {name:'Deshacer'}).click();
+  await expect(paintMeter).toHaveAttribute('value',String(painted));
   await page.getByRole('button', {name:'Deshacer'}).click();
   await page.getByRole('button', {name:'Deshacer'}).click();
+  await expect(paintMeter).toHaveAttribute('value','0');
 
   await page.getByRole('button', {name: 'Rellenar'}).click();
   await paint(page);
@@ -245,8 +273,13 @@ test('Pintudisco scores and exports trace and freehand on desktop', async ({page
   await expect(page.getByRole('link', {name: /Buscar Segundo disco en YouTube Music/})).toBeVisible();
   await expect(guide).toHaveCount(0);
   await expect(page.getByRole('button', {name: 'Rellenar'})).toHaveCount(0);
+  await expect(paintMeter).toHaveAttribute('value','0');
   await paint(page);
+  await expect.poll(async () => Number(await paintMeter.getAttribute('value'))).toBeGreaterThan(0);
+  const hardDrawing = await board.evaluate(element => element.toDataURL());
+  await paintOpacity.press('Home');
   await page.getByRole('button', {name: 'Calificar mi portada'}).click();
+  await expect(result.getByRole('img', {name:'Tu dibujo terminado'})).toHaveAttribute('src', hardDrawing);
   await expect(result.getByRole('img', {name: 'Portada original de Segundo disco'})).toBeVisible();
   await result.getByRole('button', {name:'Compartir a stories'}).click();
   await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Difícil.*de 100/})).toBeVisible();

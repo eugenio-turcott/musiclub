@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -19,9 +19,10 @@ import model from '../data/coverDrawingModel.json';
 import styles from './CoverDrawingGame.module.css';
 
 const PintudiscoShare = dynamic(() => import('./PintudiscoShare'), {ssr: false});
+const CoverField = memo(PintudiscoField);
 const providerIcons = {spotify: SpotifyLogo, apple: AppleMusicLogo, youtube: YouTubeMusicLogo, deezer: DeezerLogo};
 const MODES = [
-  {id: 'easy', title: 'Fácil', action: 'Colorea la portada', icon: 'brush', description: 'Pinta encima de la portada en blanco y negro y ajusta la intensidad de la guía.'},
+  {id: 'easy', title: 'Fácil', action: 'Colorea la portada', icon: 'brush', description: 'Pinta sobre la portada en blanco y negro o usa una guía de zonas y tinta.'},
   {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
 ];
 
@@ -145,12 +146,17 @@ export default function CoverDrawingGame({genre = ''}) {
   const [loading, setLoading] = useState({value: 0, label: 'Sorteando un disco'});
   const [xp, setXP] = useState(null);
   const [totalXP, setTotalXP] = useState(null);
+  const [painted, setPainted] = useState(0);
   const request = useRef(null);
   const stage = useRef(null);
   const roundId = useRef(0);
   const awardSession = useRef(null);
   const drawingInk = useRef(null);
   const saving = useRef(new Set());
+  const captureRelease = useCallback(release => {
+    setCaptured(release);
+    setPhase('choose');
+  }, []);
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
@@ -172,6 +178,7 @@ export default function CoverDrawingGame({genre = ''}) {
     const controller = new AbortController();
     request.current = controller;
     setMode(nextMode);
+    setPainted(0);
     setPhase('loading');
     setMessage('');
     setRound(null);
@@ -268,7 +275,15 @@ export default function CoverDrawingGame({genre = ''}) {
         title="Ver mi XP de Pintudisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
         <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco <UiIcon name="arrow" size={16}/>
       </Link>}
-      {!['field','choose'].includes(phase) && <button type="button" className={`${styles.secondary} ${styles.desktopAction}`} onClick={choose}>Cambiar dificultad</button>}
+      {!['field','choose'].includes(phase) && <div className={styles.desktopAction}>
+        <div className={styles.drawActions}>
+          {phase === 'draw' && <div className={styles.paintProgress}>
+            <div><span>Lienzo pintado</span><strong>{painted}%</strong></div>
+            <progress max="100" value={painted} aria-label="Porcentaje del lienzo pintado"/>
+          </div>}
+          <button type="button" className={styles.secondary} onClick={choose}>Cambiar dificultad</button>
+        </div>
+      </div>}
     </header>
 
     <section className={styles.desktopNotice} aria-label="Disponibilidad del juego">
@@ -280,7 +295,7 @@ export default function CoverDrawingGame({genre = ''}) {
     </section>
 
     <div ref={stage} tabIndex={-1} className={styles.stage}>
-      <PintudiscoField genre={genre} active={phase === 'field'} onCapture={release => {setCaptured(release); setPhase('choose');}}/>
+      <CoverField genre={genre} active={phase === 'field'} onCapture={captureRelease}/>
       {phase === 'choose' && captured && <>
         <div className={styles.capturedRelease}>
           <VinylCapsule size={36}/>
@@ -304,7 +319,8 @@ export default function CoverDrawingGame({genre = ''}) {
       </div>}
 
       {release && <>
-        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release} easy={mode === 'easy'} onSubmit={submit}/>}
+        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
+          easy={mode === 'easy'} onProgress={setPainted} onSubmit={submit}/>}
         {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title}
           xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}

@@ -14,7 +14,7 @@ export function fitCover(width, height, side) {
   return {x: Math.floor((side - w) / 2), y: Math.floor((side - h) / 2), width: w, height: h};
 }
 
-function blur(source, width, height) {
+export function blurCoverChannel(source, width, height) {
   const horizontal = new Float32Array(source.length);
   const result = new Float32Array(source.length);
   const weights = [1, 4, 6, 4, 1];
@@ -53,7 +53,7 @@ export function visualChannels({data, width, height}) {
 export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment = 4} = {}) {
   const {width, height} = image;
   const size = width * height;
-  const channels = visualChannels(image).map(channel => blur(channel, width, height));
+  const channels = visualChannels(image).map(channel => blurCoverChannel(channel, width, height));
   const strengths = new Float32Array(size);
   const directions = new Int8Array(size);
   for (let y = 1; y < height - 1; y++) {

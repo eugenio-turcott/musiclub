@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.5.1",
+    "latestVersion": "V.13.5.2",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Opacidad del dibujo",
+            "description": "Haz tu pintura translúcida para ver el fondo. El ajuste sólo afecta a la vista del lienzo.",
+            "type": "improvement"
+          },
+          {
+            "title": "Máscaras guiadas, zonas y tinta",
+            "description": "Cambia entre la fotografía en blanco y negro y una guía que combina zonas cerradas con líneas finas. Puedes ocultar ambas con el ojo.",
+            "type": "feature"
+          },
+          {
+            "title": "Porcentaje del lienzo pintado",
+            "description": "Consulta el avance junto a Cambiar dificultad. Se actualiza al pintar, rellenar, borrar o deshacer.",
+            "type": "design"
+          },
+          {
             "title": "El color que eliges",
             "description": "La guía queda debajo de la pintura. El cursor muestra el tamaño del pincel, y el gotero toma el color de la portada original.",
             "type": "improvement"
@@ -22,21 +37,6 @@
             "title": "Tus trazos también delimitan el relleno",
             "description": "Cierra una forma con el pincel y usa el bote dentro de ella.",
             "type": "improvement"
-          },
-          {
-            "title": "Un atrape a pantalla completa",
-            "description": "La cápsula viaja hacia la portada y la captura en el centro. Los discos recorren distancias mayores por el campo.",
-            "type": "design"
-          },
-          {
-            "title": "Tu XP de Pintudisco a la vista",
-            "description": "El contador del juego enlaza con su tarjeta en Mi Perfil. Los enlaces de la experiencia anterior abren Pintudisco o su Pool, y la cola se consulta en Escuchar más tarde.",
-            "type": "improvement"
-          },
-          {
-            "title": "Encuentra el disco antes de atraparlo",
-            "description": "Acércate a una portada para ampliarla. Las vecinas se apartan mientras apuntas con la cápsula.",
-            "type": "design"
           }
         ]
       },

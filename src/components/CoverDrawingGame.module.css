@@ -31,6 +31,22 @@
 .game[data-playing='true'] .header h1 { font-size: clamp(1.8rem, 3vw, 3.05rem); }
 .game .back span { margin-right: 4px; }
 .header > .release { display: none; }
+.drawActions { display: flex; align-items: center; gap: 10px; }
+.drawActions button { white-space: nowrap; }
+.paintProgress {
+  min-width: 120px; padding: 8px 10px; border: 1px solid #7cbd9f3b;
+  border-radius: 10px; background: #191d30; color: var(--muted);
+}
+.paintProgress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.paintProgress span { font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.paintProgress strong { font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--lime); }
+.paintProgress progress {
+  display: block; width: 100%; height: 4px; margin-top: 5px; overflow: hidden;
+  appearance: none; border: 0; border-radius: 6px; background: #3a334d;
+}
+.paintProgress progress::-webkit-progress-bar { background: #3a334d; }
+.paintProgress progress::-webkit-progress-value { background: #c7ed9d; border-radius: 6px; }
+.paintProgress progress::-moz-progress-bar { background: #c7ed9d; border-radius: 6px; }
 .desktopNotice {
   display: flex; align-items: start; gap: 15px; max-width: 640px;
   border: 1px solid var(--line); border-radius: 20px; background: var(--panel);
@@ -276,8 +292,19 @@
 }
 .toolRow button[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .toolRow button:disabled, .primary:disabled { opacity: .48; cursor: default; }
-.guideActions { display: flex; align-items: center; gap: 7px; }
-.guideActions input:disabled { opacity: .45; }
+.guideActions { display: grid; gap: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
+.guideChoice { position: relative; }
+.guideSelect, .layerSlider { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .73rem; font-weight: 700; }
+.guideSelect > span { min-height: 28px; padding: 5px 38px 0 0; }
+.guideSelect select {
+  width: 100%; min-height: 36px; min-width: 0; padding: 4px 6px;
+  font: inherit;
+  border: 1px solid var(--line); border-radius: 8px; background: #292135; color: var(--ink);
+}
+.layerSlider > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.layerSlider b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+.layerSlider input { width: 100%; min-height: 28px; accent-color: var(--pink); }
+.layerSlider input:disabled { opacity: .45; }
 .iconTool, .toolRow .iconTool, .adjustments .iconTool {
   display: grid;
   place-items: center;
@@ -292,7 +319,8 @@
 }
 .iconTool:hover:not(:disabled) { border-color: var(--pink); }
 .iconTool:disabled { opacity: .42; cursor: default; }
-.adjustments .iconTool[aria-pressed='true'] { background: #eedbed; color: #241b30; }
+.guideChoice .iconTool { position: absolute; top: 0; right: 0; width: 32px; height: 28px; min-height: 28px; }
+.guideChoice .iconTool[aria-pressed='true'] { background: #eedbed; color: #241b30; }
 .adjustments { align-items: center; justify-content: space-between; }
 .adjustments label { display: flex; align-items: center; gap: 8px; font-size: .83rem; color: var(--muted); }
 .adjustments input { accent-color: var(--pink); width: clamp(95px, 15vw, 145px); min-height: 44px; }

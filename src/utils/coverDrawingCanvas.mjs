@@ -1,5 +1,5 @@
 import artwork from './artworkPalette.cjs';
-import {ANALYSIS_SIZE, PAPER, fullCoverFrame} from './coverDrawing.mjs';
+import {ANALYSIS_SIZE, PAPER, blurCoverChannel, fullCoverFrame} from './coverDrawing.mjs';
 import {distinctDrawingColors, extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
 
@@ -10,17 +10,38 @@ function canvas(width, height = width) {
   return element;
 }
 
+function inkCoverage(data) {
+  let alpha = 0;
+  for (let i = 3; i < data.length; i += 4) alpha += data[i];
+  return alpha * 4 / (data.length * 255);
+}
+
+export function paintedPercent(data) {
+  const coverage = inkCoverage(data);
+  if (coverage === 0 || coverage === 1) return coverage * 100;
+  return Math.max(.1, Math.min(99.9, Math.round(coverage * 1000) / 10));
+}
+
+export function createPaintMeter() {
+  const sample = canvas(160);
+  const context = sample.getContext('2d', {willReadFrequently:true});
+  context.globalCompositeOperation = 'copy';
+  context.imageSmoothingQuality = 'high';
+  return source => {
+    context.drawImage(source, 0, 0, sample.width, sample.height);
+    return paintedPercent(context.getImageData(0, 0, sample.width, sample.height).data);
+  };
+}
+
 function paperPixels(source, frame) {
   const sample = canvas(ANALYSIS_SIZE);
   const ctx = sample.getContext('2d', {willReadFrequently: true});
   ctx.drawImage(source, frame.x, frame.y, frame.width, frame.height, 0, 0, sample.width, sample.height);
   const {data} = ctx.getImageData(0, 0, sample.width, sample.height);
-  let ink = 0;
-  for (let a = 3; a < data.length; a += 4) ink += data[a];
   ctx.globalCompositeOperation = 'destination-over';
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, sample.width, sample.height);
-  return {pixels: ctx.getImageData(0, 0, sample.width, sample.height), ink:data, coverage: ink / (sample.width * sample.height * 255)};
+  return {pixels: ctx.getImageData(0, 0, sample.width, sample.height), ink:data, coverage:inkCoverage(data)};
 }
 
 export const readDrawing = paperPixels;
@@ -36,16 +57,19 @@ function coverSample(image, aspect, resolution) {
   return ctx.getImageData(0, 0, element.width, element.height);
 }
 
+function projectBorderPoint({width, height}, frame) {
+  const stride = width * 2 + 1;
+  return point => [(point % stride) / (2 * width) * frame.width, Math.floor(point / stride) / (2 * height) * frame.height];
+}
+
 function projectCoverZones(regions, frame) {
-  const stride = regions.width * 2 + 1;
-  const x = point => (point % stride) / (2 * regions.width) * frame.width;
-  const y = point => Math.floor(point / stride) / (2 * regions.height) * frame.height;
+  const point = projectBorderPoint(regions, frame);
   const loops = traceZoneLoops(regions);
   return loops.map(zone => {
     const path = new Path2D();
     for (const loop of zone) {
-      path.moveTo(x(loop[0]), y(loop[0]));
-      for (let i = 1; i < loop.length - 1; i++) path.lineTo(x(loop[i]), y(loop[i]));
+      path.moveTo(...point(loop[0]));
+      for (let i = 1; i < loop.length - 1; i++) path.lineTo(...point(loop[i]));
       path.closePath();
     }
     return path;
@@ -86,6 +110,48 @@ export function renderCoverGuide(image, frame) {
   const original = ctx.getImageData(0, 0, frame.width, frame.height);
   const shades = new ImageData(monochromeGuide(original), frame.width, frame.height);
   ctx.putImageData(shades, 0, 0);
+  return guide;
+}
+
+export function renderHybridGuide({frame, reference, regions}) {
+  const point = projectBorderPoint(regions, frame);
+  const seams = new Path2D();
+  for (let i = 0; i < regions.borders.length; i += 4) {
+    if (!regions.borders[i + 3]) continue;
+    seams.moveTo(...point(regions.borders[i]));
+    seams.lineTo(...point(regions.borders[i + 1]));
+  }
+
+  const sample = coverSample(reference, frame, 448);
+  const {width, height, data} = sample;
+  const luma = Float32Array.from({length:width * height}, (_, index) => {
+    const i = index * 4;
+    return (.2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]) / 255;
+  });
+  const fine = blurCoverChannel(luma, width, height);
+  const broad = blurCoverChannel(blurCoverChannel(fine, width, height), width, height);
+  const texture = canvas(width, height);
+  const stamp = texture.getContext('2d');
+  const ink = stamp.createImageData(width, height);
+  // Keep the fine ink light, with stronger lines where the closed zones meet.
+  for (let i = 0; i < fine.length; i++) {
+    const difference = fine[i] - .982 * broad[i];
+    ink.data[i * 4 + 3] = 142 * Math.max(0, -Math.tanh((difference + .0065) * 105));
+  }
+  stamp.putImageData(ink, 0, 0);
+
+  const guide = canvas(frame.width, frame.height);
+  const context = guide.getContext('2d');
+  context.drawImage(texture, 0, 0, frame.width, frame.height);
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.globalCompositeOperation = 'destination-out';
+  context.lineWidth = Math.max(frame.width, frame.height) / 155;
+  context.stroke(seams);
+  context.globalCompositeOperation = 'source-over';
+  context.lineWidth = Math.max(1.5, Math.max(frame.width, frame.height) * .0025);
+  context.strokeStyle = '#302441dc';
+  context.stroke(seams);
   return guide;
 }
 

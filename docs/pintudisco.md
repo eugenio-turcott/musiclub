@@ -8,9 +8,11 @@ La partida se habilita a partir de 760 px con mouse o trackpad. La mesa se distr
 
 ## Guía y escucha
 
-Fácil muestra la portada completa en blanco y negro con intensidad ajustable y habilita el relleno. Difícil abre un lienzo en blanco con la portada de referencia al lado. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Cuando falta el enlace de una edición en alguna plataforma, el botón abre la búsqueda del artista y el título.
+Fácil permite cambiar entre la portada en blanco y negro y «Máscaras guiadas + zonas + tinta». El contorno de la segunda guía sale de las mismas zonas cerradas que usa el bote de pintura. La tinta fina recupera detalles de la portada. El ojo oculta la guía seleccionada, y su intensidad tiene un control aparte. Difícil abre un lienzo en blanco con la portada de referencia al lado.
 
-La guía se ve debajo de la pintura. Su intensidad sólo afecta a las zonas que aún dejan ver el fondo. El círculo del cursor indica el grosor del pincel y la goma al nivel de zoom actual. En Fácil, rellena dentro de un contorno cerrado que dibujaste o usa las zonas de la portada. El gotero toma colores directamente de la portada de referencia. La calificación y la imagen que compartes usan sólo el dibujo. [Segmentación por grafos](https://www.cs.cornell.edu/~dph/papers/seg-ijcv.pdf).
+En ambos modos, «Opacidad del dibujo» ajusta cómo se ve la pintura sobre el fondo. «Lienzo pintado», al lado de «Cambiar dificultad», muestra la proporción del lienzo cubierta por tinta. Se actualiza al pintar, rellenar, borrar y deshacer. Los ajustes de vista quedan fuera del porcentaje, la calificación y la imagen compartida.
+
+El círculo del cursor indica el grosor del pincel o la goma al nivel de zoom actual. En Fácil, rellena dentro de un contorno cerrado que dibujaste o usa las zonas de la portada. El gotero toma colores directamente de la portada de referencia. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Si falta un enlace de la edición, se abre una búsqueda por artista y título.
 
 La paleta extrae hasta 96 tonos representativos junto con los dominantes y los neutros del lienzo. Las historias se generan en el navegador en PNG de 1080 × 1920 y muestran el dibujo, la portada, el modo y la nota.
 

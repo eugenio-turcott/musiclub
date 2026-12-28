@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
-import {monochromeGuide} from '../src/utils/coverDrawingCanvas.mjs';
+import {monochromeGuide, paintedPercent} from '../src/utils/coverDrawingCanvas.mjs';
 import {connectedDrawingArea, paintDrawingArea} from '../src/utils/drawingFloodFill.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
@@ -38,6 +38,20 @@ test('the grayscale guide keeps shadows, highlights and fine marks as separate t
   assert.ok(opacity(39,32) < opacity(35,32));
   assert.ok(opacity(39,32) > opacity(60,32));
   assert.equal(opacity(60,32), 0);
+});
+
+test('painted coverage counts ink alpha and reserves a full meter for an opaque canvas', () => {
+  const ink = new Uint8ClampedArray(16);
+  ink[0] = 240;
+  assert.equal(paintedPercent(ink), 0);
+  ink[3] = 255;
+  assert.equal(paintedPercent(ink), 25);
+  ink[7] = 128;
+  assert.equal(paintedPercent(ink), 37.5);
+  ink[7] = ink[11] = ink[15] = 255;
+  assert.equal(paintedPercent(ink), 100);
+  ink[15] = 254;
+  assert.ok(paintedPercent(ink) < 100);
 });
 
 test('the bucket uses closed brush borders and can recolor a filled region without crossing the outline', () => {
