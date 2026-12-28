@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.0.1",
+    "latestVersion": "V.13.1.0",
     "date": "2026-12-28",
     "updatedAt": "2026-12-28",
     "title": "Prensa tu vinilo",
@@ -13,6 +13,16 @@
       {
         "title": "Mejoras del club",
         "changes": [
+          {
+            "title": "Dos formas de dibujar",
+            "description": "Colorea sobre un calco en Fácil o memoriza la portada y empieza con un lienzo limpio en Difícil.",
+            "type": "feature"
+          },
+          {
+            "title": "Compara las portadas",
+            "description": "Compara tu dibujo con el original y recibe una puntuación de parecido visual en formas, color y composición.",
+            "type": "feature"
+          },
           {
             "title": "Una revelación más grande",
             "description": "La portada y el vinilo crecen en móvil y escritorio. Prensar y reseñar están junto a la información del release, con iconos más grandes.",
@@ -27,11 +37,6 @@
             "title": "La aguja descubre los discos",
             "description": "Arrastra la aguja para ver fragmentos de portadas o toca un surco. La cápsula conserva su apertura animada y te muestra el release y su género.",
             "type": "feature"
-          },
-          {
-            "title": "Tu prensado sigue contigo",
-            "description": "Mi vinilo conserva los surcos de una edición empezada o terminada y sincroniza el avance cuando vuelves a tu cuenta. Las reseñas y los descubrimientos anteriores siguen disponibles.",
-            "type": "improvement"
           }
         ]
       },

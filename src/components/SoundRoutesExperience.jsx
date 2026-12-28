@@ -319,6 +319,9 @@ export default function SoundRoutesExperience({
     </section>}
     <OrbitalExplorer key={account} {...{primary, secondary, candidates, grooves, disabled, busy, onDraw}}
       arrival={arrivalGroove} onClear={() => chooseGenre('all')} onShare={shareEdition}/>
+    <Link to="/pinta-el-disco" className={styles.coverGameLink}>
+      <UiIcon name="brush" size={22} tone="inherit"/> Pinta el disco <span aria-hidden="true">↗</span>
+    </Link>
 
     {panel === 'library' && <Panel title="Géneros" onClose={closePanel}>
       <GenreLibrary library={library} selected={selectedGenre} explored={journal.explored} onChoose={chooseGenre}/>

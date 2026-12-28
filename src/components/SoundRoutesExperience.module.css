@@ -1,4 +1,10 @@
 .experience {max-width:1100px;margin:0 auto;color:#f4f3fa}
+.coverGameLink {
+  display:flex;align-items:center;gap:9px;width:fit-content;margin:12px 0 0;
+  min-height:44px;padding:7px 14px;border:1px solid #f6aaca75;border-radius:12px;background:#302239;color:#ffd5ee;
+  font-size:.86rem;font-weight:800;
+}
+.coverGameLink:hover,.coverGameLink:focus-visible {background:#f6aaca;color:#231629}
 .edition {
   display:flex;align-items:center;gap:clamp(8px,3vw,18px);padding:10px;min-width:0;
   border-radius:15px;border:1px solid #d8a7db4d;background:linear-gradient(140deg,#362442,#1d1d30);

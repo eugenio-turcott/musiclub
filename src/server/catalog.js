@@ -21,6 +21,7 @@ import {readCatalogPages} from './catalogPages.mjs';
 import {suggestedReleases,sharesReleaseArtist} from '../utils/relatedReleases.mjs';
 import visibility from '../utils/catalogVisibility.cjs';
 import discovery from '../utils/releaseDiscovery.cjs';
+import {drawingRelease} from '../utils/coverDrawingSources.mjs';
 
 const publicDatabaseURL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
 const ALBUM_FIELDS = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,tracks,genres,spotify_link,youtube_link,apple_music_link,other_link,reviews_enabled,created_at,total_tracks,label,country,barcode,mbid,public_content_updated_at,canonical_album_id,dominant_colors,palette_image_url';
@@ -96,6 +97,13 @@ const getReleaseDetails=unstable_cache(async ids=>{
 },['release-details-v1278',publicDatabaseURL],{revalidate:60,tags:['catalog']});
 
 export const getPublicCollection = unstable_cache(async () => cards.catalogCards(discovery.collapseReleaseDiscovery((await getPublicCatalog()).albums,{keepAll:true})), ['public-collection-cards-v1293', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
+
+export const getCoverDrawingCollection = cache(async () => {
+  const fields = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,total_tracks,spotify_link,apple_music_link,youtube_link,other_link,canonical_album_id,dominant_colors,palette_image_url';
+  const today = new Date().toISOString().slice(0, 10);
+  const albums = await allRows(client(), 'albums', fields);
+  return albums.map(album => drawingRelease(album, today)).filter(Boolean);
+});
 
 // Musical metadata only: suggestions do not read reviews or user preferences.
 export const getPublicRelatedReleases=unstable_cache(async id=>{

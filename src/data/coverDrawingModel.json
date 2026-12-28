@@ -1,0 +1,14 @@
+{
+  "weights": [
+    0.21555226,
+    0.25130764,
+    0.16644985,
+    0.16329417,
+    0.16718491,
+    0.03621116
+  ],
+  "trainingCovers": 32,
+  "validationCovers": 9,
+  "validationPairs": 126,
+  "validationAccuracy": 1
+}

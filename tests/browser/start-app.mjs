@@ -7,6 +7,20 @@ import { tables } from './fixtures.mjs';
 
 const dbPort=54329;
 const server=http.createServer(async(request,response)=>{
+  if (request.url === '/__fixture/cover-drawing' && ['POST', 'DELETE'].includes(request.method)) {
+    const ids = ['00000000-0000-4000-8000-000000000091', '00000000-0000-4000-8000-000000000092'];
+    tables.albums.splice(0, tables.albums.length, ...tables.albums.filter(album => !ids.includes(album.id)));
+    if (request.method === 'POST') {
+      for (const [index, id] of ids.entries()) {
+        const cover = index ? 'ariana' : 'angine';
+        const image_url = `/annual/2026/covers/${cover}.webp`;
+        tables.albums.push({...tables.albums[0], id, album_name: `Pinta: ${cover}`, image_url,
+          palette_image_url: image_url, dominant_colors: ['#ce6928']});
+      }
+    }
+    response.writeHead(204).end();
+    return;
+  }
   if(request.url==='/__fixture/spotify-long-release'&&['POST','DELETE'].includes(request.method)){
     const id='00000000-0000-4000-8000-000000000060';tables.albums.splice(0,tables.albums.length,...tables.albums.filter(a=>a.id!==id));
     if(request.method==='POST'){
