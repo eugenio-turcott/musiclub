@@ -4,7 +4,8 @@ import identity from './releaseIdentity.cjs';
 import library from './releaseLibrary.cjs';
 
 const releaseId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
-const localArtwork = /^\/(?:annual\/2026\/(?:covers|global)|editorial|grammys\/2027\/releases)\/[a-z\d_-]+\.(?:webp|jpe?g|png|avif)$/i;
+const localArtwork = /^\/(?:annual\/2026\/(?:covers|global)|editorial|grammys\/2027\/(?:releases|artwork))\/[a-z\d_-]+\.(?:webp|jpe?g|png|avif)$/i;
+const spotifyCoverAlias = /^https:\/\/image-cdn-(?:ak|fa)\.spotifycdn\.com(\/image\/[a-f\d]{40})(?:[?#].*)?$/i;
 const platforms = [
   {id:'spotify', name:'Spotify', field:'spotify_link', hosts:['open.spotify.com'], check:(url, single) =>
     /^\/(?:intl-[a-z-]+\/)?album\/[a-z\d]{22}\/?$/i.test(url.pathname) ||
@@ -42,7 +43,8 @@ const platforms = [
 export function drawingArtwork(value) {
   if (typeof value !== 'string') return null;
   if (localArtwork.test(value)) return value;
-  const remote = artwork.permittedArtworkURL(value);
+  const spotifyPath = spotifyCoverAlias.exec(value)?.[1];
+  const remote = artwork.permittedArtworkURL(spotifyPath ? `https://i.scdn.co${spotifyPath}` : value);
   if (!remote || remote.port) return null;
   if (remote.hostname === 'www.musiclub.org') return localArtwork.test(remote.pathname) ? remote.pathname : null;
   if (remote.hostname.endsWith('.supabase.co') && !remote.pathname.startsWith('/storage/v1/object/public/')) return null;

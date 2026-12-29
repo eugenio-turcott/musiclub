@@ -314,6 +314,11 @@ test('a round uses a published musical release and palette tied to its own artwo
   assert.equal(drawingArtwork('https://pictures.supabase.co/auth/v1/user'), null);
   assert.equal(drawingArtwork('https://www.musiclub.org/api/profile'), null);
   assert.equal(drawingArtwork('https://i.scdn.co/image/ab67616d00001e020123'), 'https://i.scdn.co/image/ab67616d0000b2730123');
+  const spotifyCover='ab67616d0000b273fb25458af0290a7f31ee73b5';
+  assert.equal(drawingArtwork(`https://image-cdn-fa.spotifycdn.com/image/${spotifyCover}`),`https://i.scdn.co/image/${spotifyCover}`);
+  assert.equal(drawingArtwork(`https://image-cdn-fa.spotifycdn.com/image/${spotifyCover}?width=300`),`https://i.scdn.co/image/${spotifyCover}`);
+  assert.equal(drawingArtwork(`https://image-cdn-fa.spotifycdn.com.example/image/${spotifyCover}`),null);
+  assert.equal(drawingArtwork('https://www.musiclub.org/grammys/2027/artwork/lennon.webp'),'/grammys/2027/artwork/lennon.webp');
   const links = drawingRelease({...release,
     apple_music_link: 'https://music.apple.com/mx/album/album-name/1050?i=1051',
     youtube_link: 'https://www.youtube.com/watch?v=aaaABBBCCCd&list=OLAK5uy_abc123defg',

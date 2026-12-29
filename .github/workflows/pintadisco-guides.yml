@@ -2,7 +2,7 @@ name: Preparar portadas de Pintadisco
 on:
   push:
     branches: [master]
-    paths: ['.github/workflows/pintadisco-guides.yml']
+    paths: ['.github/workflows/pintadisco-guides.yml', 'src/utils/coverDrawingSources.mjs']
   schedule:
     - cron: '41 9 * * *'
   workflow_dispatch:

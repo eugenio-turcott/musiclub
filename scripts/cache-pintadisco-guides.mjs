@@ -61,7 +61,8 @@ for(let offset=0;;offset+=500){
     const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
     const age=now-Date.parse(prior?.checked_at||0);
     if(valid&&age<(prior.error?3:30)*day){report.unchanged++;continue;}
-    queue.push({id:row.id,source,raw:row.image_url,prior:valid?prior:null,priority:!valid?0:prior.error?1:2});
+    const priority=!valid?(prior?.error&&source?-1:0):prior.error?1:2;
+    queue.push({id:row.id,source,raw:row.image_url,prior:valid?prior:null,priority});
   }
   if(data.length<500)break;
 }
