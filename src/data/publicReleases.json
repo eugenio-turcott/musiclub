@@ -2,14 +2,24 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.6.1",
+    "latestVersion": "V.13.6.2",
     "date": "2026-12-28",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "title": "Prensa tu vinilo",
     "summary": "Prensa tu vinilo lleva una tornamesa a Órbita Sonora para descubrir releases y crear una edición propia.",
     "tag": "Musiclub 13",
     "authorName": "Eugenio Turcott",
     "details": [
+      {
+        "title": "Perfiles, diseño y comunidad",
+        "changes": [
+          {
+            "title": "Nivel 2",
+            "description": "La XP de la partida sigue siendo la suma del nivel y del modo, multiplicada por el porcentaje de parecido.",
+            "type": "fix"
+          }
+        ]
+      },
       {
         "title": "La edición anual",
         "changes": [

@@ -21,7 +21,7 @@ La paleta extrae hasta 96 tonos representativos junto con los dominantes y los n
 | Complejidad de la portada | XP base |
 | --- | ---: |
 | Nivel 1 | 500 |
-| Nivel 2 | 100 |
+| Nivel 2 | 1 000 |
 | Nivel 3 | 2 000 |
 
 | Modo | XP base |

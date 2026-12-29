@@ -100,7 +100,8 @@ test('capture deals a cross-section of release formats and recognizes simple and
 
 test('painting XP uses the chosen mode and cover level and verifies ink independently of its RGB bytes', () => {
   assert.equal(paintingXP(1, 'easy', 85), 1275);
-  assert.equal(paintingXP(2, 'easy', 85), 935);
+  assert.equal(paintingXP(2, 'easy', 85), 1700);
+  assert.equal(paintingXP(2, 'hard', 100), 6000);
   assert.equal(paintingXP(3, 'hard', 85), 5950);
   assert.equal(paintingXP(2, 'hard', 101), 0);
   const ink = new Uint8Array(64 * 64 * 4);
@@ -158,6 +159,7 @@ test('the XP ledger hides pending rounds, restricts writes and credits a complet
       grant usage on schema auth to authenticated;
       insert into auth.users values ('${first}'), ('${other}');`);
     await db.exec(readFileSync(new URL('../supabase/migrations/20261228180000_pintudisco_xp.sql', import.meta.url), 'utf8'));
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261229174609_pintudisco_level_two_xp.sql', import.meta.url), 'utf8'));
     const {rows:[round]} = await db.query("insert into public.pintudisco_rounds(user_id,album_id,artwork_url,mode,level) values($1,$2,'/cover.webp','easy',1) returning id", [first,album]);
     assert.equal((await db.query('select * from public.public_pintudisco_progress')).rows.length, 0);
     await db.exec(`set role authenticated; set request.jwt.claim.sub = '${other}'`);
@@ -170,6 +172,8 @@ test('the XP ledger hides pending rounds, restricts writes and credits a complet
     assert.equal((await db.query(finish, [round.id])).affectedRows, 1);
     assert.equal((await db.query(finish, [round.id])).affectedRows, 0);
     assert.deepEqual((await db.query('select completed_count,total_xp from public.public_pintudisco_progress')).rows, [{completed_count:1,total_xp:1275}]);
+    const {rows:[corrected]} = await db.query("insert into public.pintudisco_rounds(user_id,album_id,artwork_url,mode,level,score,shape,color,composition,completed_at) values($1,$2,'/cover.webp','hard',2,85,85,85,85,now()) returning xp", [first,album]);
+    assert.equal(corrected.xp, 5100);
   } finally {await db.close();}
 });
 

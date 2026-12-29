@@ -1,6 +1,6 @@
 import {coverOutline, visualChannels} from './coverDrawing.mjs';
 
-export const PINTUDISCO_LEVEL_XP = Object.freeze({1: 500, 2: 100, 3: 2000});
+export const PINTUDISCO_LEVEL_XP = Object.freeze({1: 500, 2: 1000, 3: 2000});
 export const PINTUDISCO_MODE_XP = Object.freeze({easy: 1000, hard: 5000});
 
 export function paintingXP(level, mode, grade) {
