@@ -18,10 +18,12 @@ const day=86400000;
 const now=Date.now();
 const deadline=now+48*60000;
 const report={scanned:0,saved:0,unchanged:0,remaining:0,failed:[],apply};
-const {data:profile,error:profileError}=await db.from('pintadisco_guide_profiles').select('id,settings,started_at,completed_at')
+const {data:profile,error:profileError}=await db.from('pintadisco_guide_profiles').select('id,settings,started_at,completed_at,progress')
   .order('id',{ascending:false}).limit(1).maybeSingle();
 if(profileError)throw profileError;
 const version=guideVersion(profile?.id);
+const profileStarted=profile?.progress?.version===version;
+const profileCompleted=profileStarted&&Boolean(profile?.completed_at);
 const tuning=validateGuideTuning(profile?.settings||{});
 report.version=version;
 
@@ -75,7 +77,7 @@ for(let offset=0;;offset+=500){
     const age=now-Date.parse(prior?.checked_at||0);
     if(valid&&prior.asset_prefix&&!prior.error){
       ready.add(row.id);
-      if(age<30*day||(profile&&!profile.completed_at)){report.unchanged++;continue;}
+      if(age<30*day||(profile&&!profileCompleted)){report.unchanged++;continue;}
     }
     const recentFailure=(valid&&prior.error&&age<3*day)||
       (prior?.attempted_algorithm===version&&now-Date.parse(prior.attempted_at)<3*day);
@@ -86,7 +88,7 @@ for(let offset=0;;offset+=500){
   if(data.length<500)break;
 }
 queue.sort((a,b)=>a.priority-b.priority||String(a.prior?.checked_at||'').localeCompare(String(b.prior?.checked_at||'')));
-const batch=profile&&!profile.completed_at?queue:queue.slice(0,max);
+const batch=profile&&!profileCompleted?queue:queue.slice(0,max);
 const bucket=db.storage.from(GUIDE_BUCKET);
 const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides').upsert(row);if(error)throw error;}};
 async function processCover(item){
@@ -144,13 +146,13 @@ async function processCover(item){
 
 let index=0;
 async function saveProgress(phase='running'){
-  if(!apply||!profile||(!queue.length&&profile.completed_at))return;
+  if(!apply||!profile||(!queue.length&&profileCompleted))return;
   const timestamp=new Date().toISOString();
   const {error}=await db.from('pintadisco_guide_profiles').update({
-    started_at:profile.started_at||timestamp,
+    started_at:(profileStarted&&profile.started_at)||timestamp,
     completed_at:phase==='done'?timestamp:null,
     run_id:process.env.GITHUB_RUN_ID||null,
-    progress:{phase,total:report.scanned,ready:ready.size,failed:failures.size,remaining:report.scanned-ready.size-failures.size},
+    progress:{version,phase,total:report.scanned,ready:ready.size,failed:failures.size,remaining:report.scanned-ready.size-failures.size},
   }).eq('id',profile.id);
   if(error)throw error;
 }

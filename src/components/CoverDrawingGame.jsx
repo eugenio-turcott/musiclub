@@ -41,7 +41,7 @@ async function loadPreparedGuide(release,mode,signal){
     const segments=await fetch(manifest,{signal});
     if(!segments.ok)return null;
     const cached=await segments.json();
-    if(!isPlayableGuideVersion(cached.version)||!Array.isArray(cached.palette)||!cached.palette.length||!cached.zones?.[mode])return null;
+    if(!isPlayableGuideVersion(cached.version,mode)||!Array.isArray(cached.palette)||!cached.palette.length||!cached.zones?.[mode])return null;
     return {...cached,previews};
   }catch{return null;}
 }

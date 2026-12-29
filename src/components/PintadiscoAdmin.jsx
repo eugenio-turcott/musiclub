@@ -5,7 +5,7 @@ import {useAuth} from '../hooks/useAuth';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
-import {isPlayableGuideVersion} from '../utils/pintadiscoGuides.mjs';
+import {preparedDensity} from '../utils/pintadiscoGuides.mjs';
 import {PintadiscoAlgorithms} from './PintadiscoAlgorithms';
 import {PintadiscoLab} from './PintadiscoLab';
 import {UiIcon} from './UiIcon';
@@ -42,13 +42,12 @@ function CoverDialog({row,view,onClose}){
   const dialog=useDialogFocus(true,onClose);
   const [zoom,setZoom]=useState(1);
   const metrics=view==='metrics';
-  const density=NUMBERED_OPTIONS.find(option=>option.id===view)?.multiplier;
+  const multiplier=preparedDensity(row.guide?.algorithm,view);
   const previousVersion=!row.current&&Boolean(row.assets);
-  const multiplier=density&&(isPlayableGuideVersion(row.guide?.algorithm)?density:density/3);
   return <div className={styles.overlay} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="guide-dialog-title" className={styles.dialog}>
       <header><div><h2 id="guide-dialog-title">{row.title}</h2><p>{row.artist} · {metrics?'Detalles de similitud':previews[view]}
-        {multiplier&&` · ×${multiplier} zonas`}</p></div>
+        {multiplier>0&&` · ×${multiplier} zonas`}</p></div>
         <button type="button" onClick={onClose} aria-label="Cerrar vista previa"><UiIcon name="close"/></button></header>
       {previousVersion&&<p className={styles.previous}>Vista de la versión anterior de las guías</p>}
       {metrics?<div className={styles.results}>

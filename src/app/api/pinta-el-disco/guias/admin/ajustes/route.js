@@ -41,6 +41,11 @@ export async function POST(request) {
     const body=await request.text();
     if(body.length>4096)return reply({error:'Los ajustes exceden el tamaño permitido.'},413);
     payload=JSON.parse(body);
+    if(payload?.verifyConnection===true){
+      const result=await dispatchPintadiscoGuides({verifyConnection:true});
+      if(result.dispatch!=='github')return reply({error:'GitHub Actions no aceptó la prueba de conexión.'},503);
+      return reply(result,202);
+    }
     if(!Number.isSafeInteger(payload.previousId)||payload.previousId<0||!payload.settings||
       (payload.note!=null&&typeof payload.note!=='string'))return reply({error:'Ajustes inválidos.'},400);
     settings=validateGuideTuning(payload.settings);

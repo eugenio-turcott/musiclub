@@ -8,7 +8,7 @@ La extracción muestrea la portada completa, agrupa tonos cercanos en Oklab y co
 
 Las zonas adicionales se concentran donde hay variaciones de color que la primera división deja sin representar. El algoritmo compara el error perceptual de las propuestas y conserva la que mejor mantiene el color y las transiciones de la portada. Una zona pequeña en el diagnóstico cubre menos de 0.1 % del muestreo, con un mínimo de cuatro píxeles.
 
-- **Fácil** propone pintura por números. Surco crea tres zonas por color, Doble surco seis y Microsurco nueve. El mapa usa una muestra de 176 × 176 px. Las fronteras siguen las formas y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La guía opcional es Blanco y negro.
+- **Fácil** propone pintura por números. Surco crea cinco zonas por color, Doble surco diez y Microsurco quince. El mapa usa una muestra de 176 × 176 px. Las fronteras siguen las formas y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La guía opcional es Blanco y negro.
 - **Medio** conserva el pincel, el relleno y el gotero. Añade un lápiz de ancho fijo. Blanco y negro y Máscaras guiadas + zonas + tinta se pueden superponer y tienen controles de intensidad independientes.
 - **Difícil** abre el lienzo en blanco con la portada de referencia visible.
 
@@ -38,11 +38,13 @@ Cada portada preparada tiene cinco vistas WebP y un mapa JSON para el juego. El 
 
 ## Laboratorio de guías
 
-Aplica también `supabase/migrations/20261229204000_pintadisco_guide_profiles.sql` antes de desplegar el laboratorio. Abre **Administración → Guías de Pintadisco**, busca una portada y pulsa **Probar**. La vista permite regular contraste, sombras, umbrales de tinta, escala de las zonas, peso de bordes y color, y tamaño de los números. Las pruebas se ejecutan en el navegador y muestran los umbrales que resultaron para esa portada. Cuando hay una guía preparada, la prueba usa su paleta oficial. El trazado y la compresión pueden dar pequeñas diferencias respecto al WebP de GitHub Actions. Los multiplicadores ×3, ×6 y ×9, el cálculo de similitud y la fórmula de XP siguen sus reglas comunes.
+Aplica también `supabase/migrations/20261229204000_pintadisco_guide_profiles.sql` antes de desplegar el laboratorio. Abre **Administración → Guías de Pintadisco**, busca una portada y pulsa **Probar**. La vista permite regular contraste, sombras, umbrales de tinta, escala de las zonas, peso de bordes y color, y tamaño de los números. Las pruebas se ejecutan en el navegador y muestran los umbrales que resultaron para esa portada. Cuando hay una guía preparada, la prueba usa su paleta oficial. El trazado y la compresión pueden dar pequeñas diferencias respecto al WebP de GitHub Actions. Las pruebas usan ×5, ×10 y ×15 y muestran la densidad anterior junto a las guías pendientes de regenerar.
 
 El botón **Guardar y enviar a GitHub Actions** crea una revisión privada con la cuenta responsable y una nota opcional. La tarea toma la última revisión, guarda archivos con su versión, informa del progreso y conserva las guías anteriores hasta disponer de las nuevas. Si una portada falla, el filtro **Requieren revisión** muestra el motivo. Las pruebas locales no crean revisiones ni tareas. Si dos administradores guardan a la vez, se acepta la primera revisión y el segundo puede volver a abrir el laboratorio para ver los cambios.
 
 Para solicitar la ejecución al guardar, configura `PINTADISCO_GITHUB_TOKEN` como secreto del Worker de Musiclub. Restringe la credencial al repositorio `eugenio-turcott/musiclub` con permiso de escritura en Actions. Deja el secreto fuera del cliente y del repositorio. Si falta el secreto o GitHub rechaza la solicitud, la revisión queda disponible para la siguiente ejecución diaria. [Permisos de workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+
+Con la credencial guardada, el botón **Probar conexión con GitHub Actions** inicia una ejecución de comprobación independiente de las tandas que generan guías. Abre el enlace que devuelve el laboratorio para verificar que el trabajo concluyó.
 
 ## Validación
 

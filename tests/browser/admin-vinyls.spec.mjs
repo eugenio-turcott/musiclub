@@ -104,7 +104,7 @@ test('Pintadisco administration keeps the shared menu, guide filters and actual 
   const help=page.getByRole('dialog',{name:'Algoritmos y parámetros'});
   await expect(help.getByText('Umbral fuerte',{exact:true})).toBeVisible();
   await help.getByText('Fácil por números',{exact:true}).click();
-  await expect(help.getByText('×9 zonas por color')).toBeVisible();
+  await expect(help.getByText('×15 zonas por color')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -114,23 +114,32 @@ test('guide lab computes private previews and only queues a profile on Save',asy
   const cover=await fs.readFile(`public${original}`);
   const row={id:'00000000-0000-4000-8000-000000000091',title:'Portada del laboratorio',artist:'Artista de prueba',original,
     assets:{manifest:'/prueba-paleta.json',previews:{}},guide:{algorithm:'pintadisco-3',palette_size:4}};
-  const saves=[];
+  const saves=[],checks=[];
   await page.route('**/api/pinta-el-disco/guias/admin?*',route=>route.fulfill({json:{rows:[row],total:1,hasMore:false}}));
   await page.route('**/prueba-paleta.json',route=>route.fulfill({json:{palette:['#222033','#91bfb3','#e5d2bf','#f7eed8']}}));
   await page.route('**/api/pinta-el-disco/guias/admin/ajustes*',route=>{
     const request=route.request();
     if(request.url().includes('?cover='))return route.fulfill({contentType:'image/webp',body:cover});
     if(request.method()==='POST'){
-      const saved=request.postDataJSON();saves.push(saved);
-      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-3-r1',settings:saved.settings},dispatch:'scheduled'}});
+      const saved=request.postDataJSON();
+      if(saved.verifyConnection){
+        checks.push(saved);
+        return route.fulfill({status:202,json:{dispatch:'github',runId:'12345'}});
+      }
+      saves.push(saved);
+      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-4-r1',settings:saved.settings,instantDispatch:true},dispatch:'scheduled'}});
     }
-    return route.fulfill({json:{id:0,version:'pintadisco-3',settings:DEFAULT_GUIDE_TUNING}});
+    return route.fulfill({json:{id:0,version:'pintadisco-4',settings:DEFAULT_GUIDE_TUNING,instantDispatch:true}});
   });
   await page.goto('/admin/pintadisco');
   await page.getByRole('button',{name:`Probar con ${row.title}`}).click();
   const lab=page.getByRole('dialog',{name:'Laboratorio de guías'});
   const save=lab.getByRole('button',{name:'Guardar y enviar a GitHub Actions'});
   await expect(save).toBeDisabled();
+  await lab.getByRole('button',{name:'Probar conexión con GitHub Actions'}).click();
+  await expect(lab.getByRole('link',{name:'Ver ejecución de prueba'})).toHaveAttribute('href','https://github.com/eugenio-turcott/musiclub/actions/runs/12345');
+  expect(checks).toEqual([{verifyConnection:true}]);
+  expect(saves).toHaveLength(0);
   await lab.getByRole('button',{name:'Probar ajustes',exact:true}).click();
   const preview=lab.getByRole('img',{name:`Prueba de ${row.title}`});
   await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
@@ -139,7 +148,7 @@ test('guide lab computes private previews and only queues a profile on Save',asy
   await slider.fill('0.005');
   await expect(preview).not.toHaveAttribute('src',first);
   await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toBeVisible();
-  for(const [title,multiplier] of [['Surco',3],['Doble surco',6],['Microsurco',9]]){
+  for(const [title,multiplier] of [['Surco',5],['Doble surco',10],['Microsurco',15]]){
     await lab.getByRole('button',{name:`${title} ×${multiplier}`,exact:true}).click();
     await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     const zones=Number(await lab.locator('dt').filter({hasText:/^Zonas$/}).evaluate(node=>node.nextElementSibling.textContent));

@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
-import {isPlayableGuideVersion} from '../utils/pintadiscoGuides.mjs';
+import {isPreparedGuideVersion,numberedDensity,preparedDensity} from '../utils/pintadiscoGuides.mjs';
 import {DEFAULT_GUIDE_TUNING,GUIDE_CONTROLS,validateGuideTuning} from '../utils/pintadiscoTuning.mjs';
 import {UiIcon} from './UiIcon';
 import admin from './PintadiscoAdmin.module.css';
@@ -16,6 +16,7 @@ const percent=new Intl.NumberFormat('es-MX',{style:'percent',maximumFractionDigi
 const guideViews=[{id:'ink',title:'Máscaras y tinta'},{id:'gray',title:'Blanco y negro'},...NUMBERED_OPTIONS];
 const viewGroup=view=>view.startsWith('easy-')?'numbered':view;
 const controlValue=(key,value)=>key.endsWith('Percentile')||key==='weakRatio'||key==='seamWidth'?percent.format(value):number.format(value);
+const runLink=runId=>`https://github.com/eugenio-turcott/musiclub/actions/runs/${runId}`;
 
 async function readProfile(signal) {
   const response=await authenticatedFetch(endpoint,{signal});
@@ -25,7 +26,7 @@ async function readProfile(signal) {
 }
 
 async function readSavedPalette(row,signal) {
-  if(!row.assets?.manifest||!isPlayableGuideVersion(row.guide?.algorithm))return null;
+  if(!row.assets?.manifest||!isPreparedGuideVersion(row.guide?.algorithm))return null;
   try {
     const response=await fetch(row.assets.manifest,{signal:AbortSignal.any([signal,AbortSignal.timeout(1800)])});
     if(!response.ok)return null;
@@ -52,28 +53,52 @@ function ProfileProgress({profile,dispatch}) {
       <progress aria-label="Progreso del catálogo" max={progress.total} value={done}/>
       <p>{number.format(progress.ready)} listas · {number.format(progress.failed)} por revisar · {number.format(progress.remaining)} pendientes</p>
     </>}
-    {job&&/^\d+$/.test(job)&&<a href={`https://github.com/eugenio-turcott/musiclub/actions/runs/${job}`} target="_blank" rel="noreferrer">Ver ejecución</a>}
+    {job&&/^\d+$/.test(job)&&<a href={runLink(job)} target="_blank" rel="noreferrer">Ver ejecución</a>}
   </section>;
+}
+
+function DispatchCheck(){
+  const [checking,setChecking]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
+  async function check(){
+    setChecking(true);setError('');setResult(null);
+    try{
+      const response=await authenticatedFetch(endpoint,{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({verifyConnection:true}),
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'No se pudo comprobar la conexión.');
+      setResult(data);
+    }catch(failure){setError(failure.message);}
+    finally{setChecking(false);}
+  }
+  return <div className={styles.connection}>
+    <button type="button" disabled={checking} onClick={check}>{checking?'Comprobando…':'Probar conexión con GitHub Actions'}</button>
+    {result&&<span role="status">GitHub Actions aceptó la prueba.</span>}
+    {result?.runId&&/^\d+$/.test(result.runId)&&<a href={runLink(result.runId)} target="_blank" rel="noreferrer">Ver ejecución de prueba</a>}
+    {error&&<span role="alert">{error}</span>}
+  </div>;
 }
 
 function GuidePreview({row,view,preview,loading}) {
   const [comparison,setComparison]=useState('original');
   const [zoom,setZoom]=useState(1);
   const storageImage=row.assets?.previews?.[view];
+  const density=preparedDensity(row.guide?.algorithm,view);
+  const savedLabel=density>0&&density!==numberedDensity(view)?`Guía guardada ×${density}`:'Guía guardada';
   const showSaved=comparison==='saved'&&storageImage;
   const score=preview?.reconstruction??preview?.score;
   const savedScore=row.guide?.readings?.[view]?.reconstruction?.total??row.guide?.readings?.[view]?.total;
   return <div className={styles.visuals}>
     {storageImage&&<div className={admin.zoom} role="group" aria-label="Comparar la prueba con">
       <button type="button" aria-pressed={!showSaved} onClick={()=>setComparison('original')}>Portada original</button>
-      <button type="button" aria-pressed={Boolean(showSaved)} onClick={()=>setComparison('saved')}>Guía guardada</button>
+      <button type="button" aria-pressed={Boolean(showSaved)} onClick={()=>setComparison('saved')}>{savedLabel}</button>
     </div>}
     {preview&&<div className={admin.zoom} role="group" aria-label="Zoom de la prueba">
       {[1,2,3].map(factor=><button type="button" key={factor} aria-pressed={zoom===factor} onClick={()=>setZoom(factor)}>{factor*100}%</button>)}
     </div>}
     <div className={styles.imageViewport} tabIndex={zoom>1?0:undefined} aria-label="Imágenes de la prueba">
       <div className={styles.images} style={{'--lab-zoom':preview?zoom:1}}>
-        <figure><img src={showSaved?storageImage:row.original} alt={showSaved?`Guía guardada de ${row.title}`:`Portada de ${row.title}`}/><figcaption>{showSaved?'Guía guardada':'Portada original'}</figcaption></figure>
+        <figure><img src={showSaved?storageImage:row.original} alt={showSaved?`Guía guardada de ${row.title}`:`Portada de ${row.title}`}/><figcaption>{showSaved?savedLabel:'Portada original'}</figcaption></figure>
         <figure>
           {preview?<img src={preview.url} alt={`Prueba de ${row.title}`}/>:<div className={styles.blank}>{loading?'Preparando vista previa…':'Aquí verás la prueba'}</div>}
           <figcaption>Vista previa de la prueba</figcaption>
@@ -203,6 +228,7 @@ export function PintadiscoLab({row,onClose,onSaved}) {
         {row&&<p>{row.title} · {row.artist}</p>}</div>
         <button type="button" aria-label="Cerrar laboratorio" onClick={onClose} disabled={saving}><UiIcon name="close"/></button></header>
       <ProfileProgress profile={profile} dispatch={dispatch}/>
+      {profile?.instantDispatch&&<DispatchCheck/>}
       {error&&<p className={styles.error} role="alert">{error}</p>}
       {!profile&&(!error?<p role="status">Cargando parámetros…</p>:<button type="button" onClick={()=>{setError('');setProfileRetry(value=>value+1);}}>Reintentar</button>)}
       {profile&&!row&&<p>Busca una portada y pulsa Probar para ajustar su guía.</p>}

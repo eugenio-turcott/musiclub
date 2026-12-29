@@ -2,14 +2,23 @@ import {drawingColorChannels,extractDrawingPalette} from './coverDrawingPalette.
 import {coverZoneBoundaries} from './coverZones.mjs';
 import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS} from './pintadiscoParameters.mjs';
 
-export const GUIDE_VERSION='pintadisco-3';
+export const GUIDE_VERSION='pintadisco-4';
 export const guideVersion=revision=>revision?`${GUIDE_VERSION}-r${revision}`:GUIDE_VERSION;
-export const isPlayableGuideVersion=version=>version===GUIDE_VERSION||
-  (typeof version==='string'&&/^pintadisco-3-r[1-9]\d*$/.test(version));
+const versionThree=/^pintadisco-3(?:-r[1-9]\d*)?$/;
+const versionFour=/^pintadisco-4(?:-r[1-9]\d*)?$/;
+export const isPreparedGuideVersion=version=>versionThree.test(version)||versionFour.test(version);
+export const isPlayableGuideVersion=(version,mode)=>versionFour.test(version)||
+  (mode==='medium'&&versionThree.test(version));
 export const GUIDE_BUCKET='pintadisco-guides';
 export const GUIDE_SAMPLE=PALETTE_SETTINGS.sample;
 export const NUMBERED_MODES=Object.freeze(Object.fromEntries(NUMBERED_OPTIONS.map(({id,multiplier})=>[id,multiplier])));
 export const numberedDensity=mode=>NUMBERED_MODES[mode]||0;
+export function preparedDensity(version,mode){
+  const index=NUMBERED_OPTIONS.findIndex(option=>option.id===mode);
+  if(index<0)return 0;
+  if(versionFour.test(version))return numberedDensity(mode);
+  return versionThree.test(version)?3*(index+1):index+1;
+}
 export const paletteLevel=count=>count<=10?1:count<=50?2:3;
 
 const linear=Float64Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4);

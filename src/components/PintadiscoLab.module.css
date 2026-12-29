@@ -41,6 +41,8 @@
 .profile{display:grid;gap:8px;background:#2c2141;border:1px solid #a186b553;border-radius:11px;padding:12px;margin:6px 0 14px;font-size:.84rem;color:#ebd8f0}
 .profile>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .profile a{justify-self:start;text-decoration:underline;color:#ffc7ed}
+.connection{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:4px 0 14px;font-size:.8rem}
+.connection a{color:#ffc7ed;text-decoration:underline}
 .error{color:#ffd2af;background:#311727;padding:9px 12px;border-radius:8px}
 @media(max-width:760px){
   .split{grid-template-columns:minmax(0,1fr);gap:14px}

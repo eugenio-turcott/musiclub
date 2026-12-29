@@ -8,10 +8,13 @@ export async function latestGuideProfile(db) {
   const {data,error}=await db.from('pintadisco_guide_profiles').select(profileFields)
     .order('id',{ascending:false}).limit(1).maybeSingle();
   if(error)throw error;
-  return {...(data||{id:0,settings:DEFAULT_GUIDE_TUNING}),version:guideVersion(data?.id)};
+  const version=guideVersion(data?.id);
+  if(!data)return {id:0,settings:DEFAULT_GUIDE_TUNING,version};
+  if(data.progress?.version!==version)return {...data,version,progress:null,started_at:null,completed_at:null,run_id:null};
+  return {...data,version};
 }
 
-export async function dispatchPintadiscoGuides() {
+export async function dispatchPintadiscoGuides({verifyConnection=false}={}) {
   const token=process.env.PINTADISCO_GITHUB_TOKEN;
   if(!token)return {dispatch:'scheduled'};
   try {
@@ -19,7 +22,7 @@ export async function dispatchPintadiscoGuides() {
       method:'POST',
       headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',Accept:'application/vnd.github+json',
         'User-Agent':'Musiclub','X-GitHub-Api-Version':'2026-03-10'},
-      body:JSON.stringify({ref:'master'}),
+      body:JSON.stringify({ref:'master',...(verifyConnection?{inputs:{verify_connection:true}}:{})}),
       signal:AbortSignal.timeout(5000),
     });
     if(!response.ok){await response.body?.cancel();return {dispatch:'scheduled'};}

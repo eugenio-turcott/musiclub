@@ -7,6 +7,10 @@ on:
     - cron: '41 9 * * *'
   workflow_dispatch:
     inputs:
+      verify_connection:
+        description: Verifica el disparo desde Administración sin generar guías
+        type: boolean
+        default: false
       limit:
         description: Límite de mantenimiento cuando no hay una configuración nueva por aplicar
         type: number
@@ -14,10 +18,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pintadisco-guides
+  group: ${{ inputs.verify_connection && format('pintadisco-connection-{0}', github.run_id) || 'pintadisco-guides' }}
   cancel-in-progress: false
 jobs:
+  verify-connection:
+    if: inputs.verify_connection
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirmar la conexión con Musiclub
+        run: echo 'GitHub Actions recibió la prueba de conexión. La preparación del catálogo está desactivada en esta ejecución.'
   prepare:
+    if: ${{ !inputs.verify_connection }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

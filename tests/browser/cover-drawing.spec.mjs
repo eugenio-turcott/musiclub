@@ -82,7 +82,7 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     headers:{'x-pintudisco-level':'1','x-pintadisco-palette':palette.join(',')}}));
   await openGame(page);
   await page.getByRole('button', {name:/^Capturar Primer disco/}).click();
-  const variants = [['Surco',3],['Doble surco',6],['Microsurco',9]];
+  const variants = [['Surco',5],['Doble surco',10],['Microsurco',15]];
   for (const [name,density] of variants) {
     const choice=page.getByRole('button',{name:new RegExp(`^${name} `)});
     await expect(choice).toContainText(`×${density} · ${density*palette.length} zonas`);

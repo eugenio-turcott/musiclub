@@ -10,7 +10,7 @@ import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail}
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
-import {extractCoverPalette, guideVersion, isPlayableGuideVersion, numberedCover, NUMBERED_MODES, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {extractCoverPalette, guideVersion, isPlayableGuideVersion, isPreparedGuideVersion, numberedCover, NUMBERED_MODES, packZones, paletteLevel, preparedDensity, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
 import {DEFAULT_GUIDE_TUNING, guideTuningSettings, validateGuideTuning} from '../src/utils/pintadiscoTuning.mjs';
 import {prepareGuideAssets} from '../scripts/lib/pintadisco-assets.mjs';
 import {PGlite} from '@electric-sql/pglite';
@@ -31,9 +31,15 @@ test('a strict tuning snapshot changes the rendered guide and keeps all numbered
     assert.throws(()=>validateGuideTuning(invalid));
   }
   const version=guideVersion(19);
-  assert.equal(version,'pintadisco-3-r19');
+  assert.equal(version,'pintadisco-4-r19');
   assert.equal(isPlayableGuideVersion(version),true);
   assert.equal(isPlayableGuideVersion(`${version}/another`),false);
+  assert.equal(isPreparedGuideVersion('pintadisco-3-r1'),true);
+  assert.equal(isPlayableGuideVersion('pintadisco-3-r1','easy-c'),false);
+  assert.equal(isPlayableGuideVersion('pintadisco-3-r1','medium'),true);
+  assert.equal(preparedDensity('pintadisco-3-r1','easy-c'),9);
+  assert.equal(preparedDensity(version,'easy-c'),15);
+  assert.equal(preparedDensity('pintadisco-2','easy-c'),3);
   const fixture=readFileSync(new URL('../public/annual/2026/covers/angine.webp',import.meta.url));
   const tuning=validateGuideTuning({gray:{contrast:1.12},ink:{minimumContrast:55,fineAlpha:5},numbered:{thinLabelMin:7}});
   const current=await prepareGuideAssets(fixture);
@@ -169,7 +175,7 @@ test('numbered guides share colors and cover the full image with connected, clos
   const palette = extractCoverPalette(art);
   assert.equal(palette.length, 3);
   assert.deepEqual([1, 10, 11, 50, 51, 96].map(paletteLevel), [1, 1, 2, 2, 3, 3]);
-  assert.deepEqual(Object.values(NUMBERED_MODES),[3,6,9]);
+  assert.deepEqual(Object.values(NUMBERED_MODES),[5,10,15]);
   for (const density of Object.values(NUMBERED_MODES)) {
     const zones = numberedCover(art, palette, density);
     assert.equal(zones.count, density * palette.length);
