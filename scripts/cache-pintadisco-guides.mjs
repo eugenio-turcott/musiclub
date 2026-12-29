@@ -11,6 +11,7 @@ dotenv.config({path:'.env',quiet:true});
 const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_APP_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const apply=process.argv.includes('--apply');
+const backfill=process.env.PINTADISCO_BACKFILL==='1';
 const max=Math.min(800,Math.max(1,Math.floor(Number(process.env.PINTADISCO_DAILY_MAX)||800)));
 const byteLimit=2*1024*1024;
 const day=86400000;
@@ -36,7 +37,10 @@ async function readArtwork(source){
       continue;
     }
     if(!response.ok||!response.headers.get('content-type')?.startsWith('image/')||Number(response.headers.get('content-length'))>byteLimit){
-      await response.body?.cancel();break;
+      await response.body?.cancel();
+      if(!response.ok)throw Error(`La fuente de la portada respondió HTTP ${response.status}.`);
+      if(Number(response.headers.get('content-length'))>byteLimit)throw Error('La portada excede el tamaño admitido.');
+      throw Error('La fuente no devolvió una imagen.');
     }
     const chunks=[];
     let size=0;
@@ -52,22 +56,23 @@ async function readArtwork(source){
 
 const queue=[];
 for(let offset=0;;offset+=500){
-  const {data,error}=await db.from('albums').select('id,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at)')
+  const {data,error}=await db.from('albums').select('id,album_name,artist_name,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at)')
     .not('image_url','is',null).order('id').range(offset,offset+499);
   if(error)throw error;
   for(const row of data){
     report.scanned++;
     const prior=row.pintadisco_guides,source=drawingArtwork(row.image_url);
     const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
+    if(backfill&&prior?.algorithm===GUIDE_VERSION&&prior.asset_prefix&&!prior.error){report.unchanged++;continue;}
     const age=now-Date.parse(prior?.checked_at||0);
     if(valid&&age<(prior.error?3:30)*day){report.unchanged++;continue;}
     const priority=!valid?(prior?.error&&source?-1:0):prior.error?1:2;
-    queue.push({id:row.id,source,raw:row.image_url,prior:valid?prior:null,priority});
+    queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior:valid?prior:null,priority});
   }
   if(data.length<500)break;
 }
 queue.sort((a,b)=>a.priority-b.priority||String(a.prior?.checked_at||'').localeCompare(String(b.prior?.checked_at||'')));
-const batch=queue.slice(0,max);
+const batch=backfill?queue:queue.slice(0,max);
 const bucket=db.storage.from(GUIDE_BUCKET);
 const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides').upsert(row);if(error)throw error;}};
 async function processCover(item){
@@ -105,7 +110,7 @@ async function processCover(item){
     report.saved++;
   }catch(error){
     const detail=String(error.message||error).slice(0,220);
-    report.failed.push({id:item.id,reason:detail});
+    report.failed.push({id:item.id,title:item.title,artist:item.artist,reason:detail});
     if(item.prior?.asset_prefix){
       if(apply){
         const result=await db.from('pintadisco_guides').update({error:detail,checked_at:base.checked_at})
@@ -119,7 +124,12 @@ async function processCover(item){
 let index=0;
 try{
   await Promise.all(Array.from({length:4},async()=>{
-    while(index<batch.length&&Date.now()<deadline)await processCover(batch[index++]);
+    while(index<batch.length&&Date.now()<deadline){
+      await processCover(batch[index++]);
+      if((report.saved+report.failed.length)%100===0&&report.saved+report.failed.length>0){
+        console.log(`Preparadas: ${report.saved}. Requieren revisión: ${report.failed.length}.`);
+      }
+    }
   }));
 }finally{
   report.remaining=queue.length-index;

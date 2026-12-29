@@ -31,4 +31,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 259b0cf9196fada6 -->
+<!-- Musiclub documentation revision: bf35a1ab325803b9 -->
