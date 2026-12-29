@@ -1,4 +1,5 @@
-import {MASK_SETTINGS as mask, MONO_SETTINGS as mono, NUMBERED_OPTIONS, NUMBERED_SETTINGS as numbered, PALETTE_SETTINGS as palette} from '../utils/pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PALETTE_SETTINGS as palette} from '../utils/pintadiscoParameters.mjs';
+import {guideTuningSettings} from '../utils/pintadiscoTuning.mjs';
 import model from '../data/coverDrawingModel.json';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {UiIcon} from './UiIcon';
@@ -12,11 +13,12 @@ function Parameters({items}){
   return <dl>{items.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{typeof value==='number'?asText(value):value}</dd></div>)}</dl>;
 }
 
-export function PintadiscoAlgorithms({onClose}){
+export function PintadiscoAlgorithms({onClose,tuning}){
   const dialog=useDialogFocus(true,onClose);
+  const {gray:mono,ink:mask,numbered}=guideTuningSettings(tuning||{});
   return <div className={styles.overlay} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="pintadisco-algorithms" className={`${styles.dialog} ${styles.algorithms}`}>
-      <header><div><h2 id="pintadisco-algorithms">Algoritmos y parámetros</h2><p>Consulta los valores que usa Pintadisco para crear las guías y calcular su parecido.</p></div>
+      <header><div><h2 id="pintadisco-algorithms">Algoritmos y parámetros</h2><p>Consulta los valores configurados para crear las guías y calcular su parecido.</p></div>
         <button type="button" onClick={onClose} aria-label="Cerrar algoritmos"><UiIcon name="close"/></button></header>
       <div className={styles.results}>
         <details open><summary tabIndex={0}>Máscaras guiadas, zonas y tinta</summary>

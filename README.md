@@ -4,11 +4,11 @@
 
 Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras personas. Musiclub 2026 reúne historias con diseños propios, portadas de tus escuchas y un recorrido por capítulos para descubrir el año. Tu XP distingue el total del club de la actividad anual. Trae tu historial de RYM, archiva pendientes sin perder sus notas y completa sus reseñas desde tus notificaciones: la nota original se conserva sin inventar criterios ni canciones. Importar no da XP; completar y publicar tu reseña sí cuenta en el Leaderboard. Los administradores pueden asistir a otro miembro y abrir sus pendientes en una vista previa de sólo lectura, sin editar ni guardar reseñas. En el radar abre la edición elegida de cada flyer, conservando las reseñas de las distintas ediciones.
 
-**V.13.7.1** · Novedades agrupadas en [V.13](https://www.musiclub.org/patch-notes).
+**V.13.7.2** · Novedades agrupadas en [V.13](https://www.musiclub.org/patch-notes).
 
 <a href="https://www.musiclub.org/catalogo"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Pintudisco.** Explora hasta 200 portadas flotantes. Acércate para ver el título y el artista antes de lanzar la cápsula o usa Azar. Colorea sobre una guía en blanco y negro o dibuja con la portada de referencia. Tu parecido con la portada suma XP. [Cómo funciona](docs/pintudisco.md).
+**Pintadisco.** Atrapa una portada entre hasta 200 opciones, colorea por números o dibuja con la referencia y gana XP según el parecido. En Administración puedes probar los parámetros de las guías y guardar una revisión para el catálogo. [Cómo funciona](docs/pintudisco.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 
@@ -31,4 +31,4 @@ npm run dev
 
 [Configuración y pruebas](docs/development.md) · [Publicar una versión](docs/releases.md) · [Géneros pendientes](docs/release-genres.md)
 
-<!-- Musiclub documentation revision: 259b0cf9196fada6 -->
+<!-- Musiclub documentation revision: 04d32b77f7942d11 -->

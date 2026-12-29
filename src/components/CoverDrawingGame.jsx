@@ -13,7 +13,7 @@ import {drawingListeningLinks} from '../utils/coverDrawingSources.mjs';
 import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {paintingXP, PINTUDISCO_LEVEL_XP, PINTADISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
-import {GUIDE_VERSION, numberedDensity} from '../utils/pintadiscoGuides.mjs';
+import {isPlayableGuideVersion, numberedDensity} from '../utils/pintadiscoGuides.mjs';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 import {usePintadiscoName} from './PintadiscoName';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
@@ -41,7 +41,7 @@ async function loadPreparedGuide(release,mode,signal){
     const segments=await fetch(manifest,{signal});
     if(!segments.ok)return null;
     const cached=await segments.json();
-    if(cached.version!==GUIDE_VERSION||!Array.isArray(cached.palette)||!cached.palette.length||!cached.zones?.[mode])return null;
+    if(!isPlayableGuideVersion(cached.version)||!Array.isArray(cached.palette)||!cached.palette.length||!cached.zones?.[mode])return null;
     return {...cached,previews};
   }catch{return null;}
 }

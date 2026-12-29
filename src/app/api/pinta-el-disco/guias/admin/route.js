@@ -1,6 +1,6 @@
 import {authorize} from '../../../../../server/authorize';
 import {guideAssets,guideDatabase} from '../../../../../server/pintadiscoGuides';
-import {GUIDE_VERSION} from '../../../../../utils/pintadiscoGuides.mjs';
+import {latestGuideProfile} from '../../../../../server/pintadiscoGuideProfiles';
 import {drawingArtwork} from '../../../../../utils/coverDrawingSources.mjs';
 
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -28,12 +28,14 @@ export async function GET(request){
   const withLevel=[1,2,3].includes(level);
   try{
     const useInner=['actual','anterior','error'].includes(status)||minimum>0||withLevel;
-    const guide=`pintadisco_guides${useInner?'!inner':''}(artwork_url,algorithm,asset_prefix,palette_size,level,similarity,readings,error,checked_at)`;
-    let query=guideDatabase().from('albums').select(`id,album_name,artist_name,image_url,${guide}`,{count:'exact'})
+    const guide=`pintadisco_guides${useInner?'!inner':''}(artwork_url,algorithm,asset_prefix,palette_size,level,similarity,readings,error,checked_at,attempted_algorithm,attempted_error,attempted_at)`;
+    const db=guideDatabase();
+    const {version,settings}=await latestGuideProfile(db);
+    let query=db.from('albums').select(`id,album_name,artist_name,image_url,${guide}`,{count:'exact'})
       .not('image_url','is',null);
-    if(status==='actual')query=query.eq('pintadisco_guides.algorithm',GUIDE_VERSION).not('pintadisco_guides.asset_prefix','is',null).is('pintadisco_guides.error',null);
-    if(status==='anterior')query=query.neq('pintadisco_guides.algorithm',GUIDE_VERSION).not('pintadisco_guides.asset_prefix','is',null);
-    if(status==='error')query=query.not('pintadisco_guides.error','is',null);
+    if(status==='actual')query=query.eq('pintadisco_guides.algorithm',version).not('pintadisco_guides.asset_prefix','is',null).is('pintadisco_guides.error',null);
+    if(status==='anterior')query=query.neq('pintadisco_guides.algorithm',version).not('pintadisco_guides.asset_prefix','is',null);
+    if(status==='error')query=query.or(`error.not.is.null,and(attempted_algorithm.eq.${version},attempted_error.not.is.null)`,{referencedTable:'pintadisco_guides'});
     if(status==='pendiente')query=query.is('pintadisco_guides',null);
     if(minimum)query=query.gte('pintadisco_guides.similarity',minimum).not('pintadisco_guides.asset_prefix','is',null);
     if(withLevel)query=query.eq('pintadisco_guides.level',level).not('pintadisco_guides.asset_prefix','is',null);
@@ -45,10 +47,11 @@ export async function GET(request){
     const rows=data.map(({id,album_name,artist_name,image_url,pintadisco_guides:entry})=>{
       const original=drawingArtwork(image_url);
       const metadata=entry?.artwork_url===(original||image_url)?entry:null;
-      return {id,title:album_name,artist:artist_name,original,guide:metadata,
-        current:Boolean(metadata?.algorithm===GUIDE_VERSION),sourceChanged:Boolean(entry&&!metadata),
+      const attempt=metadata?.attempted_algorithm===version?metadata.attempted_error:null;
+      return {id,title:album_name,artist:artist_name,original,guide:metadata,attempt,
+        current:Boolean(metadata?.algorithm===version),sourceChanged:Boolean(entry&&!metadata),
         assets:guideAssets(metadata,{includeHistory:true})};
     });
-    return reply({rows,total:count,hasMore:count>(page+1)*size});
+    return reply({rows,total:count,hasMore:count>(page+1)*size,tuning:settings});
   }catch{return reply({error:'No pudimos consultar las guías.'},503);}
 }

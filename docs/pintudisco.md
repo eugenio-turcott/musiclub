@@ -36,6 +36,14 @@ Aplica `supabase/migrations/20261229174612_pintadisco_modes_and_guides.sql` en e
 
 Cada portada preparada tiene cinco vistas WebP y un mapa JSON para el juego. El trabajo guarda las métricas frente al original para cada vista, los umbrales efectivos de la máscara y las reconstrucciones a color. En Administración → Guías de Pintadisco, el porcentaje de la lista corresponde a la reconstrucción a color de Microsurco. Consulta los parámetros, aplica los filtros y amplía las vistas comparadas hasta 300 %. Durante la regeneración, el administrador puede consultar guías de versiones anteriores y el juego calcula localmente las guías de la versión vigente.
 
+## Laboratorio de guías
+
+Aplica también `supabase/migrations/20261229204000_pintadisco_guide_profiles.sql` antes de desplegar el laboratorio. Abre **Administración → Guías de Pintadisco**, busca una portada y pulsa **Probar**. La vista permite regular contraste, sombras, umbrales de tinta, escala de las zonas, peso de bordes y color, y tamaño de los números. Las pruebas se ejecutan en el navegador y muestran los umbrales que resultaron para esa portada. El escalado y la representación de los trazos en navegador pueden producir pequeñas diferencias respecto al WebP generado por GitHub Actions. La paleta oficial, los multiplicadores ×3, ×6 y ×9, el cálculo de similitud y la fórmula de XP siguen sus reglas comunes.
+
+El botón **Guardar y enviar a GitHub Actions** crea una revisión privada con la cuenta responsable y una nota opcional. La tarea toma la última revisión, guarda archivos con su versión, informa del progreso y conserva las guías anteriores hasta disponer de las nuevas. Si una portada falla, el filtro **Requieren revisión** muestra el motivo. Las pruebas locales no crean revisiones ni tareas. Si dos administradores guardan a la vez, se acepta la primera revisión y el segundo puede volver a abrir el laboratorio para ver los cambios.
+
+Para solicitar la ejecución al guardar, configura `PINTADISCO_GITHUB_TOKEN` como secreto del Worker de Musiclub. Restringe la credencial al repositorio `eugenio-turcott/musiclub` con permiso de escritura en Actions. Deja el secreto fuera del cliente y del repositorio. Si falta el secreto o GitHub rechaza la solicitud, la revisión queda disponible para la siguiente ejecución diaria. [Permisos de workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+
 ## Validación
 
 ```sh

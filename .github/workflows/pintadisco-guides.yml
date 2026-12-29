@@ -2,13 +2,13 @@ name: Preparar portadas de Pintadisco
 on:
   push:
     branches: [master]
-    paths: ['.github/workflows/pintadisco-guides.yml', 'src/utils/coverDrawingSources.mjs', 'src/utils/pintadiscoParameters.mjs']
+    paths: ['.github/workflows/pintadisco-guides.yml', 'src/utils/coverDrawingSources.mjs', 'src/utils/pintadiscoParameters.mjs', 'src/utils/pintadiscoTuning.mjs']
   schedule:
     - cron: '41 9 * * *'
   workflow_dispatch:
     inputs:
       limit:
-        description: Portadas máximas de la tanda manual
+        description: Límite de mantenimiento cuando no hay una configuración nueva por aplicar
         type: number
         default: 120
 permissions:

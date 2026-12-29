@@ -5,7 +5,9 @@ import {useAuth} from '../hooks/useAuth';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {isPlayableGuideVersion} from '../utils/pintadiscoGuides.mjs';
 import {PintadiscoAlgorithms} from './PintadiscoAlgorithms';
+import {PintadiscoLab} from './PintadiscoLab';
 import {UiIcon} from './UiIcon';
 import styles from './PintadiscoAdmin.module.css';
 
@@ -42,7 +44,7 @@ function CoverDialog({row,view,onClose}){
   const metrics=view==='metrics';
   const density=NUMBERED_OPTIONS.find(option=>option.id===view)?.multiplier;
   const previousVersion=!row.current&&Boolean(row.assets);
-  const multiplier=density&&(row.current?density:density/3);
+  const multiplier=density&&(isPlayableGuideVersion(row.guide?.algorithm)?density:density/3);
   return <div className={styles.overlay} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="guide-dialog-title" className={styles.dialog}>
       <header><div><h2 id="guide-dialog-title">{row.title}</h2><p>{row.artist} · {metrics?'Detalles de similitud':previews[view]}
@@ -77,10 +79,10 @@ function CoverDialog({row,view,onClose}){
   </div>;
 }
 
-function GuideRow({row,onSelect}){
+function GuideRow({row,onSelect,onTune}){
   let status='Por preparar';
   if(row.sourceChanged)status='La portada cambió';
-  else if(row.guide?.error)status='Requiere revisión';
+  else if(row.guide?.error||row.attempt)status='Requiere revisión';
   else if(row.assets)status=row.current?'Preparada':'Versión anterior';
   else if(!row.original)status='Fuente no disponible';
   const detail=row.assets?`Nivel ${row.guide.level} · ${row.guide.palette_size} colores`:'';
@@ -95,7 +97,8 @@ function GuideRow({row,onSelect}){
     <div className={styles.buttons}>
       {row.original&&<button type="button" onClick={()=>onSelect({row,view:'original'})}>Original</button>}
       {row.assets&&Object.entries(row.assets.previews).map(([view])=><button type="button" key={view} onClick={()=>onSelect({row,view})}>{previews[view]}</button>)}
-      {row.guide?.error&&<small className={styles.problem}>{row.guide.error}</small>}
+      {row.original&&<button type="button" onClick={()=>onTune(row)} aria-label={`Probar con ${row.title}`}>Probar</button>}
+      {(row.attempt||row.guide?.error)&&<small className={styles.problem}>{row.attempt||row.guide.error}</small>}
     </div>
     {row.assets?<button type="button" className={styles.score} onClick={()=>onSelect({row,view:'metrics'})}
       aria-label={`${row.guide.similarity}% de similitud. Ver detalles de ${row.title}`}>{row.guide.similarity}%</button>:<span className={styles.score}>—</span>}
@@ -107,6 +110,7 @@ export default function PintadiscoAdmin(){
   const [page,setPage]=useState(0),[search,setSearch]=useState(''),[query,setQuery]=useState('');
   const [filters,setFilters]=useState(defaults),[refresh,setRefresh]=useState(0);
   const [result,setResult]=useState(null),[error,setError]=useState(''),[selected,setSelected]=useState(null),[help,setHelp]=useState(false);
+  const [laboratory,setLaboratory]=useState(null);
   useEffect(()=>{
     if(!isAdmin)return;
     const controller=new AbortController();
@@ -139,6 +143,7 @@ export default function PintadiscoAdmin(){
     <header className={styles.heading}>
       <div><h1>Guías de Pintadisco</h1><p>Explora las guías del catálogo y revisa el parecido de cada reconstrucción.</p></div>
       <div className={styles.actions}>
+        <button type="button" onClick={()=>setLaboratory({row:result?.rows.find(row=>row.original)})}><UiIcon name="sliders" size={19}/> Laboratorio de guías</button>
         <button type="button" onClick={()=>setHelp(true)}><UiIcon name="info" size={19}/> Algoritmos y parámetros</button>
         <button type="button" onClick={()=>setRefresh(value=>value+1)} aria-label="Actualizar guías" title="Actualizar guías"><UiIcon name="repeat" size={19}/></button>
       </div>
@@ -172,14 +177,14 @@ export default function PintadiscoAdmin(){
     {!result&&!error&&<p role="status" className={styles.message}>Cargando portadas…</p>}
     {result&&<>
       <div className={styles.listHeader}>
-        <p role="status">{numberFormat.format(result.total??result.rows.length)} portadas encontradas</p>
+        <p role="status">{numberFormat.format(result.total??result.rows.length)} {(result.total??result.rows.length)===1?'portada encontrada':'portadas encontradas'}</p>
         <label>Por página<select name="porPagina" aria-label="Portadas por página" value={filters.porPagina} onChange={changeFilter}>
           {[15,30,60].map(size=><option key={size} value={size}>{size}</option>)}
         </select></label>
       </div>
       <div className={styles.list} aria-label="Portadas y guías">
         {!result.rows.length&&<p className={styles.message}>No se encontraron portadas con estos filtros.</p>}
-        {result.rows.map(row=><GuideRow key={row.id} row={row} onSelect={setSelected}/>)}
+        {result.rows.map(row=><GuideRow key={row.id} row={row} onSelect={setSelected} onTune={row=>setLaboratory({row})}/>)}
       </div>
       <nav className={styles.pagination} aria-label="Páginas de portadas">
         <button type="button" disabled={!page} onClick={()=>setPage(value=>value-1)}>Anterior</button>
@@ -188,6 +193,7 @@ export default function PintadiscoAdmin(){
       </nav>
     </>}
     {selected&&<CoverDialog {...selected} onClose={()=>setSelected(null)}/>}
-    {help&&<PintadiscoAlgorithms onClose={()=>setHelp(false)}/>}
+    {help&&<PintadiscoAlgorithms tuning={result?.tuning} onClose={()=>setHelp(false)}/>}
+    {laboratory&&<PintadiscoLab row={laboratory.row} onClose={()=>setLaboratory(null)} onSaved={()=>setRefresh(value=>value+1)}/>}
   </main>;
 }

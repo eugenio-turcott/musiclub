@@ -3,7 +3,8 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import dotenv from 'dotenv';
 import {createClient} from '@supabase/supabase-js';
 import {drawingArtwork} from '../src/utils/coverDrawingSources.mjs';
-import {GUIDE_BUCKET,GUIDE_VERSION} from '../src/utils/pintadiscoGuides.mjs';
+import {GUIDE_BUCKET,guideVersion} from '../src/utils/pintadiscoGuides.mjs';
+import {validateGuideTuning} from '../src/utils/pintadiscoTuning.mjs';
 import {prepareGuideAssets} from './lib/pintadisco-assets.mjs';
 
 dotenv.config({path:'.env.local',quiet:true});
@@ -17,6 +18,12 @@ const day=86400000;
 const now=Date.now();
 const deadline=now+48*60000;
 const report={scanned:0,saved:0,unchanged:0,remaining:0,failed:[],apply};
+const {data:profile,error:profileError}=await db.from('pintadisco_guide_profiles').select('id,settings,started_at,completed_at')
+  .order('id',{ascending:false}).limit(1).maybeSingle();
+if(profileError)throw profileError;
+const version=guideVersion(profile?.id);
+const tuning=validateGuideTuning(profile?.settings||{});
+report.version=version;
 
 async function readArtwork(source){
   if(source.startsWith('/')){
@@ -36,7 +43,10 @@ async function readArtwork(source){
       continue;
     }
     if(!response.ok||!response.headers.get('content-type')?.startsWith('image/')||Number(response.headers.get('content-length'))>byteLimit){
-      await response.body?.cancel();break;
+      await response.body?.cancel();
+      if(!response.ok)throw Error(`La fuente de la portada respondió HTTP ${response.status}.`);
+      if(Number(response.headers.get('content-length'))>byteLimit)throw Error('La portada excede el tamaño admitido.');
+      throw Error('La fuente no devolvió una imagen.');
     }
     const chunks=[];
     let size=0;
@@ -51,47 +61,61 @@ async function readArtwork(source){
 }
 
 const queue=[];
+const failures=new Set();
+const ready=new Set();
 for(let offset=0;;offset+=500){
-  const {data,error}=await db.from('albums').select('id,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at)')
+  const {data,error}=await db.from('albums').select('id,album_name,artist_name,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at,attempted_algorithm,attempted_at)')
     .not('image_url','is',null).order('id').range(offset,offset+499);
   if(error)throw error;
   for(const row of data){
     report.scanned++;
     const prior=row.pintadisco_guides,source=drawingArtwork(row.image_url);
-    const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
+    const artworkMatches=prior?.artwork_url===(source||row.image_url);
+    const valid=prior?.algorithm===version&&artworkMatches;
     const age=now-Date.parse(prior?.checked_at||0);
-    if(valid&&age<(prior.error?3:30)*day){report.unchanged++;continue;}
+    if(valid&&prior.asset_prefix&&!prior.error){
+      ready.add(row.id);
+      if(age<30*day||(profile&&!profile.completed_at)){report.unchanged++;continue;}
+    }
+    const recentFailure=(valid&&prior.error&&age<3*day)||
+      (prior?.attempted_algorithm===version&&now-Date.parse(prior.attempted_at)<3*day);
+    if(recentFailure){if(!ready.has(row.id))failures.add(row.id);continue;}
     const priority=!valid?(prior?.error&&source?-1:0):prior.error?1:2;
-    queue.push({id:row.id,source,raw:row.image_url,prior:valid?prior:null,priority});
+    queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior:artworkMatches?prior:null,priority});
   }
   if(data.length<500)break;
 }
 queue.sort((a,b)=>a.priority-b.priority||String(a.prior?.checked_at||'').localeCompare(String(b.prior?.checked_at||'')));
-const batch=queue.slice(0,max);
+const batch=profile&&!profile.completed_at?queue:queue.slice(0,max);
 const bucket=db.storage.from(GUIDE_BUCKET);
 const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides').upsert(row);if(error)throw error;}};
 async function processCover(item){
-  const base={album_id:item.id,artwork_url:item.source||item.raw,algorithm:GUIDE_VERSION,checked_at:new Date().toISOString()};
+  const base={album_id:item.id,artwork_url:item.source||item.raw,algorithm:version,checked_at:new Date().toISOString(),
+    attempted_algorithm:null,attempted_error:null,attempted_at:null};
   try{
     if(!item.source)throw Error('La portada requiere una fuente compatible.');
     const bytes=await readArtwork(item.source),digest=createHash('sha256').update(bytes).digest('hex');
-    const prefix=`${GUIDE_VERSION}/${digest}`;
+    const prefix=`${version}/${digest}`;
     if(item.prior?.asset_prefix===prefix){
       if(apply){
-        const {error}=await db.from('pintadisco_guides').update({error:null,checked_at:base.checked_at})
-          .eq('album_id',item.id).eq('asset_prefix',prefix);
+        const {error}=await db.from('pintadisco_guides').update({
+          checked_at:base.checked_at,error:null,attempted_algorithm:null,attempted_error:null,attempted_at:null,
+        }).eq('album_id',item.id).eq('asset_prefix',prefix);
         if(error)throw error;
       }
-      report.unchanged++;return;
+      ready.add(item.id);
+      report.unchanged++;
+      return;
     }
     const {data:existing,error:lookupError}=await db.from('pintadisco_guides').select('level,palette_size,similarity,readings')
       .eq('asset_prefix',prefix).limit(1).maybeSingle();
     if(lookupError)throw lookupError;
     if(existing){
       await save({...base,...existing,asset_prefix:prefix,error:null});
+      ready.add(item.id);
       report.saved++;return;
     }
-    const prepared=await prepareGuideAssets(bytes);
+    const prepared=await prepareGuideAssets(bytes,{version,tuning});
     if(apply){
       const files=[['manifest.json',JSON.stringify(prepared.manifest),'application/json'],
         ...Object.entries(prepared.previews).map(([key,data])=>[`${key}.webp`,data,'image/webp'])];
@@ -102,13 +126,15 @@ async function processCover(item){
     }
     await save({...base,asset_prefix:prefix,palette_size:prepared.palette.length,level:prepared.level,
       similarity:prepared.similarity,readings:prepared.readings,error:null});
+    ready.add(item.id);
     report.saved++;
   }catch(error){
-    const detail=String(error.message||error).slice(0,220);
-    report.failed.push({id:item.id,reason:detail});
+    const detail=error.name==='TimeoutError'?'La fuente no respondió a tiempo.':String(error.message||error).slice(0,220);
+    report.failed.push({id:item.id,title:item.title,artist:item.artist,reason:detail});
+    if(!ready.has(item.id))failures.add(item.id);
     if(item.prior?.asset_prefix){
       if(apply){
-        const result=await db.from('pintadisco_guides').update({error:detail,checked_at:base.checked_at})
+        const result=await db.from('pintadisco_guides').update({attempted_error:detail,attempted_algorithm:version,attempted_at:base.checked_at})
           .eq('album_id',item.id).eq('asset_prefix',item.prior.asset_prefix);
         if(result.error)throw result.error;
       }
@@ -117,10 +143,32 @@ async function processCover(item){
 }
 
 let index=0;
+async function saveProgress(phase='running'){
+  if(!apply||!profile||(!queue.length&&profile.completed_at))return;
+  const timestamp=new Date().toISOString();
+  const {error}=await db.from('pintadisco_guide_profiles').update({
+    started_at:profile.started_at||timestamp,
+    completed_at:phase==='done'?timestamp:null,
+    run_id:process.env.GITHUB_RUN_ID||null,
+    progress:{phase,total:report.scanned,ready:ready.size,failed:failures.size,remaining:report.scanned-ready.size-failures.size},
+  }).eq('id',profile.id);
+  if(error)throw error;
+}
+
 try{
-  await Promise.all(Array.from({length:4},async()=>{
-    while(index<batch.length&&Date.now()<deadline)await processCover(batch[index++]);
-  }));
+  await saveProgress();
+  while(index<batch.length&&Date.now()<deadline){
+    const end=Math.min(index+40,batch.length);
+    await Promise.all(Array.from({length:4},async()=>{
+      while(index<end&&Date.now()<deadline)await processCover(batch[index++]);
+    }));
+    await saveProgress();
+    console.log(`Preparadas: ${report.saved}. Requieren revisión: ${report.failed.length}.`);
+  }
+  await saveProgress(index===queue.length?'done':'waiting');
+}catch(error){
+  await saveProgress('interrupted').catch(()=>{});
+  throw error;
 }finally{
   report.remaining=queue.length-index;
   await mkdir('outputs/pintadisco',{recursive:true});

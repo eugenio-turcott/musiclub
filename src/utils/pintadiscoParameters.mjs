@@ -41,4 +41,4 @@ export const MASK_SETTINGS = Object.freeze({
   seamOpacity:.73,
 });
 
-export const maskResolution = detail => MASK_SETTINGS.baseSize + detail * MASK_SETTINGS.detailStep;
+export const maskResolution = (detail, settings = MASK_SETTINGS) => settings.baseSize + detail * settings.detailStep;

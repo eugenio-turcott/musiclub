@@ -10,7 +10,8 @@ import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail}
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
-import {extractCoverPalette, numberedCover, NUMBERED_MODES, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {extractCoverPalette, guideVersion, isPlayableGuideVersion, numberedCover, NUMBERED_MODES, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {DEFAULT_GUIDE_TUNING, guideTuningSettings, validateGuideTuning} from '../src/utils/pintadiscoTuning.mjs';
 import {prepareGuideAssets} from '../scripts/lib/pintadisco-assets.mjs';
 import {PGlite} from '@electric-sql/pglite';
 
@@ -23,6 +24,45 @@ function image(colorAt) {
   }
   return {data, width: size, height: size};
 }
+
+test('a strict tuning snapshot changes the rendered guide and keeps all numbered zone counts', async () => {
+  assert.deepEqual(validateGuideTuning({}),DEFAULT_GUIDE_TUNING);
+  for(const invalid of [{gray:{alpha:256}},{gray:{alpha:'220'}},{ink:{weakRatio:.333}},{numbered:{sample:1000}},{arbitrary:'x'}]){
+    assert.throws(()=>validateGuideTuning(invalid));
+  }
+  const version=guideVersion(19);
+  assert.equal(version,'pintadisco-3-r19');
+  assert.equal(isPlayableGuideVersion(version),true);
+  assert.equal(isPlayableGuideVersion(`${version}/another`),false);
+  const fixture=readFileSync(new URL('../public/annual/2026/covers/angine.webp',import.meta.url));
+  const tuning=validateGuideTuning({gray:{contrast:1.12},ink:{minimumContrast:55,fineAlpha:5},numbered:{thinLabelMin:7}});
+  const current=await prepareGuideAssets(fixture);
+  const tuned=await prepareGuideAssets(fixture,{version,tuning});
+  assert.equal(tuned.manifest.version,version);
+  assert.deepEqual(tuned.manifest.tuning,tuning);
+  assert.deepEqual(current.palette,tuned.palette);
+  for(const variant of ['gray','ink','easy-c'])assert.notDeepEqual(tuned.previews[variant],current.previews[variant]);
+  for(const [variant,density] of Object.entries(NUMBERED_MODES)){
+    assert.equal(tuned.readings[variant].zones,tuned.palette.length*density);
+  }
+  assert.equal(guideTuningSettings(tuning).ink.minimumContrast,55);
+});
+
+test('guide profiles are private and only one new profile can follow a given revision',async()=>{
+  const db=new PGlite();
+  try{
+    await db.exec('create role anon; create role authenticated; create role service_role bypassrls; create table public.pintadisco_guides(id int);');
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261229204000_pintadisco_guide_profiles.sql',import.meta.url),'utf8'));
+    await db.exec('set role authenticated');
+    await assert.rejects(db.query('select * from public.pintadisco_guide_profiles'),/permission denied/i);
+    await db.exec('set role service_role');
+    const insert="insert into public.pintadisco_guide_profiles(previous_id,settings,created_by) values($1,'{}','00000000-0000-4000-8000-000000000081') returning id";
+    const {rows:[first]}=await db.query(insert,[null]);
+    await assert.rejects(db.query(insert,[null]),/duplicate key/i);
+    await db.query(insert,[first.id]);
+    await assert.rejects(db.query(insert,[first.id]),/duplicate key/i);
+  }finally{await db.close();}
+});
 
 test('the grayscale guide keeps shadows, highlights and fine marks as separate tones without adding pigment', () => {
   const source = image((x,y) => {

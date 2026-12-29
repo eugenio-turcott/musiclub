@@ -3,6 +3,9 @@ import {coverZoneBoundaries} from './coverZones.mjs';
 import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS} from './pintadiscoParameters.mjs';
 
 export const GUIDE_VERSION='pintadisco-3';
+export const guideVersion=revision=>revision?`${GUIDE_VERSION}-r${revision}`:GUIDE_VERSION;
+export const isPlayableGuideVersion=version=>version===GUIDE_VERSION||
+  (typeof version==='string'&&/^pintadisco-3-r[1-9]\d*$/.test(version));
 export const GUIDE_BUCKET='pintadisco-guides';
 export const GUIDE_SAMPLE=PALETTE_SETTINGS.sample;
 export const NUMBERED_MODES=Object.freeze(Object.fromEntries(NUMBERED_OPTIONS.map(({id,multiplier})=>[id,multiplier])));
@@ -105,7 +108,7 @@ function anchorPoints(zones,seeds){
   return anchors.map((p,i)=>({x:(p%width+.5)/width,y:(Math.floor(p/width)+.5)/height,number:seeds[i].color+1,radius:distance[p]}));
 }
 
-function growRegions(samples,colors,seeds,width,height,edgeWeight=NUMBERED_SETTINGS.edgeWeight,toneWeight=NUMBERED_SETTINGS.toneWeight){
+function growRegions(samples,colors,seeds,width,height,edgeWeight,toneWeight){
   const queue=new Frontier(),labels=new Uint32Array(samples.length),settled=new Uint8Array(samples.length);
   seeds.forEach(({position},i)=>{labels[position]=i+1;queue.push({position,zone:i+1,cost:0});});
   while(queue.items.length){
@@ -166,7 +169,7 @@ function boardError(samples,colors,labels,seeds,width,height){
   return total;
 }
 
-export function numberedCover(image,palette,density){
+export function numberedCover(image,palette,density,settings=NUMBERED_SETTINGS){
   const {width,height}=image,samples=imageLabs(image),colors=labsFor(palette);
   const count=palette.length*density;
   if(!palette.length||!Number.isInteger(density)||density<1||count>samples.length)throw new RangeError('Invalid number of regions');
@@ -196,7 +199,7 @@ export function numberedCover(image,palette,density){
     if(best===undefined)throw new RangeError('Palette exceeds the available pixels');
     seed(best,color);
   }
-  const simple=growRegions(samples,colors,seeds,width,height);
+  const simple=growRegions(samples,colors,seeds,width,height,settings.edgeWeight,settings.toneWeight);
   let labels=simple,finalSeeds=seeds;
   if(density>1){
     const baseSeeds=seeds.slice(),baseDistance=distance.slice();
@@ -211,14 +214,14 @@ export function numberedCover(image,palette,density){
       }
     }
     expand();
-    labels=growRegions(samples,colors,seeds,width,height);
+    labels=growRegions(samples,colors,seeds,width,height,settings.edgeWeight,settings.toneWeight);
     finalSeeds=seeds.slice();
     seeds.splice(baseSeeds.length);
     used.clear();
     for(const {position} of baseSeeds)used.add(position);
     distance.set(baseDistance);
     expand(detailWeights(samples,colors,simple,baseSeeds,width,height));
-    const detailed=growRegions(samples,colors,seeds,width,height,NUMBERED_SETTINGS.detailEdgeWeight,NUMBERED_SETTINGS.detailToneWeight);
+    const detailed=growRegions(samples,colors,seeds,width,height,settings.detailEdgeWeight,settings.detailToneWeight);
     const refined=refineRegionColors(samples,detailed,seeds,colors);
     if(boardError(samples,colors,detailed,refined,width,height)<boardError(samples,colors,labels,finalSeeds,width,height)){
       labels=detailed;finalSeeds=refined;
@@ -229,6 +232,16 @@ export function numberedCover(image,palette,density){
   }
   const zones={width,height,labels,count};
   return {...zones,borders:coverZoneBoundaries(zones),anchors:anchorPoints(zones,finalSeeds)};
+}
+
+export function recolorNumberedZones(zones,palette){
+  const colors=palette.map(drawingColorChannels),data=new Uint8ClampedArray(4*zones.labels.length);
+  for(let i=0;i<zones.labels.length;i++){
+    const {number}=zones.anchors[zones.labels[i]-1];
+    data.set(colors[number-1],i*4);
+    data[i*4+3]=255;
+  }
+  return {data,width:zones.width,height:zones.height};
 }
 
 export function packZones(zones){

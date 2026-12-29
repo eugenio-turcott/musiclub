@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import catalog from '../../src/utils/genreCatalog.cjs';
+import {DEFAULT_GUIDE_TUNING} from '../../src/utils/pintadiscoTuning.mjs';
 
 async function account(page,admin=true) {
   const user={id:'00000000-0000-4000-8000-000000000081',email:admin?'eugenioturcott@gmail.com':'member@example.test',user_metadata:{full_name:'Prueba de vinilos'},app_metadata:{provider:'google'},aud:'authenticated',created_at:'2026-10-01T00:00:00Z'};
@@ -104,5 +105,51 @@ test('Pintadisco administration keeps the shared menu, guide filters and actual 
   await expect(help.getByText('Umbral fuerte',{exact:true})).toBeVisible();
   await help.getByText('Fácil por números',{exact:true}).click();
   await expect(help.getByText('×9 zonas por color')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('guide lab computes private previews and only queues a profile on Save',async({page})=>{
+  await account(page);
+  const original='/annual/2026/covers/angine.webp';
+  const cover=await fs.readFile(`public${original}`);
+  const row={id:'00000000-0000-4000-8000-000000000091',title:'Portada del laboratorio',artist:'Artista de prueba',original};
+  const saves=[];
+  await page.route('**/api/pinta-el-disco/guias/admin?*',route=>route.fulfill({json:{rows:[row],total:1,hasMore:false}}));
+  await page.route('**/api/pinta-el-disco/guias/admin/ajustes*',route=>{
+    const request=route.request();
+    if(request.url().includes('?cover='))return route.fulfill({contentType:'image/webp',body:cover});
+    if(request.method()==='POST'){
+      const saved=request.postDataJSON();saves.push(saved);
+      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-3-r1',settings:saved.settings},dispatch:'scheduled'}});
+    }
+    return route.fulfill({json:{id:0,version:'pintadisco-3',settings:DEFAULT_GUIDE_TUNING}});
+  });
+  await page.goto('/admin/pintadisco');
+  await page.getByRole('button',{name:`Probar con ${row.title}`}).click();
+  const lab=page.getByRole('dialog',{name:'Laboratorio de guías'});
+  const save=lab.getByRole('button',{name:'Guardar y enviar a GitHub Actions'});
+  await expect(save).toBeDisabled();
+  await lab.getByRole('button',{name:'Probar ajustes',exact:true}).click();
+  const preview=lab.getByRole('img',{name:`Prueba de ${row.title}`});
+  await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  const first=await preview.getAttribute('src');
+  const slider=lab.getByRole('slider',{name:'Grosor del borde de zona'});
+  await slider.fill('0.005');
+  await expect(preview).not.toHaveAttribute('src',first);
+  await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toBeVisible();
+  for(const [title,multiplier] of [['Surco',3],['Doble surco',6],['Microsurco',9]]){
+    await lab.getByRole('button',{name:`${title} ×${multiplier}`,exact:true}).click();
+    await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    const zones=Number(await lab.locator('dt').filter({hasText:/^Zonas$/}).evaluate(node=>node.nextElementSibling.textContent));
+    const colors=parseInt(await lab.locator('dt').filter({hasText:/^Paleta$/}).evaluate(node=>node.nextElementSibling.textContent),10);
+    expect(zones).toBe(colors*multiplier);
+  }
+  await expect(save).toBeEnabled();
+  expect(saves).toHaveLength(0);
+  await lab.getByLabel(/Nota del cambio/).fill('Bordes más visibles');
+  await save.click();
+  await expect(lab.getByText('En cola para la próxima ejecución de GitHub Actions')).toBeVisible();
+  expect(saves).toHaveLength(1);
+  expect(saves[0]).toMatchObject({previousId:0,settings:{ink:{seamWidth:.005}},note:'Bordes más visibles'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

@@ -1,5 +1,5 @@
 import {measureCoverOutline} from './coverDrawing.mjs';
-import {MASK_SETTINGS as settings} from './pintadiscoParameters.mjs';
+import {MASK_SETTINGS} from './pintadiscoParameters.mjs';
 
 const luminance = new Float32Array(256);
 for (let value = 0; value < 256; value++) {
@@ -53,7 +53,7 @@ function smoothColors(input, width, height) {
   return output;
 }
 
-function gridEdges(colors, original, width, height, contour) {
+function gridEdges(colors, original, width, height, contour, settings) {
   const edges = [];
   const histogram = new Uint32Array(128);
   let contrasted = 0;
@@ -84,7 +84,7 @@ function gridEdges(colors, original, width, height, contour) {
   return {edges:edges.sort((a, b) => a.weight - b.weight), seamLimit};
 }
 
-function labelZones(colors, width, height, progress, detail, edges, seamLimit) {
+function labelZones(colors, width, height, progress, detail, edges, seamLimit, settings) {
   const area = width * height;
   const parent = Int32Array.from({length: area}, (_, i) => i);
   const size = new Uint32Array(area).fill(1);
@@ -205,15 +205,15 @@ export function coverZoneBoundaries({labels, width, height}) {
   return Uint32Array.from(output);
 }
 
-export function createCoverZones(image, progress = () => {}, detail = 0) {
+export function createCoverZones(image, progress = () => {}, detail = 0, settings = MASK_SETTINGS) {
   const {width, height} = image;
   const original = coverColors(image);
   const colors = smoothColors(original, width, height);
   const contour = measureCoverOutline(image, {percentile:settings.contourPercentile, minimum:settings.minimumContrast,
     weakRatio:settings.weakRatio, fragment:settings.fragment});
-  const {edges,seamLimit} = gridEdges(colors, original, width, height, contour.edges);
+  const {edges,seamLimit} = gridEdges(colors, original, width, height, contour.edges, settings);
   progress(.25);
-  const zones = labelZones(original, width, height, progress, detail, edges, seamLimit);
+  const zones = labelZones(original, width, height, progress, detail, edges, seamLimit, settings);
   progress(.79);
   zones.parameters.contourThreshold = contour.threshold;
   return {...zones, borders: coverZoneBoundaries(zones)};
