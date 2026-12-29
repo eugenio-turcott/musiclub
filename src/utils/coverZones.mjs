@@ -1,4 +1,5 @@
-import {coverSubjectMask} from './coverSubjectMask.mjs';
+import {measureCoverOutline} from './coverDrawing.mjs';
+import {MASK_SETTINGS as settings} from './pintadiscoParameters.mjs';
 
 const luminance = new Float32Array(256);
 for (let value = 0; value < 256; value++) {
@@ -52,13 +53,23 @@ function smoothColors(input, width, height) {
   return output;
 }
 
-function gridEdges(colors, width, height, mask) {
+function gridEdges(colors, original, width, height, contour) {
   const edges = [];
+  const histogram = new Uint32Array(128);
+  let contrasted = 0;
   const append = (a, b) => {
-    if (mask[a] !== mask[b]) return;
     const i = a * 3;
     const j = b * 3;
-    edges.push({a, b, weight: Math.hypot(colors[i] - colors[j], colors[i + 1] - colors[j + 1], colors[i + 2] - colors[j + 2])});
+    const raw = Math.hypot(original[i] - original[j], original[i + 1] - original[j + 1], original[i + 2] - original[j + 2]);
+    const smooth = Math.hypot(colors[i] - colors[j], colors[i + 1] - colors[j + 1], colors[i + 2] - colors[j + 2]);
+    const contrast = raw * settings.rawWeight + smooth * (1 - settings.rawWeight);
+    const protectedSeam = Boolean(contour[a] || contour[b]) && raw >= 2.6 && raw >= smooth * .85;
+    const weight = contrast * (protectedSeam ? settings.edgeBoost : 1);
+    if (contrast >= .5) {
+      histogram[Math.min(histogram.length - 1, Math.floor(contrast * 4))]++;
+      contrasted++;
+    }
+    edges.push({a, b, weight, protectedSeam});
   };
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -67,12 +78,14 @@ function gridEdges(colors, width, height, mask) {
       if (y + 1 < height) append(p, p + width);
     }
   }
-  return edges.sort((a, b) => a.weight - b.weight);
+  let remaining = contrasted * settings.seamPercentile;
+  const reference = histogram.findIndex(value => (remaining -= value) <= 0) / 4;
+  const seamLimit = Math.max(settings.minimumSeam, Math.min(settings.maximumSeam, reference * settings.seamGain + settings.seamOffset));
+  return {edges:edges.sort((a, b) => a.weight - b.weight), seamLimit};
 }
 
-function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
+function labelZones(colors, width, height, progress, detail, edges, seamLimit) {
   const area = width * height;
-  const edges = gridEdges(colors, width, height, mask);
   const parent = Int32Array.from({length: area}, (_, i) => i);
   const size = new Uint32Array(area).fill(1);
   const internal = new Float32Array(area);
@@ -93,8 +106,9 @@ function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
   }
 
   // Start at the weakest boundaries. Keep strong contrasts as region borders.
-  const scale = Math.max(24, Math.sqrt(area) * (.34 - .04 * detail));
+  const scale = Math.max(16, Math.sqrt(area) * (settings.zoneScale - settings.zoneScaleStep * detail));
   for (const {a, b, weight} of edges) {
+    if (weight > seamLimit) break;
     const left = root(a);
     const right = root(b);
     if (left !== right && weight <= Math.min(internal[left] + scale / size[left], internal[right] + scale / size[right])) {
@@ -103,25 +117,37 @@ function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
   }
   progress(.57);
 
-  // Absorb isolated specks along their least contrasted shared edge.
-  const smallest = Math.max(5, Math.round(area * (graphic ? .00019 : .00088 - .00020 * detail)));
+  // Pixel fragments below the drawing scale still appear as fine ink. Merging
+  // them here avoids turning texture and compression into tiny fill targets.
+  const speckFloor = Math.max(4, Math.round(area * settings.speckShare));
   for (const {a, b, weight} of edges) {
+    const left = root(a);
+    const right = root(b);
+    if (left !== right && Math.min(size[left], size[right]) < speckFloor) join(left, right, weight);
+  }
+
+  const smallest = Math.max(speckFloor, Math.round(area * (settings.tinyShare - settings.tinyShareStep * detail)));
+  for (const {a, b, weight, protectedSeam} of edges) {
+    if (weight > seamLimit) break;
+    if (protectedSeam && weight > seamLimit * settings.smallJoinRatio) continue;
     const left = root(a);
     const right = root(b);
     if (left !== right && Math.min(size[left], size[right]) < smallest) join(left, right, weight);
   }
 
   // Merge neighboring shades when both the seam and the average colors agree.
+  const meanLimit = settings.meanColorLimit - settings.meanColorStep * detail;
   for (let pass = 0; pass < 2; pass++) {
-    for (const {a, b, weight} of edges) {
-      if (weight > 6.5) break;
+    for (const {a, b, weight, protectedSeam} of edges) {
+      if (weight > seamLimit * settings.meanJoinRatio) break;
+      if (protectedSeam) continue;
       const left = root(a);
       const right = root(b);
       if (left === right) continue;
       const dl = totals[left * 3] / size[left] - totals[right * 3] / size[right];
       const da = totals[left * 3 + 1] / size[left] - totals[right * 3 + 1] / size[right];
       const db = totals[left * 3 + 2] / size[left] - totals[right * 3 + 2] / size[right];
-      if (dl ** 2 + da ** 2 + db ** 2 < (9 - 1.2 * detail) ** 2) join(left, right, weight);
+      if (dl ** 2 + da ** 2 + db ** 2 < meanLimit ** 2) join(left, right, weight);
     }
   }
   const ids = new Map();
@@ -131,7 +157,7 @@ function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
     if (!ids.has(id)) ids.set(id, ids.size + 1);
     labels[p] = ids.get(id);
   }
-  return {labels, count: ids.size, width, height};
+  return {labels, count: ids.size, width, height, parameters:{seamLimit,meanLimit,minimumZonePixels:smallest,speckFloor,regionScale:scale}};
 }
 
 // One geometric border is shared by both of its neighbors. Outer edges close
@@ -183,10 +209,13 @@ export function createCoverZones(image, progress = () => {}, detail = 0) {
   const {width, height} = image;
   const original = coverColors(image);
   const colors = smoothColors(original, width, height);
-  const subject = coverSubjectMask(original, width, height);
+  const contour = measureCoverOutline(image, {percentile:settings.contourPercentile, minimum:settings.minimumContrast,
+    weakRatio:settings.weakRatio, fragment:settings.fragment});
+  const {edges,seamLimit} = gridEdges(colors, original, width, height, contour.edges);
   progress(.25);
-  const zones = labelZones(colors, width, height, progress, detail, subject);
+  const zones = labelZones(original, width, height, progress, detail, edges, seamLimit);
   progress(.79);
+  zones.parameters.contourThreshold = contour.threshold;
   return {...zones, borders: coverZoneBoundaries(zones)};
 }
 

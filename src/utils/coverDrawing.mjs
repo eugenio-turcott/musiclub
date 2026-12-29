@@ -50,7 +50,7 @@ export function visualChannels({data, width, height}) {
   return channels;
 }
 
-export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment = 4} = {}) {
+export function measureCoverOutline(image, {percentile = 0.77, minimum = 24, fragment = 4, weakRatio = .45} = {}) {
   const {width, height} = image;
   const size = width * height;
   const channels = visualChannels(image).map(channel => blurCoverChannel(channel, width, height));
@@ -81,7 +81,7 @@ export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment =
     const value = strengths[p];
     if (value < 12 || value < strengths[p - step] || value <= strengths[p + step]) continue;
     peaks[p] = value;
-    histogram[Math.min(histogram.length - 1, Math.round(value))]++;
+    histogram[Math.min(histogram.length - 1, Math.floor(value))]++;
     peakCount++;
   }
   // Use a percentile of local maxima so smooth covers still retain usable contours.
@@ -99,12 +99,14 @@ export function coverOutline(image, {percentile = 0.77, minimum = 24, fragment =
       const here = component[i];
       for (const delta of [-width - 1, -width, -width + 1, -1, 1, width - 1, width, width + 1]) {
         const next = here + delta;
-        if (visited[next] || !(peaks[next] >= threshold * 0.45)) continue;
+        if (visited[next] || Math.abs(next % width - here % width) > 1 || !(peaks[next] >= threshold * weakRatio)) continue;
         visited[next] = 1;
         component[tail++] = next;
       }
     }
     if (tail >= fragment) for (let i = 0; i < tail; i++) edges[component[i]] = 1;
   }
-  return edges;
+  return {edges, threshold};
 }
+
+export const coverOutline = (image, options) => measureCoverOutline(image, options).edges;

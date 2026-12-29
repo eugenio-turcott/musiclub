@@ -57,3 +57,52 @@ test('vinyl administration still requires an administrator',async({page})=>{
   await expect(page.getByText('No tienes permisos de administrador')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Vinilos de géneros',exact:true})).toHaveCount(0);
 });
+
+test('Pintadisco administration keeps the shared menu, guide filters and actual mask thresholds available',async({page,isMobile})=>{
+  await account(page);
+  const cover='/annual/2026/covers/angine.webp';
+  const row={id:'guide-1',title:'Portada de prueba',artist:'Artista de prueba',original:cover,current:true,
+    guide:{algorithm:'pintadisco-3',level:2,palette_size:22,similarity:89,readings:{
+      ink:{total:72,zones:52,parameters:{mapWidth:352,mapHeight:352,seamLimit:6.25,inkStrong:114}},
+      'easy-c':{total:25,zones:198,reconstruction:{total:89}},source:{width:640,height:640},
+    }},assets:{previews:{'easy-c':cover}}};
+  await page.route('**/api/pinta-el-disco/guias/admin?*',route=>route.fulfill({json:{rows:[row],total:1,hasMore:false}}));
+  await page.goto('/admin/pintadisco',{waitUntil:'domcontentloaded'});
+  const nav=page.getByRole('navigation',{name:'Menú de administración'});
+  if(isMobile){
+    await expect(nav).toBeHidden();
+    await page.getByRole('button',{name:'Administración',exact:true}).click();
+  }
+  await expect(nav.getByRole('link',{name:'Guías de Pintadisco'})).toHaveAttribute('aria-current','page');
+  await expect(nav.getByRole('link',{name:'Vinilos de géneros'})).toHaveAttribute('href','/admin/vinilos');
+  const filters=page.getByRole('form',{name:'Filtros de guías'});
+  await filters.getByLabel('Estado',{exact:true}).selectOption('actual');
+  await filters.getByLabel('Nivel',{exact:true}).selectOption('2');
+  await filters.getByLabel('Similitud mínima').selectOption('80');
+  await filters.getByLabel('Orden',{exact:true}).selectOption('score-high');
+  await filters.getByLabel('Buscar por',{exact:true}).selectOption('artista');
+  await filters.getByRole('searchbox',{name:'Búsqueda'}).fill('Artista de prueba');
+  const search=page.waitForRequest(request=>{
+    const url=new URL(request.url());
+    return url.pathname==='/api/pinta-el-disco/guias/admin'&&url.searchParams.get('q')==='Artista de prueba';
+  });
+  await filters.getByRole('button',{name:'Buscar',exact:true}).click();
+  const query=new URL((await search).url()).searchParams;
+  expect(Object.fromEntries(query)).toMatchObject({estado:'actual',nivel:'2',minimo:'80',orden:'score-high',campo:'artista',page:'0'});
+  await page.getByRole('button',{name:/89% de similitud/}).click();
+  const scores=page.getByRole('dialog',{name:'Portada de prueba'});
+  await expect(scores.getByText('Umbral de tinta principal')).toBeVisible();
+  await expect(scores.getByText('114',{exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Microsurco',exact:true}).click();
+  await expect(scores).toContainText('×9 zonas');
+  await scores.getByRole('button',{name:'200%'}).click();
+  await expect(scores.getByRole('button',{name:'200%'})).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Algoritmos y parámetros',exact:true}).click();
+  const help=page.getByRole('dialog',{name:'Algoritmos y parámetros'});
+  await expect(help.getByText('Umbral fuerte',{exact:true})).toBeVisible();
+  await help.getByText('Fácil por números',{exact:true}).click();
+  await expect(help.getByText('×9 zonas por color')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

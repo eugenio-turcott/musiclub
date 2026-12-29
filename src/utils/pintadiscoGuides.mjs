@@ -1,10 +1,11 @@
 import {drawingColorChannels,extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {coverZoneBoundaries} from './coverZones.mjs';
+import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS} from './pintadiscoParameters.mjs';
 
-export const GUIDE_VERSION='pintadisco-2';
+export const GUIDE_VERSION='pintadisco-3';
 export const GUIDE_BUCKET='pintadisco-guides';
-export const GUIDE_SAMPLE=128;
-export const NUMBERED_MODES=Object.freeze({'easy-a':1,'easy-b':2,'easy-c':3});
+export const GUIDE_SAMPLE=PALETTE_SETTINGS.sample;
+export const NUMBERED_MODES=Object.freeze(Object.fromEntries(NUMBERED_OPTIONS.map(({id,multiplier})=>[id,multiplier])));
 export const numberedDensity=mode=>NUMBERED_MODES[mode]||0;
 export const paletteLevel=count=>count<=10?1:count<=50?2:3;
 
@@ -35,15 +36,15 @@ function assign(samples,colors){
 }
 
 export function extractCoverPalette(image){
-  const swatches=extractDrawingPalette(image,[],96);
+  const swatches=extractDrawingPalette(image,[],PALETTE_SETTINGS.maximum);
   if(!swatches.length)return ['#fffdf7'];
   const samples=imageLabs(image),colors=labsFor(swatches);
   const {counts}=assign(samples,colors);
   const ranked=swatches.map((hex,i)=>({hex,lab:colors[i],count:counts[i]})).sort((a,b)=>b.count-a.count);
   const chosen=[];
   for(const candidate of ranked){
-    if(candidate.count<Math.max(3,samples.length*.0012)&&chosen.length)break;
-    if(!chosen.some(color=>difference(color.lab,candidate.lab)<.028**2))chosen.push(candidate);
+    if(candidate.count<Math.max(PALETTE_SETTINGS.minimumPixels,samples.length*PALETTE_SETTINGS.minimumShare)&&chosen.length)break;
+    if(!chosen.some(color=>difference(color.lab,candidate.lab)<PALETTE_SETTINGS.mergeDistance**2))chosen.push(candidate);
   }
   return chosen.map(color=>color.hex);
 }
@@ -104,7 +105,7 @@ function anchorPoints(zones,seeds){
   return anchors.map((p,i)=>({x:(p%width+.5)/width,y:(Math.floor(p/width)+.5)/height,number:seeds[i].color+1,radius:distance[p]}));
 }
 
-function growRegions(samples,colors,seeds,width,height,edgeWeight=45,toneWeight=17){
+function growRegions(samples,colors,seeds,width,height,edgeWeight=NUMBERED_SETTINGS.edgeWeight,toneWeight=NUMBERED_SETTINGS.toneWeight){
   const queue=new Frontier(),labels=new Uint32Array(samples.length),settled=new Uint8Array(samples.length);
   seeds.forEach(({position},i)=>{labels[position]=i+1;queue.push({position,zone:i+1,cost:0});});
   while(queue.items.length){
@@ -176,10 +177,12 @@ export function numberedCover(image,palette,density){
     center.x+=p%width;center.y+=Math.floor(p/width);center.count++;
   }
   const seeds=[],used=new Set(),distance=new Float64Array(samples.length).fill(Infinity);
+  const xs=Uint16Array.from({length:samples.length},(_,p)=>p%width);
+  const ys=Uint16Array.from({length:samples.length},(_,p)=>Math.floor(p/width));
   function seed(position,color){
     seeds.push({position,color});used.add(position);
-    const x=position%width,y=Math.floor(position/width);
-    for(let p=0;p<distance.length;p++)distance[p]=Math.min(distance[p],(p%width-x)**2+(Math.floor(p/width)-y)**2);
+    const x=xs[position], y=ys[position];
+    for(let p=0;p<distance.length;p++)distance[p]=Math.min(distance[p],(xs[p]-x)**2+(ys[p]-y)**2);
   }
   for(let color=0;color<palette.length;color++){
     const center=centers[color],x=center.x/(center.count||1),y=center.y/(center.count||1);
@@ -215,7 +218,7 @@ export function numberedCover(image,palette,density){
     for(const {position} of baseSeeds)used.add(position);
     distance.set(baseDistance);
     expand(detailWeights(samples,colors,simple,baseSeeds,width,height));
-    const detailed=growRegions(samples,colors,seeds,width,height,57,26);
+    const detailed=growRegions(samples,colors,seeds,width,height,NUMBERED_SETTINGS.detailEdgeWeight,NUMBERED_SETTINGS.detailToneWeight);
     const refined=refineRegionColors(samples,detailed,seeds,colors);
     if(boardError(samples,colors,detailed,refined,width,height)<boardError(samples,colors,labels,finalSeeds,width,height)){
       labels=detailed;finalSeeds=refined;

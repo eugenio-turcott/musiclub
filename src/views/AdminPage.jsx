@@ -34,6 +34,6 @@ export function AdminPage({initialTab = 'pool'}) {
   }
 
   return (
-    <AdminPanel onClose={() => (window.location.href = '/')} isPage={true} initialTab={initialTab} />
+    <AdminPanel activeTab={initialTab} />
   );
 }

@@ -1,16 +1,18 @@
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {GUIDE_BUCKET,GUIDE_VERSION} from '../utils/pintadiscoGuides.mjs';
+import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 
 export const GUIDE_PREVIEWS={
-  gray:'Blanco y negro',ink:'Máscaras, zonas y tinta','easy-a':'Surco','easy-b':'Doble surco','easy-c':'Microsurco',
+  gray:'Blanco y negro',ink:'Máscaras, zonas y tinta',...Object.fromEntries(NUMBERED_OPTIONS.map(option=>[option.id,option.title])),
 };
 const database=()=>process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_APP_SUPABASE_URL||process.env.SUPABASE_URL;
 export const guideDatabase=()=>createClient(database(),process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,
   {auth:{persistSession:false,autoRefreshToken:false}});
 
-export function guideAssets(row){
-  if(!row?.asset_prefix||row.algorithm!==GUIDE_VERSION)return null;
+export function guideAssets(row,{includeHistory=false}={}){
+  if(!row?.asset_prefix||!row.asset_prefix.startsWith(`${row.algorithm}/`))return null;
+  if(row.algorithm!==GUIDE_VERSION&&!(includeHistory&&['pintadisco-1','pintadisco-2'].includes(row.algorithm)))return null;
   const root=`${database()}/storage/v1/object/public/${GUIDE_BUCKET}/${row.asset_prefix}`;
   return {manifest:`${root}/manifest.json`,previews:Object.fromEntries(Object.keys(GUIDE_PREVIEWS).map(key=>[key,`${root}/${key}.webp`]))};
 }

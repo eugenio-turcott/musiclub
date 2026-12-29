@@ -14,6 +14,7 @@ import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {paintingXP, PINTUDISCO_LEVEL_XP, PINTADISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
 import {GUIDE_VERSION, numberedDensity} from '../utils/pintadiscoGuides.mjs';
+import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 import {usePintadiscoName} from './PintadiscoName';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
@@ -27,11 +28,7 @@ const MODES = [
   {id: 'medium', title: 'Medio', action: 'Calca y pinta', icon: 'pencil', description: 'Usa el lápiz, el pincel y las dos guías de la portada.'},
   {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
 ];
-const NUMBERED=[
-  {id:'easy-a',title:'Surco',detail:'Una zona por color'},
-  {id:'easy-b',title:'Doble surco',detail:'El doble de zonas'},
-  {id:'easy-c',title:'Microsurco',detail:'El triple de zonas'},
-];
+const NUMBERED=NUMBERED_OPTIONS;
 const modeTitle=mode=>MODES.find(entry=>entry.id===mode)?.title||
   `Fácil · ${NUMBERED.find(entry=>entry.id===mode)?.title||'Surco'}`;
 
@@ -334,7 +331,7 @@ export default function CoverDrawingGame({genre = ''}) {
             <div><UiIcon name="palette" size={29}/><h3>Fácil</h3><p>Pinta por números</p></div>
             {NUMBERED.map(entry=><button type="button" key={entry.id} onClick={()=>start(entry.id)}>
               <strong>{entry.title}</strong>
-              <span>{captured.palette?`${captured.palette.length*numberedDensity(entry.id)} zonas`:entry.detail}</span>
+              <span>×{entry.multiplier} {captured.palette&&`· ${captured.palette.length*numberedDensity(entry.id)} zonas`}</span>
               <small>+{PINTADISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP base</small>
             </button>)}
           </section>

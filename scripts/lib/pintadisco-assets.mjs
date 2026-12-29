@@ -5,21 +5,26 @@ import {hybridInk,monochromeGuide} from '../../src/utils/coverDrawingCanvas.mjs'
 import {coverDrawingResult,coverSimilarityFeatures} from '../../src/utils/coverDrawingScore.mjs';
 import {drawingColorChannels} from '../../src/utils/coverDrawingPalette.mjs';
 import {extractCoverPalette,GUIDE_SAMPLE,GUIDE_VERSION,numberedCover,NUMBERED_MODES,packZones,paletteLevel} from '../../src/utils/pintadiscoGuides.mjs';
+import {MASK_SETTINGS, NUMBERED_SETTINGS, maskResolution} from '../../src/utils/pintadiscoParameters.mjs';
 import model from '../../src/data/coverDrawingModel.json' with {type:'json'};
 
 const raw=image=>sharp(Buffer.from(image.data),{raw:{width:image.width,height:image.height,channels:4}});
 const svg=(width,height,content)=>Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${content}</svg>`);
 
-function borderSVG(zones,width,height,numbers){
+function borderSVG(zones,width,height,numbers,erase=false){
   const stride=zones.width*2+1,scaleX=width/(2*zones.width),scaleY=height/(2*zones.height);
   const point=id=>`${((id%stride)*scaleX).toFixed(2)} ${(Math.floor(id/stride)*scaleY).toFixed(2)}`;
   const lines=[];
   for(let i=0;i<zones.borders.length;i+=4){
     if(zones.borders[i+3])lines.push(`M${point(zones.borders[i])}L${point(zones.borders[i+1])}`);
   }
-  const path=`<path d="${lines.join('')}" fill="none" stroke="#302441" stroke-opacity=".86" stroke-width="1.4" stroke-linejoin="round"/>`;
-  const labels=numbers?zones.anchors.map(({x,y,number,radius})=>
-    `<text x="${x*width}" y="${y*height}" dy=".35em" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="${Math.max(7,Math.min(20,radius*width/zones.width*.9))}" paint-order="stroke" stroke="#fffdf7" stroke-width="2.4" fill="#302441">${number}</text>`).join(''):'';
+  const seamWidth=numbers?1.2:Math.max(1,Math.max(width,height)*MASK_SETTINGS.seamWidth);
+  const opacity = numbers ? .86 : MASK_SETTINGS.seamOpacity;
+  const path=`<path d="${lines.join('')}" fill="none" stroke="#302441" stroke-opacity="${erase?1:opacity}" stroke-width="${erase?seamWidth*1.8:seamWidth}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const labels=numbers?zones.anchors.map(({x,y,number,radius})=>{
+    const fontSize=Math.max(NUMBERED_SETTINGS.thinLabelMin,Math.min(20,radius*width/zones.width*.85));
+    return `<text x="${x*width}" y="${y*height}" dy=".35em" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="${fontSize}" paint-order="stroke" stroke="#fffdf7" stroke-width="${Math.min(2.4,fontSize*.28)}" fill="#302441">${number}</text>`;
+  }).join(''):'';
   return svg(width,height,path+labels);
 }
 
@@ -35,7 +40,7 @@ function recoloring(zones,palette){
 function smallZones(board){
   const area=new Uint32Array(board.count);
   for(const label of board.labels)area[label-1]++;
-  const minimum=Math.max(4,board.labels.length*.001);
+  const minimum=Math.max(4,board.labels.length*NUMBERED_SETTINGS.fineZoneShare);
   return area.filter(pixels=>pixels<minimum).length;
 }
 
@@ -50,11 +55,17 @@ export async function prepareGuideAssets(bytes){
   const {width,height}=art;
   const preview=(data)=>raw({...art,data}).webp({quality:90}).toBuffer();
   const gray=await preview(monochromeGuide(art));
-  const detail=level-1,side=256+32*detail,scale=side/Math.max(width,height);
+  const detail=level-1,side=maskResolution(detail),scale=side/Math.max(width,height);
   const sizedMask=await raw(art).resize({width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale)),fit:'fill'})
     .raw().toBuffer({resolveWithObject:true});
   const masks=createCoverZones({data:sizedMask.data,width:sizedMask.info.width,height:sizedMask.info.height},undefined,detail);
-  const ink=await raw({...art,data:hybridInk(art)}).composite([{input:borderSVG(masks,width,height,false)}]).webp({quality:90}).toBuffer();
+  const inkSample=await raw(art).resize({width:MASK_SETTINGS.inkSize,height:MASK_SETTINGS.inkSize,fit:'inside'})
+    .raw().toBuffer({resolveWithObject:true});
+  const inkRaster={data:inkSample.data,width:inkSample.info.width,height:inkSample.info.height};
+  const inkTrace=hybridInk(inkRaster);
+  const inkLayer=await raw({...inkRaster,data:inkTrace.data}).resize({width,height,fit:'fill'}).png().toBuffer();
+  const ink=await sharp(inkLayer).composite([{input:borderSVG(masks,width,height,false,true),blend:'dest-out'},
+    {input:borderSVG(masks,width,height,false)}]).webp({quality:90}).toBuffer();
 
   function compare(pixels){
     const keys=['structure','layout','localColor','wideColor','edges','palette'];
@@ -66,10 +77,12 @@ export async function prepareGuideAssets(bytes){
     return compare(coverPixels({data:image.data,width:image.info.width,height:image.info.height}));
   }
   const previews={gray,ink};
-  const readings={gray:await measure(gray),ink:{...await measure(ink),zones:masks.count}};
+  const readings={gray:await measure(gray),ink:{...await measure(ink),zones:masks.count,
+    parameters:{mapWidth:masks.width,mapHeight:masks.height,...masks.parameters,...inkTrace.thresholds}}};
   const zones={medium:packZones(masks)};
+  const numberedSample=coverPixels(raster,NUMBERED_SETTINGS.sample);
   for(const [mode,density] of Object.entries(NUMBERED_MODES)){
-    const board=numberedCover(sample,palette,density);
+    const board=numberedCover(numberedSample,palette,density);
     zones[mode]=packZones(board);
     const image=await sharp(borderSVG(board,width,height,true)).webp({quality:94}).toBuffer();
     previews[mode]=image;

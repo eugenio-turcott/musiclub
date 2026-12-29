@@ -9,6 +9,8 @@ export const metadata = {
   },
 };
 
-export default function AdminRoutePage() {
-  return <AdminPage />;
+export default async function AdminRoutePage({searchParams}) {
+  const {tab} = await searchParams;
+  const activeTab = ['seasons','catalog','reviews','users'].includes(tab)?tab:'pool';
+  return <AdminPage initialTab={activeTab}/>;
 }

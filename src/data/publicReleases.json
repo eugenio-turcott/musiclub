@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.7.0",
+    "latestVersion": "V.13.7.1",
     "date": "2026-12-28",
     "updatedAt": "2026-12-29",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Surco, Doble surco y Microsurco",
+            "description": "Los tres tableros tienen 3, 6 y 9 zonas por cada color de la paleta.",
+            "type": "feature"
+          },
+          {
+            "title": "Máscaras, zonas y tinta",
+            "description": "Los contornos de color y luminancia guían las zonas cerradas y la tinta fina.",
+            "type": "improvement"
+          },
+          {
+            "title": "Administración",
+            "description": "Menú lateral común y guías con filtros, zoom y parámetros del algoritmo.",
+            "type": "design"
+          },
+          {
             "title": "Pintura por números",
             "description": "Surco, Doble surco y Microsurco conservan la misma paleta y dividen la portada donde sus formas y colores necesitan más detalle.",
             "type": "feature"
@@ -21,21 +36,6 @@
           {
             "title": "Modo Medio",
             "description": "Calca con un lápiz de grosor fijo y ajusta cada guía por separado.",
-            "type": "feature"
-          },
-          {
-            "title": "Guías preparadas",
-            "description": "Las guías se preparan a diario. Desde Administración se pueden revisar las vistas y su parecido con la portada original.",
-            "type": "improvement"
-          },
-          {
-            "title": "Opacidad del dibujo",
-            "description": "Haz tu pintura translúcida para ver el fondo. El ajuste sólo afecta a la vista del lienzo.",
-            "type": "improvement"
-          },
-          {
-            "title": "Máscaras guiadas, zonas y tinta",
-            "description": "Cambia entre la fotografía en blanco y negro y una guía que combina zonas cerradas con líneas finas. Puedes ocultar ambas con el ojo.",
             "type": "feature"
           }
         ]

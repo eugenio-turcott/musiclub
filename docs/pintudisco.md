@@ -8,11 +8,17 @@ La extracción muestrea la portada completa, agrupa tonos cercanos en Oklab y co
 
 Las zonas adicionales se concentran donde hay variaciones de color que la primera división deja sin representar. El algoritmo compara el error perceptual de las propuestas y conserva la que mejor mantiene el color y las transiciones de la portada. Una zona pequeña en el diagnóstico cubre menos de 0.1 % del muestreo, con un mínimo de cuatro píxeles.
 
-- **Fácil** propone pintura por números. Surco crea una zona por color, Doble surco duplica el número de zonas y Microsurco lo triplica. Las fronteras siguen la forma y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La única guía opcional es Blanco y negro.
+- **Fácil** propone pintura por números. Surco crea tres zonas por color, Doble surco seis y Microsurco nueve. El mapa usa una muestra de 176 × 176 px. Las fronteras siguen las formas y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La guía opcional es Blanco y negro.
 - **Medio** conserva el pincel, el relleno y el gotero. Añade un lápiz de ancho fijo. Blanco y negro y Máscaras guiadas + zonas + tinta se pueden superponer y tienen controles de intensidad independientes.
 - **Difícil** abre el lienzo en blanco con la portada de referencia visible.
 
 El lienzo mantiene el encuadre completo y el zoom va de 50 % a 300 %. «Lienzo pintado» mide la cobertura del dibujo y se actualiza al rellenar, pintar, borrar o deshacer. La opacidad del dibujo y las guías sólo ajustan la vista. La historia PNG de 1080 × 1920 muestra el dibujo, la portada, el modo y la nota. Los cuatro enlaces de escucha conservan las fichas verificadas. Cuando falta alguno, ofrecen una búsqueda por título y artista.
+
+## Contornos de Medio
+
+El detector mide gradientes de luminancia y crominancia. Usa el percentil 79 de los máximos de Sobel, con un mínimo de 22. El umbral débil es 48 % del fuerte y requiere conexión con un borde fuerte. Se descartan trazos desconectados de menos de cinco píxeles. La capa de detalle usa el percentil 62 y un mínimo de 15.
+
+El mapa de relleno se analiza a 320, 352 o 384 px según el nivel. El límite de unión se ajusta al contraste de cada portada, dentro de 3.5 a 9 unidades de Oklab escaladas. Las uniones dan un peso de 74 % al contraste original y se penalizan en los bordes confirmados. Los fragmentos por debajo de la escala de dibujo se absorben por su unión más débil. Los trazos finos permanecen en la capa de tinta.
 
 ## Recompensas
 
@@ -26,15 +32,15 @@ Las columnas de los modos muestran la XP total con nota de 100. Los bonos respec
 
 ## Preparación diaria
 
-Aplica `supabase/migrations/20261229174612_pintadisco_modes_and_guides.sql` antes de desplegar V.13.7.0. El workflow `.github/workflows/pintadisco-guides.yml` ejecuta una tanda de hasta 120 portadas cuando cambia su configuración o se incorpora una fuente de carátulas. También se puede iniciar manualmente y se vuelve a ejecutar cada día a las 09:41 UTC con un límite de 800 portadas. Usa las credenciales privadas configuradas para el catálogo y da prioridad a los errores cuya fuente ya es compatible, a las portadas pendientes y a las preparadas con un algoritmo anterior. Reintenta los otros errores al cabo de tres días y revisa las fuentes completadas después de 30 días. La huella del archivo permite reutilizar resultados iguales.
+Aplica `supabase/migrations/20261229174612_pintadisco_modes_and_guides.sql` en entornos que aún carezcan de las tablas de guías. El workflow `.github/workflows/pintadisco-guides.yml` ejecuta una tanda de hasta 120 portadas cuando cambian sus parámetros o fuentes. También se puede iniciar manualmente y se vuelve a ejecutar cada día a las 09:41 UTC con un límite de 800 portadas. Da prioridad a los errores cuya fuente ya es compatible, a las portadas pendientes y a las preparadas con un algoritmo anterior. Reintenta los otros errores al cabo de tres días y revisa las fuentes completadas después de 30 días. La huella del archivo permite reutilizar resultados iguales.
 
-Cada portada preparada tiene cinco vistas WebP y un mapa JSON para el juego. El trabajo guarda las métricas frente al original para cada vista y cada reconstrucción en color. El porcentaje de la lista de administración corresponde a la reconstrucción en color de Microsurco. El botón de porcentaje abre el desglose, y los botones de guía abren una comparación visual. La vista se encuentra en Administración, en Guías de Pintadisco. Las fuentes que no se puedan preparar se registran en la lista. El navegador conserva la preparación local mientras llega una guía válida al almacenamiento.
+Cada portada preparada tiene cinco vistas WebP y un mapa JSON para el juego. El trabajo guarda las métricas frente al original para cada vista, los umbrales efectivos de la máscara y las reconstrucciones a color. En Administración → Guías de Pintadisco, el porcentaje de la lista corresponde a la reconstrucción a color de Microsurco. Consulta los parámetros, aplica los filtros y amplía las vistas comparadas hasta 300 %. Durante la regeneración, el administrador puede consultar guías de versiones anteriores y el juego calcula localmente las guías de la versión vigente.
 
 ## Validación
 
 ```sh
 node --test tests/cover-drawing.test.mjs
-npx playwright test cover-drawing orbital-journey
+npx playwright test cover-drawing admin-vinyls orbital-journey
 ```
 
 `scripts/train-cover-drawing.mjs` mantiene el evaluador de parecido en `src/data/coverDrawingModel.json`.

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {coverOutline, fullCoverFrame, fitCover} from '../src/utils/coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
-import {monochromeGuide, paintedPercent} from '../src/utils/coverDrawingCanvas.mjs';
+import {hybridInk, monochromeGuide, paintedPercent} from '../src/utils/coverDrawingCanvas.mjs';
 import {connectedDrawingArea, paintDrawingArea} from '../src/utils/drawingFloodFill.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
-import {extractCoverPalette, numberedCover, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {extractCoverPalette, numberedCover, NUMBERED_MODES, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
 import {prepareGuideAssets} from '../scripts/lib/pintadisco-assets.mjs';
 import {PGlite} from '@electric-sql/pglite';
 
@@ -129,7 +129,8 @@ test('numbered guides share colors and cover the full image with connected, clos
   const palette = extractCoverPalette(art);
   assert.equal(palette.length, 3);
   assert.deepEqual([1, 10, 11, 50, 51, 96].map(paletteLevel), [1, 1, 2, 2, 3, 3]);
-  for (const density of [1, 2, 3]) {
+  assert.deepEqual(Object.values(NUMBERED_MODES),[3,6,9]);
+  for (const density of Object.values(NUMBERED_MODES)) {
     const zones = numberedCover(art, palette, density);
     assert.equal(zones.count, density * palette.length);
     assert.deepEqual(unpackZones(packZones(zones)), zones);
@@ -156,12 +157,15 @@ test('detailed guides retain the subject of a dark cover and report diagnostics 
   const {palette,manifest,readings,similarity}=await prepareGuideAssets(bytes);
   assert.ok(similarity >= 87);
   assert.equal(similarity,readings['easy-c'].reconstruction.total);
-  for(const [index,mode] of ['easy-a','easy-b','easy-c'].entries()){
+  for(const [mode,multiplier] of Object.entries(NUMBERED_MODES)){
     const board=manifest.zones[mode],score=readings[mode];
-    assert.equal(board.count,palette.length*(index+1));
+    assert.equal(board.count,palette.length*multiplier);
     assert.equal(score.zones,board.count);
     assert.ok(score.smallZones>=0&&score.smallZones<score.zones);
   }
+  assert.ok(readings.ink.parameters.contourThreshold>=22);
+  assert.ok(readings.ink.parameters.inkFine<=readings.ink.parameters.inkStrong);
+  assert.ok(readings.ink.zones<=1000);
 });
 
 test('automatic masks preserve bright foreground islands and ink details as closed areas', () => {
@@ -175,6 +179,20 @@ test('automatic masks preserve bright foreground islands and ink details as clos
   assert.notEqual(foreground,photo.labels[0]);
   assert.equal(photo.labels[0],photo.labels[63]);
   assert.ok(traceZoneLoops(photo)[foreground].some(loop => loop.length > 5 && loop[0] === loop.at(-1)));
+});
+
+test('the guided mask recognizes a boundary between equally bright colors and leaves paper clean', () => {
+  const art=image(x=>x<32?[200,0,0]:[0,102,0]);
+  const zones=createCoverZones(art);
+  assert.equal(zones.count,2);
+  assert.equal(zones.labels[30*size+20],zones.labels[0]);
+  assert.notEqual(zones.labels[30*size+44],zones.labels[0]);
+  const ink=hybridInk(art);
+  assert.ok(ink.data.some((alpha,i)=>i%4===3&&alpha>0));
+  assert.ok(ink.data.every((alpha,i)=>!alpha||Math.abs((i>>2)%size-32)<3));
+  const flat=image(()=>[119,91,148]);
+  assert.equal(createCoverZones(flat).count,1);
+  assert.ok(!hybridInk(flat).data.some(Boolean));
 });
 
 test('spreads 200 cover positions across the viewport without losing edge rows', () => {

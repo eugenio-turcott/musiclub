@@ -1,12 +1,10 @@
 'use client';
 import {displayScore} from '../utils/displayScore.mjs';
 
-import { InterfaceText, UiIcon } from './UiIcon';
+import { InterfaceText } from './UiIcon';
 import dynamic from 'next/dynamic';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { AppHeader } from './AppHeader';
-import { Footer } from './Footer';
 import { ParticipationMetrics } from './ParticipationMetrics';
 import { supabase } from '../services/supabaseClient';
 import { poolService, DEFAULT_SEASON } from '../services/poolService';
@@ -129,11 +127,13 @@ function AdminPagination({
   );
 }
 
-export function AdminPanel({ onClose, isPage = true, initialTab = 'pool' }) {
-  // Navigation Tabs
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const [systemRequested, setSystemRequested] = useState(!['vinyls','grammys','genres'].includes(initialTab));
-  const selectTab = tab => {setActiveTab(tab);if(!['vinyls','grammys','genres'].includes(tab))setSystemRequested(true);};
+const adminTitles = {
+  pool:'Pool semanal', seasons:'Temporadas', catalog:'Catálogo musical',
+  reviews:'Moderación de reseñas', users:'Usuarios y perfiles',
+};
+
+export function AdminPanel({activeTab = 'pool'}) {
+  const systemRequested = Boolean(adminTitles[activeTab]);
 
   // Global Loading & Error
   const [loading, setLoading] = useState(true);
@@ -805,18 +805,7 @@ export function AdminPanel({ onClose, isPage = true, initialTab = 'pool' }) {
   }, [seasons, seasonsPage, seasonsPageSize]);
 
   return (
-    <div
-      className={
-        isPage
-          ? 'min-h-screen cyber-grid p-3 sm:p-6 w-full max-w-full overflow-x-hidden text-white font-sans flex flex-col justify-between'
-          : 'fixed inset-0 bg-black/95 backdrop-blur-2xl z-[99999] overflow-y-auto p-4 sm:p-6 md:p-8 text-white font-sans'
-      }
-    >
-      <div className="max-w-7xl mx-auto space-y-6 w-full">
-        {/* Navigation Header */}
-        {isPage && <AppHeader showTitle={false} />}
-        {!['vinyls','grammys','genres'].includes(activeTab) && !loading && !error && <ParticipationMetrics reviews={reviews} />}
-
+      <div className="space-y-6 w-full min-w-0 text-white">
         {/* Toast Feedback */}
         {actionSuccess && (
           <div className="fixed bottom-6 right-6 z-50 px-5 py-3.5 bg-emerald-500 text-slate-950 font-black rounded-2xl shadow-2xl flex items-center gap-3 animate-bounce">
@@ -826,202 +815,31 @@ export function AdminPanel({ onClose, isPage = true, initialTab = 'pool' }) {
         )}
 
         {/* Master Control Header */}
-        {!['vinyls','grammys','genres'].includes(activeTab) && <div className="relative rounded-3xl bg-linear-to-br from-[#12162b] via-[#0b0e1d] to-[#060812] border border-white/10 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl overflow-hidden text-left">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-linear-to-bl from-pink-500/10 via-purple-600/10 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-            <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">
-                Centro de Mando Musiclub
-              </h1>
-              <p className="text-slate-400 text-xs sm:text-sm md:text-base mt-1">
-                Gestión completa de Temporadas (Seasons), Pool de votación,
-                Catálogo Universal, Moderación y Roles.
-              </p>
-            </div>
-
-            {/* Quick Status Bar */}
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleTogglePoolOpen}
-                className={`px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2 cursor-pointer ${
-                  isPoolOpen
-                    ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40'
-                    : 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40'
-                }`}
-              >
-                <span><InterfaceText>{isPoolOpen ? '🔓' : '🔒'}</InterfaceText></span>
-                <span>
-                  {isPoolOpen
-                    ? 'Pool Abierto (Clic para Cerrar)'
-                    : 'Pool Cerrado (Clic para Abrir)'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={loadAllData}
-                className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2"
-              >
-                <span><InterfaceText>{"🔄"}</InterfaceText></span>
-                <span>{loading ? 'Cargando...' : 'Actualizar'}</span>
-              </button>
-
-              {!isPage && onClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+        {systemRequested && <header className="flex flex-wrap justify-between items-center gap-4 rounded-2xl border border-white/10 bg-[#171426] px-4 py-4 sm:px-6">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight">{adminTitles[activeTab]}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeTab === 'pool' && <button type="button" onClick={handleTogglePoolOpen}
+              className={`px-3 py-2 rounded-xl border text-sm font-bold ${isPoolOpen ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/15 text-amber-200 border-amber-500/40'}`}>
+              {isPoolOpen ? 'Cerrar recepción del Pool' : 'Abrir recepción del Pool'}
+            </button>}
+            <button type="button" onClick={loadAllData} disabled={loading}
+              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-bold disabled:opacity-50">
+              {loading?'Cargando…':'Actualizar'}
+            </button>
           </div>
-
-          {error && (
-            <div className="mt-4 p-3 bg-red-500/20 border border-red-500/30 text-red-300 rounded-xl text-xs"><InterfaceText>{" ⚠️ "}</InterfaceText>{error}
-            </div>
-          )}
-
-          {/* Quick Metrics Ribbon */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-6 border-t border-white/10 text-center">
-            <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-              <p className="text-xl sm:text-2xl font-black text-pink-400">
-                {albums.length}
-              </p>
-              <p className="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">
-                Catálogo Total
-              </p>
-            </div>
-            <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-              <p className="text-xl sm:text-2xl font-black text-emerald-300">
-                {poolActive.length}
-              </p>
-              <p className="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">
-                Pool Activo
-              </p>
-            </div>
-            <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-              <p className="text-xl sm:text-2xl font-black text-cyan-300">
-                {seasons.length}
-              </p>
-              <p className="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">
-                Temporadas
-              </p>
-            </div>
-            <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-              <p className="text-xl sm:text-2xl font-black text-purple-300">
-                {reviews.length}
-              </p>
-              <p className="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">
-                Reseñas
-              </p>
-            </div>
-            <div className="p-3 bg-white/5 rounded-2xl border border-white/5 col-span-2 sm:col-span-1">
-              <p className="text-xl sm:text-2xl font-black text-amber-300">
-                {profiles.length}
-              </p>
-              <p className="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">
-                Miembros
-              </p>
-            </div>
-          </div>
-        </div>}
-
-        {/* Tab Navigation */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
-          <button
-            type="button"
-            onClick={() => selectTab('pool')}
-            className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-              activeTab === 'pool'
-                ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'
-            }`}
-          >
-            <span><InterfaceText>{"🗳️"}</InterfaceText></span>
-            <span>Pool Semanal</span>
-            {!['vinyls','grammys','genres'].includes(activeTab) && <span className="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">
-              {poolActive.length + (poolWinner ? 1 : 0)}
-            </span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => selectTab('seasons')}
-            className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-              activeTab === 'seasons'
-                ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'
-            }`}
-          >
-            <span><InterfaceText>{"🏆"}</InterfaceText></span>
-            <span>Temporadas (Seasons)</span>
-            {!['vinyls','grammys','genres'].includes(activeTab) && <span className="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">
-              {seasons.length}
-            </span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => selectTab('catalog')}
-            className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-              activeTab === 'catalog'
-                ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'
-            }`}
-          >
-            <span><InterfaceText>{"💿"}</InterfaceText></span>
-            <span>Catálogo Universal</span>
-            {!['vinyls','grammys','genres'].includes(activeTab) && <span className="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">
-              {albums.length}
-            </span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => selectTab('reviews')}
-            className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-              activeTab === 'reviews'
-                ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'
-            }`}
-          >
-            <span><InterfaceText>{"📝"}</InterfaceText></span>
-            <span>Moderación de Reseñas</span>
-            {!['vinyls','grammys','genres'].includes(activeTab) && <span className="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">
-              {reviews.length}
-            </span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => selectTab('users')}
-            className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-              activeTab === 'users'
-                ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'
-            }`}
-          >
-            <span><InterfaceText>{"👥"}</InterfaceText></span>
-            <span>Usuarios & Perfiles</span>
-            {!['vinyls','grammys','genres'].includes(activeTab) && <span className="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">
-              {profiles.length}
-            </span>}
-          </button>
-          <button type="button" onClick={() => selectTab('grammys')} aria-pressed={activeTab === 'grammys'} className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${activeTab === 'grammys' ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25' : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'}`}>
-            <UiIcon name="gramophone" size={21} tone={activeTab === 'grammys' ? 'white' : 'accent'}/>Grammys
-          </button>
-          <button type="button" onClick={() => selectTab('vinyls')} aria-pressed={activeTab === 'vinyls'} className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${activeTab === 'vinyls' ? 'bg-linear-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25' : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/5'}`}>
-            <UiIcon name="disc" size={21} tone={activeTab === 'vinyls' ? 'white' : 'accent'}/>Vinilos de géneros
-          </button>
-          <button type="button" onClick={()=>selectTab('genres')} aria-pressed={activeTab==='genres'} className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 border border-amber-400/20"><UiIcon name="tag" size={21}/>Géneros pendientes</button>
-          <Link to="/admin/publicacion" className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 bg-white/5 hover:bg-pink-500/10 text-slate-300 hover:text-pink-200 border border-white/5"><UiIcon name="search" size={21}/>Publicación en Google</Link>
-          <Link to="/admin/pintadisco" className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 bg-white/5 hover:bg-pink-500/10 text-slate-300 hover:text-pink-200 border border-white/5"><UiIcon name="brush" size={21}/>Guías de Pintadisco</Link>
-          <Link to="/2026" className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 border border-amber-400/20"><UiIcon name="calendar" size={21}/>Administrar Musiclub 2026</Link>
-        </div>
+          {error&&<p role="alert" className="w-full rounded-xl bg-red-500/15 p-3 text-red-300">{error}</p>}
+        </header>}
+        {activeTab==='pool'&&!loading&&!error&&<>
+          <dl aria-label="Resumen de administración" className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {[
+              ['Catálogo',albums.length], ['Pool activo',poolActive.length], ['Temporadas',seasons.length],
+              ['Reseñas',reviews.length], ['Miembros',profiles.length],
+            ].map(([label,count])=><div key={label} className="rounded-xl border border-white/10 bg-[#171426] px-3 py-2.5">
+              <dt className="text-xs text-slate-300">{label}</dt><dd className="text-lg font-black text-pink-200">{count}</dd>
+            </div>)}
+          </dl>
+          <ParticipationMetrics reviews={reviews}/>
+        </>}
 
         <AdminGenreAttention active={activeTab === 'genres'}/>
         {activeTab === 'vinyls' && <AdminVinylCatalog/>}
@@ -2320,9 +2138,6 @@ export function AdminPanel({ onClose, isPage = true, initialTab = 'pool' }) {
           </div>
         )}
 
-        {/* Footer */}
-        <Footer />
       </div>
-    </div>
   );
 }

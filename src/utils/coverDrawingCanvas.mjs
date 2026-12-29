@@ -1,6 +1,7 @@
-import {ANALYSIS_SIZE, PAPER, blurCoverChannel, fullCoverFrame} from './coverDrawing.mjs';
+import {ANALYSIS_SIZE, PAPER, fullCoverFrame, measureCoverOutline} from './coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
 import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,unpackZones} from './pintadiscoGuides.mjs';
+import {MASK_SETTINGS, MONO_SETTINGS, NUMBERED_SETTINGS, maskResolution} from './pintadiscoParameters.mjs';
 
 function canvas(width, height = width) {
   const element = document.createElement('canvas');
@@ -94,8 +95,8 @@ export function monochromeGuide({data, width, height}) {
       const nearby = (luma[above + x] + luma[below + x] +
         luma[index - Number(x > 0)] + luma[index + Number(x < width - 1)]) / 4;
       // Lift shadows so pigment reads over them, while retaining fine local contrast.
-      const contrast = gray + .48 * (gray - nearby) * gray * (1 - gray);
-      shades[index * 4 + 3] = 229 * (1 - contrast ** .74);
+      const contrast = gray + MONO_SETTINGS.contrast * (gray - nearby) * gray * (1 - gray);
+      shades[index * 4 + 3] = MONO_SETTINGS.alpha * (1 - contrast ** MONO_SETTINGS.exponent);
     }
   }
   return shades;
@@ -121,40 +122,36 @@ export function renderHybridGuide({frame, reference, regions}) {
     seams.lineTo(...point(regions.borders[i + 1]));
   }
 
-  const sample = coverSample(reference, frame, 448);
+  const sample = coverSample(reference, frame, MASK_SETTINGS.inkSize);
   const texture = canvas(sample.width, sample.height);
   const stamp = texture.getContext('2d');
-  stamp.putImageData(new ImageData(hybridInk(sample),sample.width,sample.height),0,0);
+  stamp.putImageData(new ImageData(hybridInk(sample).data,sample.width,sample.height),0,0);
   const guide = canvas(frame.width, frame.height);
   const context = guide.getContext('2d');
   context.drawImage(texture, 0, 0, frame.width, frame.height);
   context.lineCap = 'round';
   context.lineJoin = 'round';
   context.globalCompositeOperation = 'destination-out';
-  context.lineWidth = Math.max(frame.width, frame.height) / 155;
+  context.lineWidth = Math.max(frame.width, frame.height) * MASK_SETTINGS.seamWidth * 1.8;
   context.stroke(seams);
   context.globalCompositeOperation = 'source-over';
-  context.lineWidth = Math.max(1.5, Math.max(frame.width, frame.height) * .0025);
-  context.strokeStyle = '#302441dc';
+  context.lineWidth = Math.max(1, Math.max(frame.width, frame.height) * MASK_SETTINGS.seamWidth);
+  context.strokeStyle = `rgba(48,36,65,${MASK_SETTINGS.seamOpacity})`;
   context.stroke(seams);
   return guide;
 }
 
 export function hybridInk(sample){
-  const {width, height, data} = sample;
-  const luma = Float32Array.from({length:width * height}, (_, index) => {
-    const i = index * 4;
-    return (.2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]) / 255;
-  });
-  const fine = blurCoverChannel(luma, width, height);
-  const broad = blurCoverChannel(blurCoverChannel(fine, width, height), width, height);
-  const ink=new Uint8ClampedArray(data.length);
-  // Keep the fine ink light, with stronger lines where the closed zones meet.
-  for (let i = 0; i < fine.length; i++) {
-    const difference = fine[i] - .982 * broad[i];
-    ink[i * 4 + 3] = 142 * Math.max(0, -Math.tanh((difference + .0065) * 105));
+  const {width,height} = sample;
+  const common = {fragment:MASK_SETTINGS.fragment,weakRatio:MASK_SETTINGS.weakRatio};
+  const main = measureCoverOutline(sample,{...common,percentile:MASK_SETTINGS.contourPercentile,minimum:MASK_SETTINGS.minimumContrast});
+  const fine = measureCoverOutline(sample,{...common,percentile:MASK_SETTINGS.finePercentile,minimum:MASK_SETTINGS.fineMinimumContrast});
+  const ink = new Uint8ClampedArray(width*height*4);
+  for (let i = 0; i < main.edges.length; i++) {
+    if (main.edges[i]) ink[i*4+3] = MASK_SETTINGS.inkAlpha;
+    else if (fine.edges[i]) ink[i*4+3] = MASK_SETTINGS.fineAlpha;
   }
-  return ink;
+  return {data:ink, thresholds:{inkStrong:main.threshold,inkFine:fine.threshold}};
 }
 
 export function renderNumberedGuide(frame,regions){
@@ -168,8 +165,9 @@ export function renderNumberedGuide(frame,regions){
   context.lineWidth=1.65;context.strokeStyle='#392e4c';context.stroke(seams);
   context.textAlign='center';context.textBaseline='middle';context.lineJoin='round';
   for(const {x,y,number,radius} of regions.anchors){
-    context.font=`700 ${Math.max(8,Math.min(24,radius*frame.width/regions.width*.9))}px system-ui`;
-    context.strokeStyle='#fffdf7';context.lineWidth=2.7;context.strokeText(number,x*frame.width,y*frame.height);
+    const fontSize=Math.max(NUMBERED_SETTINGS.thinLabelMin,Math.min(22,radius*frame.width/regions.width*.85));
+    context.font=`700 ${fontSize}px system-ui`;
+    context.strokeStyle='#fffdf7';context.lineWidth=Math.min(2.7,fontSize*.28);context.strokeText(number,x*frame.width,y*frame.height);
     context.fillStyle='#281a38';context.fillText(number,x*frame.width,y*frame.height);
   }
   return layer;
@@ -229,7 +227,7 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
   const detail = level - 1;
   const packed=cached?.zones?.[mode];
   const images=Promise.all([cachedImage(cached?.previews?.gray,signal),medium&&cachedImage(cached?.previews?.ink,signal)]);
-  const regions=packed?unpackZones(packed):await prepareZones(density?sample:coverSample(image,frame,256+32*detail),signal,
+  const regions=packed?unpackZones(packed):await prepareZones(density?coverSample(reference,{width:1,height:1},NUMBERED_SETTINGS.sample):coverSample(image,frame,maskResolution(detail)),signal,
     fraction=>progress(76+Math.round(19*fraction),'Definiendo las zonas'),detail,density,palette);
   signal.throwIfAborted();
   progress(96, 'Preparando la guía en blanco y negro');
