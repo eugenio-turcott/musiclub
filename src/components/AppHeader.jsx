@@ -9,6 +9,7 @@ import { LoginModal } from './LoginModal';
 import { HeroMusicCanvas } from './HeroMusicCanvas';
 import { HeaderAlbumSearch } from './HeaderAlbumSearch';
 import { NotificationsDropdown } from './NotificationsDropdown';
+import {PintadiscoName} from './PintadiscoName';
 import { LanguageSelector } from './LanguageSelector';
 import { registerUntranslatableEntities } from '../utils/translateCrashGuard';
 import {AdsterraAdvertising,AdvertisingRails} from './AdsterraAdvertising';
@@ -231,17 +232,17 @@ export function SiteNavigation({
               </span>
             </Link>
 
-            {/* 3. Pintudisco */}
+            {/* Pintadisco */}
             <Link
-              to="/pintudisco"
+              to="/pintadisco"
               className={`relative text-xs font-bold flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${
-                isPathActive(['/pintudisco'])
+                isPathActive(['/pintadisco'])
                   ? 'bg-linear-to-r from-amber-400 to-amber-500 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.5)] font-black'
                   : 'text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30'
               }`}
             >
               <span className="text-sm"><UiIcon name="brush" /></span>
-              <span>Pintudisco</span>
+              <PintadiscoName/>
             </Link>
 
             {/* 4. Calificar Portadas */}
@@ -768,12 +769,12 @@ export function SiteNavigation({
                 </span>
               </Link>
 
-              {/* Pintudisco */}
+              {/* Pintadisco */}
               <Link
-                to="/pintudisco"
+                to="/pintadisco"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex flex-col p-3 rounded-2xl border transition-all ${
-                  isPathActive(['/pintudisco'])
+                  isPathActive(['/pintadisco'])
                     ? 'bg-linear-to-r from-amber-500/30 to-yellow-500/30 border-amber-400/50 text-white shadow-lg shadow-amber-500/20'
                     : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/25 text-amber-300'
                 }`}
@@ -785,7 +786,7 @@ export function SiteNavigation({
                   </span>
                 </div>
                 <span className="font-black text-xs text-white">
-                  Pintudisco
+                  <PintadiscoName/>
                 </span>
                 <span className="text-[10px] text-amber-200/60 leading-tight mt-0.5">
                   Recrea portadas del club

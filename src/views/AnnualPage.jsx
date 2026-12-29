@@ -107,7 +107,7 @@ function AnnualWelcome({name,personalRankingVisible=true}){
     <div className={styles.welcomeRecords} data-welcome-static aria-hidden="true"><GenreArtwork genre="Pop" size={100}/><img src="/musiclub_logo_corchea.png" width="56" height="56" alt=""/><GenreArtwork genre="Rock" size={100}/></div>
     <Label icon="heart">ANTES DE COMENZAR</Label><h2><AnnualKineticText>2026 en Musiclub.</AnnualKineticText></h2>
     <p><strong>{greeting}</strong> Musiclub nació el <time dateTime="2026-07-07">7 de julio de 2026</time> y, en pocos meses, hemos construido mucho juntos.</p>
-    <p>Sumamos Pools, Pintudisco, XP e insignias, predicciones Grammy y nuevas formas de compartir; también mejoramos el catálogo y las reseñas de discos y canciones.</p>
+    <p>Sumamos Pools, Pintadisco, XP e insignias, predicciones Grammy y nuevas formas de compartir; también mejoramos el catálogo y las reseñas de discos y canciones.</p>
     <p>Cada recomendación y cada opinión le dan vida al club. Este recorrido reúne nuestros favoritos, las voces de la comunidad y tu propio 2026.</p>
     <a href={personalRankingVisible?'#mi-ranking':'#seleccion'}>Vamos a los discos <UiIcon name="arrowDown" size={30}/></a>
   </section>;

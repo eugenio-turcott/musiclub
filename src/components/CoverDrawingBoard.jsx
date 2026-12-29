@@ -18,11 +18,12 @@ function Tool({icon, label, ...props}) {
   </button>;
 }
 
-export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmit}) {
+export function CoverDrawingBoard({reference, release, medium, onProgress, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
+  const maskGuide = useRef(null);
+  const numberGuide = useRef(null);
   const brushCursor = useRef(null);
-  const hybridGuide = useRef(null);
   const measurePaint = useRef(null);
   const measureTimer = useRef(null);
   const zoneMask = useRef(null);
@@ -31,36 +32,42 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
   const zoomAnchor = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
-  const [tool, setTool] = useState('brush');
+  const {frame, monoGuide, regions, paths, numberedGuide}=reference;
+  const numbered=Boolean(numberedGuide);
+  const [tool, setTool] = useState(numbered?'fill':'brush');
   const [color, setColor] = useState(reference.palette[0]);
   const [sampled, setSampled] = useState([]);
   const [size, setSize] = useState(26);
   const [steps, setSteps] = useState(0);
   const [undoAvailable, setUndoAvailable] = useState(false);
-  const [guideVisible, setGuideVisible] = useState(easy);
+  const [guideVisible, setGuideVisible] = useState(medium);
   const [hybridVisible, setHybridVisible] = useState(false);
   const [guideOpacity, setGuideOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
+  const [maskOpacity, setMaskOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [paintOpacity, setPaintOpacity] = useState(100);
   const [zoom, setZoom] = useState(100);
-  const {frame, monoGuide, regions, paths} = reference;
-  const showBrushCursor = tool === 'brush' || tool === 'erase';
+  const showBrushCursor = ['brush','pencil','erase'].includes(tool);
+  const brushSize=tool==='pencil'?4:size;
   const palette = [...new Set([...sampled, ...reference.palette])];
   const chooseColor = hue => {
     setColor(hue);
     if (tool === 'erase' || tool === 'dropper') setTool('brush');
   };
-  const swatch = hue => <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
-    title={hue} aria-label={`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
-    onClick={() => chooseColor(hue)}/>;
+  const swatch = hue => {
+    const number=numbered?reference.palette.indexOf(hue)+1:null;
+    return <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
+      title={hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
+      onClick={() => chooseColor(hue)}>{number&&<span>{number}</span>}</button>;
+  };
 
   useEffect(() => {
-    if ((!guideVisible && !hybridVisible) || !monoGuide || !guide.current) return;
-    if (hybridVisible && !hybridGuide.current) hybridGuide.current = renderHybridGuide(reference);
-    const context = guide.current.getContext('2d');
-    context.clearRect(0, 0, frame.width, frame.height);
-    if (guideVisible) context.drawImage(monoGuide, 0, 0);
-    if (hybridVisible) context.drawImage(hybridGuide.current, 0, 0);
-  }, [frame, hybridVisible, guideVisible, monoGuide, reference]);
+    if(guide.current&&monoGuide)guide.current.getContext('2d').drawImage(monoGuide,0,0,frame.width,frame.height);
+    if(numberGuide.current&&numberedGuide)numberGuide.current.getContext('2d').drawImage(numberedGuide,0,0);
+  }, [frame,monoGuide,numberedGuide]);
+  useEffect(()=>{
+    if(!hybridVisible||!maskGuide.current)return;
+    maskGuide.current.getContext('2d').drawImage(reference.hybridImage||renderHybridGuide(reference),0,0,frame.width,frame.height);
+  },[frame,hybridVisible,reference]);
 
   useEffect(() => () => clearTimeout(measureTimer.current), []);
 
@@ -210,6 +217,14 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
   }
 
   function fill(ctx, position) {
+    if(numbered){
+      const zone=coverZone(ctx,position);
+      if(!zone)return;
+      remember(ctx);
+      ctx.fillStyle=color;
+      ctx.fill(zone,'evenodd');
+      return;
+    }
     const x = Math.floor(position.x);
     const y = Math.floor(position.y);
     const previous = ctx.getImageData(0, 0, frame.width, frame.height);
@@ -260,7 +275,7 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
     if (tool === 'fill') {fill(ctx, position); updatePaintMeter(); return;}
     remember(ctx);
     event.currentTarget.setPointerCapture(event.pointerId);
-    stroke.current = {pointer: event.pointerId, last: position, tool, color, size};
+    stroke.current = {pointer: event.pointerId, last: position, tool, color, size:brushSize};
     mark(ctx, position, position, stroke.current);
     updatePaintMeter();
   }
@@ -302,15 +317,18 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
     <div className={styles.boardPanel}>
       <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0} onScroll={hideBrushCursor}>
         <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
-          {easy && <canvas ref={guide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true"
-            hidden={!guideVisible && !hybridVisible} style={{opacity:guideOpacity / 100}}/>}
+          {monoGuide && <canvas ref={guide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true" data-drawing-guide="gray"
+            hidden={!guideVisible} style={{opacity:guideOpacity / 100}}/>}
+          {medium && <canvas ref={maskGuide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true" data-drawing-guide="ink"
+            hidden={!hybridVisible} style={{opacity:maskOpacity / 100}}/>}
           <canvas ref={paint} className={styles.paintLayer} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
             style={{opacity:paintOpacity / 100}}
             onPointerEnter={move} onPointerLeave={hideBrushCursor} onPointerDown={start}
             onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
             onPointerCancel={event => {finish(event); hideBrushCursor();}} onLostPointerCapture={finish}/>
+          {numbered&&<canvas ref={numberGuide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true" data-drawing-guide="numbers"/>}
           {showBrushCursor && <span ref={brushCursor} className={styles.brushCursor} aria-hidden="true" hidden
-            style={{width:`${size / frame.width * 100}%`}}/>}
+            style={{width:`${brushSize / frame.width * 100}%`}}/>}
         </div>
       </div>
       <div className={styles.zoomControls} role="group" aria-label="Zoom del lienzo">
@@ -323,7 +341,7 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
     <aside className={styles.drawingSidebar} aria-label="Panel de dibujo">
       <div className={`${styles.tools} ${styles.drawingTools}`}>
       <fieldset className={styles.palette}>
-        <legend>Colores de la portada</legend>
+        <legend>{numbered?'Colores numerados':'Colores de la portada'}</legend>
         {palette.slice(0, 12).map(swatch)}
         {palette.length > 12 && <details className={styles.paletteMore}>
           <summary>Más colores <span>{palette.length - 12}</span></summary>
@@ -331,38 +349,44 @@ export function CoverDrawingBoard({reference, release, easy, onProgress, onSubmi
         </details>}
       </fieldset>
       <div className={styles.toolRow} role="group" aria-label="Herramientas de dibujo">
-        <Tool icon="brush" label="Pincel" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}/>
-        {easy && <Tool icon="paintBucket" label="Rellenar" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}/>}
-        {easy && <Tool icon="eyedropper" label="Gotero" aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}/>}
-        <Tool icon="eraser" label="Borrar" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}/>
+        {medium&&<Tool icon="pencil" label="Lápiz de grosor fijo" aria-pressed={tool === 'pencil'} onClick={() => setTool('pencil')}/>}
+        {!numbered&&<Tool icon="brush" label="Pincel" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}/>}
+        {(medium||numbered)&&<Tool icon="paintBucket" label="Rellenar" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}/>}
+        {medium&&<Tool icon="eyedropper" label="Gotero" aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}/>}
+        {!numbered&&<Tool icon="eraser" label="Borrar" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}/>}
         <Tool icon="undo" label="Deshacer" disabled={!undoAvailable} onClick={undo}/>
       </div>
-      <div className={styles.adjustments}>
+      {!numbered&&<div className={styles.adjustments}>
         <label title="Grosor del pincel"><UiIcon name="sliders" size={19} tone="inherit"/>
-          <input aria-label="Grosor del pincel" type="range" min="3" max="112" value={size} disabled={tool === 'fill' || tool === 'dropper'}
+          <input aria-label="Grosor del pincel" type="range" min="3" max="112" value={size} disabled={!['brush','erase'].includes(tool)}
           onChange={event => setSize(Number(event.target.value))}/></label>
-      </div>
+      </div>}
       <label className={styles.layerSlider}>
         <span><UiIcon name="brush" size={16} tone="inherit"/> Opacidad del dibujo <b aria-hidden="true">{paintOpacity}%</b></span>
         <input aria-label="Opacidad del dibujo" aria-valuetext={`${paintOpacity}%`} type="range"
           min="0" max="100" value={paintOpacity} onChange={event => setPaintOpacity(Number(event.target.value))}/>
       </label>
-      {easy && <div className={styles.guideActions} role="group" aria-label="Guía de calcado">
+      {monoGuide && <div className={styles.guideActions} role="group" aria-label="Guías de calcado">
         <div className={styles.guideChoice}>
           <span>Guías de calcado</span>
           <button type="button" aria-pressed={guideVisible} onClick={() => setGuideVisible(value => !value)}>
             <UiIcon name="image" size={16}/> Blanco y negro
           </button>
-          <button type="button" aria-pressed={hybridVisible} onClick={() => setHybridVisible(value => !value)}>
+          {medium&&<button type="button" aria-pressed={hybridVisible} onClick={() => setHybridVisible(value => !value)}>
             <UiIcon name="layers" size={16}/> Máscaras guiadas + zonas + tinta
-          </button>
+          </button>}
         </div>
         <label className={styles.layerSlider}>
-          <span><UiIcon name="layers" size={16} tone="inherit"/> Intensidad de la guía <b aria-hidden="true">{guideOpacity}%</b></span>
-          <input aria-label="Intensidad de la guía" aria-valuetext={`${guideOpacity}%`} type="range"
-            min="15" max="100" value={guideOpacity} disabled={!guideVisible && !hybridVisible}
+          <span>Intensidad de blanco y negro <b aria-hidden="true">{guideOpacity}%</b></span>
+          <input aria-label="Intensidad de blanco y negro" aria-valuetext={`${guideOpacity}%`} type="range"
+            min="0" max="100" value={guideOpacity} disabled={!guideVisible}
             onChange={event => setGuideOpacity(Number(event.target.value))}/>
         </label>
+        {medium&&<label className={styles.layerSlider}>
+          <span>Intensidad de máscaras y tinta <b aria-hidden="true">{maskOpacity}%</b></span>
+          <input aria-label="Intensidad de máscaras y tinta" aria-valuetext={`${maskOpacity}%`} type="range"
+            min="0" max="100" value={maskOpacity} disabled={!hybridVisible} onChange={event=>setMaskOpacity(Number(event.target.value))}/>
+        </label>}
       </div>}
       </div>
       <button type="button" className={styles.primary} disabled={!steps} onClick={submit}>Calificar mi portada</button>

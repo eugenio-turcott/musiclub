@@ -16,9 +16,13 @@ export async function GET(request, {params}) {
     if (!artwork) return error(404);
     const outputHeaders = {...headers, 'Content-Type':artwork.mime, 'Content-Length':String(artwork.bytes.length),
       'Cache-Control':'public, max-age=300, s-maxage=900'};
-    if (new URL(request.url).searchParams.get('juego') === '1') {
-      const analysis = await readDrawingAnalysis(album, artwork).catch(() => null);
-      if (analysis) outputHeaders['X-Pintudisco-Level'] = String(analysis.level);
+    const variant=new URL(request.url).searchParams.get('juego');
+    if (['1','2'].includes(variant)) {
+      const analysis = await readDrawingAnalysis(album, artwork,Number(variant)).catch(() => null);
+      if (analysis) {
+        outputHeaders['X-Pintudisco-Level'] = String(analysis.level);
+        if(analysis.palette)outputHeaders['X-Pintadisco-Palette'] = analysis.palette.join(',');
+      }
     }
     return new Response(artwork.bytes, {headers:outputHeaders});
   } catch {

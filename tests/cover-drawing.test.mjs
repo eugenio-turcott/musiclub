@@ -10,6 +10,8 @@ import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail}
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
+import {extractCoverPalette, numberedCover, packZones, paletteLevel, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {prepareGuideAssets} from '../scripts/lib/pintadisco-assets.mjs';
 import {PGlite} from '@electric-sql/pglite';
 
 const model = JSON.parse(readFileSync(new URL('../src/data/coverDrawingModel.json', import.meta.url)));
@@ -111,6 +113,57 @@ test('painting XP uses the chosen mode and cover level and verifies ink independ
   assert.equal(drawingOnPaper(ink).coverage, 1 / (64 * 64));
 });
 
+const paintingModes = ['easy-a', 'easy-b', 'easy-c', 'medium', 'hard'];
+const perfectXP = [[750, 1000, 1500, 3500, 6500], [1250, 1500, 2000, 4000, 7000], [2250, 2500, 3000, 5000, 8000]];
+
+test('Pintadisco keeps its five rewards separate from the previous rules', () => {
+  perfectXP.forEach((values, index) => paintingModes.forEach((mode, column) => {
+    assert.equal(paintingXP(index + 1, mode, 100, 2), values[column]);
+  }));
+  assert.equal(paintingXP(1, 'easy-a', 85, 2), 638);
+  assert.equal(paintingXP(2, 'easy', 85, 1), 1700);
+});
+
+test('numbered guides share colors and cover the full image with connected, closed zones', () => {
+  const art = image((x, y) => x < 22 ? [194 + y % 3, 34, 89] : y < 35 ? [232, 224, 59] : [19, 56, 149]);
+  const palette = extractCoverPalette(art);
+  assert.equal(palette.length, 3);
+  assert.deepEqual([1, 10, 11, 50, 51, 96].map(paletteLevel), [1, 1, 2, 2, 3, 3]);
+  for (const density of [1, 2, 3]) {
+    const zones = numberedCover(art, palette, density);
+    assert.equal(zones.count, density * palette.length);
+    assert.deepEqual(unpackZones(packZones(zones)), zones);
+    assert.equal(new Set(zones.anchors.map(anchor => anchor.number)).size, palette.length);
+    assert.ok(zones.labels.every(label => label > 0 && label <= zones.count));
+    const loops = traceZoneLoops(zones);
+    for (const [index, anchor] of zones.anchors.entries()) {
+      const label = index + 1;
+      const seen = new Set([Math.floor(anchor.y * size) * size + Math.floor(anchor.x * size)]);
+      for (const pixel of seen) {
+        const neighbors = [pixel - size, pixel + size];
+        if (pixel % size) neighbors.push(pixel - 1);
+        if (pixel % size < size - 1) neighbors.push(pixel + 1);
+        for (const next of neighbors) if (zones.labels[next] === label) seen.add(next);
+      }
+      assert.equal(seen.size, zones.labels.filter(value => value === label).length);
+      assert.ok(loops[label].every(loop => loop[0] === loop.at(-1)));
+    }
+  }
+});
+
+test('detailed guides retain the subject of a dark cover and report diagnostics for each density', async () => {
+  const bytes=readFileSync(new URL('../public/annual/2026/covers/don-toliver.webp', import.meta.url));
+  const {palette,manifest,readings,similarity}=await prepareGuideAssets(bytes);
+  assert.ok(similarity >= 87);
+  assert.equal(similarity,readings['easy-c'].reconstruction.total);
+  for(const [index,mode] of ['easy-a','easy-b','easy-c'].entries()){
+    const board=manifest.zones[mode],score=readings[mode];
+    assert.equal(board.count,palette.length*(index+1));
+    assert.equal(score.zones,board.count);
+    assert.ok(score.smallZones>=0&&score.smallZones<score.zones);
+  }
+});
+
 test('automatic masks preserve bright foreground islands and ink details as closed areas', () => {
   const ink = createCoverZones(image((x,y) => y > 12 && y < 51 && x > 26 && x < 32 ? [12,12,12] : [246,246,246]));
   const inkId = ink.labels[32*size+28];
@@ -174,6 +227,25 @@ test('the XP ledger hides pending rounds, restricts writes and credits a complet
     assert.deepEqual((await db.query('select completed_count,total_xp from public.public_pintudisco_progress')).rows, [{completed_count:1,total_xp:1275}]);
     const {rows:[corrected]} = await db.query("insert into public.pintudisco_rounds(user_id,album_id,artwork_url,mode,level,score,shape,color,composition,completed_at) values($1,$2,'/cover.webp','hard',2,85,85,85,85,now()) returning xp", [first,album]);
     assert.equal(corrected.xp, 5100);
+    await db.exec(`reset role; create table public.albums(id uuid primary key);
+      create schema storage; create table storage.buckets(id text primary key, name text, public boolean,
+        file_size_limit bigint, allowed_mime_types text[]);`);
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261229174612_pintadisco_modes_and_guides.sql', import.meta.url), 'utf8'));
+    assert.deepEqual((await db.query('select xp, ruleset from public.pintudisco_rounds order by xp')).rows,
+      [{xp:1275,ruleset:1},{xp:5100,ruleset:1}]);
+    await db.exec('set role service_role');
+    for (const [index, values] of perfectXP.entries()) {
+      for (const [column, mode] of paintingModes.entries()) {
+        const {rows:[entry]} = await db.query(`insert into public.pintudisco_rounds
+          (user_id,album_id,artwork_url,mode,level,ruleset,score,shape,color,composition,completed_at)
+          values($1,$2,'/cover.webp',$3,$4,2,100,100,100,100,now()) returning xp`, [first,album,mode,index + 1]);
+        assert.equal(entry.xp, values[column]);
+      }
+    }
+    const {rows:[entry]} = await db.query(`insert into public.pintudisco_rounds
+      (user_id,album_id,artwork_url,mode,level,ruleset,score,shape,color,composition,completed_at)
+      values($1,$2,'/cover.webp','easy-a',1,2,85,85,85,85,now()) returning xp`, [first,album]);
+    assert.equal(entry.xp, 638);
   } finally {await db.close();}
 });
 

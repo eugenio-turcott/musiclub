@@ -47,10 +47,10 @@ test('the release hero stacks top song and tracks, and places the queue directly
 });
 
 
-test('home explains Pintudisco, uses consistent contextual icons and a circular quick selector', async ({page}) => {
+test('home explains Pintadisco, uses consistent contextual icons and a circular quick selector', async ({page}) => {
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Pinta lo que escuchas.',exact:true})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Jugar Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
+  await expect(page.getByRole('link',{name:'Jugar Pintadisco',exact:true})).toHaveAttribute('href','/pintadisco');
   await expect(page.locator('body')).not.toContainText('Temporada 1');
   await expect(page.locator('body')).not.toContainText('Recepción de Propuestas: Cerrada');
   const plates=page.locator('[data-review-demo] [aria-label="Criterios de demostración"] button');

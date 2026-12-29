@@ -1,7 +1,6 @@
-import artwork from './artworkPalette.cjs';
 import {ANALYSIS_SIZE, PAPER, blurCoverChannel, fullCoverFrame} from './coverDrawing.mjs';
-import {distinctDrawingColors, extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
+import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,unpackZones} from './pintadiscoGuides.mjs';
 
 function canvas(width, height = width) {
   const element = document.createElement('canvas');
@@ -123,23 +122,9 @@ export function renderHybridGuide({frame, reference, regions}) {
   }
 
   const sample = coverSample(reference, frame, 448);
-  const {width, height, data} = sample;
-  const luma = Float32Array.from({length:width * height}, (_, index) => {
-    const i = index * 4;
-    return (.2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]) / 255;
-  });
-  const fine = blurCoverChannel(luma, width, height);
-  const broad = blurCoverChannel(blurCoverChannel(fine, width, height), width, height);
-  const texture = canvas(width, height);
+  const texture = canvas(sample.width, sample.height);
   const stamp = texture.getContext('2d');
-  const ink = stamp.createImageData(width, height);
-  // Keep the fine ink light, with stronger lines where the closed zones meet.
-  for (let i = 0; i < fine.length; i++) {
-    const difference = fine[i] - .982 * broad[i];
-    ink.data[i * 4 + 3] = 142 * Math.max(0, -Math.tanh((difference + .0065) * 105));
-  }
-  stamp.putImageData(ink, 0, 0);
-
+  stamp.putImageData(new ImageData(hybridInk(sample),sample.width,sample.height),0,0);
   const guide = canvas(frame.width, frame.height);
   const context = guide.getContext('2d');
   context.drawImage(texture, 0, 0, frame.width, frame.height);
@@ -155,7 +140,42 @@ export function renderHybridGuide({frame, reference, regions}) {
   return guide;
 }
 
-async function prepareZones(sample, signal, progress, detail) {
+export function hybridInk(sample){
+  const {width, height, data} = sample;
+  const luma = Float32Array.from({length:width * height}, (_, index) => {
+    const i = index * 4;
+    return (.2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]) / 255;
+  });
+  const fine = blurCoverChannel(luma, width, height);
+  const broad = blurCoverChannel(blurCoverChannel(fine, width, height), width, height);
+  const ink=new Uint8ClampedArray(data.length);
+  // Keep the fine ink light, with stronger lines where the closed zones meet.
+  for (let i = 0; i < fine.length; i++) {
+    const difference = fine[i] - .982 * broad[i];
+    ink[i * 4 + 3] = 142 * Math.max(0, -Math.tanh((difference + .0065) * 105));
+  }
+  return ink;
+}
+
+export function renderNumberedGuide(frame,regions){
+  const layer=canvas(frame.width,frame.height),context=layer.getContext('2d');
+  const project=projectBorderPoint(regions,frame),seams=new Path2D();
+  for(let i=0;i<regions.borders.length;i+=4){
+    if(!regions.borders[i+3])continue;
+    seams.moveTo(...project(regions.borders[i]));
+    seams.lineTo(...project(regions.borders[i+1]));
+  }
+  context.lineWidth=1.65;context.strokeStyle='#392e4c';context.stroke(seams);
+  context.textAlign='center';context.textBaseline='middle';context.lineJoin='round';
+  for(const {x,y,number,radius} of regions.anchors){
+    context.font=`700 ${Math.max(8,Math.min(24,radius*frame.width/regions.width*.9))}px system-ui`;
+    context.strokeStyle='#fffdf7';context.lineWidth=2.7;context.strokeText(number,x*frame.width,y*frame.height);
+    context.fillStyle='#281a38';context.fillText(number,x*frame.width,y*frame.height);
+  }
+  return layer;
+}
+
+async function prepareZones(sample, signal, progress, detail, density, palette) {
   let worker;
   try {
     worker = new Worker(new URL('./coverZones.worker.js', import.meta.url), {type: 'module'});
@@ -169,34 +189,52 @@ async function prepareZones(sample, signal, progress, detail) {
         else progress(data.progress);
       };
       worker.onerror = error => {signal.removeEventListener('abort', abort); reject(error);};
-      worker.postMessage({data:sample.data, width:sample.width, height:sample.height, detail});
+      worker.postMessage({data:sample.data, width:sample.width, height:sample.height, detail,density,palette});
     });
   } catch {
     signal.throwIfAborted();
-    return createCoverZones(sample, progress, detail);
+    return density?numberedCover(sample,palette,density):createCoverZones(sample, progress, detail);
   } finally {
     worker?.terminate();
   }
 }
 
-export async function prepareCover(image, colors, trace, {signal, progress, level = 1}) {
+async function cachedImage(url,signal){
+  if(!url)return null;
+  let objectURL;
+  try{
+    const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(1800)])});
+    if(!response.ok)return null;
+    objectURL=URL.createObjectURL(await response.blob());
+    const image=new Image();image.src=objectURL;await image.decode();
+    return image;
+  }catch{return null;}
+  finally{if(objectURL)URL.revokeObjectURL(objectURL);}
+}
+
+export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached}) {
   signal.throwIfAborted();
   const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
   const reference = canvas(frame.width, frame.height);
   reference.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
   const original = paperPixels(reference, frame).pixels;
-  const sample = coverSample(image, frame, 288);
-  const dominant = colors.length ? colors : artwork.paletteFromPixels(sample.data, sample);
-  const extracted = extractDrawingPalette(sample, dominant);
-  const broad = distinctDrawingColors(extracted, 12, 37);
-  const palette = [...new Set([...broad, '#141220', PAPER, ...extracted])];
+  const density=numberedDensity(mode),medium=mode==='medium';
+  const sample=coverSample(reference,{width:1,height:1},GUIDE_SAMPLE);
+  const palette=confirmedPalette||cached?.palette||extractCoverPalette(sample);
+  if(cached&&palette.join(',')!==cached.palette.join(','))cached=null;
+  const level=paletteLevel(palette.length);
   progress(72, 'Paleta lista');
-  const base = {frame, palette, original, reference};
-  if (!trace) return base;
+  const base = {frame, palette:density?palette:[...new Set([...palette,'#141220',PAPER])], original, reference, level};
+  if (!density&&!medium) return base;
   const detail = level - 1;
-  const regions = await prepareZones(coverSample(image, frame, 256 + 32 * detail), signal,
-    fraction => progress(76 + Math.round(19 * fraction), 'Definiendo las zonas'), detail);
+  const packed=cached?.zones?.[mode];
+  const images=Promise.all([cachedImage(cached?.previews?.gray,signal),medium&&cachedImage(cached?.previews?.ink,signal)]);
+  const regions=packed?unpackZones(packed):await prepareZones(density?sample:coverSample(image,frame,256+32*detail),signal,
+    fraction=>progress(76+Math.round(19*fraction),'Definiendo las zonas'),detail,density,palette);
   signal.throwIfAborted();
   progress(96, 'Preparando la guía en blanco y negro');
-  return {...base, monoGuide:renderCoverGuide(reference, frame), regions, paths:projectCoverZones(regions, frame)};
+  const [grayImage,hybridImage]=await images;
+  signal.throwIfAborted();
+  return {...base, monoGuide:grayImage||renderCoverGuide(reference,frame), hybridImage, regions, paths:projectCoverZones(regions,frame),
+    numberedGuide:density?renderNumberedGuide(frame,regions):null};
 }

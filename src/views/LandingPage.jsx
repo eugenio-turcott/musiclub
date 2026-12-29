@@ -503,7 +503,7 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
     <LandingMotion><div className="min-h-screen p-4 sm:p-6 w-full max-w-full flex flex-col justify-between">
       <SEO
         title="Musiclub — El Club Social de Álbumes, EPs y Reviews de Música"
-        description="En Musiclub descubre, califica y debate cada álbum, EP y canción. Calificaciones multi-criterio, Máquina Musical, Pintudisco, rankings y reseñas de la comunidad."
+        description="En Musiclub descubre, califica y debate cada álbum, EP y canción. Calificaciones multi-criterio, Máquina Musical, Pintadisco, rankings y reseñas de la comunidad."
         url="https://www.musiclub.org"
         keywords="musica, albumes, reviews, calificaciones de musica, reseñas de discos, criticas musicales, spotify, discografias, rankings de albumes, musiclub"
       />
@@ -1072,7 +1072,7 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               </div>
               <p className="text-white/60 text-xs sm:text-sm">
                 Elige una sugerencia al azar de los releases disponibles o entra
-                a Pintudisco para capturar una portada y recrearla.
+                a Pintadisco para capturar una portada y recrearla.
               </p>
             </div>
 
@@ -1128,11 +1128,11 @@ export function LandingPage({ initialAlbums = [], initialReviews = [], initialSt
               </button>
 
               <Link
-                to="/pintudisco"
+                to="/pintadisco"
                 className="px-5 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs sm:text-sm border border-white/10 hover:border-pink-500/40 hover:text-pink-200 transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 shadow-md group"
               >
                 <UiIcon name="brush" size={22}/>
-                <span>Pintudisco</span>
+                <span>Pintadisco</span>
                 <span className="text-pink-400 group-hover:translate-x-0.5 transition-transform text-xs">
                   →
                 </span>

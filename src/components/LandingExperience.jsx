@@ -13,6 +13,7 @@ import {AchievementBadge} from './AchievementBadge';
 import {useBadgeMotion} from '../hooks/useBadgeMotion';
 import {ALL_BADGE_DESCRIPTORS} from '../utils/badgeIcons.mjs';
 import {LandingTurntable} from './LandingTurntable';
+import {PintadiscoName} from './PintadiscoName';
 import {PintudiscoDemo} from './PintudiscoDemo';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {getReleaseUrl, getWeightedReviewScore, getEmotionFromReview, getTrackDisplayName, EMOTIONS} from '../utils/ratingUtils';
@@ -97,7 +98,7 @@ export function LandingHero({albums,reviews,stats,user,onLogin}){
      <form action="/catalogo#explorador-catalogo" className={styles.search} role="search"><label htmlFor="home-search" className="sr-only">Buscar álbum o artista</label>{icon('search')}<input id="home-search" name="q" required placeholder="Busca un álbum o artista"/><button type="submit">Buscar {icon('arrow',18)}</button></form>
      <div className={styles.actions}><Link to="/catalogo" className={styles.primary}>Explorar Catálogo {icon('arrow')}</Link>{!user?<button type="button" onClick={onLogin} className={styles.secondary}>Únete al Club {icon('users')}</button>:<Link to="/profile" className={styles.secondary}>Mi Perfil {icon('user')}</Link>}</div>
    </div>
-   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/pintudisco">{icon('brush',20)}Pintudisco</Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
+   <LandingTurntable selection={selection} paused={motion.inactive}><nav className={styles.heroLinks} aria-label="Explorar Musiclub"><Link to="/pool">{icon('pool',20)}Explorar Pools</Link><Link to="/pintadisco">{icon('brush',20)}<PintadiscoName/></Link><a href="#musiclub-en-accion">{icon('arrowDown',20)}Ver cómo funciona</a></nav></LandingTurntable>
    <div className={styles.motionControl}><span>{icon('disc',16)} Hecho para quienes escuchan más allá del sencillo.</span><button type="button" aria-pressed={motion.paused} onClick={motion.toggle}>{icon(motion.paused?'play':'pause',16)}{motion.paused?'Activar animaciones':'Pausar animaciones'}</button></div>
  </section>
  <section className={styles.stats} aria-label="Musiclub en cifras" data-reveal=""><Stat value={stats.total_reviewed_albums} label="Lanzamientos con Reviews" figure="disc"/><Stat value={stats.total_reviews} label="Reseñas publicadas" figure="review"/><Stat value={stats.total_users} label="Críticos & Miembros" figure="users"/><Stat value={stats.top_score} label="Top Score Comunitario" figure="star" decimal/></section>
@@ -130,7 +131,7 @@ function ShareDemo({album,review}){
    </div><p className={styles.demoCaption}>Reseña real del club · Vista previa del diseño</p></div>;
 }
 
-const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'brush',title:'Pinta lo que escuchas.',text:'Escucha un release al azar y recrea su portada con los colores del original. Colorea la portada en blanco y negro o dibuja con la referencia a la vista.',link:'/pintudisco',action:'Jugar Pintudisco',chips:['Blanco y negro','Dibujo libre','Sólo en PC']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
+const CHAPTERS=[{id:'resenar',num:'01',icon:'sliders',title:'Califica lo que escuchas.',text:'Seis criterios, una nota general y tu canción favorita. Una reseña que cuenta más que un número.',link:'/reviews',action:'Leer reseñas del club',chips:['7 criterios','Canción favorita','Estado de ánimo']},{id:'descubrir',num:'02',icon:'brush',title:'Pinta lo que escuchas.',text:'Escucha un release al azar y recrea su portada con los colores del original. Pinta por números, calca con guías o dibuja con la referencia a la vista.',link:'/pintadisco',action:'Jugar Pintadisco',chips:['Pintura por números','Dibujo libre','Sólo en PC']},{id:'compartir',num:'03',icon:'share',title:'Comparte tu música, a tu estilo.',text:'Convierte tus propias reseñas, tu perfil y tus tier lists en imágenes listas para tus redes.',link:'/profile',action:'Preparar mi tarjeta',chips:['Stories','Horizontal','Tier lists']}];
 
 function ReviewExamples({selection}) {
  const [index,setIndex]=useState(0), current=index%selection.length, entry=selection[current];

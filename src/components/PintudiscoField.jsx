@@ -3,7 +3,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {PintudiscoProgress} from './PintudiscoProgress';
-import {paintComplexity, scatterDrawingField} from '../utils/pintudiscoRules.mjs';
+import {scatterDrawingField} from '../utils/pintudiscoRules.mjs';
+import {extractCoverPalette,paletteLevel} from '../utils/pintadiscoGuides.mjs';
 import styles from './PintudiscoField.module.css';
 
 const desktopQuery = '(min-width: 760px) and (hover: hover) and (pointer: fine)';
@@ -34,10 +35,11 @@ async function thumbnail(card, signal, context) {
   const source = card.thumb || card.cover;
   try {
     const image = await openThumbnail(source, signal, true);
-    context.clearRect(0, 0, 64, 64);
-    context.drawImage(image, 0, 0, 64, 64);
-    const level = paintComplexity(context.getImageData(0, 0, 64, 64));
-    return {...card, artwork:source, cors:true, level};
+    if(card.level)return {...card,artwork:source,cors:true};
+    context.clearRect(0,0,32,32);
+    context.drawImage(image,0,0,32,32);
+    const level=paletteLevel(extractCoverPalette(context.getImageData(0,0,32,32)).length);
+    return {...card,artwork:source,cors:true,level};
   } catch {
     signal.throwIfAborted();
     await openThumbnail(source, signal, false);
@@ -303,11 +305,12 @@ export default function PintudiscoField({genre, active, onCapture}) {
         });
       const [response] = await Promise.all([download, animation]);
       const realLevel = Number(response.headers.get('X-Pintudisco-Level'));
+      const palette=response.headers.get('X-Pintadisco-Palette')?.split(',');
       const level = [1,2,3].includes(realLevel) ? realLevel : card.level;
       if (!level) throw new Error('No pudimos medir esta portada. Prueba con otra.');
       if (level !== card.level) setCards(current => current.map(item => item.id === card.id ? {...item,level} : item));
       lastCaptures.current = [card.id,...lastCaptures.current.filter(id => id !== card.id)].slice(0,25);
-      onCapture({...card,level,artwork:card.artwork || card.thumb || card.cover});
+      onCapture({...card,level,palette,artwork:card.artwork || card.thumb || card.cover});
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
     } finally {

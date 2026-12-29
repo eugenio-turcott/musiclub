@@ -4,13 +4,13 @@ import {getCoverDrawingRelease} from '../../../../server/catalog';
 import {readDrawingAnalysis} from '../../../../server/pintudiscoArtwork';
 import {drawingOnPaper} from '../../../../utils/pintudiscoRaster.mjs';
 import {coverDrawingResult} from '../../../../utils/coverDrawingScore.mjs';
-import {PINTUDISCO_MODE_XP} from '../../../../utils/pintudiscoRules.mjs';
+import {PINTUDISCO_MODE_XP,PINTADISCO_MODE_XP} from '../../../../utils/pintudiscoRules.mjs';
 import model from '../../../../data/coverDrawingModel.json';
 
 const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
-const fields = 'id,user_id,album_id,mode,level,score,shape,color,composition,xp';
+const fields = 'id,user_id,album_id,mode,level,ruleset,score,shape,color,composition,xp';
 const response = (body, status = 200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
-const unavailable = () => response({error:'El registro de XP de Pintudisco no está disponible en este momento.'}, 503);
+const unavailable = () => response({error:'El registro de XP de Pintadisco no está disponible en este momento.'}, 503);
 const serviceDb = () => createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.REACT_APP_SUPABASE_SERVICE_KEY,
@@ -34,15 +34,15 @@ export async function POST(request) {
   const auth = await authorize(request);
   if (auth.error) return auth.error;
   try {
-    const {releaseId,mode} = await request.json();
-    if (!uuid.test(releaseId) || !Object.hasOwn(PINTUDISCO_MODE_XP, mode)) {
+    const {releaseId,mode,ruleset=1} = await request.json();
+    if (!uuid.test(releaseId) || ![1,2].includes(ruleset) || !Object.hasOwn(ruleset===2?PINTADISCO_MODE_XP:PINTUDISCO_MODE_XP, mode)) {
       return response({error:'La partida no es válida.'}, 400);
     }
     const album = await getCoverDrawingRelease(releaseId);
     if (!album) return response({error:'El release no está disponible.'}, 404);
-    const {level} = await readDrawingAnalysis(album);
+    const {level} = await readDrawingAnalysis(album,undefined,ruleset);
     const {data,error} = await serviceDb().from('pintudisco_rounds')
-      .insert({user_id:auth.user.id, album_id:album.id, artwork_url:album.artworkUrl, mode, level}).select('id,level').single();
+      .insert({user_id:auth.user.id, album_id:album.id, artwork_url:album.artworkUrl, mode, level, ruleset}).select('id,level').single();
     return error ? unavailable() : response({roundId:data.id, level:data.level});
   } catch {
     return unavailable();
@@ -92,7 +92,7 @@ export async function PUT(request) {
     const album = await getCoverDrawingRelease(round.album_id);
     if (!album) return response({error:'El release no está disponible.'}, 404);
     if (album.artworkUrl !== round.artwork_url) return response({error:'La portada cambió. Vuelve al campo para iniciar otra partida.'}, 409);
-    const analysis = await readDrawingAnalysis(album);
+    const analysis = await readDrawingAnalysis(album,undefined,round.ruleset);
     const original = {data:analysis.pixels, width:64, height:64};
     const grade = coverDrawingResult(original, pixels, coverage, model);
     const update = await serviceDb().from('pintudisco_rounds')

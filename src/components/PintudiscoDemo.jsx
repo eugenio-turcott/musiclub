@@ -39,7 +39,7 @@ export function PintudiscoDemo() {
     }
   }
 
-  return <div className={styles.pintuDemo} data-pintudisco-demo="" aria-label="Demostración de Pintudisco">
+  return <div className={styles.pintuDemo} data-pintudisco-demo="" aria-label="Demostración de Pintadisco">
     <div className={styles.pintuSheet}><img src={showGuide ? guide : cover} width={512} height={512}
       loading="lazy" alt={showGuide ? 'Guía en blanco y negro de petal, de Ariana Grande' : 'Portada de petal, de Ariana Grande'}/></div>
     <div className={styles.pintuDemoControls}>

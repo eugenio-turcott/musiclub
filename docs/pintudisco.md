@@ -1,46 +1,40 @@
-# Pintudisco
+# Pintadisco
 
-El juego vive en `/pintudisco`. Los enlaces del juego anterior abren Pintudisco y conservan el filtro de género si lo traían. Los enlaces a una temporada abren Pool Musical. Las propuestas se consultan en la propia sala. Mi Perfil muestra Escuchar más tarde; los antiguos descartes quedan en el historial de datos.
+El juego vive en `/pintadisco`. Las rutas anteriores redirigen y conservan el filtro de género. El campo distribuye hasta 200 portadas que se desplazan por la ventana. El cursor o el teclado permiten enfocar cada portada antes de atraparla. El vinilo de carga muestra el progreso mientras se preparan las miniaturas y la partida. El juego se habilita desde 760 px con mouse o trackpad.
 
-El campo distribuye hasta 200 portadas que se desplazan por la ventana. Al acercarte con el cursor a una, se amplía con el título y el artista mientras las vecinas se apartan. Al capturarla, la cápsula y la portada se encuentran en el centro de la pantalla y dejan paso a la elección de dificultad. Puedes usar Tab para ver una portada y Enter para capturarla. El campo respeta la preferencia de movimiento reducido. El navegador carga miniaturas por tandas mientras el vinilo muestra el avance. El arte completo se pide al capturar para comprobar el nivel con la portada original.
+## Paleta y modos
 
-La partida se habilita a partir de 760 px con mouse o trackpad. La mesa se distribuye a lo ancho con herramientas, lienzo y portada original. El lienzo conserva las proporciones y el encuadre completo. El zoom de 50 a 300 % mantiene las coordenadas del dibujo.
+La extracción muestrea la portada completa, agrupa tonos cercanos en Oklab y conserva hasta 96 colores representativos. Los niveles se calculan con los colores de la imagen: Nivel 1 hasta 10, Nivel 2 de 11 a 50 y Nivel 3 desde 51. Al capturar, el servidor verifica la paleta con la portada original.
 
-## Guía y escucha
+Las zonas adicionales se concentran donde hay variaciones de color que la primera división deja sin representar. El algoritmo compara el error perceptual de las propuestas y conserva la que mejor mantiene el color y las transiciones de la portada. Una zona pequeña en el diagnóstico cubre menos de 0.1 % del muestreo, con un mínimo de cuatro píxeles.
 
-Fácil permite activar por separado «Blanco y negro» y «Máscaras guiadas + zonas + tinta». Puedes superponer las dos guías u ocultarlas. El contorno de la segunda sale de las mismas zonas cerradas que usa el bote de pintura, y la tinta fina recupera detalles de la portada. El control de intensidad ajusta las guías visibles. Difícil abre un lienzo en blanco con la portada de referencia al lado. La historia descargable incluye esa portada en ambos modos.
+- **Fácil** propone pintura por números. Surco crea una zona por color, Doble surco duplica el número de zonas y Microsurco lo triplica. Las fronteras siguen la forma y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La única guía opcional es Blanco y negro.
+- **Medio** conserva el pincel, el relleno y el gotero. Añade un lápiz de ancho fijo. Blanco y negro y Máscaras guiadas + zonas + tinta se pueden superponer y tienen controles de intensidad independientes.
+- **Difícil** abre el lienzo en blanco con la portada de referencia visible.
 
-En ambos modos, «Opacidad del dibujo» ajusta cómo se ve la pintura sobre el fondo. «Lienzo pintado», al lado de «Cambiar dificultad», muestra la proporción del lienzo cubierta por tinta. Se actualiza al pintar, rellenar, borrar y deshacer. Los ajustes de vista quedan fuera del porcentaje, la calificación y la imagen compartida.
-
-El círculo del cursor indica el grosor del pincel o la goma al nivel de zoom actual. En Fácil, rellena dentro de un contorno cerrado que dibujaste o usa las zonas de la portada. El gotero toma colores directamente de la portada de referencia. Las fichas ofrecen Spotify, Apple Music, YouTube Music y Deezer. Si falta un enlace de la edición, se abre una búsqueda por artista y título.
-
-La paleta extrae hasta 96 tonos representativos junto con los dominantes y los neutros del lienzo. Las historias se generan en el navegador en PNG de 1080 × 1920 y muestran el dibujo, la portada, el modo y la nota.
+El lienzo mantiene el encuadre completo y el zoom va de 50 % a 300 %. «Lienzo pintado» mide la cobertura del dibujo y se actualiza al rellenar, pintar, borrar o deshacer. La opacidad del dibujo y las guías sólo ajustan la vista. La historia PNG de 1080 × 1920 muestra el dibujo, la portada, el modo y la nota. Los cuatro enlaces de escucha conservan las fichas verificadas. Cuando falta alguno, ofrecen una búsqueda por título y artista.
 
 ## Recompensas
 
-| Complejidad de la portada | XP base |
-| --- | ---: |
-| Nivel 1 | 500 |
-| Nivel 2 | 1 000 |
-| Nivel 3 | 2 000 |
+| Nivel de portada | XP base | Surco | Doble surco | Microsurco | Medio | Difícil |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 500 | 750 | 1 000 | 1 500 | 3 500 | 6 500 |
+| 2 | 1 000 | 1 250 | 1 500 | 2 000 | 4 000 | 7 000 |
+| 3 | 2 000 | 2 250 | 2 500 | 3 000 | 5 000 | 8 000 |
 
-| Modo | XP base |
-| --- | ---: |
-| Fácil | 1 000 |
-| Difícil | 5 000 |
+Las columnas de los modos muestran la XP total con nota de 100. Los bonos respectivos son 250, 500, 1 000, 3 000 y 6 000. La partida acredita `(XP del nivel + XP del modo) × nota / 100`, redondeada al entero más cercano. El servidor mide forma, color y composición y acredita cada partida completada una vez. La XP se ve en Mi Perfil, dentro de Insignias y Niveles, y suma al Leaderboard. Las partidas iniciadas con las reglas anteriores conservan su fórmula.
 
-La recompensa entera es `(XP del nivel + XP del modo) × nota / 100`. Una portada de Nivel 1 en Fácil con 85 obtiene 1 275 XP. La nota combina formas, color y composición. Para guardar XP, el servidor compara una muestra del dibujo con la portada de la partida y acredita una sola vez por partida completada. Cada partida cerrada aporta al Leaderboard. En Mi Perfil, abre Insignias & Niveles y busca la tarjeta Pintudisco dentro de Puntuación de Club. El contador del juego abre esa tarjeta. La muestra se usa para calificar en el momento.
+## Preparación diaria
 
-El evaluador usa muestras de 64 × 64, similitud estructural a dos escalas, coincidencia de contornos y distribución espacial y global de color. La cobertura de tinta ajusta la nota de los dibujos parciales. Se calibró con recreaciones sintéticas y su nota estima el parecido visual.
+Aplica `supabase/migrations/20261229174612_pintadisco_modes_and_guides.sql` antes de desplegar V.13.7.0. El workflow `.github/workflows/pintadisco-guides.yml` se ejecuta a las 09:41 UTC y admite ejecución manual con un límite configurable, de 120 portadas por defecto. Usa las credenciales privadas configuradas para el catálogo. Recorre las fichas con portada, da prioridad a los trabajos pendientes o con un algoritmo nuevo y procesa hasta 800 por ejecución dentro de su límite de tiempo. Reintenta los errores al cabo de tres días y revisa las fuentes completadas después de 30 días. La huella del archivo permite reutilizar resultados iguales.
 
-Aplica `supabase/migrations/20261228180000_pintudisco_xp.sql` en el entorno de destino antes de habilitar la acreditación. Las cuentas pueden leer sus partidas y el desglose público usa exclusivamente los totales de partidas completadas.
+Cada portada preparada tiene cinco vistas WebP y un mapa JSON para el juego. El trabajo guarda las métricas frente al original para cada vista y cada reconstrucción en color. El porcentaje de la lista de administración corresponde a la reconstrucción en color de Microsurco. El botón de porcentaje abre el desglose, y los botones de guía abren una comparación visual. La vista se encuentra en Administración, en Guías de Pintadisco. Las fuentes que no se puedan preparar se registran en la lista. El navegador conserva la preparación local mientras llega una guía válida al almacenamiento.
 
 ## Validación
 
 ```sh
-node scripts/train-cover-drawing.mjs
 node --test tests/cover-drawing.test.mjs
-npx playwright test cover-drawing
+npx playwright test cover-drawing orbital-journey
 ```
 
-El entrenamiento separa las portadas de ajuste y validación. Los pesos y el resultado se guardan en `src/data/coverDrawingModel.json`.
+`scripts/train-cover-drawing.mjs` mantiene el evaluador de parecido en `src/data/coverDrawingModel.json`.

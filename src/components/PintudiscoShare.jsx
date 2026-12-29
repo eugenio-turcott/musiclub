@@ -5,11 +5,13 @@ import {createPortal} from 'react-dom';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {renderPintudiscoStory, STORY_WIDTH, STORY_HEIGHT} from '../utils/pintudiscoStory';
 import {UiIcon} from './UiIcon';
+import {usePintadiscoName} from './PintadiscoName';
 import styles from './CoverDrawingGame.module.css';
 
-const filename = 'pintudisco-musiclub-story.png';
+const filename = 'pintadisco-musiclub-story.png';
 
 export default function PintudiscoShare({release, reference, result, mode, onClose}) {
+  const brand = usePintadiscoName();
   const dialog = useDialogFocus(true, onClose);
   const [preview, setPreview] = useState(null);
   const [notice, setNotice] = useState('');
@@ -28,13 +30,13 @@ export default function PintudiscoShare({release, reference, result, mode, onClo
   useEffect(() => {
     let active = true;
     let url;
-    renderPintudiscoStory({release, reference, result, mode}).then(blob => {
+    renderPintudiscoStory({release, reference, result, mode, brand}).then(blob => {
       if (!active) return;
       url = URL.createObjectURL(blob);
       setPreview({url, file: new File([blob], filename, {type: 'image/png'})});
     }).catch(() => {if (active) setError('No se pudo preparar tu historia. Cierra esta ventana e inténtalo de nuevo.');});
     return () => {active = false; if (url) URL.revokeObjectURL(url);};
-  }, [release, reference, result, mode]);
+  }, [release, reference, result, mode, brand]);
 
   function download() {
     const anchor = document.createElement('a');
@@ -45,7 +47,7 @@ export default function PintudiscoShare({release, reference, result, mode, onClo
   }
 
   async function share() {
-    const payload = {files: [preview.file], title: 'Mi resultado en Pintudisco'};
+    const payload = {files: [preview.file], title: `Mi resultado en ${brand}`};
     if (!navigator.canShare?.(payload)) {
       download();
       return;
@@ -61,7 +63,7 @@ export default function PintudiscoShare({release, reference, result, mode, onClo
   return createPortal(<div className={styles.storyOverlay} onClick={event => {if (event.target === event.currentTarget) onClose();}}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-label="Compartir resultado a stories" className={styles.storyDialog}>
       <header>
-        <h2>Tu historia de Pintudisco</h2>
+        <h2>Tu historia de <span translate="no">{brand}</span></h2>
         <button type="button" aria-label="Cerrar historia" onClick={onClose}><UiIcon name="close" size={24} tone="inherit"/></button>
       </header>
       <div className={styles.storyLayout}>

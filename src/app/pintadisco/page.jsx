@@ -1,12 +1,12 @@
 import CoverDrawingGame from '../../components/CoverDrawingGame';
 
 export const metadata = {
-  title: 'Pintudisco — Musiclub',
+  title: 'Pintadisco — Musiclub',
   description: 'Explora hasta 200 portadas, captura un disco y recrea su arte en computadora. Comparte tu dibujo y suma XP.',
-  alternates: {canonical: 'https://www.musiclub.org/pintudisco'},
+  alternates: {canonical: 'https://www.musiclub.org/pintadisco'},
 };
 
-export default async function PintudiscoPage({searchParams}) {
+export default async function PintadiscoPage({searchParams}) {
   const {genero} = await searchParams;
   const genre = typeof genero === 'string' ? genero.trim().slice(0, 120) : '';
   return <CoverDrawingGame key={genre} genre={genre}/>;

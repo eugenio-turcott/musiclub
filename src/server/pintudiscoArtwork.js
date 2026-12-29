@@ -7,6 +7,7 @@ import {publicAssetBytes} from '../services/publicAssetBytes';
 import {drawingArtwork} from '../utils/coverDrawingSources.mjs';
 import {paintComplexity} from '../utils/pintudiscoRules.mjs';
 import {coverPixels} from '../utils/pintudiscoRaster.mjs';
+import {extractCoverPalette,GUIDE_SAMPLE,paletteLevel} from '../utils/pintadiscoGuides.mjs';
 
 const limit = 2 * 1024 * 1024;
 const formats = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
@@ -104,12 +105,14 @@ async function decodeArtwork({bytes, mime}) {
   return decode(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 }
 
-export function readDrawingAnalysis(album, artwork) {
+export function readDrawingAnalysis(album, artwork, ruleset = 2) {
   return unstable_cache(async () => {
     const bytes = artwork || await readDrawingArtwork(album);
     if (!bytes) throw new Error('Cover unavailable');
     const raster = await decodeArtwork(bytes);
     const sample = coverPixels(raster);
-    return {level:paintComplexity(sample), pixels:Array.from(sample.data)};
-  }, ['pintudisco-analysis-v2', album.id, album.artworkUrl], {revalidate:86400, tags:['catalog']})();
+    if(ruleset===1)return {level:paintComplexity(sample),pixels:Array.from(sample.data)};
+    const palette=extractCoverPalette(coverPixels(raster,GUIDE_SAMPLE));
+    return {level:paletteLevel(palette.length),palette,pixels:Array.from(sample.data)};
+  }, ['pintadisco-analysis-v3', String(ruleset), album.id, album.artworkUrl], {revalidate:86400, tags:['catalog']})();
 }

@@ -300,12 +300,12 @@ test('anonymous ratings ask for a session without publishing a community vote',a
   expect(writes).toHaveLength(0);
 });
 
-test('genre pages open the same selection in Pintudisco',async({page})=>{
+test('genre pages open the same selection in Pintadisco',async({page})=>{
   await page.goto('/generos/rock');
-  const link = page.getByRole('link',{name:'Jugar Pintudisco'});
-  await expect(link).toHaveAttribute('href','/pintudisco?genero=rock');
+  const link = page.getByRole('link',{name:'Jugar Pintadisco'});
+  await expect(link).toHaveAttribute('href','/pintadisco?genero=rock');
   await link.click();
-  await expect(page).toHaveURL(/\/pintudisco\?genero=rock$/);
+  await expect(page).toHaveURL(/\/pintadisco\?genero=rock$/);
 });
 
 test('artist pages preserve club discography and review badges',async({page})=>{
@@ -383,7 +383,7 @@ test('artists with only an upcoming release open immediately from local metadata
 test('compact mobile pages keep navigation, filters and primary content within the viewport',async({page},testInfo)=>{
  test.skip(testInfo.project.name!=='mobile','Mobile layout audit');
  await page.setViewportSize({width:360,height:800});
- for(const [path,name] of [['/catalogo','catalogue'],['/artista/artista-de-prueba','artist'],['/pintudisco','pintudisco'],['/pool','pool']]) {
+ for(const [path,name] of [['/catalogo','catalogue'],['/artista/artista-de-prueba','artist'],['/pintadisco','pintudisco'],['/pool','pool']]) {
   await page.goto(path);
   await expect(page.locator('h1').first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

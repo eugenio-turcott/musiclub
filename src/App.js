@@ -24,7 +24,7 @@ import { scheduleUniversalTranslation } from './utils/translateCrashGuard';
 
 function LegacyOrbitRedirect() {
   const {search, hash} = useLocation();
-  return <Navigate to={'/pintudisco' + search + hash} replace />;
+  return <Navigate to={'/pintadisco' + search + hash} replace />;
 }
 
 function AppContent() {
@@ -106,7 +106,7 @@ function AppContent() {
         <Route path="/artist/:slug" element={<ArtistDetailPage />} />
         <Route path="/artists/:slug" element={<ArtistDetailPage />} />
 
-        <Route path="/pintudisco" element={<CoverDrawingGame />} />
+        <Route path="/pintadisco" element={<CoverDrawingGame />} />
         <Route path="/orbita-sonora/*" element={<LegacyOrbitRedirect />} />
         <Route path="/gashapon" element={<LegacyOrbitRedirect />} />
         <Route path="/gacha" element={<LegacyOrbitRedirect />} />

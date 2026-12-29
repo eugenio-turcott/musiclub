@@ -83,7 +83,7 @@ test('landing simulations are local, use all seven criteria and retain a sticky 
  await expect(pintudisco.getByRole('img',{name:/Portada de petal/})).toBeVisible();
  await pintudisco.getByRole('button',{name:'Ver guía'}).click();
  await expect(pintudisco.getByRole('img',{name:/Guía en blanco y negro de petal/})).toBeVisible();
- await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Jugar Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
+ await expect(page.locator('#demo-descubrir').getByRole('link',{name:'Jugar Pintadisco',exact:true})).toHaveAttribute('href','/pintadisco');
  const nav=page.getByRole('navigation',{name:'Demostraciones de Musiclub'});
  expect(await nav.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
  const bounds=await nav.boundingBox();expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y).toBeLessThan(220);
@@ -136,7 +136,7 @@ test('the integrated turntable has local needle controls, full artwork and natur
  await expect(deck.locator('header')).toContainText('33⅓ · ESTÉREO');
  const shortcuts=player.getByRole('navigation',{name:'Explorar Musiclub'});
  await expect(shortcuts.getByRole('link',{name:'Explorar Pools',exact:true})).toHaveAttribute('href','/pool');
- await expect(shortcuts.getByRole('link',{name:'Pintudisco',exact:true})).toHaveAttribute('href','/pintudisco');
+ await expect(shortcuts.getByRole('link',{name:'Pintadisco',exact:true})).toHaveAttribute('href','/pintadisco');
  await expect(shortcuts.getByRole('link',{name:'Ver cómo funciona',exact:true})).toHaveAttribute('href','#musiclub-en-accion');
  expect((await shortcuts.boundingBox()).y).toBeGreaterThan((await deck.boundingBox()).y+(await deck.boundingBox()).height);
  await expect(deck.getByRole('button',{name:/^Mostrar /})).toHaveCount(0);
@@ -211,7 +211,7 @@ test('turntable crossfades all sampled covers locally, reveals metadata and resp
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('Pintudisco previews the cover and trace without reading the catalog',async({page})=>{
+test('Pintadisco previews the cover and trace without reading the catalog',async({page})=>{
  await openLanding(page);
  const demo=page.locator('[data-pintudisco-demo]'),requests=[];
  page.on('request',r=>{if(/\/rest\/v1\/|\/api\/catalog/.test(r.url()))requests.push(r.url());});

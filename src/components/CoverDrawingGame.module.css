@@ -71,6 +71,15 @@
 }
 
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.numberedModes{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center;padding:18px;background:#212038;border:1px solid #c2ee8450;border-radius:20px}
+.numberedModes>div{display:grid;align-content:center;justify-items:start;gap:4px}
+.numberedModes h3,.numberedModes p{margin:0}
+.numberedModes h3{font-size:25px}
+.numberedModes button{display:grid;gap:6px;align-content:center;text-align:left;min-height:96px;padding:12px;border:1px solid #c2ee8460;border-radius:12px;background:#c2ee8414;color:#f2edff}
+.numberedModes button:hover,.numberedModes button:focus-visible{background:#c2ee8429}
+.numberedModes small{color:#c2ee84}
+.swatch>span{background:#151022db;color:white;font-size:10px;line-height:1;padding:2px 3px;border-radius:3px;font-weight:800}
+@media(max-width:990px){.numberedModes{grid-template-columns:repeat(3,minmax(0,1fr))}.numberedModes>div{grid-column:1/-1}}
 .mode {
   --card: #d4f59c;
   --accent: #b6d582;

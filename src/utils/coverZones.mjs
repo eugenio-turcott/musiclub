@@ -136,7 +136,7 @@ function labelZones(colors, width, height, progress, detail, {mask,graphic}) {
 
 // One geometric border is shared by both of its neighbors. Outer edges close
 // zones against the artwork frame without adding an inset or an extra stroke.
-function boundaries({labels, width, height}) {
+export function coverZoneBoundaries({labels, width, height}) {
   const stride = 2 * width + 1;
   const id = (x, y) => y * stride + x;
   const label = (x, y) => labels[y * width + x];
@@ -187,7 +187,7 @@ export function createCoverZones(image, progress = () => {}, detail = 0) {
   progress(.25);
   const zones = labelZones(colors, width, height, progress, detail, subject);
   progress(.79);
-  return {...zones, borders: boundaries(zones)};
+  return {...zones, borders: coverZoneBoundaries(zones)};
 }
 
 export function traceZoneLoops({borders, count}) {

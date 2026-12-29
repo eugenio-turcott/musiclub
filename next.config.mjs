@@ -98,10 +98,10 @@ const nextConfig = {
       ...['/orbita-sonora', '/orbita-sonora/archivo', '/gacha', '/gashapon'].flatMap(source => [
         {source, destination: '/pool?temporada=:season', permanent: true,
           has: [{type:'query',key:'pool',value:'(?<season>[a-fA-F0-9-]{36})'}]},
-        {source, destination: '/pintudisco', permanent: true},
+        {source, destination: '/pintadisco', permanent: true},
       ]),
       {source:'/profile', destination:'/profile?tab=later', permanent:true, has:[{type:'query',key:'tab',value:'discarded'}]},
-      { source: '/pinta-el-disco', destination: '/pintudisco', permanent: true },
+      ...['/pinta-el-disco','/pintudisco'].map(source=>({source,destination:'/pintadisco',permanent:true})),
       { source: '/ranking', destination: '/leaderboard', permanent: true },
       { source: '/calificar-portadas', destination: '/portadas', permanent: true },
       { source: '/cover-ratings', destination: '/portadas', permanent: true },

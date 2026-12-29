@@ -12,7 +12,9 @@ import {PintudiscoProgress} from './PintudiscoProgress';
 import {drawingListeningLinks} from '../utils/coverDrawingSources.mjs';
 import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
-import {paintingXP, PINTUDISCO_LEVEL_XP, PINTUDISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
+import {paintingXP, PINTUDISCO_LEVEL_XP, PINTADISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
+import {GUIDE_VERSION, numberedDensity} from '../utils/pintadiscoGuides.mjs';
+import {usePintadiscoName} from './PintadiscoName';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
 import model from '../data/coverDrawingModel.json';
@@ -22,9 +24,30 @@ const PintudiscoShare = dynamic(() => import('./PintudiscoShare'), {ssr: false})
 const CoverField = memo(PintudiscoField);
 const providerIcons = {spotify: SpotifyLogo, apple: AppleMusicLogo, youtube: YouTubeMusicLogo, deezer: DeezerLogo};
 const MODES = [
-  {id: 'easy', title: 'Fácil', action: 'Colorea la portada', icon: 'brush', description: 'Pinta sobre la portada en blanco y negro o usa una guía de zonas y tinta.'},
+  {id: 'medium', title: 'Medio', action: 'Calca y pinta', icon: 'pencil', description: 'Usa el lápiz, el pincel y las dos guías de la portada.'},
   {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
 ];
+const NUMBERED=[
+  {id:'easy-a',title:'Surco',detail:'Una zona por color'},
+  {id:'easy-b',title:'Doble surco',detail:'El doble de zonas'},
+  {id:'easy-c',title:'Microsurco',detail:'El triple de zonas'},
+];
+const modeTitle=mode=>MODES.find(entry=>entry.id===mode)?.title||
+  `Fácil · ${NUMBERED.find(entry=>entry.id===mode)?.title||'Surco'}`;
+
+async function loadPreparedGuide(release,mode,signal){
+  if(mode==='hard')return null;
+  try{
+    const response=await fetch(`/api/pinta-el-disco/guias/${release.id}`,{signal});
+    if(!response.ok)return null;
+    const {manifest,previews}=await response.json();
+    const segments=await fetch(manifest,{signal});
+    if(!segments.ok)return null;
+    const cached=await segments.json();
+    if(cached.version!==GUIDE_VERSION||!Array.isArray(cached.palette)||!cached.palette.length||!cached.zones?.[mode])return null;
+    return {...cached,previews};
+  }catch{return null;}
+}
 
 async function downloadCover(response, progress) {
   const size = Number(response.headers.get('content-length'));
@@ -49,6 +72,7 @@ async function downloadCover(response, progress) {
 async function loadRound(release, mode, signal, progress) {
   progress(14, 'Disco capturado');
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const preloaded=loadPreparedGuide(release,mode,AbortSignal.any([signal,AbortSignal.timeout(3500)]));
   const artwork = await fetch(release.cover, {signal:deadline});
   if (!artwork.ok) throw new Error('Portada no disponible.');
   progress(20, 'Cargando la portada');
@@ -60,8 +84,9 @@ async function loadRound(release, mode, signal, progress) {
     await image.decode();
     signal.throwIfAborted();
     progress(62, 'Extrayendo los colores');
-    const reference = await prepareCover(image, release.colors, mode === 'easy', {signal, progress, level:release.level});
-    return {release, reference};
+    const palette=artwork.headers.get('X-Pintadisco-Palette')?.split(',')||release.palette;
+    const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded});
+    return {release:{...release,level:reference.level},reference};
   } finally {
     URL.revokeObjectURL(source);
   }
@@ -69,7 +94,7 @@ async function loadRound(release, mode, signal, progress) {
 
 async function openXP(releaseId, mode, signal) {
   const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
-    method:'POST', signal, headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode}),
+    method:'POST', signal, headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode,ruleset:2}),
   });
   if (!response.ok) throw new Error('No se pudo iniciar el registro de XP.');
   return response.json();
@@ -135,6 +160,7 @@ function RoundResult({release, frame, result, mode, xp, onRetryXP, onNext, onSha
 }
 
 export default function CoverDrawingGame({genre = ''}) {
+  const name=usePintadiscoName();
   const {user} = useAuth();
   const [mode, setMode] = useState(null);
   const [captured, setCaptured] = useState(null);
@@ -247,33 +273,33 @@ export default function CoverDrawingGame({genre = ''}) {
     const scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
     drawingInk.current = ink;
     setResult({...scores, image});
-    setXP({saved:false, level:round.release.level, value:paintingXP(round.release.level, mode, scores.total)});
+    setXP({saved:false, level:round.release.level, value:paintingXP(round.release.level, mode, scores.total,2)});
     setPhase('result');
     if (user?.id) saveXP();
   }
 
-  const chosenMode = MODES.find(entry => entry.id === mode);
+  const chosenMode = modeTitle(mode);
   const release = round?.release;
   return <main className={styles.game} data-playing={['loading','draw','result'].includes(phase) ? 'true' : undefined}
     data-workspace={phase === 'draw' ? 'true' : undefined} data-field={phase === 'field' ? 'true' : undefined}>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
-        {phase !== 'field' && <button type="button" className={`${styles.back} ${styles.desktopAction}`} onClick={exitToField}><span aria-hidden="true">←</span> Pintudisco</button>}
-        <h1>Pintu<em>disco.</em></h1>
+        {phase !== 'field' && <button type="button" className={`${styles.back} ${styles.desktopAction}`} onClick={exitToField}><span aria-hidden="true">←</span> <span translate="no">{name}</span></button>}
+        <h1 translate="no">{name==='Pintadisco'?<>Pinta<em>disco.</em></>:<em>{name}.</em>}</h1>
         {phase === 'field' && <p>Lanza tu cápsula a una portada.</p>}
-        {genre && <Link href="/pintudisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
+        {genre && <Link href="/pintadisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
       </div>
       {release && <section className={`${styles.release} ${styles.desktopAction}`} aria-label="Disco de la partida">
         <div>
-          <span className={styles.modeBadge}>{chosenMode.title}</span>
+          <span className={styles.modeBadge}>{chosenMode}</span>
           <h2>{release.title}</h2>
           <p>{release.artist}</p>
         </div>
         <ListeningLinks release={release}/>
       </section>}
       {phase === 'field' && totalXP != null && <Link href="/profile?tab=badges#xp-pintudisco"
-        title="Ver mi XP de Pintudisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
-        <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintudisco <UiIcon name="arrow" size={16}/>
+        title="Ver mi XP de Pintadisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
+        <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintadisco <UiIcon name="arrow" size={16}/>
       </Link>}
       {!['field','choose'].includes(phase) && <div className={styles.desktopAction}>
         <div className={styles.drawActions}>
@@ -290,7 +316,7 @@ export default function CoverDrawingGame({genre = ''}) {
       <span className={styles.noticeIcon}><UiIcon name="monitor" size={36} tone="inherit"/></span>
       <div>
         <h2>Disponible sólo en computadora</h2>
-        <p>Abre Pintudisco en una ventana amplia y usa el mouse o el trackpad para jugar.</p>
+        <p>Abre Pintadisco en una ventana amplia y usa el mouse o el trackpad para jugar.</p>
       </div>
     </section>
 
@@ -304,10 +330,18 @@ export default function CoverDrawingGame({genre = ''}) {
           <img src={captured.artwork} alt="" width={72} height={72}/>
         </div>
         <div className={styles.modes}>
+          <section className={styles.numberedModes} aria-label="Fácil, pintura por números">
+            <div><UiIcon name="palette" size={29}/><h3>Fácil</h3><p>Pinta por números</p></div>
+            {NUMBERED.map(entry=><button type="button" key={entry.id} onClick={()=>start(entry.id)}>
+              <strong>{entry.title}</strong>
+              <span>{captured.palette?`${captured.palette.length*numberedDensity(entry.id)} zonas`:entry.detail}</span>
+              <small>+{PINTADISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP base</small>
+            </button>)}
+          </section>
         {MODES.map(entry => <button type="button" key={entry.id} className={`${styles.mode} ${styles[entry.id]}`} onClick={() => start(entry.id)}>
           <span className={styles.modeArt} aria-hidden="true"><UiIcon name={entry.icon} size={54} tone="inherit"/></span>
           <span className={styles.modeInfo}><strong>{entry.title}</strong><b>{entry.action}</b><span>{entry.description}</span>
-            <small>{PINTUDISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP del modo</small></span>
+            <small>{PINTADISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP del modo</small></span>
           <span className={styles.modeArrow} aria-hidden="true">↗</span>
         </button>)}
         </div>
@@ -320,11 +354,11 @@ export default function CoverDrawingGame({genre = ''}) {
 
       {release && <>
         {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
-          easy={mode === 'easy'} onProgress={setPainted} onSubmit={submit}/>}
-        {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode.title}
+          medium={mode === 'medium'} onProgress={setPainted} onSubmit={submit}/>}
+        {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode}
           xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}
-          mode={chosenMode.title} onClose={() => setSharing(false)}/>}
+          mode={chosenMode} onClose={() => setSharing(false)}/>}
       </>}
     </div>
   </main>;

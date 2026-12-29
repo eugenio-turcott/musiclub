@@ -36,7 +36,7 @@ function artwork(ctx, source, frame, x, y, size) {
     x + fit.x, y + fit.y, fit.width, fit.height);
 }
 
-export async function renderPintudiscoStory({release, reference, result, mode}) {
+export async function renderPintudiscoStory({release, reference, result, mode, brand = 'Pintadisco'}) {
   const drawing = new Image();
   drawing.src = result.image;
   const [logo] = await Promise.all([loadCardImage('/musiclub_logo_corchea.png'), drawing.decode(), document.fonts.ready]);
@@ -77,9 +77,14 @@ export async function renderPintudiscoStory({release, reference, result, mode}) 
 
   if (logo) ctx.drawImage(logo, 79, 156, 66, 66);
   text(ctx, 'MUSICLUB', 166, 204, label({size: 35, weight: 900}));
-  rounded(ctx, 774, 151, 230, 70, 35, accent);
-  text(ctx, `Modo ${mode}`, 889, 197, label({size: 32, color: '#20172b', align: 'center'}));
-  text(ctx, 'Pintudisco.', 74, 401, label({size: 158, weight: 950}));
+  const modeLabel = `Modo ${mode}`;
+  ctx.font = `750 32px ${font}`;
+  const badgeWidth = Math.max(230, ctx.measureText(modeLabel).width + 48);
+  rounded(ctx, 1004 - badgeWidth, 151, badgeWidth, 70, 35, accent);
+  text(ctx, modeLabel, 1004 - badgeWidth / 2, 197, label({size: 32, color: '#20172b', align: 'center'}));
+  ctx.font = `950 158px ${font}`;
+  const brandSize = Math.min(158, 158 * 920 / ctx.measureText(`${brand}.`).width);
+  text(ctx, `${brand}.`, 74, 401, label({size: brandSize, weight: 950}));
   const artistY = releaseTitle(ctx, release.title, label({size: 64, weight: 900}));
   text(ctx, release.artist, 83, artistY, label({size: 39, color: '#dac9e5'}));
 
@@ -95,7 +100,7 @@ export async function renderPintudiscoStory({release, reference, result, mode}) 
   text(ctx, `${result.total}/100`, cx, 1558, label({size: 168, weight: 950, align: 'center', color: accent}));
   const colors = reference.palette.slice(0, 8);
   colors.forEach((hue, index) => rounded(ctx, cx - colors.length * 20 + 40 * index, 1601, 33, 12, 6, hue));
-  text(ctx, 'musiclub.org/pintudisco', cx, 1750, label({size: 32, align: 'center', color: '#e8dbef'}));
+  text(ctx, 'musiclub.org/pintadisco', cx, 1750, label({size: 32, align: 'center', color: '#e8dbef'}));
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('No se pudo crear la historia.');

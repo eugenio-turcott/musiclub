@@ -1,0 +1,19 @@
+.page{width:min(1320px,100%);margin:auto;padding:24px clamp(14px,4vw,36px) 60px;color:#f5eef8}
+.page>a{color:#efa9d0;font-weight:750}.page>h1{font-size:clamp(34px,6vw,60px);margin:15px 0}
+.page form,.buttons,.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.page input,.page button{background:#232036;border:1px solid #a78ab750;border-radius:9px;padding:8px 10px;color:inherit;min-height:36px}
+.page button:disabled{opacity:.45}.page button:not(:disabled):hover{border-color:#efadd2}.page button:focus-visible{outline:2px solid #efadd2;outline-offset:2px}
+.page form button{display:inline-flex;align-items:center;gap:6px}
+.page form button[aria-pressed=true]{background:#d7f2a8;color:#171c11;border-color:transparent;font-weight:750}
+.list{display:grid;gap:8px;margin-top:18px}.row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2fr) 60px;align-items:center;gap:14px;background:#181528;border:1px solid #ffffff1a;border-radius:12px;padding:10px 13px}
+.identity{display:flex;align-items:center;gap:10px;min-width:0}.identity img{object-fit:cover;border-radius:7px;flex:none}
+.identity :is(h2,p){margin:0;overflow-wrap:anywhere}.identity h2{font-size:16px}.identity p,.buttons{font-size:12px;color:#d9c8e1}
+.row .score{justify-self:end;color:#d7f2a8;font-weight:900}.pagination{justify-content:center;margin-top:20px}
+.overlay{position:fixed;z-index:120;inset:0;display:grid;place-items:center;background:#090714c9;padding:14px}
+.dialog{width:min(850px,100%);max-height:87dvh;overflow:auto;background:#201b31;border:1px solid #cfa9e575;border-radius:17px;padding:clamp(14px,3vw,28px)}
+.dialog header{display:flex;justify-content:space-between;align-items:start;gap:10px}.dialog h2{font-size:25px;margin:0}.dialog header p{margin:5px 0 16px}
+.comparison{display:flex;align-items:start;justify-content:center;gap:14px}.comparison figure{flex:1;min-width:0;max-width:460px;margin:0}.comparison img{width:100%;max-height:60dvh;object-fit:contain;background:#fffdf7;border-radius:8px}.comparison figcaption{margin-top:5px}
+.results details{margin:9px 0;padding:10px;background:#151125;border-radius:8px}.results summary{cursor:pointer;font-weight:750}.results dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}.results dd{font-weight:800;color:#d7f2a8}
+.scoreHeader{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .85rem;color:#d7f2a8}.scoreHeader strong{font-size:clamp(2rem,7vw,3.75rem);line-height:1}.scoreHeader span{font-weight:750}
+@media(max-width:690px){.row{grid-template-columns:minmax(0,1fr) 60px}.identity{grid-column:1}.buttons{grid-row:2;grid-column:1/-1}.row .score{grid-column:2;grid-row:1}}
+@media(max-width:440px){.comparison{flex-direction:column}.comparison figure{width:100%}}

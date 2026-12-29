@@ -5,6 +5,7 @@ import {slugify} from '../../../utils/releaseIdentity.cjs';
 import genreCatalog from '../../../utils/genreCatalog.cjs';
 import {sampleDrawingField} from '../../../utils/pintudiscoRules.mjs';
 import {drawingThumbnail} from '../../../utils/coverDrawingSources.mjs';
+import {preparedLevels} from '../../../server/pintadiscoGuides';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +24,10 @@ export async function GET(request) {
     const alternatives = albums.filter(album => !exclude.has(album.id));
     const pool = alternatives.length ? alternatives : albums;
     if (query.get('campo') === '1' && pool.length) {
-      const releases = sampleDrawingField(pool, 200).map(({id,title,artist,format,colors,links,path,artworkUrl}) =>
-        ({id,title,artist,format,colors,links,path,thumb:drawingThumbnail(artworkUrl),cover:`/api/pinta-el-disco/portada/${id}?juego=1`}));
+      const choices=sampleDrawingField(pool,200);
+      const levels=await preparedLevels(choices).catch(()=>new Map());
+      const releases=choices.map(({id,title,artist,format,colors,links,path,artworkUrl}) =>
+        ({id,title,artist,format,colors,links,path,level:levels.get(id),thumb:drawingThumbnail(artworkUrl),cover:`/api/pinta-el-disco/portada/${id}?juego=2`}));
       return NextResponse.json({releases}, {headers});
     }
     const album = pool[Math.floor(Math.random() * pool.length)];

@@ -1,13 +1,13 @@
 import {test,expect} from '@playwright/test';
 
-test('retired discovery links preserve genre selection in Pintudisco', async ({request,page}) => {
+test('retired discovery links preserve genre selection in Pintadisco', async ({request,page}) => {
   for (const path of ['/orbita-sonora','/orbita-sonora/archivo','/gacha','/gashapon']) {
     const response=await request.get(path+'?genero=rock', {maxRedirects:0});
     expect(response.status()).toBe(308);
-    expect(response.headers().location).toBe('/pintudisco?genero=rock');
+    expect(response.headers().location).toBe('/pintadisco?genero=rock');
   }
   await page.goto('/orbita-sonora/archivo?viaje=%5B%22rock%22%5D');
-  await expect(page.getByRole('heading',{name:'Pintudisco.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Pintadisco.'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Abrir mi vinilo'})).toHaveCount(0);
 });
 

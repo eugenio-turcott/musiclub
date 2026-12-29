@@ -2,11 +2,13 @@ import {coverOutline, visualChannels} from './coverDrawing.mjs';
 
 export const PINTUDISCO_LEVEL_XP = Object.freeze({1: 500, 2: 1000, 3: 2000});
 export const PINTUDISCO_MODE_XP = Object.freeze({easy: 1000, hard: 5000});
+export const PINTADISCO_MODE_XP = Object.freeze({'easy-a':250,'easy-b':500,'easy-c':1000,medium:3000,hard:6000});
 
-export function paintingXP(level, mode, grade) {
-  if (!Object.hasOwn(PINTUDISCO_LEVEL_XP, level) || !Object.hasOwn(PINTUDISCO_MODE_XP, mode) ||
+export function paintingXP(level, mode, grade, ruleset = 1) {
+  const modes = ruleset === 2 ? PINTADISCO_MODE_XP : PINTUDISCO_MODE_XP;
+  if (!Object.hasOwn(PINTUDISCO_LEVEL_XP, level) || !Object.hasOwn(modes, mode) ||
     !Number.isFinite(grade) || grade < 0 || grade > 100) return 0;
-  return Math.round((PINTUDISCO_LEVEL_XP[level] + PINTUDISCO_MODE_XP[mode]) * grade / 100);
+  return Math.round((PINTUDISCO_LEVEL_XP[level] + modes[mode]) * grade / 100);
 }
 
 export function paintComplexity(image) {

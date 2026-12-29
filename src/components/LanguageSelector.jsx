@@ -54,6 +54,7 @@ function setLanguageCookie(langCode) {
     try {
       localStorage.setItem('musiclub_selected_lang', 'es');
     } catch (e) {}
+    window.dispatchEvent(new Event('musiclub:language-changed'));
     return;
   }
 
@@ -67,6 +68,7 @@ function setLanguageCookie(langCode) {
   try {
     localStorage.setItem('musiclub_selected_lang', langCode);
   } catch (e) {}
+  window.dispatchEvent(new Event('musiclub:language-changed'));
 }
 
 // Detección automática no invasiva por navegador y timezone SIN pedir permisos
@@ -259,10 +261,7 @@ export function LanguageSelector({ variant = 'header' }) {
 
       // CASO 1: Español (Original) -> NUNCA traduce, limpia cookies y restaura el DOM original
       if (langCode === 'es') {
-        clearGoogleTranslateCookies();
-        try {
-          localStorage.setItem('musiclub_selected_lang', 'es');
-        } catch (e) {}
+        setLanguageCookie('es');
         setCurrentLang('es');
 
         scheduleUniversalTranslation(0, 'es');

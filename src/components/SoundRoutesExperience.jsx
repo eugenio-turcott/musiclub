@@ -317,8 +317,8 @@ export default function SoundRoutesExperience({
     </section>}
     <OrbitalExplorer key={account} {...{primary, secondary, candidates, grooves, disabled, busy, onDraw}}
       arrival={arrivalGroove} onClear={() => chooseGenre('all')} onShare={shareEdition}/>
-    <Link to="/pintudisco" className={styles.coverGameLink}>
-      <UiIcon name="brush" size={22} tone="inherit"/> Pintudisco <span aria-hidden="true">↗</span>
+    <Link to="/pintadisco" className={styles.coverGameLink}>
+      <UiIcon name="brush" size={22} tone="inherit"/> Pintadisco <span aria-hidden="true">↗</span>
     </Link>
 
     {panel === 'library' && <Panel title="Géneros" onClose={closePanel}>

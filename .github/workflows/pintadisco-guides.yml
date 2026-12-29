@@ -1,0 +1,36 @@
+name: Preparar portadas de Pintadisco
+on:
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Portadas máximas de la tanda manual
+        type: number
+        default: 120
+permissions:
+  contents: read
+concurrency:
+  group: pintadisco-guides
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/cache-pintadisco-guides.mjs --apply
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PINTADISCO_DAILY_MAX: ${{ inputs.limit || '800' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pintadisco-guides
+          path: outputs/pintadisco/guide-report.json
