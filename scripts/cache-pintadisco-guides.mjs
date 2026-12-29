@@ -69,7 +69,8 @@ for(let offset=0;;offset+=500){
     report.scanned++;
     const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
     if(recovery){
-      if(recoveryIds.has(row.id)&&valid&&prior.error&&!prior.asset_prefix){
+      const retryable=prior?.error&&(/fetch failed|<none>|timed? out|HTTP 50[0234]/i.test(prior.error)||recoveryIds.has(row.id));
+      if(retryable&&valid&&!prior.asset_prefix){
         queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior,priority:0});
       }
       continue;
@@ -85,7 +86,15 @@ for(let offset=0;;offset+=500){
 queue.sort((a,b)=>a.priority-b.priority||String(a.prior?.checked_at||'').localeCompare(String(b.prior?.checked_at||'')));
 const batch=backfill?queue:queue.slice(0,max);
 const bucket=db.storage.from(GUIDE_BUCKET);
-const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides').upsert(row);if(error)throw error;}};
+const save=async row=>{
+  if(!apply)return true;
+  const table=db.from('pintadisco_guides');
+  const result=recovery
+    ?await table.update(row).eq('album_id',row.album_id).eq('algorithm',GUIDE_VERSION).is('asset_prefix',null).select('album_id')
+    :await table.upsert(row);
+  if(result.error)throw result.error;
+  return !recovery||result.data.length>0;
+};
 async function processCover(item){
   const base={album_id:item.id,artwork_url:item.source||item.raw,algorithm:GUIDE_VERSION,checked_at:new Date().toISOString()};
   try{
@@ -111,8 +120,9 @@ async function processCover(item){
       .eq('asset_prefix',prefix).limit(1).maybeSingle();
     if(lookupError)throw lookupError;
     if(existing){
-      await save({...base,...existing,asset_prefix:prefix,error:null});
-      report.saved++;return;
+      if(await save({...base,...existing,asset_prefix:prefix,error:null}))report.saved++;
+      else report.unchanged++;
+      return;
     }
     const prepared=await prepareGuideAssets(bytes);
     if(apply){
@@ -123,9 +133,9 @@ async function processCover(item){
         if(error)throw error;
       }
     }
-    await save({...base,asset_prefix:prefix,palette_size:prepared.palette.length,level:prepared.level,
-      similarity:prepared.similarity,readings:prepared.readings,error:null});
-    report.saved++;
+    if(await save({...base,asset_prefix:prefix,palette_size:prepared.palette.length,level:prepared.level,
+      similarity:prepared.similarity,readings:prepared.readings,error:null}))report.saved++;
+    else report.unchanged++;
   }catch(error){
     const detail=String(error.message||error).slice(0,220);
     report.failed.push({id:item.id,title:item.title,artist:item.artist,reason:detail});
