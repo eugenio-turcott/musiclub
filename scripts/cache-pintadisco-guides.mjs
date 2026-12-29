@@ -12,6 +12,7 @@ const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_AP
   process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const apply=process.argv.includes('--apply');
 const backfill=process.env.PINTADISCO_BACKFILL==='1';
+const shard=Number(process.env.PINTADISCO_SHARD)||0;
 const max=Math.min(800,Math.max(1,Math.floor(Number(process.env.PINTADISCO_DAILY_MAX)||800)));
 const byteLimit=2*1024*1024;
 const day=86400000;
@@ -60,8 +61,10 @@ for(let offset=0;;offset+=500){
     .not('image_url','is',null).order('id').range(offset,offset+499);
   if(error)throw error;
   for(const row of data){
-    report.scanned++;
     const prior=row.pintadisco_guides,source=drawingArtwork(row.image_url);
+    // Keep identical sources together so the four runners share prior results without racing the same album.
+    if(backfill&&createHash('sha256').update(source||row.id).digest()[0]%4!==shard)continue;
+    report.scanned++;
     const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
     if(backfill&&prior?.algorithm===GUIDE_VERSION&&prior.asset_prefix&&!prior.error){report.unchanged++;continue;}
     const age=now-Date.parse(prior?.checked_at||0);
@@ -123,7 +126,7 @@ async function processCover(item){
 
 let index=0;
 try{
-  await Promise.all(Array.from({length:4},async()=>{
+  await Promise.all(Array.from({length:backfill?2:4},async()=>{
     while(index<batch.length&&Date.now()<deadline){
       await processCover(batch[index++]);
       if((report.saved+report.failed.length)%100===0&&report.saved+report.failed.length>0){

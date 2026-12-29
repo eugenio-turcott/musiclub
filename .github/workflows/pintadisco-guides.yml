@@ -15,9 +15,13 @@ permissions:
   contents: read
 concurrency:
   group: pintadisco-guides
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1371' }}
 jobs:
   prepare:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1371' && fromJSON('[0,1,2,3]') || fromJSON('[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -32,9 +36,10 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           PINTADISCO_BACKFILL: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1371' && '1' || '0' }}
+          PINTADISCO_SHARD: ${{ matrix.shard }}
           PINTADISCO_DAILY_MAX: ${{ github.event_name == 'schedule' && '800' || inputs.limit || '120' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pintadisco-guides
+          name: pintadisco-guides-${{ matrix.shard }}
           path: outputs/pintadisco/guide-report.json
