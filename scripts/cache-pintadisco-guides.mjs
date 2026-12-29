@@ -12,6 +12,8 @@ const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_AP
   process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const apply=process.argv.includes('--apply');
 const backfill=process.env.PINTADISCO_BACKFILL==='1';
+const recovery=process.env.PINTADISCO_RECOVERY==='1';
+const recoveryIds=new Set(['2287a381-9d2c-4b3b-9e30-e518f3c392d7','79b9a606-824f-8bb7-a48b-b6dd4126e52c']);
 const shard=Number(process.env.PINTADISCO_SHARD)||0;
 const max=Math.min(800,Math.max(1,Math.floor(Number(process.env.PINTADISCO_DAILY_MAX)||800)));
 const byteLimit=2*1024*1024;
@@ -66,6 +68,12 @@ for(let offset=0;;offset+=500){
     if(backfill&&createHash('sha256').update(source||row.id).digest()[0]%4!==shard)continue;
     report.scanned++;
     const valid=prior?.algorithm===GUIDE_VERSION&&prior.artwork_url===(source||row.image_url);
+    if(recovery){
+      if(recoveryIds.has(row.id)&&valid&&prior.error&&!prior.asset_prefix){
+        queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior,priority:0});
+      }
+      continue;
+    }
     if(backfill&&prior?.algorithm===GUIDE_VERSION&&prior.asset_prefix&&!prior.error){report.unchanged++;continue;}
     const age=now-Date.parse(prior?.checked_at||0);
     if(valid&&age<(prior.error?3:30)*day){report.unchanged++;continue;}
@@ -82,7 +90,14 @@ async function processCover(item){
   const base={album_id:item.id,artwork_url:item.source||item.raw,algorithm:GUIDE_VERSION,checked_at:new Date().toISOString()};
   try{
     if(!item.source)throw Error('La portada requiere una fuente compatible.');
-    const bytes=await readArtwork(item.source),digest=createHash('sha256').update(bytes).digest('hex');
+    let artwork=item.source;
+    if(recovery&&item.id==='2287a381-9d2c-4b3b-9e30-e518f3c392d7'){
+      const url=new URL(artwork);
+      if(url.hostname!=='shop.echobase.com'||!url.pathname.startsWith('/cdn/shop/files/'))throw Error('La fuente de la portada cambió.');
+      url.searchParams.set('width','1600');
+      artwork=url.href;
+    }
+    const bytes=await readArtwork(artwork),digest=createHash('sha256').update(bytes).digest('hex');
     const prefix=`${GUIDE_VERSION}/${digest}`;
     if(item.prior?.asset_prefix===prefix){
       if(apply){
