@@ -13,6 +13,7 @@ const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_AP
   process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const apply=process.argv.includes('--apply');
 const backfill=process.env.PINTADISCO_BACKFILL==='1';
+const recovery=process.env.PINTADISCO_RECOVERY==='1';
 const shard=Number(process.env.PINTADISCO_SHARD||0);
 const totalShards=6;
 if(backfill&&(!Number.isInteger(shard)||shard<0||shard>=totalShards))throw Error('Partición de portadas inválida.');
@@ -71,16 +72,20 @@ const queue=[];
 const failures=new Set();
 const ready=new Set();
 for(let offset=0;;offset+=500){
-  const {data,error}=await db.from('albums').select('id,album_name,artist_name,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at,attempted_algorithm,attempted_at)')
+  const {data,error}=await db.from('albums').select('id,album_name,artist_name,image_url,pintadisco_guides(artwork_url,algorithm,asset_prefix,error,checked_at,attempted_algorithm,attempted_error,attempted_at)')
     .not('image_url','is',null).order('id').range(offset,offset+499);
   if(error)throw error;
   for(const row of data){
     const prior=row.pintadisco_guides,source=drawingArtwork(row.image_url);
     // Keep releases using the same artwork in the same job.
-    if(backfill&&createHash('sha256').update(source||row.id).digest()[0]%totalShards!==shard)continue;
+    if(backfill&&!recovery&&createHash('sha256').update(source||row.id).digest()[0]%totalShards!==shard)continue;
     report.scanned++;
     if(backfill&&prior?.algorithm===version&&prior.asset_prefix&&!prior.error){
       ready.add(row.id);report.unchanged++;continue;
+    }
+    if(recovery){
+      const previousError=prior?.attempted_algorithm===version?prior.attempted_error:prior?.algorithm===version?prior.error:null;
+      if(!source||!previousError||!/<none>|fetch failed|no respondió a tiempo|HTTP (429|50[0234])/i.test(previousError))continue;
     }
     const artworkMatches=prior?.artwork_url===(source||row.image_url);
     const valid=prior?.algorithm===version&&artworkMatches;
@@ -91,7 +96,7 @@ for(let offset=0;;offset+=500){
     }
     const recentFailure=(valid&&prior.error&&age<3*day)||
       (prior?.attempted_algorithm===version&&now-Date.parse(prior.attempted_at)<3*day);
-    if(recentFailure){if(!ready.has(row.id))failures.add(row.id);continue;}
+    if(recentFailure&&!recovery){if(!ready.has(row.id))failures.add(row.id);continue;}
     const priority=!valid?(prior?.error&&source?-1:0):prior.error?1:2;
     queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior:artworkMatches?prior:null,priority});
   }
@@ -104,6 +109,7 @@ const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides'
 async function processCover(item){
   const base={album_id:item.id,artwork_url:item.source||item.raw,algorithm:version,checked_at:new Date().toISOString(),
     attempted_algorithm:null,attempted_error:null,attempted_at:null};
+  let stage='Descarga de la portada';
   try{
     if(!item.source)throw Error('La portada requiere una fuente compatible.');
     let artwork=item.source;
@@ -119,6 +125,7 @@ async function processCover(item){
     });
     const digest=createHash('sha256').update(bytes).digest('hex');
     const prefix=`${version}/${digest}`;
+    stage='Consulta de las guías existentes';
     if(item.prior?.asset_prefix===prefix){
       if(apply){
         const {error}=await db.from('pintadisco_guides').update({
@@ -138,21 +145,25 @@ async function processCover(item){
       ready.add(item.id);
       report.saved++;return;
     }
+    stage='Generación de las guías';
     const prepared=await prepareGuideAssets(bytes,{version,tuning});
     if(apply){
       const files=[['manifest.json',JSON.stringify(prepared.manifest),'application/json'],
         ...Object.entries(prepared.previews).map(([key,data])=>[`${key}.webp`,data,'image/webp'])];
       for(const [name,data,contentType] of files){
+        stage='Subida de '+name;
         const {error}=await bucket.upload(`${prefix}/${name}`,data,{contentType,upsert:true,cacheControl:'31536000'});
         if(error)throw error;
       }
     }
+    stage='Registro de la guía';
     await save({...base,asset_prefix:prefix,palette_size:prepared.palette.length,level:prepared.level,
       similarity:prepared.similarity,readings:prepared.readings,error:null});
     ready.add(item.id);
     report.saved++;
   }catch(error){
-    const detail=error.name==='TimeoutError'?'La fuente no respondió a tiempo.':String(error.message||error).slice(0,220);
+    const message=error.name==='TimeoutError'?'La fuente no respondió a tiempo.':String(error.message||error);
+    const detail=(recovery?stage+': '+message:message).slice(0,220);
     report.failed.push({id:item.id,title:item.title,artist:item.artist,reason:detail});
     if(!ready.has(item.id))failures.add(item.id);
     if(item.prior?.asset_prefix){
@@ -182,7 +193,7 @@ try{
   await saveProgress();
   while(index<batch.length&&Date.now()<deadline){
     const end=Math.min(index+40,batch.length);
-    await Promise.all(Array.from({length:backfill?2:4},async()=>{
+    await Promise.all(Array.from({length:recovery?1:backfill?2:4},async()=>{
       while(index<end&&Date.now()<deadline)await processCover(batch[index++]);
     }));
     await saveProgress();

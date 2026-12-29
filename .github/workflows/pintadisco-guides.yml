@@ -29,10 +29,6 @@ jobs:
         run: echo 'GitHub Actions recibió la prueba de conexión. La preparación del catálogo está desactivada en esta ejecución.'
   prepare:
     if: ${{ !inputs.verify_connection }}
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1373' && fromJSON('[0,1,2,3,4,5]') || fromJSON('[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -48,9 +44,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           PINTADISCO_DAILY_MAX: ${{ github.event_name == 'schedule' && '800' || inputs.limit || '120' }}
           PINTADISCO_BACKFILL: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1373' && '1' || '0' }}
-          PINTADISCO_SHARD: ${{ matrix.shard }}
+          PINTADISCO_RECOVERY: ${{ github.ref == 'refs/heads/codex/pintadisco-backfill-v1373' && '1' || '0' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pintadisco-guides-${{ matrix.shard }}
+          name: pintadisco-guide-recovery
           path: outputs/pintadisco/guide-report.json
