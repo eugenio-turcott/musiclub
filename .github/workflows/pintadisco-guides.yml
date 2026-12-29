@@ -1,5 +1,8 @@
 name: Preparar portadas de Pintadisco
 on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/pintadisco-guides.yml']
   schedule:
     - cron: '41 9 * * *'
   workflow_dispatch:
@@ -28,7 +31,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          PINTADISCO_DAILY_MAX: ${{ inputs.limit || '800' }}
+          PINTADISCO_DAILY_MAX: ${{ github.event_name == 'schedule' && '800' || inputs.limit || '120' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
