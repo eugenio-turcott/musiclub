@@ -12,6 +12,10 @@ dotenv.config({path:'.env',quiet:true});
 const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.REACT_APP_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.REACT_APP_SUPABASE_SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const apply=process.argv.includes('--apply');
+const backfill=process.env.PINTADISCO_BACKFILL==='1';
+const shard=Number(process.env.PINTADISCO_SHARD||0);
+const totalShards=6;
+if(backfill&&(!Number.isInteger(shard)||shard<0||shard>=totalShards))throw Error('Partición de portadas inválida.');
 const max=Math.min(800,Math.max(1,Math.floor(Number(process.env.PINTADISCO_DAILY_MAX)||800)));
 const byteLimit=2*1024*1024;
 const day=86400000;
@@ -22,6 +26,7 @@ const {data:profile,error:profileError}=await db.from('pintadisco_guide_profiles
   .order('id',{ascending:false}).limit(1).maybeSingle();
 if(profileError)throw profileError;
 const version=guideVersion(profile?.id);
+if(backfill&&version!=='pintadisco-4')throw Error('La versión de las guías cambió antes de iniciar el lote.');
 const profileStarted=profile?.progress?.version===version;
 const profileCompleted=profileStarted&&Boolean(profile?.completed_at);
 const tuning=validateGuideTuning(profile?.settings||{});
@@ -70,8 +75,13 @@ for(let offset=0;;offset+=500){
     .not('image_url','is',null).order('id').range(offset,offset+499);
   if(error)throw error;
   for(const row of data){
-    report.scanned++;
     const prior=row.pintadisco_guides,source=drawingArtwork(row.image_url);
+    // Keep releases using the same artwork in the same job.
+    if(backfill&&createHash('sha256').update(source||row.id).digest()[0]%totalShards!==shard)continue;
+    report.scanned++;
+    if(backfill&&prior?.algorithm===version&&prior.asset_prefix&&!prior.error){
+      ready.add(row.id);report.unchanged++;continue;
+    }
     const artworkMatches=prior?.artwork_url===(source||row.image_url);
     const valid=prior?.algorithm===version&&artworkMatches;
     const age=now-Date.parse(prior?.checked_at||0);
@@ -88,7 +98,7 @@ for(let offset=0;;offset+=500){
   if(data.length<500)break;
 }
 queue.sort((a,b)=>a.priority-b.priority||String(a.prior?.checked_at||'').localeCompare(String(b.prior?.checked_at||'')));
-const batch=profile&&!profileCompleted?queue:queue.slice(0,max);
+const batch=backfill||(profile&&!profileCompleted)?queue:queue.slice(0,max);
 const bucket=db.storage.from(GUIDE_BUCKET);
 const save=async row=>{if(apply){const {error}=await db.from('pintadisco_guides').upsert(row);if(error)throw error;}};
 async function processCover(item){
@@ -96,7 +106,18 @@ async function processCover(item){
     attempted_algorithm:null,attempted_error:null,attempted_at:null};
   try{
     if(!item.source)throw Error('La portada requiere una fuente compatible.');
-    const bytes=await readArtwork(item.source),digest=createHash('sha256').update(bytes).digest('hex');
+    let artwork=item.source;
+    if(backfill&&item.id==='2287a381-9d2c-4b3b-9e30-e518f3c392d7'&&artwork.startsWith('https://shop.echobase.com/cdn/shop/files/')){
+      const url=new URL(artwork);
+      url.searchParams.set('width','1600');
+      artwork=url.href;
+    }
+    const bytes=await readArtwork(artwork).catch(async error=>{
+      if(!backfill||!(error.name==='TimeoutError'||/fetch failed|HTTP 50[0234]/i.test(error.message)))throw error;
+      await new Promise(resolve=>setTimeout(resolve,700));
+      return readArtwork(artwork);
+    });
+    const digest=createHash('sha256').update(bytes).digest('hex');
     const prefix=`${version}/${digest}`;
     if(item.prior?.asset_prefix===prefix){
       if(apply){
@@ -161,7 +182,7 @@ try{
   await saveProgress();
   while(index<batch.length&&Date.now()<deadline){
     const end=Math.min(index+40,batch.length);
-    await Promise.all(Array.from({length:4},async()=>{
+    await Promise.all(Array.from({length:backfill?2:4},async()=>{
       while(index<end&&Date.now()<deadline)await processCover(batch[index++]);
     }));
     await saveProgress();
