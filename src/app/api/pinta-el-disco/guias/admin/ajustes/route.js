@@ -19,7 +19,12 @@ export async function GET(request) {
     if(!coverId.test(cover))return reply({error:'Portada inválida.'},400);
     const {data,error}=await db.from('albums').select('image_url').eq('id',cover).maybeSingle();
     if(error)throw error;
-    const artworkUrl=drawingArtwork(data?.image_url);
+    let artworkUrl=drawingArtwork(data?.image_url);
+    if(artworkUrl?.startsWith('https://shop.echobase.com/cdn/shop/files/')){
+      const source=new URL(artworkUrl);
+      source.searchParams.set('width','1600');
+      artworkUrl=source.href;
+    }
     const artwork=artworkUrl&&await readDrawingArtwork({artworkUrl});
     if(!artwork)return reply({error:'La fuente no entregó una portada compatible.'},404);
     return new Response(artwork.bytes,{headers:{...headers,'Content-Type':artwork.mime,'X-Content-Type-Options':'nosniff'}});

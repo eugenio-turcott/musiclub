@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {isPlayableGuideVersion} from '../utils/pintadiscoGuides.mjs';
 import {DEFAULT_GUIDE_TUNING,GUIDE_CONTROLS,validateGuideTuning} from '../utils/pintadiscoTuning.mjs';
 import {UiIcon} from './UiIcon';
 import admin from './PintadiscoAdmin.module.css';
@@ -21,6 +22,19 @@ async function readProfile(signal) {
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'No se pudieron cargar los ajustes.');
   return result;
+}
+
+async function readSavedPalette(row,signal) {
+  if(!row.assets?.manifest||!isPlayableGuideVersion(row.guide?.algorithm))return null;
+  try {
+    const response=await fetch(row.assets.manifest,{signal:AbortSignal.any([signal,AbortSignal.timeout(1800)])});
+    if(!response.ok)return null;
+    const {palette}=await response.json();
+    return Array.isArray(palette)&&palette.length>0&&palette.length===row.guide.palette_size&&
+      palette.every(color=>typeof color==='string'&&/^#[\da-f]{6}$/i.test(color))?palette:null;
+  } catch {
+    return null;
+  }
 }
 
 function ProfileProgress({profile,dispatch}) {
@@ -120,11 +134,13 @@ export function PintadiscoLab({row,onClose,onSaved}) {
     if(!trial||!row||artwork)return;
     const controller=new AbortController();
     setLoadingArt(true);
-    authenticatedFetch(`${endpoint}?${new URLSearchParams({cover:row.id})}`,{signal:controller.signal})
+    const image=authenticatedFetch(`${endpoint}?${new URLSearchParams({cover:row.id})}`,{signal:controller.signal})
       .then(async response=>{
         if(!response.ok)throw new Error((await response.json()).error||'No se pudo descargar la portada.');
         return response.blob();
-      }).then(result=>{if(!controller.signal.aborted)setArtwork(result);})
+      });
+    Promise.all([image,readSavedPalette(row,controller.signal)])
+      .then(([blob,savedPalette])=>{if(!controller.signal.aborted)setArtwork({blob,savedPalette});})
       .catch(failure=>{if(!controller.signal.aborted)setError(failure.message);})
       .finally(()=>{if(!controller.signal.aborted)setLoadingArt(false);});
     return ()=>controller.abort();
@@ -148,7 +164,7 @@ export function PintadiscoLab({row,onClose,onSaved}) {
           } else setProgress({value:data.progress,stage:data.stage});
         };
         worker.onerror=()=>{setError('El navegador no pudo generar la prueba. Vuelve a intentarlo.');setProgress(null);worker.terminate();};
-        worker.postMessage({artwork,view,tuning:draft});
+        worker.postMessage({artwork:artwork.blob,savedPalette:artwork.savedPalette,view,tuning:draft});
       } catch {
         setError('No se pudo iniciar la vista previa.');
         setProgress(null);

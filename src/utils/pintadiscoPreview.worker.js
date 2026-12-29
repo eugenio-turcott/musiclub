@@ -9,17 +9,21 @@ import model from '../data/coverDrawingModel.json';
 
 const update=(progress,stage)=>self.postMessage({progress,stage});
 
-self.onmessage=async({data:{artwork,view,tuning}})=>{
+self.onmessage=async({data:{artwork,savedPalette,view,tuning}})=>{
   let bitmap;
   try {
     const settings=guideTuningSettings(tuning);
     update(12,'Leyendo la portada');
     bitmap=await createImageBitmap(artwork);
     if(bitmap.width*bitmap.height>12_000_000)throw new Error('La portada supera la resolución admitida.');
+    const raster=new OffscreenCanvas(bitmap.width,bitmap.height);
+    const drawing=raster.getContext('2d',{willReadFrequently:true});
+    drawing.drawImage(bitmap,0,0);
+    const pixels=drawing.getImageData(0,0,bitmap.width,bitmap.height);
     const ratio=640/Math.max(bitmap.width,bitmap.height);
     const frame={width:Math.max(1,Math.round(bitmap.width*ratio)),height:Math.max(1,Math.round(bitmap.height*ratio))};
-    const original=coverPixels(coverSample(bitmap,frame,640));
-    const palette=extractCoverPalette(coverSample(bitmap,{width:1,height:1},GUIDE_SAMPLE));
+    const original=coverPixels(pixels);
+    const palette=savedPalette||extractCoverPalette(coverPixels(pixels,GUIDE_SAMPLE));
     const level=paletteLevel(palette.length);
     let guide,zones,parameters,reconstruction;
     const density=numberedDensity(view);
@@ -39,7 +43,7 @@ self.onmessage=async({data:{artwork,view,tuning}})=>{
       parameters={mapWidth:regions.width,mapHeight:regions.height,...regions.parameters,...trace.thresholds};
     } else if(density) {
       update(45,'Distribuyendo los números');
-      const sample=coverSample(bitmap,{width:1,height:1},settings.numbered.sample);
+      const sample=coverPixels(pixels,settings.numbered.sample);
       const regions=numberedCover(sample,palette,density,settings.numbered);
       guide=renderNumberedGuide(frame,regions,settings.numbered);
       zones=regions.count;

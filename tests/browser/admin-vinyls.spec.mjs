@@ -112,9 +112,11 @@ test('guide lab computes private previews and only queues a profile on Save',asy
   await account(page);
   const original='/annual/2026/covers/angine.webp';
   const cover=await fs.readFile(`public${original}`);
-  const row={id:'00000000-0000-4000-8000-000000000091',title:'Portada del laboratorio',artist:'Artista de prueba',original};
+  const row={id:'00000000-0000-4000-8000-000000000091',title:'Portada del laboratorio',artist:'Artista de prueba',original,
+    assets:{manifest:'/prueba-paleta.json',previews:{}},guide:{algorithm:'pintadisco-3',palette_size:4}};
   const saves=[];
   await page.route('**/api/pinta-el-disco/guias/admin?*',route=>route.fulfill({json:{rows:[row],total:1,hasMore:false}}));
+  await page.route('**/prueba-paleta.json',route=>route.fulfill({json:{palette:['#222033','#91bfb3','#e5d2bf','#f7eed8']}}));
   await page.route('**/api/pinta-el-disco/guias/admin/ajustes*',route=>{
     const request=route.request();
     if(request.url().includes('?cover='))return route.fulfill({contentType:'image/webp',body:cover});
@@ -142,6 +144,7 @@ test('guide lab computes private previews and only queues a profile on Save',asy
     await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     const zones=Number(await lab.locator('dt').filter({hasText:/^Zonas$/}).evaluate(node=>node.nextElementSibling.textContent));
     const colors=parseInt(await lab.locator('dt').filter({hasText:/^Paleta$/}).evaluate(node=>node.nextElementSibling.textContent),10);
+    expect(colors).toBe(4);
     expect(zones).toBe(colors*multiplier);
   }
   await expect(save).toBeEnabled();
