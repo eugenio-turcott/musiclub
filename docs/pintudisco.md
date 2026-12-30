@@ -30,6 +30,8 @@ Pulsa tu XP de Pintadisco para abrir la pestaña de partidas en Mi Perfil. Las p
 
 «Editar dibujo» abre una partida terminada con su lienzo y avance guardados. En Fácil, usa «Borrar zona» para volver a pintar una figura ya completada. «Empezar a pintar» abre en blanco una partida antigua que sólo conservaba la nota, con el modo equivalente actual. El antiguo Fácil corresponde a Medio. La edición se guarda sobre la misma partida y puede recibir una nota nueva. La XP sigue siendo la de la primera calificación. Si el dibujo estaba en el Museo, guardar cambios lo retira hasta que termines y vuelvas a exhibirlo.
 
+«Cambiar dificultad» vuelve a abrir el selector de la misma portada. El progreso se guarda por modo, así que puedes retomarlo desde Mi Perfil.
+
 El juego conserva una copia local mientras se sincroniza. Mi Perfil muestra las copias de ese dispositivo y permite reintentar la sincronización. Si se edita el mismo dibujo en dos dispositivos, la versión más reciente de la cuenta se conserva y la copia local se puede continuar por separado. Aplica `supabase/migrations/20261230142800_pintadisco_drawings.sql` antes de publicar el guardado de partidas.
 
 ## Museo

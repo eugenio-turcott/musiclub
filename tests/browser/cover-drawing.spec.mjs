@@ -268,7 +268,8 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
       if (params.get('id')===historical.id) return route.fulfill({json:{release:{...second,artwork:second.cover},
         draft:{...historical,mode:'medium',revision:0,scored:true,round_id:historical.id}}});
       if (params.has('id')) return route.fulfill({json:{release,draft}});
-      if (params.has('album')) return route.fulfill({json:{draft:draft||null}});
+      if (params.has('album')) return route.fulfill({json:{draft:draft?.album_id===params.get('album') &&
+        draft.mode===params.get('mode') && !draft.completed ? draft : null}});
       return route.fulfill({json:{drawings:draft?[draft,historical]:[historical],more:false}});
     });
   }
@@ -364,6 +365,17 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Medio');
     await expect(meter).toHaveAttribute('value','0');
     expect(openRounds).toBe(beforeEdit);
+
+    const preserved = draft;
+    await restored.getByRole('button',{name:'Cambiar dificultad',exact:true}).click();
+    await expect(restored.getByRole('heading',{name:second.title,exact:true})).toBeVisible();
+    await expect(restored.getByText(/Nivel [1-3] · [\d,.]+ XP base/)).toBeVisible();
+    await restored.getByRole('button',{name:/^Difícil /}).click();
+    await expect(restored.getByRole('img',{name:'Lienzo para dibujar'})).toBeVisible();
+    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Difícil');
+    await expect(meter).toHaveAttribute('value','0');
+    expect(draft).toEqual(preserved);
+    expect(submissions).toBe(2);
   } finally {
     firstGrade.resolve();
     await device.close();

@@ -91,7 +91,8 @@ async function loadRound(release, mode, signal, progress, saved) {
       savedImage.src = saved.drawing.image;
       await savedImage.decode();
     }
-    return {release:{...release,level:reference.level},reference,draft:saved&&{...saved,image:savedImage}};
+    return {release:{...release,palette:palette || reference.palette,level:reference.level},
+      reference,draft:saved&&{...saved,image:savedImage}};
   } finally {
     URL.revokeObjectURL(source);
   }
@@ -257,6 +258,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       progress(100, 'Todo listo');
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (controller.signal.aborted) return;
+      setCaptured(next.release);
       roundId.current++;
       awardSession.current = user?.id ? draft?.round_id ? Promise.resolve({roundId:draft.round_id}) :
         openXP(selected.id,nextMode,controller.signal).catch(()=>null) : null;
@@ -388,6 +390,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
   const scoring = phase === 'grading' && !message;
   const chosenMode = modeTitle(mode);
   const release = round?.release;
+  const capturedBaseXP = PINTUDISCO_LEVEL_XP[captured?.level];
   return <main className={styles.game} data-playing={['loading','draw','grading','result'].includes(phase) ? 'true' : undefined}
     data-workspace={phase === 'draw' ? 'true' : undefined} data-field={phase === 'field' ? 'true' : undefined}>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
@@ -443,7 +446,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       {phase === 'choose' && captured && <>
         <div className={styles.capturedRelease}>
           <VinylCapsule size={36}/>
-          <div><span className={styles.modeBadge}>Nivel {captured.level} · {PINTUDISCO_LEVEL_XP[captured.level].toLocaleString('es-MX')} XP base</span>
+          <div>{Number.isFinite(capturedBaseXP) && <span className={styles.modeBadge}>
+            Nivel {captured.level} · {capturedBaseXP.toLocaleString('es-MX')} XP base</span>}
             <h2>{captured.title}</h2><p>{captured.artist}</p></div>
           <img src={captured.artwork} alt="" width={72} height={72}/>
         </div>

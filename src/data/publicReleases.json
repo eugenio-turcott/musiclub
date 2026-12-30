@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.8.1",
+    "latestVersion": "V.13.8.2",
     "date": "2026-12-28",
     "updatedAt": "2026-12-30",
     "title": "Prensa tu vinilo",
@@ -13,6 +13,11 @@
       {
         "title": "Mejoras del club",
         "changes": [
+          {
+            "title": "Cambiar dificultad desde una partida guardada",
+            "description": "El selector muestra el nivel de la portada retomada y permite elegir otro modo. El progreso y la XP de la partida guardada se conservan.",
+            "type": "fix"
+          },
           {
             "title": "Dibujos hechos por integrantes",
             "description": "Cada integrante puede exhibir sus dibujos en el Museo 3D con su nombre, la nota y el modo.",
@@ -32,11 +37,6 @@
             "title": "El historial detrás de tu XP",
             "description": "Desde el total de XP, abre Mis partidas y recupera las calificaciones anteriores aunque el dibujo original no se haya guardado.",
             "type": "fix"
-          },
-          {
-            "title": "Aislar números con doble clic",
-            "description": "Haz doble clic en un color pendiente para mostrar sólo su número. Recupera todas las etiquetas con Ver todos o Escape.",
-            "type": "improvement"
           }
         ]
       },
