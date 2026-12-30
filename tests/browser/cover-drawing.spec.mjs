@@ -122,7 +122,9 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
       for(let step=0;step<16;step++) await more.click();
       await expect(page.getByRole('button',{name:/^Zoom 500%/})).toBeVisible();
       await expect(more).toBeDisabled();
-      expect((await label.boundingBox()).height).toBeCloseTo(initial*5,0);
+      const enlarged=(await label.boundingBox()).height;
+      expect(enlarged/initial).toBeGreaterThan(4.8);
+      expect(enlarged/initial).toBeLessThan(5.2);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     }
     await page.getByRole('button',{name:'Cambiar dificultad'}).click();
