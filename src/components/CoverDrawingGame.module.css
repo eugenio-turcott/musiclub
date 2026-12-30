@@ -257,6 +257,17 @@
 }
 .paper canvas { position: absolute; inset: 0; height: 100%; width: 100%; }
 .guideLayer { pointer-events: none; }
+.numberedGuide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.zoneHint {
+  --hint-x: 8px;
+  --hint-y: 8px;
+  position: absolute; z-index: 1; pointer-events: none; transform: translate(var(--hint-x), var(--hint-y));
+  min-width: 22px; padding: 3px 5px; border: 1px solid #fffdf7; border-radius: 6px;
+  background: #281a38; color: #fffdf7; font-size: 14px; line-height: 1; font-weight: 800; text-align: center;
+  box-shadow: 0 2px 6px #130f1c90;
+}
+.zoneHint[data-left='true'] { --hint-x: calc(-100% - 8px); }
+.zoneHint[data-up='true'] { --hint-y: calc(-100% - 8px); }
 .paintLayer { touch-action: none; cursor: crosshair; }
 .brushCursor {
   position: absolute; z-index: 1; aspect-ratio: 1; border: 1px solid #fff;
@@ -279,6 +290,7 @@
 .paletteMore summary span { margin-left: 4px; color: var(--lime); font-variant-numeric: tabular-nums; }
 .paletteOverflow { display: flex; flex-wrap: wrap; gap: 7px; max-height: 174px; overflow-y: auto; padding: 5px; overscroll-behavior: contain; }
 .swatch {
+  position: relative;
   width: 42px;
   height: 42px;
   padding: 0;
@@ -288,6 +300,8 @@
   transition: transform 180ms ease;
 }
 .swatch[aria-pressed='true'] { outline: 2px solid var(--lime); outline-offset: 2px; transform: translateY(-2px); }
+.swatch[aria-description][aria-pressed='true'] { outline-color: #ffa1ca; }
+.swatchProgress { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .toolRow, .adjustments { display: flex; flex-wrap: wrap; gap: 6px; }
 .toolRow button, .adjustments button, .secondary, .primary {
   min-height: 44px;

@@ -104,7 +104,7 @@ test('Pintadisco administration keeps the shared menu, guide filters and actual 
   const help=page.getByRole('dialog',{name:'Algoritmos y parámetros'});
   await expect(help.getByText('Umbral fuerte',{exact:true})).toBeVisible();
   await help.getByText('Fácil por números',{exact:true}).click();
-  await expect(help.getByText('×15 zonas por color')).toBeVisible();
+  await expect(help.getByText('×25 zonas por color')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -127,9 +127,9 @@ test('guide lab computes private previews and only queues a profile on Save',asy
         return route.fulfill({status:202,json:{dispatch:'github',runId:'12345'}});
       }
       saves.push(saved);
-      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-4-r1',settings:saved.settings,instantDispatch:true},dispatch:'scheduled'}});
+      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-5-r1',settings:saved.settings,instantDispatch:true},dispatch:'scheduled'}});
     }
-    return route.fulfill({json:{id:0,version:'pintadisco-4',settings:DEFAULT_GUIDE_TUNING,instantDispatch:true}});
+    return route.fulfill({json:{id:0,version:'pintadisco-5',settings:DEFAULT_GUIDE_TUNING,instantDispatch:true}});
   });
   await page.goto('/admin/pintadisco');
   await page.getByRole('button',{name:`Probar con ${row.title}`}).click();
@@ -148,7 +148,7 @@ test('guide lab computes private previews and only queues a profile on Save',asy
   await slider.fill('0.005');
   await expect(preview).not.toHaveAttribute('src',first);
   await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toBeVisible();
-  for(const [title,multiplier] of [['Surco',5],['Doble surco',10],['Microsurco',15]]){
+  for(const [title,multiplier] of [['Surco',5],['Doble surco',15],['Microsurco',25]]){
     await lab.getByRole('button',{name:`${title} ×${multiplier}`,exact:true}).click();
     await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     const zones=Number(await lab.locator('dt').filter({hasText:/^Zonas$/}).evaluate(node=>node.nextElementSibling.textContent));

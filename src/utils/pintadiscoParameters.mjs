@@ -1,7 +1,7 @@
 export const NUMBERED_OPTIONS = Object.freeze([
   {id:'easy-a', title:'Surco', multiplier:5},
-  {id:'easy-b', title:'Doble surco', multiplier:10},
-  {id:'easy-c', title:'Microsurco', multiplier:15},
+  {id:'easy-b', title:'Doble surco', multiplier:15},
+  {id:'easy-c', title:'Microsurco', multiplier:25},
 ]);
 
 export const PALETTE_SETTINGS = Object.freeze({sample:128, maximum:96, mergeDistance:.028, minimumShare:.0012, minimumPixels:3});

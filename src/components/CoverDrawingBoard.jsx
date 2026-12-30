@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {memo, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {COVER_GUIDE_OPACITY, createPaintMeter, readDrawing, renderHybridGuide} from '../utils/coverDrawingCanvas.mjs';
 import {drawingColorChannels, sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {connectedDrawingArea, paintDrawingArea} from '../utils/drawingFloodFill.mjs';
@@ -10,7 +10,20 @@ import styles from './CoverDrawingGame.module.css';
 
 const MAX_UNDO = 10;
 const ZOOM_MIN = 50;
-const ZOOM_MAX = 300;
+const ZOOM_MAX = 500;
+const SWATCH_BORDER = 'M20 2H30Q38 2 38 10V30Q38 38 30 38H10Q2 38 2 30V10Q2 2 10 2Z';
+
+const NumberedGuide = memo(function NumberedGuide({frame, geometry}) {
+  return <svg className={styles.numberedGuide} viewBox={`0 0 ${frame.width} ${frame.height}`}
+    aria-hidden="true" data-drawing-guide="numbers">
+    <path d={geometry.outline} fill="none" stroke="#392e4c" strokeWidth="1" vectorEffect="non-scaling-stroke"/>
+    <g textAnchor="middle" dominantBaseline="central" fontWeight="800"
+      fill="#281a38" stroke="#fffdf7" paintOrder="stroke" strokeLinejoin="round">
+      {geometry.labels.map(({x,y,number,size,stroke},index) =>
+        <text key={index} x={x} y={y} fontSize={size} strokeWidth={stroke}>{number}</text>)}
+    </g>
+  </svg>;
+});
 
 function Tool({icon, label, ...props}) {
   return <button type="button" className={styles.iconTool} aria-label={label} title={label} {...props}>
@@ -22,8 +35,8 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   const paint = useRef(null);
   const guide = useRef(null);
   const maskGuide = useRef(null);
-  const numberGuide = useRef(null);
   const brushCursor = useRef(null);
+  const zoneHint = useRef(null);
   const measurePaint = useRef(null);
   const measureTimer = useRef(null);
   const zoneMask = useRef(null);
@@ -32,6 +45,7 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   const zoomAnchor = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
+  const zoneColors = useRef([]);
   const {frame, monoGuide, regions, paths, numberedGuide}=reference;
   const numbered=Boolean(numberedGuide);
   const [tool, setTool] = useState(numbered?'fill':'brush');
@@ -46,6 +60,14 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   const [maskOpacity, setMaskOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [paintOpacity, setPaintOpacity] = useState(100);
   const [zoom, setZoom] = useState(100);
+  const [completed, setCompleted] = useState({});
+  const zoneTotals = useMemo(() => {
+    const totals = [];
+    if (numbered) {
+      for (const {number} of regions.anchors) totals[number] = (totals[number] || 0) + 1;
+    }
+    return totals;
+  }, [numbered, regions]);
   const showBrushCursor = ['brush','pencil','erase'].includes(tool);
   const brushSize=tool==='pencil'?4:size;
   const palette = [...new Set([...sampled, ...reference.palette])];
@@ -55,15 +77,27 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   };
   const swatch = hue => {
     const number=numbered?reference.palette.indexOf(hue)+1:null;
+    const total=zoneTotals[number] || 0;
+    const done=completed[number] || 0;
+    const percentage=total ? done / total * 100 : 0;
+    const description=number ? `${done} de ${total} zonas correctas · ${Math.floor(percentage)}%` : undefined;
     return <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
-      title={hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
-      onClick={() => chooseColor(hue)}>{number&&<span>{number}</span>}</button>;
+      title={description || hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
+      aria-description={description} onClick={() => chooseColor(hue)}>
+      {number && <>
+        <svg className={styles.swatchProgress} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d={SWATCH_BORDER} stroke="#151022a8" strokeWidth="3"/>
+          {percentage>0 && <path d={SWATCH_BORDER} stroke="var(--lime)" strokeWidth="2.5"
+            pathLength="100" strokeDasharray={`${percentage} 100`}/>}
+        </svg>
+        <span>{number}</span>
+      </>}
+    </button>;
   };
 
   useEffect(() => {
     if(guide.current&&monoGuide)guide.current.getContext('2d').drawImage(monoGuide,0,0,frame.width,frame.height);
-    if(numberGuide.current&&numberedGuide)numberGuide.current.getContext('2d').drawImage(numberedGuide,0,0);
-  }, [frame,monoGuide,numberedGuide]);
+  }, [frame,monoGuide]);
   useEffect(()=>{
     if(!hybridVisible||!maskGuide.current)return;
     maskGuide.current.getContext('2d').drawImage(reference.hybridImage||renderHybridGuide(reference),0,0,frame.width,frame.height);
@@ -128,8 +162,15 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     return paint.current.getContext('2d', {willReadFrequently: true});
   }
 
-  function remember(ctx, pixels = ctx.getImageData(0, 0, frame.width, frame.height)) {
-    history.current.push(pixels);
+  function updateZoneColor(id, next) {
+    const number = regions.anchors[id - 1].number;
+    const delta = Number(next === number) - Number(zoneColors.current[id] === number);
+    zoneColors.current[id] = next;
+    if (delta) setCompleted(counts => ({...counts, [number]: (counts[number] || 0) + delta}));
+  }
+
+  function remember(ctx, pixels = ctx.getImageData(0, 0, frame.width, frame.height), zone = null) {
+    history.current.push({pixels, zone});
     if (history.current.length > MAX_UNDO) history.current.shift();
     setSteps(previous => previous + 1);
     setUndoAvailable(true);
@@ -138,7 +179,8 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   function undo() {
     const previous = history.current.pop();
     if (previous) {
-      context().putImageData(previous, 0, 0);
+      context().putImageData(previous.pixels, 0, 0);
+      if (previous.zone) updateZoneColor(previous.zone.id, previous.zone.number);
       setSteps(count => count - 1);
       updatePaintMeter();
     }
@@ -160,8 +202,9 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     cursor.style.top = `${position.y / frame.height * 100}%`;
   }
 
-  function hideBrushCursor() {
+  function hideCursor() {
     if (brushCursor.current) brushCursor.current.hidden = true;
+    if (zoneHint.current) zoneHint.current.hidden = true;
   }
 
   function pickColor(x, y) {
@@ -212,17 +255,19 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     const x = Math.floor(position.x / frame.width * width);
     const y = Math.floor(position.y / frame.height * height);
     const inside = path => ctx.isPointInPath(path, position.x, position.y, 'evenodd');
-    const candidate = paths[regions.labels[y * width + x]];
-    return candidate && inside(candidate) ? candidate : paths.find(inside);
+    const id = regions.labels[y * width + x];
+    return paths[id] && inside(paths[id]) ? id : paths.findIndex((path,index) => index > 0 && inside(path));
   }
 
   function fill(ctx, position) {
     if(numbered){
-      const zone=coverZone(ctx,position);
-      if(!zone)return;
-      remember(ctx);
+      const id=coverZone(ctx,position);
+      const number=reference.palette.indexOf(color)+1;
+      if(id<=0 || zoneColors.current[id]===number)return;
+      remember(ctx,undefined,{id,number:zoneColors.current[id] || 0});
       ctx.fillStyle=color;
-      ctx.fill(zone,'evenodd');
+      ctx.fill(paths[id],'evenodd');
+      updateZoneColor(id,number);
       return;
     }
     const x = Math.floor(position.x);
@@ -234,7 +279,7 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     let area = connectedDrawingArea(previous, x, y);
     let mask;
     if (area.empty && area.touchesEdge) {
-      const zone = coverZone(ctx, position);
+      const zone = paths[coverZone(ctx, position)];
       if (zone) {
         if (area.pixels.length === frame.width * frame.height) {
           remember(ctx, previous);
@@ -282,9 +327,26 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
 
   function move(event) {
     const current = stroke.current;
-    if (!brushCursor.current && current?.pointer !== event.pointerId) return;
+    if (!brushCursor.current && !zoneHint.current && current?.pointer !== event.pointerId) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    placeBrushCursor(point(event, rect));
+    const position = point(event, rect);
+    placeBrushCursor(position);
+    if (zoneHint.current) {
+      const {width,height,labels} = regions;
+      const x = Math.floor(position.x / frame.width * width);
+      const y = Math.floor(position.y / frame.height * height);
+      const label = x >= 0 && x < width && y >= 0 && y < height && numberedGuide.labels[labels[y * width + x] - 1];
+      const hint = zoneHint.current;
+      hint.hidden = !label || label.size * rect.width / frame.width >= 14;
+      if (!hint.hidden) {
+        const view = viewport.current.getBoundingClientRect();
+        hint.textContent = label.number;
+        hint.style.left = `${position.x / frame.width * 100}%`;
+        hint.style.top = `${position.y / frame.height * 100}%`;
+        hint.dataset.left = event.clientX + 36 > view.right;
+        hint.dataset.up = event.clientY + 36 > view.bottom;
+      }
+    }
     if (!current || current.pointer !== event.pointerId) return;
     const ctx = context();
     const samples = event.nativeEvent.getCoalescedEvents?.() || [];
@@ -315,7 +377,7 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
       <figcaption>{tool === 'dropper' ? 'Elige un color de la portada' : 'Portada de referencia'}</figcaption>
     </figure>
     <div className={styles.boardPanel}>
-      <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0} onScroll={hideBrushCursor}>
+      <div ref={viewport} className={styles.boardViewport} role="region" aria-label="Área del lienzo" tabIndex={0} onScroll={hideCursor}>
         <div className={`${styles.paper} ${styles.canvasPaper}`} data-tool={tool} style={{'--zoom': zoom / 100}}>
           {monoGuide && <canvas ref={guide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true" data-drawing-guide="gray"
             hidden={!guideVisible} style={{opacity:guideOpacity / 100}}/>}
@@ -323,10 +385,11 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
             hidden={!hybridVisible} style={{opacity:maskOpacity / 100}}/>}
           <canvas ref={paint} className={styles.paintLayer} width={frame.width} height={frame.height} role="img" aria-label="Lienzo para dibujar"
             style={{opacity:paintOpacity / 100}}
-            onPointerEnter={move} onPointerLeave={hideBrushCursor} onPointerDown={start}
+            onPointerEnter={move} onPointerLeave={hideCursor} onPointerDown={start}
             onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
-            onPointerCancel={event => {finish(event); hideBrushCursor();}} onLostPointerCapture={finish}/>
-          {numbered&&<canvas ref={numberGuide} className={styles.guideLayer} width={frame.width} height={frame.height} aria-hidden="true" data-drawing-guide="numbers"/>}
+            onPointerCancel={event => {finish(event); hideCursor();}} onLostPointerCapture={finish}/>
+          {numbered&&<NumberedGuide frame={frame} geometry={numberedGuide}/>}
+          {numbered&&zoom>=200&&<span ref={zoneHint} className={styles.zoneHint} aria-hidden="true" hidden/>}
           {showBrushCursor && <span ref={brushCursor} className={styles.brushCursor} aria-hidden="true" hidden
             style={{width:`${brushSize / frame.width * 100}%`}}/>}
         </div>

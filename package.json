@@ -1,6 +1,6 @@
 {
   "name": "musiclub",
-  "version": "13.7.3",
+  "version": "13.7.4",
   "private": true,
   "dependencies": {
     "@jsquash/avif": "2.0.0",

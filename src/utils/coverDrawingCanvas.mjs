@@ -155,21 +155,31 @@ export function hybridInk(sample,settings=MASK_SETTINGS){
   return {data:ink, thresholds:{inkStrong:main.threshold,inkFine:fine.threshold}};
 }
 
-export function renderNumberedGuide(frame,regions,settings=NUMBERED_SETTINGS){
-  const layer=canvas(frame.width,frame.height),context=layer.getContext('2d');
-  const project=projectBorderPoint(regions,frame),seams=new Path2D();
+function numberedGuideGeometry(frame,regions,settings=NUMBERED_SETTINGS){
+  const project=projectBorderPoint(regions,frame),edges=[];
   for(let i=0;i<regions.borders.length;i+=4){
     if(!regions.borders[i+3])continue;
-    seams.moveTo(...project(regions.borders[i]));
-    seams.lineTo(...project(regions.borders[i+1]));
+    const from=project(regions.borders[i]).map(value=>value.toFixed(2));
+    const to=project(regions.borders[i+1]).map(value=>value.toFixed(2));
+    edges.push(`M${from.join(' ')}L${to.join(' ')}`);
   }
-  context.lineWidth=1.65;context.strokeStyle='#392e4c';context.stroke(seams);
+  const cellSize=Math.min(frame.width/regions.width,frame.height/regions.height);
+  const labels=regions.anchors.map(({x,y,number,radius})=>{
+    const size=Math.max(settings.thinLabelMin,Math.min(22,radius*cellSize*.85));
+    return {x:x*frame.width,y:y*frame.height,number,size,stroke:Math.min(2.7,size*.28)};
+  });
+  return {outline:edges.join(''),labels};
+}
+
+export function renderNumberedGuide(frame,regions,settings=NUMBERED_SETTINGS){
+  const layer=canvas(frame.width,frame.height),context=layer.getContext('2d');
+  const {outline,labels}=numberedGuideGeometry(frame,regions,settings);
+  context.lineWidth=1.65;context.strokeStyle='#392e4c';context.stroke(new Path2D(outline));
   context.textAlign='center';context.textBaseline='middle';context.lineJoin='round';
-  for(const {x,y,number,radius} of regions.anchors){
-    const fontSize=Math.max(settings.thinLabelMin,Math.min(22,radius*frame.width/regions.width*.85));
-    context.font=`700 ${fontSize}px system-ui`;
-    context.strokeStyle='#fffdf7';context.lineWidth=Math.min(2.7,fontSize*.28);context.strokeText(number,x*frame.width,y*frame.height);
-    context.fillStyle='#281a38';context.fillText(number,x*frame.width,y*frame.height);
+  for(const {x,y,number,size,stroke} of labels){
+    context.font=`700 ${size}px system-ui`;
+    context.strokeStyle='#fffdf7';context.lineWidth=stroke;context.strokeText(number,x,y);
+    context.fillStyle='#281a38';context.fillText(number,x,y);
   }
   return layer;
 }
@@ -236,5 +246,5 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
   signal.throwIfAborted();
   return {...base, monoGuide:grayImage||renderCoverGuide(reference,frame,cached?.tuning?.gray?{...MONO_SETTINGS,...cached.tuning.gray}:undefined),
     settings:cached?.tuning?.ink?{...MASK_SETTINGS,...cached.tuning.ink}:undefined, hybridImage, regions, paths:projectCoverZones(regions,frame),
-    numberedGuide:density?renderNumberedGuide(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
+    numberedGuide:density?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
 }

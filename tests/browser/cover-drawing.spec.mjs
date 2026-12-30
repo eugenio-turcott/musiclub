@@ -82,20 +82,49 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     headers:{'x-pintudisco-level':'1','x-pintadisco-palette':palette.join(',')}}));
   await openGame(page);
   await page.getByRole('button', {name:/^Capturar Primer disco/}).click();
-  const variants = [['Surco',5],['Doble surco',10],['Microsurco',15]];
+  const variants = [['Surco',5],['Doble surco',15],['Microsurco',25]];
   for (const [name,density] of variants) {
     const choice=page.getByRole('button',{name:new RegExp(`^${name} `)});
     await expect(choice).toContainText(`×${density} · ${density*palette.length} zonas`);
     await choice.click();
     const canvas=page.getByRole('img',{name:'Lienzo para dibujar'});
-    await expect(page.locator('canvas[data-drawing-guide=numbers]')).toBeVisible();
+    const guide=page.locator('svg[data-drawing-guide=numbers]');
+    await expect(guide).toBeVisible();
+    await expect(guide.locator('text')).toHaveCount(density*palette.length);
     await expect(page.getByRole('button',{name:'Máscaras guiadas + zonas + tinta'})).toHaveCount(0);
     await expect(page.getByRole('button',{name:/^Color [1-4]:/})).toHaveCount(4);
-    await page.getByRole('button',{name:`Color 2: ${palette[1]}`}).click();
-    await canvas.click({position:{x:20,y:20}});
-    const [r,g,b,a]=await canvas.evaluate(node=>Array.from(node.getContext('2d').getImageData(
-      Math.floor(20 * node.width / node.clientWidth), Math.floor(20 * node.height / node.clientHeight), 1, 1).data));
+    const color=page.getByRole('button',{name:`Color 2: ${palette[1]}`});
+    const labels=guide.locator('text').filter({hasText:/^2$/});
+    const total=await labels.count();
+    const empty=`0 de ${total} zonas correctas · 0%`;
+    await expect(color).toHaveAttribute('aria-description',empty);
+    await color.click();
+    const label=labels.first();
+    const {x,y}=await label.evaluate(node=>({x:Number(node.getAttribute('x')),y:Number(node.getAttribute('y'))}));
+    const {x:left,y:top,width,height}=await canvas.boundingBox();
+    const {width:baseWidth,height:baseHeight}=await canvas.evaluate(node=>({width:node.width,height:node.height}));
+    const target={x:left+x*width/baseWidth,y:top+y*height/baseHeight};
+    await page.mouse.click(target.x,target.y);
+    const [r,g,b,a]=await canvas.evaluate((node,{x,y})=>Array.from(
+      node.getContext('2d').getImageData(Math.floor(x),Math.floor(y),1,1).data),{x,y});
     expect([r,g,b,a]).toEqual([207,33,115,255]);
+    const filled=`1 de ${total} zonas correctas · ${Math.floor(100/total)}%`;
+    await expect(color).toHaveAttribute('aria-description',filled);
+    await expect(color.locator('path[pathLength="100"]')).toHaveCount(1);
+    await page.getByRole('button',{name:`Color 1: ${palette[0]}`}).click();
+    await page.mouse.click(target.x,target.y);
+    await expect(color).toHaveAttribute('aria-description',empty);
+    await page.getByRole('button',{name:'Deshacer'}).click();
+    await expect(color).toHaveAttribute('aria-description',filled);
+    if (density===25) {
+      const initial=(await label.boundingBox()).height;
+      const more=page.getByRole('button',{name:'Acercar'});
+      for(let step=0;step<16;step++) await more.click();
+      await expect(page.getByRole('button',{name:/^Zoom 500%/})).toBeVisible();
+      await expect(more).toBeDisabled();
+      expect((await label.boundingBox()).height).toBeCloseTo(initial*5,0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    }
     await page.getByRole('button',{name:'Cambiar dificultad'}).click();
   }
 });
