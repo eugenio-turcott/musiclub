@@ -1,5 +1,7 @@
 import {expect, test} from '@playwright/test';
 import sharp from 'sharp';
+import {communityAccount} from './community-session.mjs';
+import {drawingDraftInput} from '../../src/utils/pintadiscoDrawingDraft.mjs';
 
 const first = {
   id: '34317cd5-72c1-45f0-924e-d8ef683bfb70',
@@ -129,6 +131,88 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     }
     await page.getByRole('button',{name:'Cambiar dificultad'}).click();
   }
+});
+
+test('Pintadisco resumes a private drawing from the profile and fills every remaining pixel',async({page,browser,isMobile,baseURL})=>{
+  test.skip(isMobile,'The game requires a desktop pointer.');
+  test.setTimeout(120000);
+  const color='#a53171';
+  const art=await sharp({create:{width:384,height:384,channels:3,background:color}}).webp().toBuffer();
+  const awardId='00000000-0000-4000-8000-000000000094';
+  let draft;
+  let submissions=0;
+  const release={...first,artwork:first.cover,level:1,palette:[color]};
+  async function fixture(tab) {
+    const {profile}=await communityAccount(tab);
+    await tab.emulateMedia({reducedMotion:'reduce'});
+    await tab.route('**/api/pinta-el-disco?*',route=>route.fulfill({json:{releases:[release]}}));
+    await tab.route('**/api/pinta-el-disco/guias/*',route=>route.fulfill({status:404}));
+    await tab.route('**/annual/2026/covers/angine.webp',route=>route.fulfill({body:art,contentType:'image/webp',
+      headers:{'x-pintudisco-level':'1','x-pintadisco-palette':color}}));
+    await tab.route('**/api/pinta-el-disco/xp',route=>{
+      const method=route.request().method();
+      if (method==='POST') return route.fulfill({json:{roundId:awardId,level:1}});
+      if (method==='PUT') {
+        submissions++;
+        expect(route.request().headers()['x-pintudisco-round']).toBe(awardId);
+        return route.fulfill({json:{total:100,shape:100,color:100,composition:100,xp:750,level:1,totalXP:750}});
+      }
+      return route.fulfill({json:{total:0}});
+    });
+    await tab.route('**/api/pinta-el-disco/partidas*',route=>{
+      if (route.request().method()==='PUT') {
+        const body=drawingDraftInput(route.request().postDataJSON());
+        expect(body?.owner).toBe(profile.id);
+        expect(body.revision).toBe(draft?.revision || 0);
+        draft={id:body.id,album_id:body.albumId,mode:body.mode,title:first.title,artist:first.artist,artwork:first.cover,
+          drawing:body.drawing,preview:body.preview,progress:body.progress,completed:body.completed,
+          round_id:body.roundId,revision:body.revision+1,updated_at:new Date().toISOString()};
+        return route.fulfill({json:{revision:draft.revision}});
+      }
+      const params=new URL(route.request().url()).searchParams;
+      if (params.has('id')) return route.fulfill({json:{release,draft}});
+      if (params.has('album')) return route.fulfill({json:{draft:draft||null}});
+      return route.fulfill({json:{drawings:draft?[draft]:[],more:false}});
+    });
+  }
+  async function fillZones(tab,from,to) {
+    const labels=tab.locator('svg[data-drawing-guide=numbers] text');
+    const canvas=tab.getByRole('img',{name:'Lienzo para dibujar'});
+    await expect(labels).toHaveCount(5);
+    const bounds=await canvas.boundingBox();
+    const original=await canvas.evaluate(node=>({width:node.width,height:node.height}));
+    for(let index=from;index<to;index++){
+      const {x,y}=await labels.nth(index).evaluate(node=>({x:+node.getAttribute('x'),y:+node.getAttribute('y')}));
+      await tab.mouse.click(bounds.x+x*bounds.width/original.width,bounds.y+y*bounds.height/original.height);
+    }
+  }
+  await fixture(page);
+  await page.goto('/pintadisco');
+  await page.getByRole('button',{name:/^Capturar Primer disco/}).click();
+  await page.getByRole('button',{name:/^Surco /}).click();
+  await fillZones(page,0,1);
+  await expect(page.getByRole('status').filter({hasText:'Guardado en Mi Perfil'})).toBeVisible();
+  expect(draft.progress).toBeGreaterThan(0);
+  expect(submissions).toBe(0);
+  const device=await browser.newContext({baseURL,viewport:{width:1280,height:720}});
+  try {
+    const restored=await device.newPage();
+    await fixture(restored);
+    await restored.goto('/profile?tab=pintadisco');
+    const card=restored.getByRole('article').filter({hasText:first.title}).filter({hasText:'En curso'});
+    await expect(card.getByRole('progressbar')).toHaveAttribute('value',String(draft.progress));
+    await expect(card.getByRole('img',{name:`Tu dibujo de ${first.title}`})).toBeVisible();
+    await card.getByRole('link',{name:'Continuar'}).click();
+    await expect(restored.getByRole('button',{name:`Color 1: ${color}`})).toHaveAttribute('aria-description','1 de 5 zonas correctas · 20%');
+    await fillZones(restored,1,5);
+    await expect(restored.getByRole('progressbar',{name:'Porcentaje del lienzo pintado'})).toHaveAttribute('value','100');
+    const opaque=await restored.getByRole('img',{name:'Lienzo para dibujar'}).evaluate(node=>
+      node.getContext('2d').getImageData(0,0,node.width,node.height).data.every((value,index)=>index%4!==3||value===255));
+    expect(opaque).toBe(true);
+    await restored.getByRole('button',{name:'Calificar mi portada'}).click();
+    await expect.poll(()=>draft.completed).toBe(true);
+    await expect.poll(()=>submissions).toBe(1);
+  } finally {await device.close();}
 });
 
 test('Pintadisco replaces the old game link and explains desktop availability', async ({page, isMobile}) => {

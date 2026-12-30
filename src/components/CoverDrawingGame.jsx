@@ -12,6 +12,7 @@ import {PintudiscoProgress} from './PintudiscoProgress';
 import {drawingListeningLinks} from '../utils/coverDrawingSources.mjs';
 import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
+import {createDrawingWriter,localCoverDrawings,preferSavedDrawing,readCoverDrawings} from '../services/pintadiscoDrawings';
 import {paintingXP, PINTUDISCO_LEVEL_XP, PINTADISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
 import {isPlayableGuideVersion, numberedDensity} from '../utils/pintadiscoGuides.mjs';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
@@ -66,7 +67,7 @@ async function downloadCover(response, progress) {
   return new Blob(chunks, {type: response.headers.get('content-type') || 'application/octet-stream'});
 }
 
-async function loadRound(release, mode, signal, progress) {
+async function loadRound(release, mode, signal, progress, saved) {
   progress(14, 'Disco capturado');
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
   const preloaded=loadPreparedGuide(release,mode,AbortSignal.any([signal,AbortSignal.timeout(3500)]));
@@ -82,8 +83,15 @@ async function loadRound(release, mode, signal, progress) {
     signal.throwIfAborted();
     progress(62, 'Extrayendo los colores');
     const palette=artwork.headers.get('X-Pintadisco-Palette')?.split(',')||release.palette;
-    const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded});
-    return {release:{...release,level:reference.level},reference};
+    const savedLayout=saved?.drawing.regions ? saved.drawing : null;
+    const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded,savedLayout});
+    let savedImage;
+    if (saved?.drawing.image) {
+      savedImage = new window.Image();
+      savedImage.src = saved.drawing.image;
+      await savedImage.decode();
+    }
+    return {release:{...release,level:reference.level},reference,draft:saved&&{...saved,image:savedImage}};
   } finally {
     URL.revokeObjectURL(source);
   }
@@ -156,9 +164,9 @@ function RoundResult({release, frame, result, mode, xp, onRetryXP, onNext, onSha
   </section>;
 }
 
-export default function CoverDrawingGame({genre = ''}) {
+export default function CoverDrawingGame({genre = '',resume = ''}) {
   const name=usePintadiscoName();
-  const {user} = useAuth();
+  const {user,loading:authLoading} = useAuth();
   const [mode, setMode] = useState(null);
   const [captured, setCaptured] = useState(null);
   const [round, setRound] = useState(null);
@@ -170,18 +178,38 @@ export default function CoverDrawingGame({genre = ''}) {
   const [xp, setXP] = useState(null);
   const [totalXP, setTotalXP] = useState(null);
   const [painted, setPainted] = useState(0);
+  const [draftStatus,setDraftStatus] = useState('');
   const request = useRef(null);
   const stage = useRef(null);
   const roundId = useRef(0);
   const awardSession = useRef(null);
   const drawingInk = useRef(null);
   const saving = useRef(new Set());
+  const writer = useRef(null);
+  const finishingDraft = useRef(null);
+  const resumeRequest = useRef(null);
   const captureRelease = useCallback(release => {
     setCaptured(release);
     setPhase('choose');
   }, []);
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    function saveOnHide() {
+      if (document.visibilityState === 'hidden') void writer.current?.flush(true);
+    }
+    function reconnect() {void writer.current?.flush();}
+    document.addEventListener('visibilitychange',saveOnHide);
+    window.addEventListener('pagehide',saveOnHide);
+    window.addEventListener('online',reconnect);
+    return () => {
+      document.removeEventListener('visibilitychange',saveOnHide);
+      window.removeEventListener('pagehide',saveOnHide);
+      window.removeEventListener('online',reconnect);
+      request.current?.abort();
+      resumeRequest.current?.abort();
+      writer.current?.close();
+    };
+  }, []);
   useEffect(() => {
     if (!user?.id) {setTotalXP(null); return;}
     const controller = new AbortController();
@@ -195,11 +223,14 @@ export default function CoverDrawingGame({genre = ''}) {
     if (['choose','draw','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
 
-  async function start(nextMode) {
-    if (!captured) return;
+  const startDrawing = useCallback(async (selected,nextMode,loadedDraft) => {
+    if (!selected) return;
     request.current?.abort();
+    if (writer.current) finishingDraft.current=writer.current.close();
+    writer.current = null;
     const controller = new AbortController();
     request.current = controller;
+    setCaptured(selected);
     setMode(nextMode);
     setPainted(0);
     setPhase('loading');
@@ -207,15 +238,34 @@ export default function CoverDrawingGame({genre = ''}) {
     setRound(null);
     setResult(null);
     setXP(null);
+    setDraftStatus('');
     setLoading({value: 0, label: 'Abriendo la cápsula'});
-    awardSession.current = user?.id ? openXP(captured.id, nextMode, controller.signal).catch(() => null) : null;
     const progress = (value, label) => {if (!controller.signal.aborted) setLoading({value, label});};
+    let draft = loadedDraft;
     try {
-      const next = await loadRound(captured, nextMode, controller.signal, progress);
+      if (draft === undefined && user?.id) {
+        await finishingDraft.current;
+        if (controller.signal.aborted) return;
+        const local=localCoverDrawings(user.id).find(item=>item.album_id===selected.id&&item.mode===nextMode&&!item.completed);
+        const response=await readCoverDrawings({album:selected.id,mode:nextMode},AbortSignal.any([controller.signal,AbortSignal.timeout(2500)]))
+          .catch(()=>null);
+        draft=preferSavedDrawing(response?.draft,local);
+      }
+      if (controller.signal.aborted) return;
+      const next = await loadRound(selected,nextMode,controller.signal,progress,draft);
       progress(100, 'Todo listo');
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (controller.signal.aborted) return;
       roundId.current++;
+      awardSession.current = user?.id ? draft?.round_id ? Promise.resolve({roundId:draft.round_id}) :
+        openXP(selected.id,nextMode,controller.signal).catch(()=>null) : null;
+      if (user?.id) {
+        writer.current=createDrawingWriter({owner:user.id,release:next.release,mode:nextMode,draft,
+          round:awardSession.current,onStatus:status=>{
+            if (request.current===controller&&!controller.signal.aborted) setDraftStatus(status);
+          }});
+        if (draft) setDraftStatus(draft.local ? 'Copia recuperada de este dispositivo' : 'Guardado en Mi Perfil');
+      }
       setRound(next);
       setPhase('draw');
     } catch (error) {
@@ -223,9 +273,42 @@ export default function CoverDrawingGame({genre = ''}) {
       setMessage('No pudimos preparar esta portada. Intenta de nuevo o vuelve al campo.');
       setPhase('error');
     }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!resume || authLoading) return;
+    if (!user?.id) {
+      setMessage('Inicia sesión para continuar tu dibujo.');
+      setPhase('error');
+      return;
+    }
+    const controller = new AbortController();
+    resumeRequest.current = controller;
+    setLoading({value:6,label:'Buscando tu partida'});
+    setPhase('loading');
+    const local=localCoverDrawings(user.id).find(item=>item.id===resume);
+    readCoverDrawings({id:resume},controller.signal).catch(()=>null).then(response=>{
+      if (controller.signal.aborted) return;
+      const draft=preferSavedDrawing(response?.draft,local);
+      const release=response?.release||local?.release;
+      if (!draft||!release||draft.completed) {
+        setMessage('La partida ya terminó o no está disponible.');
+        setPhase('error');
+        return;
+      }
+      void startDrawing(release,draft.mode,draft);
+    });
+    return () => controller.abort();
+  }, [resume,user?.id,authLoading,startDrawing]);
+
+  function start(nextMode) {
+    void startDrawing(captured,nextMode);
   }
 
   function choose() {
+    resumeRequest.current?.abort();
+    if (writer.current) finishingDraft.current=writer.current.close();
+    writer.current = null;
     request.current?.abort();
     roundId.current++;
     setRound(null);
@@ -238,6 +321,8 @@ export default function CoverDrawingGame({genre = ''}) {
     setCaptured(null);
     setPhase('field');
   }
+
+  const editDrawing=useCallback((snapshot,finished)=>writer.current?.edit(snapshot,finished),[]);
 
   async function saveXP({retry = false} = {}) {
     const version = roundId.current;
@@ -298,6 +383,9 @@ export default function CoverDrawingGame({genre = ''}) {
         title="Ver mi XP de Pintadisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
         <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintadisco <UiIcon name="arrow" size={16}/>
       </Link>}
+      {phase === 'field' && user?.id && <Link href="/profile?tab=pintadisco" className={`${styles.secondary} ${styles.desktopAction}`}>
+        <UiIcon name="palette" size={17}/> Mis partidas
+      </Link>}
       {!['field','choose'].includes(phase) && <div className={styles.desktopAction}>
         <div className={styles.drawActions}>
           {phase === 'draw' && <div className={styles.paintProgress}>
@@ -306,6 +394,10 @@ export default function CoverDrawingGame({genre = ''}) {
           </div>}
           <button type="button" className={styles.secondary} onClick={choose}>Cambiar dificultad</button>
         </div>
+        {draftStatus&&<div className={styles.draftStatus} role="status">
+          <span>{draftStatus}</span>
+          {/Falta sincronizar|Intenta de nuevo/.test(draftStatus)&&<button type="button" onClick={()=>void writer.current?.flush()}>Reintentar</button>}
+        </div>}
       </div>}
     </header>
 
@@ -345,13 +437,14 @@ export default function CoverDrawingGame({genre = ''}) {
       </>}
       {phase === 'loading' && <PintudiscoProgress {...loading}/>}
       {phase === 'error' && <div className={styles.state}><p role="alert">{message}</p>
-        <button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar de nuevo</button>
+        {captured&&mode&&<button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar de nuevo</button>}
         <button type="button" className={styles.secondary} onClick={exitToField}>Volver al campo</button>
       </div>}
 
       {release && <>
         {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
-          medium={mode === 'medium'} onProgress={setPainted} onSubmit={submit}/>}
+          medium={mode === 'medium'} draft={round.draft} onEdit={user?.id ? editDrawing : undefined}
+          onProgress={setPainted} onSubmit={submit}/>}
         {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode}
           xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}

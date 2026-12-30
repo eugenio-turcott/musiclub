@@ -2,6 +2,7 @@ import {ANALYSIS_SIZE, PAPER, fullCoverFrame, measureCoverOutline} from './cover
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
 import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,unpackZones} from './pintadiscoGuides.mjs';
 import {MASK_SETTINGS, MONO_SETTINGS, NUMBERED_SETTINGS, maskResolution} from './pintadiscoParameters.mjs';
+import {createNumberedRaster, numberedPaintPercent} from './numberedDrawingRaster.mjs';
 
 function canvas(width, height = width) {
   if(typeof document==='undefined')return new OffscreenCanvas(width,height);
@@ -18,9 +19,7 @@ function inkCoverage(data) {
 }
 
 export function paintedPercent(data) {
-  const coverage = inkCoverage(data);
-  if (coverage === 0 || coverage === 1) return coverage * 100;
-  return Math.max(.1, Math.min(99.9, Math.round(coverage * 1000) / 10));
+  return numberedPaintPercent(inkCoverage(data), 1);
 }
 
 export function createPaintMeter() {
@@ -221,7 +220,7 @@ async function cachedImage(url,signal){
   finally{if(objectURL)URL.revokeObjectURL(objectURL);}
 }
 
-export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached}) {
+export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached,savedLayout}) {
   signal.throwIfAborted();
   const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
   const reference = canvas(frame.width, frame.height);
@@ -229,14 +228,14 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
   const original = paperPixels(reference, frame).pixels;
   const density=numberedDensity(mode),medium=mode==='medium';
   const sample=coverSample(reference,{width:1,height:1},GUIDE_SAMPLE);
-  const palette=confirmedPalette||cached?.palette||extractCoverPalette(sample);
+  const palette=savedLayout?.palette||confirmedPalette||cached?.palette||extractCoverPalette(sample);
   if(cached&&palette.join(',')!==cached.palette.join(','))cached=null;
   const level=paletteLevel(palette.length);
   progress(72, 'Paleta lista');
   const base = {frame, palette:density?palette:[...new Set([...palette,'#141220',PAPER])], original, reference, level};
   if (!density&&!medium) return base;
   const detail = level - 1;
-  const packed=cached?.zones?.[mode];
+  const packed=savedLayout?.regions||cached?.zones?.[mode];
   const images=Promise.all([cachedImage(cached?.previews?.gray,signal),medium&&cachedImage(cached?.previews?.ink,signal)]);
   const regions=packed?unpackZones(packed):await prepareZones(density?coverSample(reference,{width:1,height:1},NUMBERED_SETTINGS.sample):coverSample(image,frame,maskResolution(detail)),signal,
     fraction=>progress(76+Math.round(19*fraction),'Definiendo las zonas'),detail,density,palette);
@@ -245,6 +244,8 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
   const [grayImage,hybridImage]=await images;
   signal.throwIfAborted();
   return {...base, monoGuide:grayImage||renderCoverGuide(reference,frame,cached?.tuning?.gray?{...MONO_SETTINGS,...cached.tuning.gray}:undefined),
-    settings:cached?.tuning?.ink?{...MASK_SETTINGS,...cached.tuning.ink}:undefined, hybridImage, regions, paths:projectCoverZones(regions,frame),
+    settings:cached?.tuning?.ink?{...MASK_SETTINGS,...cached.tuning.ink}:undefined, hybridImage, regions,
+    paths:medium?projectCoverZones(regions,frame):null,
+    numberedRaster:density?createNumberedRaster(regions,frame):null,
     numberedGuide:density?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
 }

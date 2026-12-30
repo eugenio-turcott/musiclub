@@ -1,0 +1,27 @@
+.collection { display: grid; gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(190px,100%),1fr)); gap: 14px; }
+.card { overflow: hidden; background: #1a1528; border: 1px solid #f1d4ff2b; border-radius: 16px; }
+.art { aspect-ratio: 1; position: relative; background: #fffdf7; }
+.art > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+.original { position: absolute; width: 24%; height: auto; bottom: 8px; right: 8px; border-radius: 7px; border: 2px solid #fffdf7; box-shadow: 0 3px 9px #130f1c55; }
+.badge { position: absolute; top: 9px; left: 9px; padding: 4px 8px; background: #241b35; color: #ffc4e1; border-radius: 6px; font-size: .75rem; font-weight: 750; }
+.badge[data-completed='true'] { color: #daf99d; }
+.details { display: grid; gap: 5px; padding: 12px; }
+.details h3,.details p { margin: 0; overflow-wrap: anywhere; }
+.details h3 { font-size: 1rem; }
+.details p,.details small { color: #c6b5d4; font-size: .8rem; }
+.progress { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: baseline; margin: 8px 0; font-size: .78rem; }
+.progress strong { color: #dcfc9e; font-variant-numeric: tabular-nums; }
+.progress progress { grid-column: 1/-1; accent-color: #c7ef8c; width: 100%; height: 9px; }
+.resume { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1d4ff2b; padding-top: 8px; color: #ffa8d0; font-weight: 750; }
+.desktopHint { display: none; }
+@media (max-width: 759px), (hover: none), (pointer: coarse) {
+  .resume { display: none; }
+  .desktopHint { display: block; }
+}
+.notice { color: #ffc4e1; background: #291c32; padding: 12px; border-radius: 9px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.sync,.pagination button,.notice button { padding: 6px 10px; background: #30253f; color: #f8edff; border: 1px solid #f1d4ff2b; border-radius: 8px; }
+.pagination button:disabled,.sync:disabled { opacity: .55; }
+.empty { display: grid; gap: 12px; justify-items: center; padding: 35px 12px; color: #e9d9f3; text-align: center; }
+.empty a { display: inline-flex; align-items: center; gap: 8px; color: #ffa8d0; font-weight: 750; }

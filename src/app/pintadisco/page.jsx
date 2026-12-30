@@ -1,4 +1,5 @@
 import CoverDrawingGame from '../../components/CoverDrawingGame';
+import {DRAWING_ID} from '../../utils/pintadiscoDrawingDraft.mjs';
 
 export const metadata = {
   title: 'Pintadisco — Musiclub',
@@ -7,7 +8,8 @@ export const metadata = {
 };
 
 export default async function PintadiscoPage({searchParams}) {
-  const {genero} = await searchParams;
+  const {genero,continuar} = await searchParams;
   const genre = typeof genero === 'string' ? genero.trim().slice(0, 120) : '';
-  return <CoverDrawingGame key={genre} genre={genre}/>;
+  const resume = typeof continuar === 'string' && DRAWING_ID.test(continuar) ? continuar : '';
+  return <CoverDrawingGame key={`${genre}:${resume}`} genre={genre} resume={resume}/>;
 }

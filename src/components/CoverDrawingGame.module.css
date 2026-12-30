@@ -453,3 +453,5 @@
 @media (prefers-reduced-motion: reduce) {
   .game * { animation: none; transition: none; }
 }
+.draftStatus { display: flex; flex-wrap: wrap; gap: 5px 9px; justify-content: end; padding-top: 6px; color: var(--muted); font-size: .75rem; }
+.draftStatus button { color: #ffa8d0; text-decoration: underline; }

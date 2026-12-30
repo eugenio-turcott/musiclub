@@ -5,6 +5,8 @@ import {memo, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react
 import {COVER_GUIDE_OPACITY, createPaintMeter, readDrawing, renderHybridGuide} from '../utils/coverDrawingCanvas.mjs';
 import {drawingColorChannels, sampleDrawingColor} from '../utils/coverDrawingPalette.mjs';
 import {connectedDrawingArea, paintDrawingArea} from '../utils/drawingFloodFill.mjs';
+import {numberedPaintPercent, paintNumberedPixels} from '../utils/numberedDrawingRaster.mjs';
+import {packZones} from '../utils/pintadiscoGuides.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './CoverDrawingGame.module.css';
 
@@ -31,7 +33,7 @@ function Tool({icon, label, ...props}) {
   </button>;
 }
 
-export function CoverDrawingBoard({reference, release, medium, onProgress, onSubmit}) {
+export function CoverDrawingBoard({reference, release, medium, draft, onEdit, onProgress, onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
   const maskGuide = useRef(null);
@@ -45,14 +47,20 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   const zoomAnchor = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
-  const zoneColors = useRef([]);
-  const {frame, monoGuide, regions, paths, numberedGuide}=reference;
+  const zoneColors = useRef(draft?.drawing.fills?.slice() || []);
+  const pixelBuffer = useRef(null);
+  const pixelsPainted = useRef(0);
+  const packedLayout = useRef(draft?.drawing.regions);
+  const previewCanvas = useRef(null);
+  const {frame, monoGuide, regions, paths, numberedGuide, numberedRaster}=reference;
   const numbered=Boolean(numberedGuide);
+  const numberedColors = useMemo(() => numbered ? [[0,0,0,0], ...reference.palette.map(hue => [...drawingColorChannels(hue),255])] : null,
+    [numbered,reference.palette]);
   const [tool, setTool] = useState(numbered?'fill':'brush');
   const [color, setColor] = useState(reference.palette[0]);
   const [sampled, setSampled] = useState([]);
   const [size, setSize] = useState(26);
-  const [steps, setSteps] = useState(0);
+  const [painted, setPainted] = useState(draft?.progress || 0);
   const [undoAvailable, setUndoAvailable] = useState(false);
   const [guideVisible, setGuideVisible] = useState(medium);
   const [hybridVisible, setHybridVisible] = useState(false);
@@ -60,7 +68,13 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   const [maskOpacity, setMaskOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [paintOpacity, setPaintOpacity] = useState(100);
   const [zoom, setZoom] = useState(100);
-  const [completed, setCompleted] = useState({});
+  const [completed, setCompleted] = useState(() => {
+    const totals = {};
+    zoneColors.current.forEach((color,id) => {
+      if (color && regions.anchors[id - 1].number === color) totals[color] = (totals[color] || 0) + 1;
+    });
+    return totals;
+  });
   const zoneTotals = useMemo(() => {
     const totals = [];
     if (numbered) {
@@ -105,16 +119,52 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
 
   useEffect(() => () => clearTimeout(measureTimer.current), []);
 
+  function measure(source) {
+    if (numbered) return numberedPaintPercent(pixelsPainted.current, frame.width * frame.height);
+    measurePaint.current ??= createPaintMeter();
+    return measurePaint.current(source);
+  }
+
+  function showProgress(source) {
+    const value = measure(source);
+    setPainted(value);
+    onProgress(value);
+  }
+
   function updatePaintMeter() {
+    if (numbered) {showProgress(paint.current); return;}
     if (measureTimer.current !== null) return;
     // Measure the ink layer at most ten times a second during long strokes.
     measureTimer.current = setTimeout(() => {
       measureTimer.current = null;
       if (!paint.current) return;
-      measurePaint.current ??= createPaintMeter();
-      onProgress(measurePaint.current(paint.current));
+      showProgress(paint.current);
     }, 100);
   }
+
+  useLayoutEffect(() => {
+    const source = paint.current;
+    const ctx = source.getContext('2d', {willReadFrequently:true});
+    if (numberedRaster) {
+      const image = ctx.createImageData(frame.width, frame.height);
+      let area = 0;
+      zoneColors.current.forEach((color,id) => {
+        if (!color) return;
+        const zone = numberedRaster.zones[id];
+        paintNumberedPixels(image,zone,numberedColors[color]);
+        area += zone.pixels;
+      });
+      pixelBuffer.current = image;
+      pixelsPainted.current = area;
+      ctx.putImageData(image,0,0);
+    } else if (draft?.image) {
+      ctx.clearRect(0,0,frame.width,frame.height);
+      ctx.drawImage(draft.image,0,0,frame.width,frame.height);
+    }
+    if (draft) showProgress(source);
+    // Every reference and draft is mounted with a fresh round key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frame,numberedRaster,numberedColors,draft]);
 
   useLayoutEffect(() => {
     const anchor = zoomAnchor.current;
@@ -162,27 +212,62 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     return paint.current.getContext('2d', {willReadFrequently: true});
   }
 
-  function updateZoneColor(id, next) {
+  function numberedZone(position) {
+    const x = Math.floor(position.x);
+    const y = Math.floor(position.y);
+    if (x < 0 || x >= frame.width || y < 0 || y >= frame.height) return 0;
+    return numberedRaster.owners[y * frame.width + x];
+  }
+
+  function updateZoneColor(ctx, id, next) {
     const number = regions.anchors[id - 1].number;
-    const delta = Number(next === number) - Number(zoneColors.current[id] === number);
+    const previous = zoneColors.current[id] || 0;
+    const zone = numberedRaster.zones[id];
+    const delta = Number(next === number) - Number(previous === number);
     zoneColors.current[id] = next;
+    pixelsPainted.current += (Number(next > 0) - Number(previous > 0)) * zone.pixels;
+    paintNumberedPixels(pixelBuffer.current,zone,numberedColors[next]);
+    if (zone.pixels) ctx.putImageData(pixelBuffer.current,0,0,zone.left,zone.top,zone.right-zone.left,zone.bottom-zone.top);
     if (delta) setCompleted(counts => ({...counts, [number]: (counts[number] || 0) + delta}));
   }
 
-  function remember(ctx, pixels = ctx.getImageData(0, 0, frame.width, frame.height), zone = null) {
-    history.current.push({pixels, zone});
+  function remember(ctx, change = {pixels:ctx.getImageData(0, 0, frame.width, frame.height)}) {
+    history.current.push(change);
     if (history.current.length > MAX_UNDO) history.current.shift();
-    setSteps(previous => previous + 1);
     setUndoAvailable(true);
+  }
+
+  function saveDrawing(completed = false) {
+    if (!onEdit) return;
+    const source = paint.current;
+    onEdit(() => {
+      if (!previewCanvas.current) {
+        previewCanvas.current = document.createElement('canvas');
+        previewCanvas.current.width = 144;
+        previewCanvas.current.height = 144;
+      }
+      const thumb = previewCanvas.current;
+      const width = Math.min(thumb.width, thumb.height * frame.width / frame.height);
+      const height = width * frame.height / frame.width;
+      const ctx = thumb.getContext('2d');
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(0,0,thumb.width,thumb.height);
+      ctx.drawImage(source,(thumb.width-width)/2,(thumb.height-height)/2,width,height);
+      if (numbered) packedLayout.current ??= packZones(regions);
+      return {progress:measure(source),preview:thumb.toDataURL('image/webp',.75),
+        drawing:numbered ? {palette:reference.palette,regions:packedLayout.current,
+          fills:Array.from({length:regions.count+1},(_,id) => zoneColors.current[id] || 0)} : {image:source.toDataURL()}};
+    },completed);
   }
 
   function undo() {
     const previous = history.current.pop();
     if (previous) {
-      context().putImageData(previous.pixels, 0, 0);
-      if (previous.zone) updateZoneColor(previous.zone.id, previous.zone.number);
-      setSteps(count => count - 1);
+      const ctx = context();
+      if (previous.id) updateZoneColor(ctx,previous.id,previous.number);
+      else ctx.putImageData(previous.pixels,0,0);
       updatePaintMeter();
+      saveDrawing();
     }
     setUndoAvailable(history.current.length > 0);
   }
@@ -261,13 +346,12 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
 
   function fill(ctx, position) {
     if(numbered){
-      const id=coverZone(ctx,position);
+      const id=numberedZone(position);
       const number=reference.palette.indexOf(color)+1;
       if(id<=0 || zoneColors.current[id]===number)return;
-      remember(ctx,undefined,{id,number:zoneColors.current[id] || 0});
-      ctx.fillStyle=color;
-      ctx.fill(paths[id],'evenodd');
-      updateZoneColor(id,number);
+      remember(ctx,{id,number:zoneColors.current[id] || 0});
+      updateZoneColor(ctx,id,number);
+      saveDrawing();
       return;
     }
     const x = Math.floor(position.x);
@@ -282,9 +366,10 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
       const zone = paths[coverZone(ctx, position)];
       if (zone) {
         if (area.pixels.length === frame.width * frame.height) {
-          remember(ctx, previous);
+          remember(ctx, {pixels:previous});
           ctx.fillStyle = color;
           ctx.fill(zone, 'evenodd');
+          saveDrawing();
           return;
         }
         if (!zoneMask.current) {
@@ -305,8 +390,9 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     if (!area.pixels.length) return;
     const result = new ImageData(new Uint8ClampedArray(previous.data), frame.width, frame.height);
     paintDrawingArea(result, area, rgb, mask);
-    remember(ctx, previous);
+    remember(ctx, {pixels:previous});
     ctx.putImageData(result, 0, 0);
+    saveDrawing();
   }
 
   function start(event) {
@@ -332,10 +418,7 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
     const position = point(event, rect);
     placeBrushCursor(position);
     if (zoneHint.current) {
-      const {width,height,labels} = regions;
-      const x = Math.floor(position.x / frame.width * width);
-      const y = Math.floor(position.y / frame.height * height);
-      const label = x >= 0 && x < width && y >= 0 && y < height && numberedGuide.labels[labels[y * width + x] - 1];
+      const label = numberedGuide.labels[numberedZone(position) - 1];
       const hint = zoneHint.current;
       hint.hidden = !label || label.size * rect.width / frame.width >= 14;
       if (!hint.hidden) {
@@ -359,11 +442,15 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
   }
 
   function finish(event) {
-    if (stroke.current?.pointer === event.pointerId) stroke.current = null;
+    if (stroke.current?.pointer !== event.pointerId) return;
+    stroke.current = null;
+    saveDrawing();
   }
 
   function submit() {
     const snapshot = readDrawing(paint.current, frame);
+    if (!snapshot.coverage) return;
+    saveDrawing(true);
     onSubmit({...snapshot, image: paint.current.toDataURL()});
   }
 
@@ -452,7 +539,7 @@ export function CoverDrawingBoard({reference, release, medium, onProgress, onSub
         </label>}
       </div>}
       </div>
-      <button type="button" className={styles.primary} disabled={!steps} onClick={submit}>Calificar mi portada</button>
+      <button type="button" className={styles.primary} disabled={!painted} onClick={submit}>Calificar mi portada</button>
     </aside>
   </div>;
 }

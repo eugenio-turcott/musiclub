@@ -14,6 +14,14 @@ Las zonas adicionales se concentran donde hay variaciones de color que la primer
 
 El lienzo mantiene el encuadre completo y el zoom va de 50 % a 500 %. Los números se dibujan en vectores. Al acercar, las zonas más pequeñas muestran su número junto al cursor. En Fácil, el borde de cada color mide la proporción de sus zonas rellenadas con el número correcto y se actualiza al repintar o deshacer. «Lienzo pintado» mide la cobertura del dibujo y se actualiza al rellenar, pintar, borrar o deshacer. La opacidad del dibujo y las guías sólo ajustan la vista. La historia PNG de 1080 × 1920 muestra el dibujo, la portada, el modo y la nota. Los cuatro enlaces de escucha conservan las fichas verificadas. Cuando falta alguno, ofrecen una búsqueda por título y artista.
 
+El relleno numerado asigna cada píxel del lienzo a una figura, siguiendo sus fronteras compartidas. La cobertura se calcula con los píxeles que se pintaron. Al rellenar todas las figuras, el lienzo queda al 100 % y el resultado conserva sus colores hasta los bordes.
+
+## Partidas guardadas
+
+Con sesión iniciada, Pintadisco guarda el dibujo, su avance y una miniatura privada en **Mi Perfil → Pintadisco**. Las partidas abiertas se pueden retomar en computadora. Las zonas de Fácil se conservan con la paleta y la geometría de la partida, aunque la guía del catálogo se regenere. El dibujo libre se guarda como PNG. Sólo la calificación de una partida puede acreditar XP.
+
+El juego conserva una copia local mientras se sincroniza. Mi Perfil muestra las copias de ese dispositivo y permite reintentar la sincronización. Si se edita el mismo dibujo en dos dispositivos, la versión más reciente de la cuenta se conserva y la copia local se puede continuar por separado. Aplica `supabase/migrations/20261230142800_pintadisco_drawings.sql` antes de publicar el guardado de partidas.
+
 ## Contornos de Medio
 
 El detector mide gradientes de luminancia y crominancia. Usa el percentil 79 de los máximos de Sobel, con un mínimo de 22. El umbral débil es 48 % del fuerte y requiere conexión con un borde fuerte. Se descartan trazos desconectados de menos de cinco píxeles. La capa de detalle usa el percentil 62 y un mínimo de 15.

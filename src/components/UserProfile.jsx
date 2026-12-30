@@ -10,6 +10,7 @@ import { AchievementBadge } from './AchievementBadge';
 import { InterfaceText, UiIcon } from './UiIcon';
 import { ProfileIdentity } from './account/ProfileIdentity';
 import {RYMImport} from './RYMImport';
+import {PintadiscoDrawings} from './PintadiscoDrawings';
 import { AccountPage, ProfileNavigation, PROFILE_SECTIONS } from './account/AccountElements';
 import ReviewCriteria,{REVIEW_CRITERIA} from './ReviewCriteria';
 import ReviewTrackRatings from './ReviewTrackRatings';
@@ -449,6 +450,7 @@ export function UserProfile({ isPage = false, memberUser = null, memberActions =
 
       {/* CONTENIDO DE PESTAÑA: MIS REVIEWS */}
       {activeTab === 'later' && <ReleaseLibraryList />}
+      {activeTab === 'pintadisco' && !isMember && user?.id && <PintadiscoDrawings key={user.id} owner={user.id}/>}
       {activeTab === 'imports' && !isMember && <RYMImport key={user?.id} user={user} canAdmin={auth.isAdmin}/>}
       {activeTab === 'reviews' && (
         <div id="reviews-section" className="space-y-4 sm:space-y-6 scroll-mt-24">

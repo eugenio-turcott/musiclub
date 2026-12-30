@@ -11,6 +11,8 @@ import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawi
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
 import {extractCoverPalette, guideVersion, isPlayableGuideVersion, isPreparedGuideVersion, numberedCover, NUMBERED_MODES, packZones, paletteLevel, preparedDensity, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {createNumberedRaster,numberedPaintPercent,paintNumberedPixels} from '../src/utils/numberedDrawingRaster.mjs';
+import {drawingDraftInput} from '../src/utils/pintadiscoDrawingDraft.mjs';
 import {DEFAULT_GUIDE_TUNING, guideTuningSettings, validateGuideTuning} from '../src/utils/pintadiscoTuning.mjs';
 import {prepareGuideAssets} from '../scripts/lib/pintadisco-assets.mjs';
 import {PGlite} from '@electric-sql/pglite';
@@ -199,6 +201,55 @@ test('numbered guides share colors and cover the full image with connected, clos
       assert.ok(loops[label].every(loop => loop[0] === loop.at(-1)));
     }
   }
+});
+
+test('the numbered fill covers every native pixel once, including artwork edges and intersections', () => {
+  const art=image((x,y)=>x+y<41?[180,24,60]:x-y<15?[30,96,136]:[226,212,46]);
+  const palette=extractCoverPalette(art);
+  const regions=numberedCover(art,palette,25);
+  const width=896,height=759;
+  const raster=createNumberedRaster(regions,{width,height});
+  assert.ok(raster.owners.every(id=>id>0&&id<=regions.count));
+  assert.equal(raster.zones.reduce((sum,zone)=>sum+zone.pixels,0),width*height);
+  regions.anchors.forEach(({x,y},index)=>{
+    assert.equal(raster.owners[Math.floor(y*height)*width+Math.floor(x*width)],index+1);
+  });
+  const layer={width,data:new Uint8ClampedArray(width*height*4)};
+  raster.zones.slice(1).forEach(zone=>paintNumberedPixels(layer,zone,[31,148,71,255]));
+  assert.equal(paintedPercent(layer.data),100);
+  assert.equal(numberedPaintPercent(width*height-1,width*height),99.9);
+  const removed=raster.zones[1];
+  paintNumberedPixels(layer,removed,[0,0,0,0]);
+  assert.equal(layer.data.filter((_,index)=>index%4===3&&layer.data[index]===0).length,removed.pixels);
+});
+
+test('saved drawings are private and their numbered guides must label every cell',async()=>{
+  const id='00000000-0000-4000-8000-000000000081';
+  const sample=176;
+  const layout={palette:['#aabbcc'],regions:{width:sample,height:sample,count:5,spans:[1,30972,2,1,3,1,4,1,5,1],
+    anchors:Array.from({length:5},()=>({x:.5,y:.5,number:1,radius:2}))},fills:[0,1,1,1,0,0]};
+  const input={id,writeId:id,owner:id,albumId:id,mode:'easy-a',revision:0,completed:false,progress:71.3,preview:'data:image/webp;base64,UklGRg==',drawing:layout};
+  assert.ok(drawingDraftInput(input));
+  assert.equal(drawingDraftInput({...input,drawing:{...layout,regions:{...layout.regions,spans:[6,30976]}}}),null);
+  assert.equal(drawingDraftInput({...input,preview:'data:image/svg+xml;base64,AA=='}),null);
+  const db=new PGlite();
+  try {
+    await db.exec(`create schema auth; create role anon; create role authenticated; create role service_role bypassrls;
+      create table auth.users(id uuid primary key); insert into auth.users values ('${id}');
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create table public.pintudisco_rounds(id uuid primary key);`);
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261230142800_pintadisco_drawings.sql',import.meta.url),'utf8'));
+    await db.exec(`set role service_role;
+      insert into public.pintadisco_drawings(id,user_id,album_id,title,artist,artwork,mode,progress,preview,drawing,write_id)
+      values('${id}','${id}','${id}','Portada','Artista','/portada.webp','easy-a',71.3,'preview','{}','${id}');
+      set role authenticated;`);
+    assert.equal((await db.query('select id from public.pintadisco_drawings')).rows.length,0);
+    await db.exec(`set request.jwt.claim.sub='${id}';`);
+    assert.equal((await db.query('select id from public.pintadisco_drawings')).rows.length,1);
+    await assert.rejects(db.query('update public.pintadisco_drawings set progress=100'),/permission denied/i);
+    await db.exec('set role anon;');
+    await assert.rejects(db.query('select id from public.pintadisco_drawings'),/permission denied/i);
+  } finally {await db.close();}
 });
 
 test('detailed guides retain the subject of a dark cover and report diagnostics for each density', async () => {
