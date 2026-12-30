@@ -96,7 +96,9 @@ for(let offset=0;;offset+=500){
     }
     const recentFailure=(valid&&prior.error&&age<3*day)||
       (prior?.attempted_algorithm===version&&now-Date.parse(prior.attempted_at)<3*day);
-    if(recentFailure&&!recovery&&artworkMatches){if(!ready.has(row.id))failures.add(row.id);continue;}
+    const previousError=prior?.attempted_algorithm===version?prior.attempted_error:prior?.algorithm===version?prior.error:null;
+    const transient=backfill&&previousError&&/<none>|fetch failed|no respondió a tiempo|HTTP (429|50[0234])/i.test(previousError);
+    if(recentFailure&&!recovery&&!transient&&artworkMatches){if(!ready.has(row.id))failures.add(row.id);continue;}
     const priority=!valid?(prior?.error&&source?-1:0):prior.error?1:2;
     queue.push({id:row.id,title:row.album_name,artist:row.artist_name,source,raw:row.image_url,prior:artworkMatches?prior:null,priority});
   }
@@ -163,7 +165,7 @@ async function processCover(item){
     report.saved++;
   }catch(error){
     const message=error.name==='TimeoutError'?'La fuente no respondió a tiempo.':String(error.message||error);
-    const detail=(recovery?stage+': '+message:message).slice(0,220);
+    const detail=(backfill||recovery?stage+': '+message:message).slice(0,220);
     report.failed.push({id:item.id,title:item.title,artist:item.artist,reason:detail});
     if(!ready.has(item.id))failures.add(item.id);
     if(item.prior?.asset_prefix){
