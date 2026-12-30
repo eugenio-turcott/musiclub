@@ -1,0 +1,35 @@
+name: Completar las guías de Pintadisco v5
+on:
+  push:
+    branches: [codex/pintadisco-v5-backfill]
+permissions:
+  contents: read
+concurrency:
+  group: pintadisco-guides
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 58
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/cache-pintadisco-guides.mjs --apply
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PINTADISCO_BACKFILL: '1'
+          PINTADISCO_SHARD: ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pintadisco-v5-${{ matrix.shard }}
+          path: outputs/pintadisco/guide-report-*.json
