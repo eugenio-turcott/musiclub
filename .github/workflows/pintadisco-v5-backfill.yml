@@ -8,7 +8,21 @@ concurrency:
   group: pintadisco-guides
   cancel-in-progress: false
 jobs:
+  publish-artwork:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/pintadisco-v5-source-repair.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   prepare:
+    needs: publish-artwork
     runs-on: ubuntu-24.04
     timeout-minutes: 58
     strategy:
