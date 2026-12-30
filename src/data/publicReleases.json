@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.7.6",
+    "latestVersion": "V.13.7.7",
     "date": "2026-12-28",
     "updatedAt": "2026-12-30",
     "title": "Prensa tu vinilo",
@@ -13,6 +13,16 @@
       {
         "title": "Mejoras del club",
         "changes": [
+          {
+            "title": "Aislar números con doble clic",
+            "description": "Haz doble clic en un color pendiente para mostrar sólo su número. Recupera todas las etiquetas con Ver todos o Escape.",
+            "type": "improvement"
+          },
+          {
+            "title": "La nota definitiva desde el inicio",
+            "description": "Un vinilo indica que la portada se está calificando. El resumen se abre cuando están listas la nota y, con sesión iniciada, la XP.",
+            "type": "fix"
+          },
           {
             "title": "Paleta abierta y colores completados",
             "description": "Los números terminados muestran una palomita y se desactivan. Más colores queda siempre abierto.",
@@ -26,16 +36,6 @@
           {
             "title": "Mis partidas de Pintadisco",
             "description": "Mi Perfil muestra una miniatura del dibujo, el modo y el avance. Continúa en otro dispositivo con tu cuenta.",
-            "type": "feature"
-          },
-          {
-            "title": "Lienzos al 100%",
-            "description": "Cada píxel pertenece a una figura. Al llenar todas las zonas, el dibujo queda completo hasta los bordes.",
-            "type": "fix"
-          },
-          {
-            "title": "Progreso de los colores numerados",
-            "description": "El borde de cada color se llena a medida que completas sus zonas con el número correcto.",
             "type": "feature"
           }
         ]

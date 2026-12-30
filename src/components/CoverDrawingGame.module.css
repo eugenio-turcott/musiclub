@@ -285,6 +285,13 @@
 .paletteMoreLabel { padding-top: 5px; color: var(--muted); font-size: .85rem; font-weight: 750; }
 .paletteMoreLabel span { margin-left: 4px; color: var(--lime); font-variant-numeric: tabular-nums; }
 .paletteExtra { display: flex; flex-wrap: wrap; gap: 7px; }
+.numberFilter {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; min-height: 36px; border: 1px solid #ffa1ca55; border-radius: 9px;
+  color: var(--ink); background: #ffa1ca13; font-size: .75rem; text-align: left;
+}
+.numberFilter strong { color: var(--pink); }
+.numberFilter:hover { background: #ffa1ca26; }
 .swatch {
   position: relative;
   width: 42px;
@@ -383,6 +390,12 @@
   font-size: clamp(1.55rem, 5vh, 2.9rem); font-weight: 950; font-variant-numeric: tabular-nums;
 }
 .loadingRecord small { font-size: .6em; }
+.loadingRecord[data-indeterminate] .loadingFill {
+  inset: 0; height: auto;
+  background: conic-gradient(#302449, #a589ff, #ff90c7, #ffd39a, #302449);
+  animation: gradeVinyl 1.6s linear infinite;
+}
+@keyframes gradeVinyl { to { transform: rotate(1turn); } }
 .result { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.55fr); gap: 14px; align-items: start; }
 .resultScore { display: grid; gap: 8px; padding: 16px; }
 .resultScore h2 { margin: 0; font-size: clamp(1.2rem, 3.2vw, 2rem); }

@@ -18,9 +18,13 @@ El relleno numerado asigna cada píxel del lienzo a una figura, siguiendo sus fr
 
 La paleta muestra siempre todos sus colores. En Fácil, una palomita marca cada número cuyas figuras están pintadas correctamente. Ese color queda desactivado y vuelve a habilitarse si una de sus figuras queda pendiente al deshacer o repintar.
 
+Haz doble clic en un color pendiente para ver únicamente las etiquetas de su número. El dibujo y los bordes de las zonas siguen visibles. Repite el doble clic, pulsa Escape o elige «Ver todos» para recuperar todas las etiquetas.
+
 ## Partidas guardadas
 
 Con sesión iniciada, Pintadisco guarda el dibujo, su avance y una miniatura privada en **Mi Perfil → Pintadisco**. Las partidas abiertas se pueden retomar en computadora. Las zonas de Fácil se conservan con la paleta y la geometría de la partida, aunque la guía del catálogo se regenere. El dibujo libre se guarda como PNG. Sólo la calificación de una partida puede acreditar XP.
+
+«Calificar mi portada» muestra un vinilo de carga mientras se compara el dibujo con la portada. El resumen se abre con la nota definitiva y, si hay una sesión iniciada, con la XP acreditada por el servidor. Si falla la calificación, se puede reintentar con el mismo dibujo y la misma partida.
 
 El juego conserva una copia local mientras se sincroniza. Mi Perfil muestra las copias de ese dispositivo y permite reintentar la sincronización. Si se edita el mismo dibujo en dos dispositivos, la versión más reciente de la cuenta se conserva y la copia local se puede continuar por separado. Aplica `supabase/migrations/20261230142800_pintadisco_drawings.sql` antes de publicar el guardado de partidas.
 

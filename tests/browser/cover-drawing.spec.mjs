@@ -101,6 +101,10 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     const empty=`0 de ${total} zonas correctas · 0%`;
     await expect(color).toHaveAttribute('aria-description',empty);
     await color.click();
+    await expect(guide.locator('text')).toHaveCount(density*palette.length);
+    await color.dblclick();
+    await expect(guide.locator('text')).toHaveCount(total);
+    await expect(guide.locator('text').filter({hasNotText:/^2$/})).toHaveCount(0);
     const label=labels.first();
     const {x,y}=await label.evaluate(node=>({x:Number(node.getAttribute('x')),y:Number(node.getAttribute('y'))}));
     const {x:left,y:top,width,height}=await canvas.boundingBox();
@@ -113,6 +117,10 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     const filled=`1 de ${total} zonas correctas · ${Math.floor(100/total)}%`;
     await expect(color).toHaveAttribute('aria-description',filled);
     await expect(color.locator('path[pathLength="100"]')).toHaveCount(1);
+    if (density === 5) await color.dblclick();
+    else if (density === 15) await page.keyboard.press('Escape');
+    else await page.getByRole('button',{name:'Mostrando 2 Ver todos'}).click();
+    await expect(guide.locator('text')).toHaveCount(density*palette.length);
     await page.getByRole('button',{name:`Color 1: ${palette[0]}`}).click();
     await page.mouse.click(target.x,target.y);
     await expect(color).toHaveAttribute('aria-description',empty);
@@ -141,6 +149,8 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   const awardId='00000000-0000-4000-8000-000000000094';
   let draft;
   let submissions=0;
+  let submittedInk;
+  const firstGrade=Promise.withResolvers();
   const release={...first,artwork:first.cover,level:1,palette:[color]};
   async function fixture(tab) {
     const {profile}=await communityAccount(tab);
@@ -149,13 +159,20 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await tab.route('**/api/pinta-el-disco/guias/*',route=>route.fulfill({status:404}));
     await tab.route('**/annual/2026/covers/angine.webp',route=>route.fulfill({body:art,contentType:'image/webp',
       headers:{'x-pintudisco-level':'1','x-pintadisco-palette':color}}));
-    await tab.route('**/api/pinta-el-disco/xp',route=>{
+    await tab.route('**/api/pinta-el-disco/xp',async route=>{
       const method=route.request().method();
       if (method==='POST') return route.fulfill({json:{roundId:awardId,level:1}});
       if (method==='PUT') {
         submissions++;
         expect(route.request().headers()['x-pintudisco-round']).toBe(awardId);
-        return route.fulfill({json:{total:100,shape:100,color:100,composition:100,xp:750,level:1,totalXP:750}});
+        const ink=route.request().postDataBuffer();
+        if (submissions===1) {
+          submittedInk=ink;
+          await firstGrade.promise;
+          return route.fulfill({status:503,json:{error:'Intenta de nuevo.'}});
+        }
+        expect(ink).toEqual(submittedInk);
+        return route.fulfill({json:{total:94,shape:93,color:95,composition:94,xp:705,level:1,totalXP:705}});
       }
       return route.fulfill({json:{total:0}});
     });
@@ -220,9 +237,27 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
       node.getContext('2d').getImageData(0,0,node.width,node.height).data.every((value,index)=>index%4!==3||value===255));
     expect(opaque).toBe(true);
     await restored.getByRole('button',{name:'Calificar mi portada'}).click();
-    await expect.poll(()=>draft.completed).toBe(true);
+    const grading=restored.getByRole('progressbar',{name:'Calificando tu portada'});
+    const result=restored.getByRole('region',{name:'Resultado'});
+    await expect(grading).toBeVisible();
+    await expect(grading).not.toHaveAttribute('aria-valuenow',/./);
     await expect.poll(()=>submissions).toBe(1);
-  } finally {await device.close();}
+    await expect(result).toHaveCount(0);
+    expect(draft.completed).toBe(false);
+    firstGrade.resolve();
+    const retry=restored.getByRole('button',{name:'Reintentar calificación'});
+    await expect(retry).toBeVisible();
+    await expect(result).toHaveCount(0);
+    await retry.click();
+    await expect(result).toContainText('94/100');
+    await expect(result.getByRole('progressbar',{name:'Formas'})).toHaveAttribute('value','93');
+    await expect(result.getByRole('status')).toContainText('+705 XP');
+    await expect.poll(()=>draft.completed).toBe(true);
+    expect(submissions).toBe(2);
+  } finally {
+    firstGrade.resolve();
+    await device.close();
+  }
 });
 
 test('Pintadisco replaces the old game link and explains desktop availability', async ({page, isMobile}) => {

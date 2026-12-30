@@ -15,13 +15,13 @@ const ZOOM_MIN = 50;
 const ZOOM_MAX = 500;
 const SWATCH_BORDER = 'M20 2H30Q38 2 38 10V30Q38 38 30 38H10Q2 38 2 30V10Q2 2 10 2Z';
 
-const NumberedGuide = memo(function NumberedGuide({frame, geometry}) {
+const NumberedGuide = memo(function NumberedGuide({frame, geometry, isolatedNumber}) {
   return <svg className={styles.numberedGuide} viewBox={`0 0 ${frame.width} ${frame.height}`}
     aria-hidden="true" data-drawing-guide="numbers">
     <path d={geometry.outline} fill="none" stroke="#392e4c" strokeWidth="1" vectorEffect="non-scaling-stroke"/>
     <g textAnchor="middle" dominantBaseline="central" fontWeight="800"
       fill="#281a38" stroke="#fffdf7" paintOrder="stroke" strokeLinejoin="round">
-      {geometry.labels.map(({x,y,number,size,stroke},index) =>
+      {geometry.labels.map(({x,y,number,size,stroke},index) => (!isolatedNumber || number === isolatedNumber) &&
         <text key={index} x={x} y={y} fontSize={size} strokeWidth={stroke}>{number}</text>)}
     </g>
   </svg>;
@@ -68,6 +68,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   const [maskOpacity, setMaskOpacity] = useState(Math.round(COVER_GUIDE_OPACITY * 100));
   const [paintOpacity, setPaintOpacity] = useState(100);
   const [zoom, setZoom] = useState(100);
+  const [isolatedNumber, setIsolatedNumber] = useState(0);
   const [completed, setCompleted] = useState(() => {
     const totals = {};
     zoneColors.current.forEach((color,id) => {
@@ -102,9 +103,11 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const percentage=total ? done / total * 100 : 0;
     const description=number ? `${done} de ${total} zonas correctas · ${Math.floor(percentage)}%${finished?' · Completado':''}` : undefined;
     return <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
-      title={description || hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`}
+      title={number && !finished ? `${description} · Doble clic para aislar el número` : description || hue}
+      aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`}
       aria-pressed={numbered ? number===activeNumber : color===hue&&tool!=='erase'}
-      disabled={finished} aria-description={description} onClick={() => chooseColor(hue)}>
+      disabled={finished} aria-description={description} onClick={() => chooseColor(hue)}
+      onDoubleClick={number && !finished ? () => showNumber(isolatedNumber === number ? 0 : number) : undefined}>
       {number && <>
         <svg className={styles.swatchProgress} viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <path d={SWATCH_BORDER} stroke="#151022a8" strokeWidth="3"/>
@@ -300,6 +303,11 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     if (zoneHint.current) zoneHint.current.hidden = true;
   }
 
+  function showNumber(number) {
+    hideCursor();
+    setIsolatedNumber(number);
+  }
+
   function pickColor(x, y) {
     const cover = reference.reference;
     const pixel = cover.getContext('2d').getImageData(Math.floor(x * cover.width), Math.floor(y * cover.height), 1, 1);
@@ -428,7 +436,8 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     if (zoneHint.current) {
       const label = numberedGuide.labels[numberedZone(position) - 1];
       const hint = zoneHint.current;
-      hint.hidden = !label || label.size * rect.width / frame.width >= 14;
+      hint.hidden = !label || (isolatedNumber !== 0 && label.number !== isolatedNumber)
+        || label.size * rect.width / frame.width >= 14;
       if (!hint.hidden) {
         const view = viewport.current.getBoundingClientRect();
         hint.textContent = label.number;
@@ -456,13 +465,15 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   }
 
   function submit() {
-    const snapshot = readDrawing(paint.current, frame);
-    if (!snapshot.coverage) return;
-    saveDrawing(true);
-    onSubmit({...snapshot, image: paint.current.toDataURL()});
+    const source = paint.current;
+    onSubmit({
+      snapshot: () => ({...readDrawing(source, frame), image: source.toDataURL()}),
+      complete: () => saveDrawing(true),
+    });
   }
 
   return <div ref={workspace} className={styles.workspace}
+    onKeyDown={event => {if (isolatedNumber && event.key === 'Escape') showNumber(0);}}
     style={{'--art-aspect': frame.width / frame.height, '--art-width': `${frame.width}px`}}>
     <figure className={styles.sideReference}>
       <button type="button" className={styles.referenceSampler} aria-label="Tomar color de la portada"
@@ -483,7 +494,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
             onPointerEnter={move} onPointerLeave={hideCursor} onPointerDown={start}
             onPointerMove={move} onPointerUp={event => {move(event); finish(event);}}
             onPointerCancel={event => {finish(event); hideCursor();}} onLostPointerCapture={finish}/>
-          {numbered&&<NumberedGuide frame={frame} geometry={numberedGuide}/>}
+          {numbered&&<NumberedGuide frame={frame} geometry={numberedGuide} isolatedNumber={isolatedNumber}/>}
           {numbered&&zoom>=200&&<span ref={zoneHint} className={styles.zoneHint} aria-hidden="true" hidden/>}
           {showBrushCursor && <span ref={brushCursor} className={styles.brushCursor} aria-hidden="true" hidden
             style={{width:`${brushSize / frame.width * 100}%`}}/>}
@@ -506,6 +517,9 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
           <div className={styles.paletteExtra}>{palette.slice(12).map(swatch)}</div>
         </div>}
       </fieldset>
+      {isolatedNumber > 0 && <button type="button" className={styles.numberFilter} onClick={() => showNumber(0)}>
+        <span>Mostrando {isolatedNumber}</span><strong>Ver todos</strong>
+      </button>}
       <div className={styles.toolRow} role="group" aria-label="Herramientas de dibujo">
         {medium&&<Tool icon="pencil" label="Lápiz de grosor fijo" aria-pressed={tool === 'pencil'} onClick={() => setTool('pencil')}/>}
         {!numbered&&<Tool icon="brush" label="Pincel" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}/>}

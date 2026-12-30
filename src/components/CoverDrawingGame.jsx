@@ -99,15 +99,17 @@ async function loadRound(release, mode, signal, progress, saved) {
 
 async function openXP(releaseId, mode, signal) {
   const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
-    method:'POST', signal, headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode,ruleset:2}),
+    method:'POST', signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode,ruleset:2}),
   });
   if (!response.ok) throw new Error('No se pudo iniciar el registro de XP.');
   return response.json();
 }
 
-async function completeXP(roundId, ink) {
+async function completeXP(roundId, ink, signal) {
   const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
-    method:'PUT', headers:{'Content-Type':'application/octet-stream','X-Pintudisco-Round':roundId}, body:ink,
+    method:'PUT', signal:AbortSignal.any([signal,AbortSignal.timeout(25000)]),
+    headers:{'Content-Type':'application/octet-stream','X-Pintudisco-Round':roundId}, body:ink,
   });
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error || 'No se pudo guardar la XP.');
@@ -130,7 +132,7 @@ function ListeningLinks({release}) {
   </div>;
 }
 
-function RoundResult({release, frame, result, mode, xp, onRetryXP, onNext, onShare}) {
+function RoundResult({release, frame, result, mode, xp, onNext, onShare}) {
   return <section className={styles.result} aria-label="Resultado">
     <div className={styles.resultScore}>
       <UiIcon name="sparkles" size={32}/>
@@ -140,11 +142,8 @@ function RoundResult({release, frame, result, mode, xp, onRetryXP, onNext, onSha
       <span>de parecido visual</span>
       <p className={styles.xpResult} role="status">
         {xp.saved ? `+${xp.value.toLocaleString('es-MX')} XP · Nivel ${xp.level} · ${mode}`
-          : xp.pending ? 'Verificando tu XP…'
-          : xp.error ? xp.error
           : `${xp.value.toLocaleString('es-MX')} XP posibles · Inicia sesión para sumar XP en tu próxima partida`}
       </p>
-      {xp.error && <button type="button" className={styles.secondary} onClick={onRetryXP}>Reintentar guardar XP</button>}
       <dl>{[['Formas', result.shape], ['Color', result.color], ['Composición', result.composition]].map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value}</dd><progress max="100" value={value} aria-label={label}/></div>)}</dl>
       <button type="button" className={styles.primary} onClick={onShare}><UiIcon name="share" size={20} tone="inherit"/> Compartir a stories</button>
@@ -183,8 +182,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
   const stage = useRef(null);
   const roundId = useRef(0);
   const awardSession = useRef(null);
-  const drawingInk = useRef(null);
-  const saving = useRef(new Set());
+  const grading = useRef(false);
+  const gradeInput = useRef(null);
   const writer = useRef(null);
   const finishingDraft = useRef(null);
   const resumeRequest = useRef(null);
@@ -220,7 +219,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     return () => controller.abort();
   }, [user?.id]);
   useEffect(() => {
-    if (['choose','draw','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
+    if (['choose','draw','grading','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
 
   const startDrawing = useCallback(async (selected,nextMode,loadedDraft) => {
@@ -230,6 +229,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     writer.current = null;
     const controller = new AbortController();
     request.current = controller;
+    gradeInput.current = null;
     setCaptured(selected);
     setMode(nextMode);
     setPainted(0);
@@ -310,6 +310,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     if (writer.current) finishingDraft.current=writer.current.close();
     writer.current = null;
     request.current?.abort();
+    gradeInput.current = null;
     roundId.current++;
     setRound(null);
     setResult(null);
@@ -324,49 +325,63 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
 
   const editDrawing=useCallback((snapshot,finished)=>writer.current?.edit(snapshot,finished),[]);
 
-  async function saveXP({retry = false} = {}) {
-    const version = roundId.current;
-    if (saving.current.has(version) || !round || !user?.id) return;
-    saving.current.add(version);
-    const ink = drawingInk.current;
-    setXP(previous => ({...previous, pending:true, error:''}));
+  async function grade(input) {
+    const signal = request.current?.signal;
+    if (grading.current || !input || !round || !signal || signal.aborted) return;
+    grading.current = true;
+    gradeInput.current = input;
+    setMessage('');
+    setPhase('grading');
     try {
-      let session = await awardSession.current;
-      if (!session && retry && version === roundId.current) {
-        awardSession.current = openXP(round.release.id, mode, request.current?.signal).catch(() => null);
-        session = await awardSession.current;
+      // Give the loading view a paint before reading and encoding the canvas.
+      if (document.visibilityState === 'visible') {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }
-      if (!session || version !== roundId.current) throw new Error('No pudimos guardar la XP. Intenta de nuevo.');
-      const payload = await completeXP(session.roundId, ink);
-      if (payload.totalXP != null) setTotalXP(previous => Math.max(previous ?? 0, payload.totalXP));
-      if (version !== roundId.current) return;
-      const {total, shape, color, composition} = payload;
-      setResult(previous => ({...previous, total, shape, color, composition}));
-      setXP({saved:true, value:payload.xp, level:payload.level});
-    } catch (error) {
-      if (version === roundId.current) setXP(previous => ({...previous, pending:false, error:error.message}));
+      if (signal.aborted) return;
+      const {pixels, ink, coverage, image} = input.snapshot();
+      if (!coverage) {
+        setPhase('draw');
+        return;
+      }
+      let scores;
+      let credit;
+      if (user?.id) {
+        let session = await awardSession.current;
+        if (signal.aborted) return;
+        if (!session) {
+          awardSession.current = openXP(round.release.id, mode, signal).catch(() => null);
+          session = await awardSession.current;
+        }
+        if (!session) throw new Error('Falta el registro de la partida.');
+        const {total, shape, color, composition, xp, level, totalXP} = await completeXP(session.roundId, ink, signal);
+        if (signal.aborted) return;
+        if (totalXP != null) setTotalXP(previous => Math.max(previous ?? 0, totalXP));
+        scores = {total, shape, color, composition};
+        credit = {saved:true, value:xp, level};
+      } else {
+        scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
+        credit = {saved:false, value:paintingXP(round.release.level, mode, scores.total,2)};
+      }
+      input.complete();
+      gradeInput.current = null;
+      setResult({...scores, image});
+      setXP(credit);
+      setPhase('result');
+    } catch {
+      if (!signal.aborted) setMessage('No se pudo completar la calificación. Tu dibujo sigue disponible.');
     } finally {
-      saving.current.delete(version);
+      grading.current = false;
     }
   }
 
-  function submit({pixels, ink, coverage, image}) {
-    if (!coverage) return;
-    const scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
-    drawingInk.current = ink;
-    setResult({...scores, image});
-    setXP({saved:false, level:round.release.level, value:paintingXP(round.release.level, mode, scores.total,2)});
-    setPhase('result');
-    if (user?.id) saveXP();
-  }
-
+  const scoring = phase === 'grading' && !message;
   const chosenMode = modeTitle(mode);
   const release = round?.release;
-  return <main className={styles.game} data-playing={['loading','draw','result'].includes(phase) ? 'true' : undefined}
+  return <main className={styles.game} data-playing={['loading','draw','grading','result'].includes(phase) ? 'true' : undefined}
     data-workspace={phase === 'draw' ? 'true' : undefined} data-field={phase === 'field' ? 'true' : undefined}>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
-        {phase !== 'field' && <button type="button" className={`${styles.back} ${styles.desktopAction}`} onClick={exitToField}><span aria-hidden="true">←</span> <span translate="no">{name}</span></button>}
+        {phase !== 'field' && <button type="button" className={`${styles.back} ${styles.desktopAction}`} onClick={exitToField} disabled={scoring}><span aria-hidden="true">←</span> <span translate="no">{name}</span></button>}
         <h1 translate="no">{name==='Pintadisco'?<>Pinta<em>disco.</em></>:<em>{name}.</em>}</h1>
         {phase === 'field' && <p>Lanza tu cápsula a una portada.</p>}
         {genre && <Link href="/pintadisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
@@ -393,7 +408,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
             <strong>{painted}%</strong>
             <progress max="100" value={painted} aria-label="Porcentaje del lienzo pintado"/>
           </div>}
-          <button type="button" className={styles.secondary} onClick={choose}>Cambiar dificultad</button>
+          <button type="button" className={styles.secondary} onClick={choose} disabled={scoring}>Cambiar dificultad</button>
         </div>
         {draftStatus&&<div className={styles.draftStatus} role="status">
           <span>{draftStatus}</span>
@@ -437,17 +452,24 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
         </div>
       </>}
       {phase === 'loading' && <PintudiscoProgress {...loading}/>}
+      {scoring && <PintudiscoProgress label="Calificando tu portada…" name="Calificando tu portada"/>}
+      {phase === 'grading' && message && <div className={styles.state}>
+        <p role="alert">{message}</p>
+        <button type="button" className={styles.primary} onClick={() => grade(gradeInput.current)}>Reintentar calificación</button>
+      </div>}
       {phase === 'error' && <div className={styles.state}><p role="alert">{message}</p>
         {captured&&mode&&<button type="button" className={styles.primary} onClick={() => start(mode)}>Intentar de nuevo</button>}
         <button type="button" className={styles.secondary} onClick={exitToField}>Volver al campo</button>
       </div>}
 
       {release && <>
-        {phase === 'draw' && <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
-          medium={mode === 'medium'} draft={round.draft} onEdit={user?.id ? editDrawing : undefined}
-          onProgress={setPainted} onSubmit={submit}/>}
+        {['draw','grading'].includes(phase) && <div hidden={phase === 'grading'}>
+          <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
+            medium={mode === 'medium'} draft={round.draft} onEdit={user?.id ? editDrawing : undefined}
+            onProgress={setPainted} onSubmit={grade}/>
+        </div>}
         {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode}
-          xp={xp} onRetryXP={() => saveXP({retry:true})} onNext={exitToField} onShare={() => setSharing(true)}/>}
+          xp={xp} onNext={exitToField} onShare={() => setSharing(true)}/>}
         {phase === 'result' && sharing && <PintudiscoShare release={release} reference={round.reference} result={result}
           mode={chosenMode} onClose={() => setSharing(false)}/>}
       </>}
