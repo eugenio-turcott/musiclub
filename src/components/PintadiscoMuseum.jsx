@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useRef,useState} from 'react';
 import {UiIcon} from './UiIcon';
+import {drawingModeLabels} from '../utils/pintadiscoDrawingDraft.mjs';
 import styles from './PintadiscoMuseum.module.css';
 
 const numbers = new Intl.NumberFormat('es-MX');
@@ -29,7 +30,7 @@ export function PintadiscoMuseum({gallery,room}) {
         <div><dt>Releases pintados</dt><dd>{numbers.format(gallery.releaseCount)}</dd></div>
       </dl>}
     </header>
-    {exhibit ? <section className={styles.gallery} aria-label="Galería de portadas originales"
+    {exhibit ? <section className={styles.gallery} aria-label="Galería de dibujos de Pintadisco"
       onKeyDown={event=>{
         if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
           event.preventDefault();move(event.key==='ArrowRight' ? 1 : -1);
@@ -44,26 +45,28 @@ export function PintadiscoMuseum({gallery,room}) {
         }}>
         <div className={styles.floor} aria-hidden="true"/>
         <div className={styles.frames}>
-          {works.map((release,index)=>{
+          {works.map((drawing,index)=>{
             const offset=index-position;
-            return <button type="button" className={styles.frame} key={release.id} data-active={!offset}
-              aria-label={release.title} aria-current={!offset ? 'true' : undefined} tabIndex={offset ? -1 : 0}
+            return <button type="button" className={styles.frame} key={drawing.id} data-active={!offset}
+              aria-label={`${drawing.title} · ${drawing.member || 'Integrante de Musiclub'}`} aria-current={!offset ? 'true' : undefined} tabIndex={offset ? -1 : 0}
               aria-hidden={Math.abs(offset)>1 || undefined} onClick={()=>setPosition(index)}
               style={{'--offset':offset,'--depth':Math.abs(offset)}}>
-              {release.artwork ? <img src={release.artwork} alt="" width={520} height={520}
-                decoding="async" loading={Math.abs(offset)>1 ? 'lazy' : 'eager'} referrerPolicy="no-referrer"/>
-                : <UiIcon name="disc" size={72}/>}
+              <img src={drawing.drawing} alt={`Dibujo de ${drawing.title}`} width={360} height={360}
+                decoding="async" loading={Math.abs(offset)>1 ? 'lazy' : 'eager'}/>
             </button>;
           })}
         </div>
       </div>
       <div className={styles.plaque}>
-        <button type="button" aria-label="Portada anterior" disabled={position===0} onClick={()=>move(-1)}>←</button>
+        <button type="button" aria-label="Dibujo anterior" disabled={position===0} onClick={()=>move(-1)}>←</button>
         <div aria-live="polite" className={styles.caption}>
           <h2>{exhibit.title}</h2><p>{exhibit.artist}</p>
-          <span>{numbers.format(exhibit.paintings)} {exhibit.paintings===1?'partida calificada':'partidas calificadas'}</span>
+          <span>Dibujo de {exhibit.member || 'un integrante de Musiclub'}</span>
+          <div className={styles.drawingGrade}>
+            <strong>{exhibit.score}<small>/100</small></strong><span>{drawingModeLabels[exhibit.mode]}</span>
+          </div>
         </div>
-        <button type="button" aria-label="Siguiente portada" disabled={position===works.length-1} onClick={()=>move(1)}>→</button>
+        <button type="button" aria-label="Siguiente dibujo" disabled={position===works.length-1} onClick={()=>move(1)}>→</button>
       </div>
       <div className={styles.actions}>
         <span>{position+1} / {works.length}</span>
@@ -76,8 +79,8 @@ export function PintadiscoMuseum({gallery,room}) {
       </nav>}
     </section> : <section className={styles.empty}>
       <UiIcon name="disc" size={54}/>
-      <p>{gallery?'El museo abrirá con la primera portada calificada por el club.':'No pudimos abrir el museo en este momento.'}</p>
-      {gallery ? <Link href="/pintadisco">Abrir Pintadisco</Link> : <a href={nextRoom(room)}>Reintentar</a>}
+      <p>{gallery?'La sala espera su primer dibujo. Puedes exhibir el tuyo desde Mi Perfil.':'No pudimos abrir el museo en este momento.'}</p>
+      {gallery ? <Link href="/profile?tab=pintadisco#mis-partidas-pintadisco">Ver mis dibujos</Link> : <a href={nextRoom(room)}>Reintentar</a>}
     </section>}
   </main>;
 }

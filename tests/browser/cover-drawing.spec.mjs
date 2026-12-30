@@ -96,11 +96,20 @@ test('the Museo 3D uses completed club totals and can browse releases on any scr
     await page.getByRole('link',{name:'Museo 3D'}).click();
     await expect(page).toHaveURL(/\/pintadisco\/museo$/);
     await expect(page.getByRole('heading',{name:'Museo de Pintadisco'})).toBeVisible();
-    await expect(page.getByRole('region',{name:'Galería de portadas originales'})).toBeVisible();
+    const museum=page.getByRole('region',{name:'Galería de dibujos de Pintadisco'});
+    await expect(museum).toBeVisible();
     await expect(page.locator('dl[aria-label="Progreso del club"] dd')).toHaveText(['3','2']);
     await expect(page.getByRole('heading',{name:'Pinta: angine'})).toBeVisible();
-    await page.getByRole('button',{name:'Siguiente portada'}).click();
+    await expect(museum.getByText('Dibujo de Eugenio',{exact:true})).toBeVisible();
+    await expect(museum.getByText('87/100')).toBeVisible();
+    await expect(museum.getByText('Fácil · Microsurco')).toBeVisible();
+    const drawingPath=await page.locator('[aria-current=true] img').getAttribute('src');
+    expect(drawingPath).toMatch(/^\/api\/pinta-el-disco\/museo\//);
+    expect((await request.get(drawingPath)).headers()['content-type']).toBe('image/webp');
+    await page.getByRole('button',{name:'Siguiente dibujo'}).click();
     await expect(page.getByRole('heading',{name:'Pinta: ariana'})).toBeVisible();
+    await expect(museum.getByText('92/100')).toBeVisible();
+    await expect(museum.getByText('Medio',{exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:'Ver release'})).toHaveAttribute('href',/pinta-ariana/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   } finally {await request.delete(fixture);}
@@ -199,6 +208,8 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   let draft;
   let submissions=0;
   let submittedInk;
+  let openRounds=0;
+  let editAssessments=0;
   const firstGrade=Promise.withResolvers();
   const release={...first,artwork:first.cover,level:1,palette:[color]};
   const historical={id:'00000000-0000-4000-8000-000000000093', title:'Disco anterior',artist:'Música del club',
@@ -212,7 +223,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
       headers:{'x-pintudisco-level':'1','x-pintadisco-palette':color}}));
     await tab.route('**/api/pinta-el-disco/xp',async route=>{
       const method=route.request().method();
-      if (method==='POST') return route.fulfill({json:{roundId:awardId,level:1}});
+      if (method==='POST') {openRounds++;return route.fulfill({json:{roundId:awardId,level:1}});}
       if (method==='PUT') {
         submissions++;
         expect(route.request().headers()['x-pintudisco-round']).toBe(awardId);
@@ -228,16 +239,34 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
       return route.fulfill({json:{total:0}});
     });
     await tab.route('**/api/pinta-el-disco/partidas*',route=>{
-      if (route.request().method()==='PUT') {
+      const method=route.request().method();
+      if (method==='PATCH') {
+        const {id,revision,publish}=route.request().postDataJSON();
+        expect([id,revision]).toEqual([draft.id,draft.revision]);
+        draft.published_at=publish ? new Date().toISOString() : null;
+        return route.fulfill({json:{published_at:draft.published_at}});
+      }
+      if (method==='PUT') {
         const body=drawingDraftInput(route.request().postDataJSON());
         expect(body?.owner).toBe(profile.id);
         expect(body.revision).toBe(draft?.revision || 0);
+        const revised=body.assessment ? {total:96,shape:94,color:98,composition:96} : null;
+        if (revised) {
+          editAssessments++;
+          const edited=Buffer.from(body.assessment,'base64');
+          expect(edited).toHaveLength(64*64*4);
+          expect(edited).not.toEqual(submittedInk);
+          expect(body.roundId).toBe(awardId);
+        }
         draft={id:body.id,album_id:body.albumId,mode:body.mode,title:first.title,artist:first.artist,artwork:first.cover,
           drawing:body.drawing,preview:body.preview,progress:body.progress,completed:body.completed,
+          scored:submissions>1,score:revised?.total || (submissions>1?94:null),xp:705,level:1,published_at:null,
           round_id:body.roundId,revision:body.revision+1,updated_at:new Date().toISOString()};
-        return route.fulfill({json:{revision:draft.revision}});
+        return route.fulfill({json:{revision:draft.revision,revision_grade:revised}});
       }
       const params=new URL(route.request().url()).searchParams;
+      if (params.get('id')===historical.id) return route.fulfill({json:{release:{...second,artwork:second.cover},
+        draft:{...historical,mode:'medium',revision:0,scored:true,round_id:historical.id}}});
       if (params.has('id')) return route.fulfill({json:{release,draft}});
       if (params.has('album')) return route.fulfill({json:{draft:draft||null}});
       return route.fulfill({json:{drawings:draft?[draft,historical]:[historical],more:false}});
@@ -312,6 +341,29 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await expect(result.getByRole('status')).toContainText('+705 XP');
     await expect.poll(()=>draft.completed).toBe(true);
     expect(submissions).toBe(2);
+    await restored.goto('/profile?tab=pintadisco');
+    const finished=restored.getByRole('article').filter({hasText:first.title});
+    await finished.getByRole('button',{name:'Exhibir públicamente'}).click();
+    await expect(finished.getByRole('button',{name:'Retirar del Museo'})).toBeVisible();
+    await finished.getByRole('button',{name:'Retirar del Museo'}).click();
+    await expect(finished.getByRole('button',{name:'Exhibir públicamente'})).toBeVisible();
+    await finished.getByRole('link',{name:'Editar dibujo'}).click();
+    await expect(meter).toHaveAttribute('value','100');
+    await restored.getByRole('button',{name:'Borrar zona'}).click();
+    await fillZones(restored,0,1);
+    await expect(meter).not.toHaveAttribute('value','100');
+    await expect(swatch).toBeEnabled();
+    const beforeEdit=openRounds;
+    await restored.getByRole('button',{name:'Calificar mi portada'}).click();
+    await expect(result).toContainText('96/100');
+    await expect(result.getByRole('status')).toContainText('705 XP de la partida original');
+    expect([submissions,openRounds,editAssessments]).toEqual([2,beforeEdit,1]);
+    await restored.goto('/profile?tab=pintadisco');
+    await archived.getByRole('link',{name:'Empezar a pintar'}).click();
+    await expect(restored.getByRole('img',{name:'Lienzo para dibujar'})).toBeVisible();
+    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Medio');
+    await expect(meter).toHaveAttribute('value','0');
+    expect(openRounds).toBe(beforeEdit);
   } finally {
     firstGrade.resolve();
     await device.close();

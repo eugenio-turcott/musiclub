@@ -3,11 +3,11 @@ import {authenticatedFetch} from './authenticatedFetch';
 const endpoint = '/api/pinta-el-disco/partidas';
 const prefix = owner => `musiclub:pintadisco:${owner}:`;
 const storageKey = (owner,id) => prefix(owner)+id;
-const localRecord = ({snapshot,title,artist,artwork,release,time}) => ({
+const localRecord = ({snapshot,title,artist,artwork,release,time,scored,xp,level}) => ({
   id:snapshot.id,album_id:snapshot.albumId,mode:snapshot.mode,
   revision:snapshot.revision,round_id:snapshot.roundId,completed:snapshot.completed,
   progress:snapshot.progress,preview:snapshot.preview,drawing:snapshot.drawing,title,artist,artwork,updated_at:time,
-  local:true,release,
+  local:true,release,scored,xp,level,
 });
 
 export async function readCoverDrawings(params, signal) {
@@ -15,6 +15,14 @@ export async function readCoverDrawings(params, signal) {
   if (response.status === 404) return null;
   if (!response.ok) throw Error('No pudimos cargar tus partidas.');
   return response.json();
+}
+
+export async function setMuseumExhibit({id,revision,publish}) {
+  const response = await authenticatedFetch(endpoint,{method:'PATCH',signal:AbortSignal.timeout(12000),headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id,revision,publish})});
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || 'No pudimos actualizar tu exhibición.');
+  return body;
 }
 
 export function localCoverDrawings(owner) {
@@ -29,13 +37,13 @@ export function localCoverDrawings(owner) {
 }
 
 export function preferSavedDrawing(remote, local) {
-  if (!local || (remote?.completed && local.completed)) return remote || local;
-  if (remote && remote.id !== local.id && remote.updated_at > local.updated_at) return remote;
+  if (!local) return remote || null;
+  if (remote && remote.updated_at > local.updated_at && (remote.completed || remote.id !== local.id)) return remote;
   if (remote?.id === local.id && remote.revision > local.revision) {
     // A conflicting local edit can still be continued as its own drawing.
-    return {...local,id:crypto.randomUUID(),revision:0,recovering:local.id};
+    return {...local,scored:remote.scored,xp:remote.xp,level:remote.level,id:crypto.randomUUID(),revision:0,recovering:local.id};
   }
-  return local;
+  return {...local,scored:remote?.scored ?? local.scored,xp:remote?.xp ?? local.xp,level:remote?.level ?? local.level};
 }
 
 export async function syncLocalCoverDrawing(owner,id) {
@@ -53,7 +61,8 @@ export async function syncLocalCoverDrawing(owner,id) {
 export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   const id = draft?.id || crypto.randomUUID();
   const key = storageKey(owner,id);
-  const metadata = {title:release.title,artist:release.artist,artwork:release.artwork || release.thumb || release.cover,release};
+  const metadata = {title:release.title,artist:release.artist,artwork:release.artwork || release.thumb || release.cover,release,
+    scored:draft?.scored,xp:draft?.xp,level:draft?.level};
   let revision = draft?.revision || 0;
   let read = null;
   let pending = null;
@@ -102,7 +111,7 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
       if (keepalive && body.length > 60000) return;
       try {
         const response = await authenticatedFetch(endpoint,{method:'PUT',
-          headers:{'Content-Type':'application/json'},body,keepalive,signal:AbortSignal.timeout(12000)});
+          headers:{'Content-Type':'application/json'},body,keepalive,signal:AbortSignal.timeout(record.snapshot.assessment ? 25000 : 12000)});
         if (!response.ok) {
           conflicted = response.status === 409;
           const savedLocally = keep(pending || record);
@@ -110,7 +119,8 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
             savedLocally ? 'Guardado en este dispositivo. Falta sincronizar.' : 'No pudimos guardar. Intenta de nuevo.');
           return;
         }
-        ({revision} = await response.json());
+        const stored = await response.json();
+        ({revision} = stored);
         if (pending === record) {
           pending = null;
           try {
@@ -127,13 +137,14 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
           keep(pending);
         }
         if (!pending && !read) onStatus('Guardado en Mi Perfil');
+        return stored;
       } catch {
         onStatus(keep(pending || record) ? 'Guardado en este dispositivo. Falta sincronizar.' : 'No pudimos guardar. Intenta de nuevo.');
       }
     };
     lastUpload = Date.now();
     inFlight = operation();
-    try {await inFlight;}
+    try {return await inFlight;}
     finally {
       inFlight = null;
       if ((pending && pending !== record) || read) {
@@ -149,12 +160,16 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   }
 
   return {
-    edit(next, finished, completedRound) {
+    async edit(next, finished, completedRound, assessment) {
       if (completedRound) settledRound = completedRound;
-      read = next;
+      if (assessment && pending?.snapshot.assessment && !read) return flush();
+      read = assessment ? () => ({...next(),assessment}) : next;
       completed = finished;
       onStatus('Guardando partida…');
-      if (finished) void flush();
+      if (finished) {
+        if (assessment && inFlight) await inFlight;
+        return flush();
+      }
       else schedule();
     },
     flush,

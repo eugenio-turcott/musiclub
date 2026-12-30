@@ -51,6 +51,10 @@
 .caption h2 { margin: 0; font-size: clamp(1.2rem,3.4vw,2.65rem); line-height: 1.05; }
 .caption p { margin: 4px 0; color: #dcc9ec; }
 .caption span { color: #dcf8ae; font-size: .81rem; font-weight: 800; }
+.drawingGrade { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+.drawingGrade strong { font-size: clamp(1.2rem,3vw,1.9rem); line-height: 1; color: #dcf8ae; }
+.drawingGrade small { font-size: .6em; }
+.drawingGrade span { padding: 5px 9px; border-radius: 999px; background: #443055; color: #ffe5f6; }
 .actions,.rooms { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 6px 12px 14px; color: #cdb5df; font-size: .8rem; }
 .actions a,.rooms a,.empty a { display: inline-flex; align-items: center; gap: 7px; color: #ffaad2; font-weight: 800; min-height: 36px; }
 .rooms { background: #261c36; padding: 6px 10px; }

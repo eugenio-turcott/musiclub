@@ -1,30 +1,29 @@
 import 'server-only';
-import {unstable_cache} from 'next/cache';
 import {guideDatabase} from './pintadiscoGuides';
 import {readRelatedRows} from './readRelatedRows.mjs';
-import {drawingArtwork} from '../utils/coverDrawingSources.mjs';
 import {releasePath} from '../utils/releaseIdentity.cjs';
 
 const ROOM_SIZE = 9;
 
-export const readPintadiscoMuseum = unstable_cache(async room => {
+export async function readPintadiscoMuseum(room) {
   const db = guideDatabase();
   const start = room * ROOM_SIZE;
-  const {data:rows,error} = await db.from('pintadisco_museum_releases')
-    .select('album_id,paintings,total_paintings,total_releases')
-    .order('last_painted',{ascending:false}).order('album_id').range(start,start+ROOM_SIZE-1);
-  if (error) throw new Error('No se pudo abrir el Museo de Pintadisco.');
-  const originals = await readRelatedRows(db,'albums','id,album_name,artist_name,image_url,release_type','id',rows.map(row=>row.album_id));
+  const [display,progress] = await Promise.all([
+    db.from('pintadisco_museum_drawings').select('id,album_id,title,artist,mode,member,score',{count:'exact'})
+      .order('published_at',{ascending:false}).order('id').range(start,start+ROOM_SIZE-1),
+    db.from('pintadisco_museum_releases').select('total_paintings,total_releases').limit(1),
+  ]);
+  if (display.error || progress.error) throw new Error('No se pudo abrir el Museo de Pintadisco.');
+  const ids = [...new Set(display.data.map(row=>row.album_id))];
+  const originals = await readRelatedRows(db,'albums','id,album_name,artist_name,release_type','id',ids);
   const albums = new Map(originals.map(album=>[album.id,album]));
   return {
-    paintings:Number(rows[0]?.total_paintings || 0),
-    releaseCount:Number(rows[0]?.total_releases || 0),
-    roomCount:Math.ceil(Number(rows[0]?.total_releases || 0)/ROOM_SIZE),
-    releases:rows.map(row=>{
-      const album = albums.get(row.album_id);
-      return {id:row.album_id,paintings:row.paintings,title:album?.album_name || 'Portada del archivo',
-        artist:album?.artist_name,artwork:drawingArtwork(album?.image_url),path:album ? releasePath(album) : null};
+    paintings:Number(progress.data[0]?.total_paintings || 0),
+    releaseCount:Number(progress.data[0]?.total_releases || 0),
+    roomCount:Math.ceil((display.count || 0)/ROOM_SIZE),
+    releases:display.data.map(({id,title,artist,mode,member,score,album_id})=>{
+      const album = albums.get(album_id);
+      return {id,title,artist,mode,member,score,drawing:`/api/pinta-el-disco/museo/${id}`,path:album ? releasePath(album) : null};
     }),
   };
-},['pintadisco-museum-v1380', process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL || 'local'],
-{revalidate:90});
+}

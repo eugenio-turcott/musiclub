@@ -14,6 +14,7 @@ const server=http.createServer(async(request,response)=>{
     tables.albums.splice(0, tables.albums.length, ...tables.albums.filter(album => !ids.includes(album.id)));
     tables.public_reviews.splice(0,tables.public_reviews.length,...tables.public_reviews.filter(review=>!ids.includes(review.album_id)));
     tables.pintadisco_museum_releases=[];
+    tables.pintadisco_museum_drawings=[];
     if (request.method === 'POST') {
       for (const [index, id] of ids.entries()) {
         const cover = ['angine','ariana','don-toliver'][index];
@@ -24,6 +25,10 @@ const server=http.createServer(async(request,response)=>{
           tables.public_reviews.push({...tables.public_reviews[0],id:`pinta-review-${index}`,album_id:id});
           tables.pintadisco_museum_releases.push({album_id:id,paintings:index+1,total_paintings:3,total_releases:2,
             last_painted:`2026-12-30T10:00:0${index}Z`});
+          const preview=await fs.readFile('public'+image_url);
+          tables.pintadisco_museum_drawings.push({id,album_id:id,title:`Pinta: ${cover}`,artist:'Artista de Prueba',
+            member:index?'Abel':'Eugenio',mode:index?'medium':'easy-c',score:index?92:87,
+            preview:`data:image/webp;base64,${preview.toString('base64')}`,published_at:`2026-12-30T10:00:0${index}Z`});
         }
       }
     }

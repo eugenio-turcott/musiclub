@@ -83,10 +83,10 @@ async function loadRound(release, mode, signal, progress, saved) {
     signal.throwIfAborted();
     progress(62, 'Extrayendo los colores');
     const palette=artwork.headers.get('X-Pintadisco-Palette')?.split(',')||release.palette;
-    const savedLayout=saved?.drawing.regions ? saved.drawing : null;
+    const savedLayout=saved?.drawing?.regions ? saved.drawing : null;
     const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded,savedLayout});
     let savedImage;
-    if (saved?.drawing.image) {
+    if (saved?.drawing?.image) {
       savedImage = new window.Image();
       savedImage.src = saved.drawing.image;
       await savedImage.decode();
@@ -141,7 +141,8 @@ function RoundResult({release, frame, result, mode, xp, onNext, onShare}) {
       <strong>{result.total}<small>/100</small></strong>
       <span>de parecido visual</span>
       <p className={styles.xpResult} role="status">
-        {xp.saved ? `+${xp.value.toLocaleString('es-MX')} XP · Nivel ${xp.level} · ${mode}`
+        {xp.revised ? `${xp.value.toLocaleString('es-MX')} XP de la partida original`
+          : xp.saved ? `+${xp.value.toLocaleString('es-MX')} XP · Nivel ${xp.level} · ${mode}`
           : `${xp.value.toLocaleString('es-MX')} XP posibles · Inicia sesión para sumar XP en tu próxima partida`}
       </p>
       <dl>{[['Formas', result.shape], ['Color', result.color], ['Composición', result.composition]].map(([label, value]) =>
@@ -291,8 +292,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       if (controller.signal.aborted) return;
       const draft=preferSavedDrawing(response?.draft,local);
       const release=response?.release||local?.release;
-      if (!draft||!release||draft.completed) {
-        setMessage('La partida ya terminó o no está disponible.');
+      if (!draft||!release) {
+        setMessage('La partida no está disponible.');
         setPhase('error');
         return;
       }
@@ -323,7 +324,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     setPhase('field');
   }
 
-  const editDrawing=useCallback((snapshot,finished,completedRound)=>writer.current?.edit(snapshot,finished,completedRound),[]);
+  const editDrawing=useCallback((snapshot,finished,completedRound,assessment)=>
+    writer.current?.edit(snapshot,finished,completedRound,assessment),[]);
 
   async function grade(input) {
     const signal = request.current?.signal;
@@ -346,7 +348,14 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       let scores;
       let credit;
       let completedRound;
-      if (user?.id) {
+      const revision = user?.id && round.draft?.scored && round.draft.round_id;
+      if (revision) {
+        const saved = await input.complete(revision,btoa(String.fromCharCode(...ink)));
+        if (signal.aborted) return;
+        if (!saved?.revision_grade) throw new Error('Falta la nueva calificación.');
+        scores = saved.revision_grade;
+        credit = {revised:true, value:round.draft.xp ?? 0};
+      } else if (user?.id) {
         let session = await awardSession.current;
         if (signal.aborted) return;
         if (!session) {
@@ -364,7 +373,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
         scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
         credit = {saved:false, value:paintingXP(round.release.level, mode, scores.total,2)};
       }
-      input.complete(completedRound);
+      if (!revision) void input.complete(completedRound);
       gradeInput.current = null;
       setResult({...scores, image});
       setXP(credit);

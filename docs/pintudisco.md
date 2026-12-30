@@ -28,11 +28,13 @@ Con sesión iniciada, Pintadisco guarda el dibujo, su avance y una miniatura pri
 
 Pulsa tu XP de Pintadisco para abrir la pestaña de partidas en Mi Perfil. Las partidas anteriores al guardado de dibujos muestran la calificación, la XP y la portada original si está disponible. El historial usa los resultados ya registrados en la cuenta.
 
+«Editar dibujo» abre una partida terminada con su lienzo y avance guardados. En Fácil, usa «Borrar zona» para volver a pintar una figura ya completada. «Empezar a pintar» abre en blanco una partida antigua que sólo conservaba la nota, con el modo equivalente actual. El antiguo Fácil corresponde a Medio. La edición se guarda sobre la misma partida y puede recibir una nota nueva. La XP sigue siendo la de la primera calificación. Si el dibujo estaba en el Museo, guardar cambios lo retira hasta que termines y vuelvas a exhibirlo.
+
 El juego conserva una copia local mientras se sincroniza. Mi Perfil muestra las copias de ese dispositivo y permite reintentar la sincronización. Si se edita el mismo dibujo en dos dispositivos, la versión más reciente de la cuenta se conserva y la copia local se puede continuar por separado. Aplica `supabase/migrations/20261230142800_pintadisco_drawings.sql` antes de publicar el guardado de partidas.
 
 ## Museo
 
-El Museo 3D en `/pintadisco/museo` presenta las portadas originales de los releases que el club pintó y muestra sus partidas calificadas. Funciona con botones, flechas del teclado y gestos táctiles. La galería pública usa cifras agrupadas por release. El historial y los dibujos están en Mi Perfil. Aplica `supabase/migrations/20261230175646_pintadisco_history_and_museum.sql` antes de publicar esta versión.
+El Museo 3D en `/pintadisco/museo` presenta los dibujos que los integrantes eligen exhibir. Muestra la nota, el modo y el nombre público del autor. Funciona con botones, flechas del teclado y gestos táctiles. Desde Mi Perfil, cada integrante puede exhibir un dibujo calificado y retirarlo cuando quiera. Aplica `supabase/migrations/20261230184934_pintadisco_member_exhibits.sql` después de la migración del historial y antes de publicar esta versión.
 
 ## Contornos de Medio
 

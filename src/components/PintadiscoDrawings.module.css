@@ -17,6 +17,10 @@
 .progress strong { color: #dcfc9e; font-variant-numeric: tabular-nums; }
 .progress progress { grid-column: 1/-1; accent-color: #c7ef8c; width: 100%; height: 9px; }
 .resume { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1d4ff2b; padding-top: 8px; color: #ffa8d0; font-weight: 750; }
+.museumNote { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; color: #e2cde9; font-size: .88rem; }
+.museumNote a,.exhibit { display: inline-flex; align-items: center; gap: 7px; color: #ffa8d0; font-weight: 750; }
+.exhibit { min-height: 38px; justify-content: center; border: 1px solid #ffa8d05a; background: #ffa8d012; border-radius: 8px; font-size: .8rem; }
+.exhibit[aria-pressed='true'] { color: #dcfc9e; border-color: #dcfc9e59; }
 .desktopHint { display: none; }
 @media (max-width: 759px), (hover: none), (pointer: coarse) {
   .resume { display: none; }

@@ -2,13 +2,11 @@
 
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
-import {localCoverDrawings,readCoverDrawings,syncLocalCoverDrawing} from '../services/pintadiscoDrawings';
-import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {localCoverDrawings,readCoverDrawings,setMuseumExhibit,syncLocalCoverDrawing} from '../services/pintadiscoDrawings';
+import {drawingModeLabels} from '../utils/pintadiscoDrawingDraft.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './PintadiscoDrawings.module.css';
 
-const modes = {easy:'Fácil',medium:'Medio',hard:'Difícil',
-  ...Object.fromEntries(NUMBERED_OPTIONS.map(mode=>[mode.id,`Fácil · ${mode.title}`]))};
 const percent = new Intl.NumberFormat('es-MX',{maximumFractionDigits:1});
 const date = new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'});
 
@@ -38,10 +36,9 @@ export function PintadiscoDrawings({owner}) {
         .map(item=>[item.round_id,item]));
       for (const local of locals) {
         const saved = list.get(local.id) || historical.get(local.round_id);
-        if (saved?.preview && saved.completed) continue;
+        if (saved?.preview && saved.completed && saved.updated_at>=local.updated_at) continue;
         if (saved) list.delete(saved.id);
-        list.set(local.id,{...local,score:saved?.score,xp:saved?.xp,level:saved?.level,
-          completed:saved?.completed || local.completed});
+        list.set(local.id,{...local,score:saved?.score,xp:saved?.xp,level:saved?.level});
       }
       setResult({drawings:[...list.values()].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)),more:data?.more});
     }).catch(()=>{
@@ -66,11 +63,28 @@ export function PintadiscoDrawings({owner}) {
     }
   }
 
+  async function exhibit(item) {
+    setSyncing(item.id);
+    setNotice('');
+    try {
+      const updated = await setMuseumExhibit({id:item.id,revision:item.revision,publish:!item.published_at});
+      setResult(current=>({...current,drawings:current.drawings.map(drawing=>drawing.id===item.id ? {...drawing,...updated} : drawing)}));
+      setNotice(updated.published_at ? 'Tu dibujo ya está en el Museo.' : 'Tu dibujo se retiró del Museo.');
+    } catch (failure) {
+      setNotice(failure.message);
+      setRefresh(value=>value+1);
+    } finally {setSyncing(null);}
+  }
+
   const {drawings,more} = result;
   return <section ref={section} id="mis-partidas-pintadisco" aria-label="Mis partidas de Pintadisco" className={styles.collection}>
     {loading ? <p role="status">Cargando tus partidas…</p> : <>
     {error&&<div role="alert" className={styles.notice}>{error} <button type="button" onClick={()=>setRefresh(value=>value+1)}>Reintentar</button></div>}
     {notice&&<div role="status" className={styles.notice}>{notice}</div>}
+    {drawings.length>0 && <div className={styles.museumNote}>
+      <span>Si exhibes un dibujo, será público junto con tu nombre, su nota y el modo.</span>
+      <Link href="/pintadisco/museo">Ver Museo 3D <UiIcon name="arrow" size={16}/></Link>
+    </div>}
     {!drawings.length && !error && <div className={styles.empty}>
       <UiIcon name="palette" size={39}/>
       <strong>Tus portadas aparecerán aquí</strong>
@@ -88,7 +102,7 @@ export function PintadiscoDrawings({owner}) {
         <div className={styles.details}>
           <h3>{item.title || 'Portada de una partida anterior'}</h3>
           <p>{item.artist}</p>
-          <small>{modes[item.mode]}</small>
+          <small>{drawingModeLabels[item.mode]}</small>
           {item.score != null && <div className={styles.grade}>
             <strong>{item.score}<small>/100</small></strong><span>+{percent.format(item.xp)} XP</span>
           </div>}
@@ -97,12 +111,15 @@ export function PintadiscoDrawings({owner}) {
             <progress id={`painted-${item.id}`} max="100" value={item.progress}/>
           </div>}
           {!item.preview&&<small>Dibujo original no guardado · {date.format(new Date(item.updated_at))}</small>}
-          {!item.completed&&<>
-            <Link className={styles.resume} href={`/pintadisco?continuar=${item.id}`}>
-              Continuar <UiIcon name="arrow" size={17}/>
-            </Link>
-            <small className={styles.desktopHint}>Continúa en computadora</small>
-          </>}
+          <Link className={styles.resume} href={`/pintadisco?continuar=${item.id}`}>
+            {item.completed ? (item.preview ? 'Editar dibujo' : 'Empezar a pintar') : 'Continuar'} <UiIcon name="arrow" size={17}/>
+          </Link>
+          <small className={styles.desktopHint}>Continúa en computadora</small>
+          {item.preview && item.completed && item.score!=null && item.revision && !item.local &&
+            <button className={styles.exhibit} type="button" aria-pressed={Boolean(item.published_at)} disabled={syncing!==null}
+              onClick={()=>void exhibit(item)}>
+              <UiIcon name="image" size={16}/> {item.published_at ? 'Retirar del Museo' : 'Exhibir públicamente'}
+            </button>}
           {item.local&&<button className={styles.sync} type="button" disabled={syncing!==null} onClick={()=>void synchronize(item.id)}>
             {syncing===item.id ? 'Sincronizando…' : 'Sincronizar copia local'}
           </button>}

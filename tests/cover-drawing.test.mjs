@@ -260,7 +260,7 @@ test('cover search finds titles, artists and symbol-only releases without using 
   assert.deepEqual(searchDrawingReleases(releases,'?').map(item=>item.id),['c']);
 });
 
-test('the private history joins earned XP without duplicate or invented drawings, and the museum reads only aggregates',async()=>{
+test('editing keeps the original award and the museum only shows finished drawings their owners exhibit',async()=>{
   const owner='00000000-0000-4000-8000-000000000081';
   const other='00000000-0000-4000-8000-000000000082';
   const firstAlbum='00000000-0000-4000-8000-000000000091';
@@ -273,12 +273,16 @@ test('the private history joins earned XP without duplicate or invented drawings
       create table auth.users(id uuid primary key); insert into auth.users values ('${owner}'),('${other}');
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       create table public.albums(id uuid primary key, album_name text, artist_name text);
+      create table public.public_profiles(id uuid primary key, name text);
+      grant select on public.public_profiles to service_role;
+      insert into public.public_profiles values ('${owner}','Pintora de prueba');
       grant select on public.albums to authenticated, service_role;
       insert into public.albums values ('${firstAlbum}','Disco con dibujo','Yo'),('${secondAlbum}','Disco del historial','Otro');`);
     await db.exec(migration('20261228180000_pintudisco_xp'));
     await db.exec('alter table public.pintudisco_rounds add column ruleset smallint not null default 1');
     await db.exec(migration('20261230142800_pintadisco_drawings'));
     await db.exec(migration('20261230175646_pintadisco_history_and_museum'));
+    await db.exec(migration('20261230184934_pintadisco_member_exhibits'));
     await db.exec(`insert into public.pintudisco_rounds(id,user_id,album_id,artwork_url,mode,level,score,shape,color,composition,completed_at) values
       ('${storedRound}','${owner}','${firstAlbum}','/portada.png','hard',1,85,85,85,85,now()),
       (gen_random_uuid(),'${owner}','${secondAlbum}','/archivo.png','easy',1,84,84,84,84,now()),
@@ -292,11 +296,23 @@ test('the private history joins earned XP without duplicate or invented drawings
     assert.deepEqual(rows,[{title:'Disco con dibujo',preview:'data:image/webp;base64,UklGRg==',progress:100,score:85,xp:4675},
       {title:'Disco del historial',preview:null,progress:null,score:84,xp:1260}]);
     await assert.rejects(db.query('select * from public.pintadisco_museum_releases'),/permission denied/i);
+    await assert.rejects(db.query('select * from public.pintadisco_museum_drawings'),/permission denied/i);
     await db.exec('set role anon;');
     await assert.rejects(db.query('select * from public.pintadisco_account_history'),/permission denied/i);
     await db.exec('set role service_role;');
     const museum = await db.query('select paintings,total_paintings::int,total_releases::int from public.pintadisco_museum_releases order by paintings');
     assert.deepEqual(museum.rows,[{paintings:1,total_paintings:3,total_releases:2},{paintings:2,total_paintings:3,total_releases:2}]);
+    assert.equal((await db.query('select id from public.pintadisco_museum_drawings')).rows.length,0);
+    await db.exec(`update public.pintadisco_drawings set published_at=now() where round_id='${storedRound}';`);
+    assert.deepEqual((await db.query('select mode,member,score from public.pintadisco_museum_drawings')).rows,
+      [{mode:'hard',member:'Pintora de prueba',score:85}]);
+    await db.exec(`update public.pintadisco_drawings set completed=false,published_at=null,revising=true where round_id='${storedRound}';`);
+    assert.equal((await db.query('select id from public.pintadisco_museum_drawings')).rows.length,0);
+    await assert.rejects(db.exec(`update public.pintadisco_drawings set published_at=now() where round_id='${storedRound}';`),/pintadisco_publication_completed/i);
+    await db.exec(`update public.pintadisco_drawings set completed=true,published_at=now(),revision_grade='{"total":92}' where round_id='${storedRound}';`);
+    assert.equal((await db.query('select score from public.pintadisco_museum_drawings')).rows[0].score,92);
+    await db.exec(`set role authenticated; set request.jwt.claim.sub = '${owner}';`);
+    assert.deepEqual((await db.query(`select score,xp from public.pintadisco_account_history where round_id='${storedRound}'`)).rows,[{score:92,xp:4675}]);
   } finally {await db.close();}
 });
 

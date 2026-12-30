@@ -1,10 +1,13 @@
-import {NUMBERED_SETTINGS} from './pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,NUMBERED_SETTINGS} from './pintadiscoParameters.mjs';
 import {numberedDensity} from './pintadiscoGuides.mjs';
 import {PINTADISCO_MODE_XP} from './pintudiscoRules.mjs';
 
 export const DRAWING_ID = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 export const DRAWING_BODY_LIMIT = 4750000;
 export const isDrawingMode = value => Object.hasOwn(PINTADISCO_MODE_XP, value);
+export const editableDrawingMode = mode => mode === 'easy' ? 'medium' : mode;
+export const drawingModeLabels = {easy:'Fácil',medium:'Medio',hard:'Difícil',
+  ...Object.fromEntries(NUMBERED_OPTIONS.map(mode=>[mode.id,`Fácil · ${mode.title}`]))};
 const shade = /^#[a-f\d]{6}$/i;
 const payload = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -39,16 +42,17 @@ function validLayout({palette, regions, fills}, mode) {
 
 export function drawingDraftInput(value) {
   if (!value || typeof value !== 'object') return null;
-  const {id, writeId, owner, albumId, roundId, mode, revision, completed, progress, preview, drawing} = value;
+  const {id, writeId, owner, albumId, roundId, mode, revision, completed, progress, preview, drawing, assessment} = value;
   if (!DRAWING_ID.test(id) || !DRAWING_ID.test(writeId) || !DRAWING_ID.test(owner) || !DRAWING_ID.test(albumId) ||
       (roundId != null && !DRAWING_ID.test(roundId)) ||
       !isDrawingMode(mode) || !Number.isInteger(revision) || revision < 0 || revision >= 2147483647 ||
       typeof completed !== 'boolean' || !Number.isFinite(progress) || progress < 0 || progress > 100 ||
       !(imageData(preview, 'webp', 131072) || imageData(preview, 'png', 131072)) ||
-      !drawing || typeof drawing !== 'object') return null;
+      !drawing || typeof drawing !== 'object' || (assessment != null &&
+        (!completed || !roundId || typeof assessment !== 'string' || assessment.length !== 21848 || !payload.test(assessment)))) return null;
 
   const numbered = numberedDensity(mode) > 0;
   if (numbered ? !validLayout(drawing, mode) : !imageData(drawing.image, 'png', 4400000)) return null;
-  return {id,writeId,owner,albumId,roundId:roundId ?? null,mode,revision,completed,progress,preview,
+  return {id,writeId,owner,albumId,roundId:roundId ?? null,mode,revision,completed,progress,preview,assessment,
     drawing:numbered ? {palette:drawing.palette,regions:drawing.regions,fills:drawing.fills} : {image:drawing.image}};
 }

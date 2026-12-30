@@ -47,10 +47,10 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   const zoomAnchor = useRef(null);
   const stroke = useRef(null);
   const history = useRef([]);
-  const zoneColors = useRef(draft?.drawing.fills?.slice() || []);
+  const zoneColors = useRef(draft?.drawing?.fills?.slice() || []);
   const pixelBuffer = useRef(null);
   const pixelsPainted = useRef(0);
-  const packedLayout = useRef(draft?.drawing.regions);
+  const packedLayout = useRef(draft?.drawing?.regions);
   const previewCanvas = useRef(null);
   const {frame, monoGuide, regions, paths, numberedGuide, numberedRaster}=reference;
   const numbered=Boolean(numberedGuide);
@@ -93,6 +93,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     : chosenNumber;
   const chooseColor = hue => {
     setColor(hue);
+    if (tool === 'erase-zone') setTool('fill');
     if (tool === 'erase' || tool === 'dropper') setTool('brush');
   };
   const swatch = hue => {
@@ -248,27 +249,30 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     setUndoAvailable(true);
   }
 
-  function saveDrawing(completed = false, completedRound) {
+  function saveDrawing(completed = false, completedRound, assessment) {
     if (!onEdit) return;
     const source = paint.current;
-    onEdit(() => {
+    return onEdit(() => {
       if (!previewCanvas.current) {
         previewCanvas.current = document.createElement('canvas');
-        previewCanvas.current.width = 144;
-        previewCanvas.current.height = 144;
       }
       const thumb = previewCanvas.current;
-      const width = Math.min(thumb.width, thumb.height * frame.width / frame.height);
-      const height = width * frame.height / frame.width;
-      const ctx = thumb.getContext('2d');
-      ctx.fillStyle = '#fffdf7';
-      ctx.fillRect(0,0,thumb.width,thumb.height);
-      ctx.drawImage(source,(thumb.width-width)/2,(thumb.height-height)/2,width,height);
+      function thumbnail(size) {
+        thumb.width = thumb.height = size;
+        const width = Math.min(size,size * frame.width / frame.height);
+        const height = width * frame.height / frame.width;
+        const ctx = thumb.getContext('2d');
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0,0,size,size);
+        ctx.drawImage(source,(size-width)/2,(size-height)/2,width,height);
+        return thumb.toDataURL('image/webp',.8);
+      }
+      const preview = thumbnail(completed ? 360 : 144);
       if (numbered) packedLayout.current ??= packZones(regions);
-      return {progress:measure(source),preview:thumb.toDataURL('image/webp',.75),
+      return {progress:measure(source),preview:preview.length>131072 ? thumbnail(144) : preview,
         drawing:numbered ? {palette:reference.palette,regions:packedLayout.current,
           fills:Array.from({length:regions.count+1},(_,id) => zoneColors.current[id] || 0)} : {image:source.toDataURL()}};
-    },completed,completedRound);
+    },completed,completedRound,assessment);
   }
 
   function undo() {
@@ -363,9 +367,10 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   function fill(ctx, position) {
     if(numbered){
       const id=numberedZone(position);
-      const number=activeNumber;
-      if(!number || id<=0 || zoneColors.current[id]===number)return;
-      remember(ctx,{id,number:zoneColors.current[id] || 0});
+      const previous=zoneColors.current[id] || 0;
+      const number=tool==='erase-zone' ? 0 : activeNumber;
+      if(id<=0 || number===previous || (tool==='fill' && !number))return;
+      remember(ctx,{id,number:previous});
       updateZoneColor(ctx,id,number);
       saveDrawing();
       return;
@@ -419,7 +424,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
         position.y < frame.y || position.y >= frame.y + frame.height) return;
     if (tool === 'dropper') {pickColor(position.x / frame.width, position.y / frame.height); return;}
     const ctx = context();
-    if (tool === 'fill') {fill(ctx, position); updatePaintMeter(); return;}
+    if (tool === 'fill' || tool === 'erase-zone') {fill(ctx, position); updatePaintMeter(); return;}
     remember(ctx);
     event.currentTarget.setPointerCapture(event.pointerId);
     stroke.current = {pointer: event.pointerId, last: position, tool, color, size:brushSize};
@@ -468,7 +473,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const source = paint.current;
     onSubmit({
       snapshot: () => ({...readDrawing(source, frame), image: source.toDataURL()}),
-      complete: roundId => saveDrawing(true,roundId),
+      complete: (roundId, assessment) => saveDrawing(true,roundId,assessment),
     });
   }
 
@@ -524,6 +529,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
         {medium&&<Tool icon="pencil" label="Lápiz de grosor fijo" aria-pressed={tool === 'pencil'} onClick={() => setTool('pencil')}/>}
         {!numbered&&<Tool icon="brush" label="Pincel" aria-pressed={tool === 'brush'} onClick={() => setTool('brush')}/>}
         {(medium||numbered)&&<Tool icon="paintBucket" label="Rellenar" aria-pressed={tool === 'fill'} onClick={() => setTool('fill')}/>}
+        {numbered&&<Tool icon="eraser" label="Borrar zona" aria-pressed={tool === 'erase-zone'} onClick={() => setTool('erase-zone')}/>}
         {medium&&<Tool icon="eyedropper" label="Gotero" aria-pressed={tool === 'dropper'} onClick={() => setTool('dropper')}/>}
         {!numbered&&<Tool icon="eraser" label="Borrar" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}/>}
         <Tool icon="undo" label="Deshacer" disabled={!undoAvailable} onClick={undo}/>

@@ -3,7 +3,7 @@ import {readPintadiscoMuseum} from '../../../server/pintadiscoMuseum';
 
 export const metadata = {
   title:'Museo de Pintadisco — Musiclub',
-  description:'Recorre la galería 3D de portadas pintadas por el club.',
+  description:'Recorre la galería 3D de dibujos exhibidos por integrantes del club, con sus calificaciones y modos.',
   alternates:{canonical:'https://www.musiclub.org/pintadisco/museo'},
 };
 
