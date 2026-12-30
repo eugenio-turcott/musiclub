@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.7.5",
+    "latestVersion": "V.13.7.6",
     "date": "2026-12-28",
     "updatedAt": "2026-12-30",
     "title": "Prensa tu vinilo",
@@ -13,6 +13,16 @@
       {
         "title": "Mejoras del club",
         "changes": [
+          {
+            "title": "Paleta abierta y colores completados",
+            "description": "Los números terminados muestran una palomita y se desactivan. Más colores queda siempre abierto.",
+            "type": "improvement"
+          },
+          {
+            "title": "Avance del lienzo más legible",
+            "description": "El porcentaje aparece debajo de Lienzo pintado con un tamaño mayor.",
+            "type": "design"
+          },
           {
             "title": "Mis partidas de Pintadisco",
             "description": "Mi Perfil muestra una miniatura del dibujo, el modo y el avance. Continúa en otro dispositivo con tu cuenta.",
@@ -27,16 +37,6 @@
             "title": "Progreso de los colores numerados",
             "description": "El borde de cada color se llena a medida que completas sus zonas con el número correcto.",
             "type": "feature"
-          },
-          {
-            "title": "Números nítidos al ampliar",
-            "description": "Las etiquetas vectoriales se mantienen definidas hasta el 500%. Las zonas pequeñas muestran su número junto al cursor.",
-            "type": "improvement"
-          },
-          {
-            "title": "Surco, Doble surco y Microsurco",
-            "description": "Los tres tableros generan 5, 15 y 25 zonas por color.",
-            "type": "improvement"
           }
         ]
       },

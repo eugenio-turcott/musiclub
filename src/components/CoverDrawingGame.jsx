@@ -389,7 +389,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       {!['field','choose'].includes(phase) && <div className={styles.desktopAction}>
         <div className={styles.drawActions}>
           {phase === 'draw' && <div className={styles.paintProgress}>
-            <div><span>Lienzo pintado</span><strong>{painted}%</strong></div>
+            <span>Lienzo pintado</span>
+            <strong>{painted}%</strong>
             <progress max="100" value={painted} aria-label="Porcentaje del lienzo pintado"/>
           </div>}
           <button type="button" className={styles.secondary} onClick={choose}>Cambiar dificultad</button>

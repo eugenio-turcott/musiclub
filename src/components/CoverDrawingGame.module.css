@@ -34,14 +34,13 @@
 .drawActions { display: flex; align-items: center; gap: 10px; }
 .drawActions button { white-space: nowrap; }
 .paintProgress {
-  min-width: 120px; padding: 8px 10px; border: 1px solid #7cbd9f3b;
+  display: grid; gap: 4px; min-width: 120px; padding: 8px 10px; border: 1px solid #7cbd9f3b;
   border-radius: 10px; background: #191d30; color: var(--muted);
 }
-.paintProgress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .paintProgress span { font-size: .68rem; font-weight: 700; white-space: nowrap; }
-.paintProgress strong { font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--lime); }
+.paintProgress strong { font-size: 1.4rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--lime); }
 .paintProgress progress {
-  display: block; width: 100%; height: 4px; margin-top: 5px; overflow: hidden;
+  display: block; width: 100%; height: 4px; margin-top: 2px; overflow: hidden;
   appearance: none; border: 0; border-radius: 6px; background: #3a334d;
 }
 .paintProgress progress::-webkit-progress-bar { background: #3a334d; }
@@ -282,13 +281,10 @@
 .palette { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; min-inline-size: 0; border: none; margin: 0; }
 .palette legend { font-weight: 780; margin-bottom: 7px; }
 .drawingTools .swatch { width: clamp(27px, 3vw, 37px); height: clamp(27px, 3vw, 37px); }
-.paletteMore { width: 100%; }
-.paletteMore summary {
-  width: fit-content; cursor: pointer; padding: 7px 4px; min-height: 36px; color: var(--muted);
-  font-size: .85rem; font-weight: 750;
-}
-.paletteMore summary span { margin-left: 4px; color: var(--lime); font-variant-numeric: tabular-nums; }
-.paletteOverflow { display: flex; flex-wrap: wrap; gap: 7px; max-height: 174px; overflow-y: auto; padding: 5px; overscroll-behavior: contain; }
+.paletteMore { display: grid; gap: 7px; width: 100%; }
+.paletteMoreLabel { padding-top: 5px; color: var(--muted); font-size: .85rem; font-weight: 750; }
+.paletteMoreLabel span { margin-left: 4px; color: var(--lime); font-variant-numeric: tabular-nums; }
+.paletteExtra { display: flex; flex-wrap: wrap; gap: 7px; }
 .swatch {
   position: relative;
   width: 42px;
@@ -301,7 +297,13 @@
 }
 .swatch[aria-pressed='true'] { outline: 2px solid var(--lime); outline-offset: 2px; transform: translateY(-2px); }
 .swatch[aria-description][aria-pressed='true'] { outline-color: #ffa1ca; }
+.swatch:disabled { cursor: default; }
 .swatchProgress { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.swatch .swatchComplete {
+  position: absolute; top: -3px; right: -3px; width: 15px; height: 15px;
+  padding: 2px; border: 1px solid var(--panel); border-radius: 50%;
+  background: var(--lime); color: #253b24; box-sizing: border-box; pointer-events: none;
+}
 .toolRow, .adjustments { display: flex; flex-wrap: wrap; gap: 6px; }
 .toolRow button, .adjustments button, .secondary, .primary {
   min-height: 44px;

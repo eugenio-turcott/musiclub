@@ -203,9 +203,19 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await expect(card.getByRole('progressbar')).toHaveAttribute('value',String(draft.progress));
     await expect(card.getByRole('img',{name:`Tu dibujo de ${first.title}`})).toBeVisible();
     await card.getByRole('link',{name:'Continuar'}).click();
-    await expect(restored.getByRole('button',{name:`Color 1: ${color}`})).toHaveAttribute('aria-description','1 de 5 zonas correctas · 20%');
+    const swatch=restored.getByRole('button',{name:`Color 1: ${color}`});
+    await expect(swatch).toHaveAttribute('aria-description','1 de 5 zonas correctas · 20%');
     await fillZones(restored,1,5);
-    await expect(restored.getByRole('progressbar',{name:'Porcentaje del lienzo pintado'})).toHaveAttribute('value','100');
+    const meter=restored.getByRole('progressbar',{name:'Porcentaje del lienzo pintado'});
+    await expect(meter).toHaveAttribute('value','100');
+    await expect(swatch).toBeDisabled();
+    await expect(swatch).toHaveAttribute('aria-description','5 de 5 zonas correctas · 100% · Completado');
+    await expect(swatch.locator('[data-ui-icon=check]')).toBeVisible();
+    await restored.getByRole('button',{name:'Deshacer'}).click();
+    await expect(swatch).toBeEnabled();
+    await expect(swatch.locator('[data-ui-icon=check]')).toHaveCount(0);
+    await fillZones(restored,4,5);
+    await expect(meter).toHaveAttribute('value','100');
     const opaque=await restored.getByRole('img',{name:'Lienzo para dibujar'}).evaluate(node=>
       node.getContext('2d').getImageData(0,0,node.width,node.height).data.every((value,index)=>index%4!==3||value===255));
     expect(opaque).toBe(true);
@@ -311,6 +321,10 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   await expect(page.getByRole('slider', {name:'Grosor del pincel'})).toBeDisabled();
   await page.getByRole('button', {name:'Pincel'}).click();
   await expect(paintMeter).toHaveAttribute('value','0');
+  const meterLabel=page.getByText('Lienzo pintado',{exact:true});
+  const meterValue=paintMeter.locator('..').getByText('0%',{exact:true});
+  expect((await meterValue.boundingBox()).y).toBeGreaterThan((await meterLabel.boundingBox()).y);
+  expect(await meterValue.evaluate(element=>parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThan(18);
   expect(await page.getByRole('img', {name:'Lienzo para dibujar'}).evaluate(element =>
     element.getContext('2d').getImageData(0, 0, element.width, element.height).data.some(Boolean))).toBe(false);
 
@@ -332,9 +346,9 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   expect((await board.boundingBox()).width).toBeGreaterThan(width);
   await page.getByRole('button', {name: 'Alejar'}).click();
   expect((await board.boundingBox()).width).toBeCloseTo(width, 0);
-  await page.getByText('Más colores').click();
+  await expect(page.getByText('Más colores')).toBeVisible();
+  await expect(page.locator('summary').filter({hasText:'Más colores'})).toHaveCount(0);
   expect(await page.getByRole('button', {name: /^Color #/}).count()).toBeGreaterThan(16);
-  await page.getByText('Más colores').click();
   await page.getByRole('button', {name: 'Gotero'}).click();
   const sampler = page.getByRole('button', {name: 'Tomar color de la portada'});
   await expect(sampler).toBeEnabled();

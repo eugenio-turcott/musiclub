@@ -16,6 +16,8 @@ El lienzo mantiene el encuadre completo y el zoom va de 50 % a 500 %. Los númer
 
 El relleno numerado asigna cada píxel del lienzo a una figura, siguiendo sus fronteras compartidas. La cobertura se calcula con los píxeles que se pintaron. Al rellenar todas las figuras, el lienzo queda al 100 % y el resultado conserva sus colores hasta los bordes.
 
+La paleta muestra siempre todos sus colores. En Fácil, una palomita marca cada número cuyas figuras están pintadas correctamente. Ese color queda desactivado y vuelve a habilitarse si una de sus figuras queda pendiente al deshacer o repintar.
+
 ## Partidas guardadas
 
 Con sesión iniciada, Pintadisco guarda el dibujo, su avance y una miniatura privada en **Mi Perfil → Pintadisco**. Las partidas abiertas se pueden retomar en computadora. Las zonas de Fácil se conservan con la paleta y la geometría de la partida, aunque la guía del catálogo se regenere. El dibujo libre se guarda como PNG. Sólo la calificación de una partida puede acreditar XP.

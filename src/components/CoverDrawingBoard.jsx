@@ -85,6 +85,11 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   const showBrushCursor = ['brush','pencil','erase'].includes(tool);
   const brushSize=tool==='pencil'?4:size;
   const palette = [...new Set([...sampled, ...reference.palette])];
+  const isFinished = number => zoneTotals[number] > 0 && completed[number] === zoneTotals[number];
+  const chosenNumber = numbered ? reference.palette.indexOf(color)+1 : 0;
+  const activeNumber = isFinished(chosenNumber)
+    ? reference.palette.findIndex((_,index) => !isFinished(index+1))+1
+    : chosenNumber;
   const chooseColor = hue => {
     setColor(hue);
     if (tool === 'erase' || tool === 'dropper') setTool('brush');
@@ -93,11 +98,13 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const number=numbered?reference.palette.indexOf(hue)+1:null;
     const total=zoneTotals[number] || 0;
     const done=completed[number] || 0;
+    const finished=isFinished(number);
     const percentage=total ? done / total * 100 : 0;
-    const description=number ? `${done} de ${total} zonas correctas · ${Math.floor(percentage)}%` : undefined;
+    const description=number ? `${done} de ${total} zonas correctas · ${Math.floor(percentage)}%${finished?' · Completado':''}` : undefined;
     return <button type="button" key={hue} className={styles.swatch} style={{'--swatch': hue}}
-      title={description || hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`} aria-pressed={color === hue && tool !== 'erase'}
-      aria-description={description} onClick={() => chooseColor(hue)}>
+      title={description || hue} aria-label={number?`Color ${number}: ${hue}`:`Color ${hue}`}
+      aria-pressed={numbered ? number===activeNumber : color===hue&&tool!=='erase'}
+      disabled={finished} aria-description={description} onClick={() => chooseColor(hue)}>
       {number && <>
         <svg className={styles.swatchProgress} viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <path d={SWATCH_BORDER} stroke="#151022a8" strokeWidth="3"/>
@@ -105,6 +112,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
             pathLength="100" strokeDasharray={`${percentage} 100`}/>}
         </svg>
         <span>{number}</span>
+        {finished && <UiIcon name="check" className={styles.swatchComplete} data-icon-ink="preserve"/>}
       </>}
     </button>;
   };
@@ -347,8 +355,8 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   function fill(ctx, position) {
     if(numbered){
       const id=numberedZone(position);
-      const number=reference.palette.indexOf(color)+1;
-      if(id<=0 || zoneColors.current[id]===number)return;
+      const number=activeNumber;
+      if(!number || id<=0 || zoneColors.current[id]===number)return;
       remember(ctx,{id,number:zoneColors.current[id] || 0});
       updateZoneColor(ctx,id,number);
       saveDrawing();
@@ -493,10 +501,10 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
       <fieldset className={styles.palette}>
         <legend>{numbered?'Colores numerados':'Colores de la portada'}</legend>
         {palette.slice(0, 12).map(swatch)}
-        {palette.length > 12 && <details className={styles.paletteMore}>
-          <summary>Más colores <span>{palette.length - 12}</span></summary>
-          <div className={styles.paletteOverflow}>{palette.slice(12).map(swatch)}</div>
-        </details>}
+        {palette.length > 12 && <div className={styles.paletteMore}>
+          <div className={styles.paletteMoreLabel}>Más colores <span>{palette.length - 12}</span></div>
+          <div className={styles.paletteExtra}>{palette.slice(12).map(swatch)}</div>
+        </div>}
       </fieldset>
       <div className={styles.toolRow} role="group" aria-label="Herramientas de dibujo">
         {medium&&<Tool icon="pencil" label="Lápiz de grosor fijo" aria-pressed={tool === 'pencil'} onClick={() => setTool('pencil')}/>}
