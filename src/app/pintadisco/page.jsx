@@ -3,7 +3,7 @@ import {DRAWING_ID} from '../../utils/pintadiscoDrawingDraft.mjs';
 
 export const metadata = {
   title: 'Pintadisco — Musiclub',
-  description: 'Explora hasta 200 portadas, captura un disco y recrea su arte en computadora. Comparte tu dibujo y suma XP.',
+  description: 'Explora portadas reseñadas, captura un disco y recrea su arte en computadora. Visita el Museo de Pintadisco y suma XP.',
   alternates: {canonical: 'https://www.musiclub.org/pintadisco'},
 };
 

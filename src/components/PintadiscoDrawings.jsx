@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {localCoverDrawings,readCoverDrawings,syncLocalCoverDrawing} from '../services/pintadiscoDrawings';
 import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './PintadiscoDrawings.module.css';
 
-const modes = {medium:'Medio',hard:'Difícil',
+const modes = {easy:'Fácil',medium:'Medio',hard:'Difícil',
   ...Object.fromEntries(NUMBERED_OPTIONS.map(mode=>[mode.id,`Fácil · ${mode.title}`]))};
 const percent = new Intl.NumberFormat('es-MX',{maximumFractionDigits:1});
+const date = new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'});
 
 export function PintadiscoDrawings({owner}) {
   const [page,setPage] = useState(0);
@@ -19,6 +20,11 @@ export function PintadiscoDrawings({owner}) {
   const [syncing,setSyncing] = useState(null);
   const [notice,setNotice] = useState('');
   const [error,setError] = useState('');
+  const section = useRef(null);
+
+  useEffect(()=>{
+    if (window.location.hash==='#mis-partidas-pintadisco') section.current?.scrollIntoView({block:'start'});
+  },[]);
 
   useEffect(()=>{
     const controller = new AbortController();
@@ -28,7 +34,15 @@ export function PintadiscoDrawings({owner}) {
     readCoverDrawings({page},controller.signal).then(data=>{
       if (controller.signal.aborted) return;
       const list = new Map((data?.drawings || []).map(item=>[item.id,item]));
-      for (const local of locals) list.set(local.id,local);
+      const historical = new Map((data?.drawings || []).filter(item=>!item.preview && item.round_id)
+        .map(item=>[item.round_id,item]));
+      for (const local of locals) {
+        const saved = list.get(local.id) || historical.get(local.round_id);
+        if (saved?.preview && saved.completed) continue;
+        if (saved) list.delete(saved.id);
+        list.set(local.id,{...local,score:saved?.score,xp:saved?.xp,level:saved?.level,
+          completed:saved?.completed || local.completed});
+      }
       setResult({drawings:[...list.values()].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)),more:data?.more});
     }).catch(()=>{
       if (controller.signal.aborted) return;
@@ -52,9 +66,9 @@ export function PintadiscoDrawings({owner}) {
     }
   }
 
-  if (loading) return <p role="status">Cargando tus dibujos…</p>;
   const {drawings,more} = result;
-  return <div className={styles.collection}>
+  return <section ref={section} id="mis-partidas-pintadisco" aria-label="Mis partidas de Pintadisco" className={styles.collection}>
+    {loading ? <p role="status">Cargando tus partidas…</p> : <>
     {error&&<div role="alert" className={styles.notice}>{error} <button type="button" onClick={()=>setRefresh(value=>value+1)}>Reintentar</button></div>}
     {notice&&<div role="status" className={styles.notice}>{notice}</div>}
     {!drawings.length && !error && <div className={styles.empty}>
@@ -65,18 +79,24 @@ export function PintadiscoDrawings({owner}) {
     <div className={styles.grid}>
       {drawings.map(item=><article className={styles.card} key={item.id}>
         <div className={styles.art}>
-          <img src={item.preview} alt={`Tu dibujo de ${item.title}`} width={144} height={144} loading="lazy"/>
-          <img className={styles.original} src={item.artwork} alt="" width={48} height={48} loading="lazy"/>
+          {item.preview || item.artwork ? <img src={item.preview || item.artwork}
+            alt={item.preview ? `Tu dibujo de ${item.title}` : `Portada original de ${item.title || 'la partida'}`}
+            width={144} height={144} loading="lazy"/> : <UiIcon name="disc" size={56}/>}
+          {item.preview && item.artwork && <img className={styles.original} src={item.artwork} alt="" width={48} height={48} loading="lazy"/>}
           <span className={styles.badge} data-completed={item.completed}>{item.completed ? 'Terminada' : 'En curso'}</span>
         </div>
         <div className={styles.details}>
-          <h3>{item.title}</h3>
+          <h3>{item.title || 'Portada de una partida anterior'}</h3>
           <p>{item.artist}</p>
           <small>{modes[item.mode]}</small>
-          <div className={styles.progress}>
+          {item.score != null && <div className={styles.grade}>
+            <strong>{item.score}<small>/100</small></strong><span>+{percent.format(item.xp)} XP</span>
+          </div>}
+          {item.progress != null && <div className={styles.progress}>
             <label htmlFor={`painted-${item.id}`}>Lienzo pintado</label><strong>{percent.format(item.progress)}%</strong>
             <progress id={`painted-${item.id}`} max="100" value={item.progress}/>
-          </div>
+          </div>}
+          {!item.preview&&<small>Dibujo original no guardado · {date.format(new Date(item.updated_at))}</small>}
           {!item.completed&&<>
             <Link className={styles.resume} href={`/pintadisco?continuar=${item.id}`}>
               Continuar <UiIcon name="arrow" size={17}/>
@@ -94,5 +114,6 @@ export function PintadiscoDrawings({owner}) {
       <span>Página {page+1}</span>
       <button type="button" disabled={!more} onClick={()=>setPage(page+1)}>Siguiente</button>
     </nav>}
-  </div>;
+    </>}
+  </section>;
 }

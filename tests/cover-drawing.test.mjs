@@ -6,7 +6,7 @@ import {createCoverZones, traceZoneLoops} from '../src/utils/coverZones.mjs';
 import {hybridInk, monochromeGuide, paintedPercent} from '../src/utils/coverDrawingCanvas.mjs';
 import {connectedDrawingArea, paintDrawingArea} from '../src/utils/drawingFloodFill.mjs';
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
-import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail} from '../src/utils/coverDrawingSources.mjs';
+import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail, searchDrawingReleases} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
 import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
@@ -249,6 +249,54 @@ test('saved drawings are private and their numbered guides must label every cell
     await assert.rejects(db.query('update public.pintadisco_drawings set progress=100'),/permission denied/i);
     await db.exec('set role anon;');
     await assert.rejects(db.query('select id from public.pintadisco_drawings'),/permission denied/i);
+  } finally {await db.close();}
+});
+
+test('cover search finds titles, artists and symbol-only releases without using drawing history',()=>{
+  const releases=[{id:'a',title:'Dos discos',artist:'Beyoncé'},{id:'b',title:'Beyonce',artist:'Otro'},
+    {id:'c',title:'?',artist:'XXXTENTACIÓN'}];
+  assert.deepEqual(searchDrawingReleases(releases,'beyonce').map(item=>item.id),['b','a']);
+  assert.deepEqual(searchDrawingReleases(releases,'beyonce dos').map(item=>item.id),['a']);
+  assert.deepEqual(searchDrawingReleases(releases,'?').map(item=>item.id),['c']);
+});
+
+test('the private history joins earned XP without duplicate or invented drawings, and the museum reads only aggregates',async()=>{
+  const owner='00000000-0000-4000-8000-000000000081';
+  const other='00000000-0000-4000-8000-000000000082';
+  const firstAlbum='00000000-0000-4000-8000-000000000091';
+  const secondAlbum='00000000-0000-4000-8000-000000000092';
+  const storedRound='00000000-0000-4000-8000-000000000001';
+  const db=new PGlite();
+  const migration=name=>readFileSync(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),'utf8');
+  try {
+    await db.exec(`create schema auth; create role anon; create role authenticated; create role service_role bypassrls;
+      create table auth.users(id uuid primary key); insert into auth.users values ('${owner}'),('${other}');
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create table public.albums(id uuid primary key, album_name text, artist_name text);
+      grant select on public.albums to authenticated, service_role;
+      insert into public.albums values ('${firstAlbum}','Disco con dibujo','Yo'),('${secondAlbum}','Disco del historial','Otro');`);
+    await db.exec(migration('20261228180000_pintudisco_xp'));
+    await db.exec('alter table public.pintudisco_rounds add column ruleset smallint not null default 1');
+    await db.exec(migration('20261230142800_pintadisco_drawings'));
+    await db.exec(migration('20261230175646_pintadisco_history_and_museum'));
+    await db.exec(`insert into public.pintudisco_rounds(id,user_id,album_id,artwork_url,mode,level,score,shape,color,composition,completed_at) values
+      ('${storedRound}','${owner}','${firstAlbum}','/portada.png','hard',1,85,85,85,85,now()),
+      (gen_random_uuid(),'${owner}','${secondAlbum}','/archivo.png','easy',1,84,84,84,84,now()),
+      (gen_random_uuid(),'${other}','${firstAlbum}','/portada.png','hard',2,87,87,87,87,now()),
+      (gen_random_uuid(),'${other}','${secondAlbum}','/archivo.png','easy',1,null,null,null,null,null);
+      insert into public.pintadisco_drawings(id,user_id,album_id,round_id,title,artist,artwork,mode,progress,preview,drawing,write_id,completed)
+      values(gen_random_uuid(),'${owner}','${firstAlbum}','${storedRound}','Disco con dibujo','Yo','/portada.png','hard',100,
+      'data:image/webp;base64,UklGRg==','{}',gen_random_uuid(),true);
+      set role authenticated; set request.jwt.claim.sub = '${owner}';`);
+    const {rows} = await db.query('select title,preview,progress::double precision,score,xp from public.pintadisco_account_history order by title');
+    assert.deepEqual(rows,[{title:'Disco con dibujo',preview:'data:image/webp;base64,UklGRg==',progress:100,score:85,xp:4675},
+      {title:'Disco del historial',preview:null,progress:null,score:84,xp:1260}]);
+    await assert.rejects(db.query('select * from public.pintadisco_museum_releases'),/permission denied/i);
+    await db.exec('set role anon;');
+    await assert.rejects(db.query('select * from public.pintadisco_account_history'),/permission denied/i);
+    await db.exec('set role service_role;');
+    const museum = await db.query('select paintings,total_paintings::int,total_releases::int from public.pintadisco_museum_releases order by paintings');
+    assert.deepEqual(museum.rows,[{paintings:1,total_paintings:3,total_releases:2},{paintings:2,total_paintings:3,total_releases:2}]);
   } finally {await db.close();}
 });
 

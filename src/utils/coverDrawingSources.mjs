@@ -63,6 +63,24 @@ export function drawingThumbnail(artworkUrl) {
   return url.href;
 }
 
+export function drawingFieldRelease({id,title,artist,format,colors,links,path,artworkUrl},level) {
+  return {id,title,artist,format,colors,links,path,level,thumb:drawingThumbnail(artworkUrl),
+    cover:`/api/pinta-el-disco/portada/${id}?juego=2`};
+}
+
+export function searchDrawingReleases(releases,query) {
+  const term = identity.slugify(query);
+  if (!term) return releases.filter(release=>release.title.toLowerCase()===query.toLowerCase()).slice(0,8);
+  const words = term.split('-');
+  return releases.flatMap(release => {
+    const title = identity.slugify(release.title);
+    const artist = identity.slugify(release.artist);
+    if (!words.every(word => title.includes(word) || artist.includes(word))) return [];
+    const rank = title === term ? 0 : title.startsWith(term) ? 1 : artist.startsWith(term) ? 2 : 3;
+    return [{release,rank}];
+  }).sort((a,b) => a.rank-b.rank).slice(0,8).map(match => match.release);
+}
+
 export function drawingListeningLinks(release) {
   const direct = new Map(release.links.map(link => [link.id, link]));
   return library.streamingLinks({album_name:release.title,artist_name:release.artist})

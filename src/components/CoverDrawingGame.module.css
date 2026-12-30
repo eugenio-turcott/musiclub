@@ -413,8 +413,13 @@
   background: #c8fa8310; border: 1px solid #c8fa8340; border-radius: 12px;
   color: var(--lime); font-size: .78rem; font-weight: 800;
 }
-.xpResult { display: flex; }
-@media (min-width: 760px) and (hover: hover) and (pointer: fine) { .header .fieldXP { display: flex; } }
+.xpResult, .fieldXP { display: flex; }
+.fieldLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.museumLink {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 13px;
+  border: 1px solid #ffa2cb69; border-radius: 12px; color: #ffbada; background: #42253f; font-size: .82rem; font-weight: 850;
+}
+.museumLink:hover { background: #58304f; }
 .capturedRelease {
   display: flex; align-items: center; gap: clamp(12px, 2vw, 26px);
   border: 1px solid #ffa2cb42; border-radius: 19px;

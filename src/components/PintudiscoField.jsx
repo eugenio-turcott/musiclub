@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {PintudiscoProgress} from './PintudiscoProgress';
+import {PintadiscoSearch} from './PintadiscoSearch';
 import {scatterDrawingField} from '../utils/pintudiscoRules.mjs';
 import {extractCoverPalette,paletteLevel} from '../utils/pintadiscoGuides.mjs';
 import styles from './PintudiscoField.module.css';
@@ -75,6 +76,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
   const [error, setError] = useState('');
   const [flight, setFlight] = useState(null);
   const [focus, setFocus] = useState(null);
+  const [pinned, setPinned] = useState(null);
   const [ratio, setRatio] = useState(2);
   const field = useRef(null);
   const positions = useRef(new Map());
@@ -85,6 +87,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
   const moveFrame = useRef(null);
   const pointer = useRef(null);
   const spotlight = useRef(null);
+  const pinnedButton = useRef(null);
   const lastCaptures = useRef([]);
 
   useEffect(() => {
@@ -140,7 +143,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
         const {releases} = await response.json();
         if (!Array.isArray(releases) || !releases.length) throw new Error('No hay portadas disponibles.');
         if (signal.aborted) return;
-        setProgress({value:8,label:`Cargando 0 de ${releases.length} portadas`});
+        setProgress({value:8,label:'Cargando portadas'});
         const end = AbortSignal.any([signal, AbortSignal.timeout(13500)]);
         const sample = document.createElement('canvas');
         sample.width = 64;
@@ -159,7 +162,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
             }
             done++;
             if (!signal.aborted && (done % 5 === 0 || done === releases.length)) {
-              setProgress({value:8 + Math.floor(done * 91 / releases.length),label:`Cargando ${done} de ${releases.length} portadas`});
+              setProgress({value:8 + Math.floor(done * 91 / releases.length),label:'Cargando portadas'});
             }
           }
         }
@@ -217,6 +220,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
 
   function followPointer(event) {
     if (event.pointerType === 'touch' || pending.current) return;
+    if (event.target.closest('[data-pinned-cover]')) {leaveField();return;}
     pointer.current = {
       x:event.clientX, y:event.clientY,
       releaseId:event.target.closest('[data-release-id]')?.dataset.releaseId,
@@ -267,12 +271,18 @@ export default function PintudiscoField({genre, active, onCapture}) {
     });
   }
 
-  async function capture(card) {
+  function pin(release) {
+    leaveField();
+    setPinned(cards.find(card=>card.id===release.id) || release);
+    requestAnimationFrame(()=>pinnedButton.current?.focus({preventScroll:true}));
+  }
+
+  async function capture(card, pinnedArt) {
     if (!card || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setError('');
-    const target = (focus?.card.id === card.id ? spotlight.current : null)?.getBoundingClientRect()
+    const target = pinnedArt?.getBoundingClientRect() || (focus?.card.id === card.id ? spotlight.current : null)?.getBoundingClientRect()
       || positions.current.get(card.id)?.firstElementChild?.getBoundingClientRect();
     const from = launch.current?.getBoundingClientRect();
     const motion = !reduceMotion() && target;
@@ -329,7 +339,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
         {[1,2,3].map(level => <button key={level} type="button" data-level={level} aria-pressed={filter === level}
           disabled={!!flight} onClick={() => {leaveField(); setFilter(level);}}>Nivel {level}</button>)}
       </div>
-      {cards.length > 0 && <span className={styles.count}>{visible.length} portadas</span>}
+      <PintadiscoSearch active={active} disabled={Boolean(flight)} onSelect={pin}/>
       <div className={styles.commands}>
         <button type="button" ref={launch} className={styles.random} disabled={!available.length || Boolean(flight)}
           onClick={() => capture(available[Math.floor(Math.random() * available.length)])}><VinylCapsule/> Azar</button>
@@ -344,6 +354,7 @@ export default function PintudiscoField({genre, active, onCapture}) {
       {visible.map((card, index) => {
         const slot = layout.slots[index];
         return <button key={card.id} type="button" className={styles.cover}
+          hidden={card.id === pinned?.id}
           ref={node => {if (node) positions.current.set(card.id, node); else positions.current.delete(card.id);}}
           data-release-id={card.id} data-level={card.level || undefined}
           data-aimed={focus?.card.id === card.id ? 'true' : undefined}
@@ -385,6 +396,15 @@ export default function PintudiscoField({genre, active, onCapture}) {
       {progress && <PintudiscoProgress {...progress}/>}
       {error && <p className={styles.message} role="alert">{error}</p>}
       {!progress && !error && !visible.length && <p className={styles.message}>No hay portadas de este nivel en el campo.</p>}
+      {pinned && <aside className={styles.pinned} data-pinned-cover="" aria-label="Portada elegida">
+        <button type="button" className={styles.unpin} aria-label="Quitar portada elegida" disabled={Boolean(flight)}
+          onClick={()=>setPinned(null)}><UiIcon name="close" size={18}/></button>
+        <button ref={pinnedButton} className={styles.pinnedButton} type="button" aria-label={`Capturar ${pinned.title}`}
+          disabled={Boolean(flight)} onClick={event=>capture(pinned,event.currentTarget.querySelector('img'))}>
+          <img src={pinned.artwork || pinned.thumb} alt="" width={72} height={72} referrerPolicy="no-referrer"/>
+          <span><strong>{pinned.title}</strong><small>{pinned.artist}</small><b>Capturar portada <UiIcon name="arrow" size={16}/></b></span>
+        </button>
+      </aside>}
     </div>
     {flight?.size && <CaptureScene flight={flight}/>}
   </section>;

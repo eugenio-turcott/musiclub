@@ -43,6 +43,10 @@ test('the real catalog API returns playable covers and excludes the previous rel
     const field = await request.get('/api/pinta-el-disco?campo=1');
     expect(field.ok()).toBeTruthy();
     const {releases} = await field.json();
+    expect(releases).toHaveLength(2);
+    expect(releases.every(release => release.title !== 'Pinta: don-toliver')).toBe(true);
+    const search = await request.get('/api/pinta-el-disco?buscar=don+toliver');
+    expect((await search.json()).releases.map(release=>release.title)).toEqual(['Pinta: don-toliver']);
     const card = releases.find(release => release.id === drawn.id);
     const playableArt = await request.get(card.cover);
     expect(playableArt.ok()).toBeTruthy();
@@ -55,6 +59,51 @@ test('the real catalog API returns playable covers and excludes the previous rel
   } finally {
     await request.delete(fixture);
   }
+});
+
+test('Pintadisco adds a found cover without replacing the random field and opens its capsule', async ({page,isMobile})=>{
+  test.skip(isMobile,'The drawing field requires a desktop pointer.');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('**/api/pinta-el-disco?*',route=>{
+    const query=new URL(route.request().url()).searchParams;
+    return route.fulfill({json:{releases:query.has('buscar') ? [{...second,thumb:second.cover}] : [{...first,level:1}]}});
+  });
+  await page.route('**/annual/2026/covers/ariana.webp',async route=>{
+    const original=await route.fetch();
+    return route.fulfill({response:original,headers:{...original.headers(),'x-pintudisco-level':'2'}});
+  });
+  await openGame(page);
+  const firstCover=page.getByRole('button',{name:/^Capturar Primer disco/});
+  await expect(firstCover).toBeVisible();
+  const search=page.getByRole('combobox',{name:'Buscar portada por título o artista'});
+  await search.fill('segundo');
+  await expect(page.getByRole('option',{name:/Segundo disco/})).toBeVisible();
+  await search.press('ArrowDown');
+  await search.press('Enter');
+  const pinned=page.getByRole('complementary',{name:'Portada elegida'});
+  await expect(pinned.getByRole('button',{name:'Capturar Segundo disco'})).toBeFocused();
+  await expect(firstCover).toBeVisible();
+  await pinned.getByRole('button',{name:'Capturar Segundo disco'}).click();
+  await expect(page.getByRole('heading',{name:'Segundo disco'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/^Surco /})).toBeVisible();
+});
+
+test('the Museo 3D uses completed club totals and can browse releases on any screen', async ({page,request})=>{
+  const fixture=`http://127.0.0.1:${process.env.PLAYWRIGHT_FIXTURE_PORT || 54329}/__fixture/cover-drawing`;
+  await request.post(fixture);
+  try {
+    await openGame(page);
+    await page.getByRole('link',{name:'Museo 3D'}).click();
+    await expect(page).toHaveURL(/\/pintadisco\/museo$/);
+    await expect(page.getByRole('heading',{name:'Museo de Pintadisco'})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Galería de portadas originales'})).toBeVisible();
+    await expect(page.locator('dl[aria-label="Progreso del club"] dd')).toHaveText(['3','2']);
+    await expect(page.getByRole('heading',{name:'Pinta: angine'})).toBeVisible();
+    await page.getByRole('button',{name:'Siguiente portada'}).click();
+    await expect(page.getByRole('heading',{name:'Pinta: ariana'})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Ver release'})).toHaveAttribute('href',/pinta-ariana/);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  } finally {await request.delete(fixture);}
 });
 
 async function paint(page) {
@@ -152,6 +201,8 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   let submittedInk;
   const firstGrade=Promise.withResolvers();
   const release={...first,artwork:first.cover,level:1,palette:[color]};
+  const historical={id:'00000000-0000-4000-8000-000000000093', title:'Disco anterior',artist:'Música del club',
+    artwork:second.cover,preview:null,progress:null,mode:'easy',completed:true,updated_at:'2026-12-28T12:00:00Z',score:84,xp:1260};
   async function fixture(tab) {
     const {profile}=await communityAccount(tab);
     await tab.emulateMedia({reducedMotion:'reduce'});
@@ -189,7 +240,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
       const params=new URL(route.request().url()).searchParams;
       if (params.has('id')) return route.fulfill({json:{release,draft}});
       if (params.has('album')) return route.fulfill({json:{draft:draft||null}});
-      return route.fulfill({json:{drawings:draft?[draft]:[],more:false}});
+      return route.fulfill({json:{drawings:draft?[draft,historical]:[historical],more:false}});
     });
   }
   async function fillZones(tab,from,to) {
@@ -205,6 +256,8 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   }
   await fixture(page);
   await page.goto('/pintadisco');
+  await expect(page.getByRole('link',{name:/XP en Pintadisco/}))
+    .toHaveAttribute('href','/profile?tab=pintadisco#mis-partidas-pintadisco');
   await page.getByRole('button',{name:/^Capturar Primer disco/}).click();
   await page.getByRole('button',{name:/^Surco /}).click();
   await fillZones(page,0,1);
@@ -216,6 +269,11 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     const restored=await device.newPage();
     await fixture(restored);
     await restored.goto('/profile?tab=pintadisco');
+    const archived=restored.getByRole('article').filter({hasText:historical.title});
+    await expect(archived.getByText('84/100')).toBeVisible();
+    await expect(archived.getByText(/1[,.]260 XP|1260 XP/)).toBeVisible();
+    await expect(archived.getByRole('img',{name:`Portada original de ${historical.title}`})).toBeVisible();
+    await expect(archived.getByRole('progressbar')).toHaveCount(0);
     const card=restored.getByRole('article').filter({hasText:first.title}).filter({hasText:'En curso'});
     await expect(card.getByRole('progressbar')).toHaveAttribute('value',String(draft.progress));
     await expect(card.getByRole('img',{name:`Tu dibujo de ${first.title}`})).toBeVisible();

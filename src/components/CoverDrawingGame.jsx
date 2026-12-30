@@ -323,7 +323,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     setPhase('field');
   }
 
-  const editDrawing=useCallback((snapshot,finished)=>writer.current?.edit(snapshot,finished),[]);
+  const editDrawing=useCallback((snapshot,finished,completedRound)=>writer.current?.edit(snapshot,finished,completedRound),[]);
 
   async function grade(input) {
     const signal = request.current?.signal;
@@ -345,6 +345,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       }
       let scores;
       let credit;
+      let completedRound;
       if (user?.id) {
         let session = await awardSession.current;
         if (signal.aborted) return;
@@ -358,11 +359,12 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
         if (totalXP != null) setTotalXP(previous => Math.max(previous ?? 0, totalXP));
         scores = {total, shape, color, composition};
         credit = {saved:true, value:xp, level};
+        completedRound = session.roundId;
       } else {
         scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
         credit = {saved:false, value:paintingXP(round.release.level, mode, scores.total,2)};
       }
-      input.complete();
+      input.complete(completedRound);
       gradeInput.current = null;
       setResult({...scores, image});
       setXP(credit);
@@ -394,13 +396,15 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
         </div>
         <ListeningLinks release={release}/>
       </section>}
-      {phase === 'field' && totalXP != null && <Link href="/profile?tab=badges#xp-pintudisco"
-        title="Ver mi XP de Pintadisco en Mi Perfil" className={`${styles.fieldXP} ${styles.desktopAction}`}>
-        <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintadisco <UiIcon name="arrow" size={16}/>
-      </Link>}
-      {phase === 'field' && user?.id && <Link href="/profile?tab=pintadisco" className={`${styles.secondary} ${styles.desktopAction}`}>
-        <UiIcon name="palette" size={17}/> Mis partidas
-      </Link>}
+      {phase === 'field' && <nav className={styles.fieldLinks} aria-label="Explorar Pintadisco">
+        {totalXP != null && <Link href="/profile?tab=pintadisco#mis-partidas-pintadisco"
+          title="Ver mis partidas de Pintadisco en Mi Perfil" className={styles.fieldXP}>
+          <UiIcon name="bolt" size={19}/> {totalXP.toLocaleString('es-MX')} XP en Pintadisco <UiIcon name="arrow" size={16}/>
+        </Link>}
+        <Link href="/pintadisco/museo" className={styles.museumLink} prefetch={false}>
+          <UiIcon name="image" size={19}/> Museo 3D <UiIcon name="arrow" size={16}/>
+        </Link>
+      </nav>}
       {!['field','choose'].includes(phase) && <div className={styles.desktopAction}>
         <div className={styles.drawActions}>
           {phase === 'draw' && <div className={styles.paintProgress}>

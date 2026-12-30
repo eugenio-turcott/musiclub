@@ -1,7 +1,7 @@
 import {authorize} from '../../../../server/authorize';
 import {getCoverDrawingRelease} from '../../../../server/catalog';
 import {guideDatabase} from '../../../../server/pintadiscoGuides';
-import {drawingThumbnail} from '../../../../utils/coverDrawingSources.mjs';
+import {drawingArtwork,drawingThumbnail} from '../../../../utils/coverDrawingSources.mjs';
 import {DRAWING_BODY_LIMIT,DRAWING_ID,drawingDraftInput,isDrawingMode} from '../../../../utils/pintadiscoDrawingDraft.mjs';
 
 const summary = 'id,album_id,mode,title,artist,artwork,preview,progress,completed,updated_at';
@@ -45,9 +45,15 @@ export async function GET(request) {
     const page = Number(query.get('page') || 0);
     if (!Number.isInteger(page) || page < 0 || page > 5000) return reply({error:'Página no válida.'},400);
     const from = page * pageSize;
-    const {data,error} = await drawings.select(summary).eq('user_id',auth.user.id)
+    const {data,error} = await auth.db.from('pintadisco_account_history')
+      .select(`${summary},score,xp,level,ruleset,round_id`).eq('user_id',auth.user.id)
       .order('updated_at',{ascending:false}).order('id',{ascending:false}).range(from,from+pageSize);
-    return error ? unavailable() : reply({drawings:data.slice(0,pageSize),more:data.length>pageSize});
+    if (error) return unavailable();
+    const history = data.slice(0,pageSize).map(item => {
+      const original = drawingArtwork(item.artwork);
+      return {...item,artwork:original ? drawingThumbnail(original) : null};
+    });
+    return reply({drawings:history,more:data.length>pageSize});
   } catch {
     return unavailable();
   }

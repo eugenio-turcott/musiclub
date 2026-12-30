@@ -248,7 +248,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     setUndoAvailable(true);
   }
 
-  function saveDrawing(completed = false) {
+  function saveDrawing(completed = false, completedRound) {
     if (!onEdit) return;
     const source = paint.current;
     onEdit(() => {
@@ -268,7 +268,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
       return {progress:measure(source),preview:thumb.toDataURL('image/webp',.75),
         drawing:numbered ? {palette:reference.palette,regions:packedLayout.current,
           fills:Array.from({length:regions.count+1},(_,id) => zoneColors.current[id] || 0)} : {image:source.toDataURL()}};
-    },completed);
+    },completed,completedRound);
   }
 
   function undo() {
@@ -468,7 +468,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const source = paint.current;
     onSubmit({
       snapshot: () => ({...readDrawing(source, frame), image: source.toDataURL()}),
-      complete: () => saveDrawing(true),
+      complete: roundId => saveDrawing(true,roundId),
     });
   }
 

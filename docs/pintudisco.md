@@ -1,6 +1,6 @@
 # Pintadisco
 
-El juego vive en `/pintadisco`. Las rutas anteriores redirigen y conservan el filtro de género. El campo distribuye hasta 200 portadas que se desplazan por la ventana. El cursor o el teclado permiten enfocar cada portada antes de atraparla. El vinilo de carga muestra el progreso mientras se preparan las miniaturas y la partida. El juego se habilita desde 760 px con mouse o trackpad.
+El juego vive en `/pintadisco`. Las rutas anteriores redirigen y conservan el filtro de género. El campo toma una muestra de hasta 200 portadas jugables con al menos una reseña pública. El cursor o el teclado permiten enfocar cada portada antes de atraparla. Busca por título o artista para añadir al campo cualquier portada jugable del catálogo. El vinilo de carga muestra el progreso mientras se preparan las miniaturas y la partida. El juego se habilita desde 760 px con mouse o trackpad.
 
 ## Paleta y modos
 
@@ -26,7 +26,13 @@ Con sesión iniciada, Pintadisco guarda el dibujo, su avance y una miniatura pri
 
 «Calificar mi portada» muestra un vinilo de carga mientras se compara el dibujo con la portada. El resumen se abre con la nota definitiva y, si hay una sesión iniciada, con la XP acreditada por el servidor. Si falla la calificación, se puede reintentar con el mismo dibujo y la misma partida.
 
+Pulsa tu XP de Pintadisco para abrir la pestaña de partidas en Mi Perfil. Las partidas anteriores al guardado de dibujos muestran la calificación, la XP y la portada original si está disponible. El historial usa los resultados ya registrados en la cuenta.
+
 El juego conserva una copia local mientras se sincroniza. Mi Perfil muestra las copias de ese dispositivo y permite reintentar la sincronización. Si se edita el mismo dibujo en dos dispositivos, la versión más reciente de la cuenta se conserva y la copia local se puede continuar por separado. Aplica `supabase/migrations/20261230142800_pintadisco_drawings.sql` antes de publicar el guardado de partidas.
+
+## Museo
+
+El Museo 3D en `/pintadisco/museo` presenta las portadas originales de los releases que el club pintó y muestra sus partidas calificadas. Funciona con botones, flechas del teclado y gestos táctiles. La galería pública usa cifras agrupadas por release. El historial y los dibujos están en Mi Perfil. Aplica `supabase/migrations/20261230175646_pintadisco_history_and_museum.sql` antes de publicar esta versión.
 
 ## Contornos de Medio
 

@@ -66,7 +66,7 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   let settledRound = draft?.round_id || null;
   let roundResolved = false;
   Promise.resolve(round).then(session => {
-    settledRound = session?.roundId || settledRound;
+    settledRound ||= session?.roundId;
   }).catch(()=>{}).finally(()=>{roundResolved=true;});
 
   function keep(record) {
@@ -149,7 +149,8 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   }
 
   return {
-    edit(next, finished) {
+    edit(next, finished, completedRound) {
+      if (completedRound) settledRound = completedRound;
       read = next;
       completed = finished;
       onStatus('Guardando partida…');

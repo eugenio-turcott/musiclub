@@ -99,10 +99,20 @@ const getReleaseDetails=unstable_cache(async ids=>{
 export const getPublicCollection = unstable_cache(async () => cards.catalogCards(discovery.collapseReleaseDiscovery((await getPublicCatalog()).albums,{keepAll:true})), ['public-collection-cards-v1293', publicDatabaseURL], { revalidate:300,tags:['catalog'] });
 
 const COVER_DRAWING_FIELDS = 'id,album_name,artist_name,image_url,release_type,release_year,release_date,total_tracks,spotify_link,apple_music_link,youtube_link,other_link,canonical_album_id,dominant_colors,palette_image_url,genres';
-export const getCoverDrawingCollection = cache(async () => {
+export const getCoverDrawingCollection = cache(async (reviewedOnly = false) => {
   const today = new Date().toISOString().slice(0, 10);
-  const albums = await allRows(client(), 'albums', COVER_DRAWING_FIELDS);
-  return albums.map(album => drawingRelease(album, today)).filter(Boolean);
+  const db = client();
+  const [albums, reviews] = await Promise.all([
+    allRows(db, 'albums', COVER_DRAWING_FIELDS),
+    reviewedOnly ? allRows(db, 'public_reviews', 'id,album_id') : [],
+  ]);
+  const aliases = new Map(albums.filter(album=>album.canonical_album_id).map(album=>[album.id,album.canonical_album_id]));
+  const reviewed = new Set();
+  for (const review of reviews) {
+    for (let id = review.album_id; id && !reviewed.has(id); id = aliases.get(id)) reviewed.add(id);
+  }
+  return albums.filter(album => !reviewedOnly || reviewed.has(album.id))
+    .map(album => drawingRelease(album, today)).filter(Boolean);
 });
 
 export async function getCoverDrawingRelease(id) {
