@@ -1,7 +1,7 @@
 import {ANALYSIS_SIZE, PAPER, fullCoverFrame, measureCoverOutline} from './coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
-import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,unpackZones} from './pintadiscoGuides.mjs';
-import {MASK_SETTINGS, MONO_SETTINGS, NUMBERED_SETTINGS, maskResolution} from './pintadiscoParameters.mjs';
+import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,pixelCover,unpackZones} from './pintadiscoGuides.mjs';
+import {LEGACY_DENSITIES,MASK_SETTINGS,MONO_SETTINGS,NUMBERED_SETTINGS,PIXEL_MODES,maskResolution} from './pintadiscoParameters.mjs';
 import {createNumberedRaster, numberedPaintPercent} from './numberedDrawingRaster.mjs';
 
 function canvas(width, height = width) {
@@ -220,24 +220,29 @@ async function cachedImage(url,signal){
   finally{if(objectURL)URL.revokeObjectURL(objectURL);}
 }
 
-export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached,savedLayout}) {
+export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached,savedLayout,legacyLayout}) {
   signal.throwIfAborted();
   const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
   const reference = canvas(frame.width, frame.height);
   reference.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
   const original = paperPixels(reference, frame).pixels;
-  const density=numberedDensity(mode),medium=mode==='medium';
+  const density=(legacyLayout && LEGACY_DENSITIES[mode]) || numberedDensity(mode);
+  const pixel=PIXEL_MODES[mode], numbered=Boolean(density||pixel), medium=mode==='medium';
   const sample=coverSample(reference,{width:1,height:1},GUIDE_SAMPLE);
   const palette=savedLayout?.palette||confirmedPalette||cached?.palette||extractCoverPalette(sample);
   if(cached&&palette.join(',')!==cached.palette.join(','))cached=null;
   const level=paletteLevel(palette.length);
   progress(72, 'Paleta lista');
-  const base = {frame, palette:density?palette:[...new Set([...palette,'#141220',PAPER])], original, reference, level};
-  if (!density&&!medium) return base;
+  const base = {frame,palette:numbered?palette:[...new Set([...palette,'#141220',PAPER])],
+    paletteSize:palette.length,original,reference,level};
+  if (!numbered&&!medium) return base;
   const detail = level - 1;
-  const packed=savedLayout?.regions||cached?.zones?.[mode];
+  const packed=savedLayout?.regions||(!legacyLayout&&cached?.zones?.[mode]);
   const images=Promise.all([cachedImage(cached?.previews?.gray,signal),medium&&cachedImage(cached?.previews?.ink,signal)]);
-  const regions=packed?unpackZones(packed):await prepareZones(density?coverSample(reference,{width:1,height:1},NUMBERED_SETTINGS.sample):coverSample(image,frame,maskResolution(detail)),signal,
+  let regions;
+  if(packed) regions=unpackZones(packed);
+  else if(pixel) regions=pixelCover(sample,palette,pixel);
+  else regions=await prepareZones(density?coverSample(reference,{width:1,height:1},NUMBERED_SETTINGS.sample):coverSample(image,frame,maskResolution(detail)),signal,
     fraction=>progress(76+Math.round(19*fraction),'Definiendo las zonas'),detail,density,palette);
   signal.throwIfAborted();
   progress(96, 'Preparando la guía en blanco y negro');
@@ -246,6 +251,6 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
   return {...base, monoGuide:grayImage||renderCoverGuide(reference,frame,cached?.tuning?.gray?{...MONO_SETTINGS,...cached.tuning.gray}:undefined),
     settings:cached?.tuning?.ink?{...MASK_SETTINGS,...cached.tuning.ink}:undefined, hybridImage, regions,
     paths:medium?projectCoverZones(regions,frame):null,
-    numberedRaster:density?createNumberedRaster(regions,frame):null,
-    numberedGuide:density?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
+    numberedRaster:numbered?createNumberedRaster(regions,frame):null,
+    numberedGuide:numbered?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
 }

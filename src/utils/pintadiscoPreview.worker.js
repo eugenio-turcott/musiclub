@@ -1,8 +1,8 @@
 import {coverSample,hybridInk,monochromeGuide,renderHybridGuide,renderNumberedGuide} from './coverDrawingCanvas.mjs';
 import {createCoverZones} from './coverZones.mjs';
 import {coverDrawingResult} from './coverDrawingScore.mjs';
-import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,recolorNumberedZones} from './pintadiscoGuides.mjs';
-import {maskResolution} from './pintadiscoParameters.mjs';
+import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,pixelCover,recolorNumberedZones} from './pintadiscoGuides.mjs';
+import {maskResolution,PIXEL_MODES} from './pintadiscoParameters.mjs';
 import {guideTuningSettings} from './pintadiscoTuning.mjs';
 import {coverPixels} from './pintudiscoRaster.mjs';
 import model from '../data/coverDrawingModel.json';
@@ -41,10 +41,12 @@ self.onmessage=async({data:{artwork,savedPalette,view,tuning}})=>{
       guide=renderHybridGuide({frame,reference:bitmap,regions,settings:mask,ink:{sample,data:trace.data}});
       zones=regions.count;
       parameters={mapWidth:regions.width,mapHeight:regions.height,...regions.parameters,...trace.thresholds};
-    } else if(density) {
+    } else if(density || PIXEL_MODES[view]) {
       update(45,'Distribuyendo los números');
-      const sample=coverPixels(pixels,settings.numbered.sample);
-      const regions=numberedCover(sample,palette,density,settings.numbered);
+      const pixel=PIXEL_MODES[view];
+      const regions=pixel?pixelCover(coverPixels(pixels,GUIDE_SAMPLE),palette,pixel):
+        numberedCover(coverPixels(pixels,settings.numbered.sample),palette,density,settings.numbered);
+      if(pixel) parameters={columns:pixel.side,rows:pixel.side,centerWeight:pixel.centerWeight,targetSeconds:pixel.targetSeconds};
       guide=renderNumberedGuide(frame,regions,settings.numbered);
       zones=regions.count;
       reconstruction=coverDrawingResult(original,coverPixels(recolorNumberedZones(regions,palette)),1,model);

@@ -3,8 +3,8 @@ import {coverPixels} from '../../src/utils/pintudiscoRaster.mjs';
 import {createCoverZones} from '../../src/utils/coverZones.mjs';
 import {hybridInk,monochromeGuide} from '../../src/utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult,coverSimilarityFeatures} from '../../src/utils/coverDrawingScore.mjs';
-import {extractCoverPalette,GUIDE_SAMPLE,GUIDE_VERSION,numberedCover,NUMBERED_MODES,packZones,paletteLevel,recolorNumberedZones} from '../../src/utils/pintadiscoGuides.mjs';
-import {maskResolution} from '../../src/utils/pintadiscoParameters.mjs';
+import {extractCoverPalette,GUIDE_SAMPLE,GUIDE_VERSION,numberedCover,NUMBERED_MODES,packZones,paletteLevel,pixelCover,recolorNumberedZones} from '../../src/utils/pintadiscoGuides.mjs';
+import {maskResolution,PIXEL_MODES} from '../../src/utils/pintadiscoParameters.mjs';
 import {guideTuningSettings} from '../../src/utils/pintadiscoTuning.mjs';
 import model from '../../src/data/coverDrawingModel.json' with {type:'json'};
 
@@ -73,12 +73,15 @@ export async function prepareGuideAssets(bytes,{version=GUIDE_VERSION,tuning={}}
     parameters:{mapWidth:masks.width,mapHeight:masks.height,...masks.parameters,...inkTrace.thresholds}}};
   const zones={medium:packZones(masks)};
   const numberedSample=coverPixels(raster,settings.numbered.sample);
-  for(const [mode,density] of Object.entries(NUMBERED_MODES)){
-    const board=numberedCover(numberedSample,palette,density,settings.numbered);
+  for(const mode of [...Object.keys(NUMBERED_MODES),...Object.keys(PIXEL_MODES)]){
+    const pixel=PIXEL_MODES[mode];
+    const board=pixel?pixelCover(sample,palette,pixel):numberedCover(numberedSample,palette,NUMBERED_MODES[mode],settings.numbered);
     zones[mode]=packZones(board);
     const image=await sharp(borderSVG(board,width,height,{numbered:settings.numbered})).webp({quality:94}).toBuffer();
     previews[mode]=image;
-    readings[mode]={...await measure(image),zones:board.count,smallZones:smallZones(board,settings.numbered),
+    readings[mode]={...await measure(image),zones:board.count,
+      ...(pixel?{parameters:{columns:pixel.side,rows:pixel.side,centerWeight:pixel.centerWeight,targetSeconds:pixel.targetSeconds}}:
+        {smallZones:smallZones(board,settings.numbered)}),
       reconstruction:compare(coverPixels(recolorNumberedZones(board,palette)))};
   }
   return {level,palette,previews,manifest:{version,palette,zones,tuning},readings:{...readings,source:{width:raster.width,height:raster.height}},

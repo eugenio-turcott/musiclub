@@ -1,11 +1,35 @@
 import {coverOutline, visualChannels} from './coverDrawing.mjs';
+import {NUMBERED_OPTIONS,PIXEL_MODES} from './pintadiscoParameters.mjs';
+import {numberedPaintPercent} from './numberedDrawingRaster.mjs';
 
 export const PINTUDISCO_LEVEL_XP = Object.freeze({1: 500, 2: 1000, 3: 2000});
 export const PINTUDISCO_MODE_XP = Object.freeze({easy: 1000, hard: 5000});
 export const PINTADISCO_MODE_XP = Object.freeze({'easy-a':250,'easy-b':500,'easy-c':1000,medium:3000,hard:6000});
+export const PINTADISCO_CURRENT_RULESET = 3;
+const MODE_XP = Object.freeze({...PINTADISCO_MODE_XP,'pixel-a':3000,'pixel-b':3000,'pixel-c':3000,medium:6000,hard:10000});
+export const paintingModeXP = ruleset => ({1:PINTUDISCO_MODE_XP,2:PINTADISCO_MODE_XP,3:MODE_XP})[ruleset];
+
+export function paintingTarget(mode,paletteSize){
+  if (PIXEL_MODES[mode]) return PIXEL_MODES[mode].targetSeconds;
+  const option = NUMBERED_OPTIONS.find(entry=>entry.id===mode);
+  return option ? Math.max(90,Math.round(paletteSize * option.multiplier * 2.5)) : 0;
+}
+
+export function paintingElapsed(startedAt, now = Date.now()){
+  return Math.min(2147483647, Math.max(1, Math.floor((now-startedAt)/1000) || 1));
+}
+
+export function timedPaintingGrade(coverage,elapsed,target){
+  const completion = numberedPaintPercent(coverage,1);
+  const pace = Math.min(1, target / Math.max(elapsed,1));
+  const total = coverage===1 && pace===1 ? 100 : Math.min(99,Math.round(coverage * (70 + 30 * pace)));
+  return {total,completion,pace:Math.round(100 * pace),
+    elapsedSeconds:elapsed,targetSeconds:target};
+}
 
 export function paintingXP(level, mode, grade, ruleset = 1) {
-  const modes = ruleset === 2 ? PINTADISCO_MODE_XP : PINTUDISCO_MODE_XP;
+  const modes = paintingModeXP(ruleset);
+  if (!modes) return 0;
   if (!Object.hasOwn(PINTUDISCO_LEVEL_XP, level) || !Object.hasOwn(modes, mode) ||
     !Number.isFinite(grade) || grade < 0 || grade > 100) return 0;
   return Math.round((PINTUDISCO_LEVEL_XP[level] + modes[mode]) * grade / 100);

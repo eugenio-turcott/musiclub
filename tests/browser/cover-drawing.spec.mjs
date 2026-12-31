@@ -142,10 +142,10 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     headers:{'x-pintudisco-level':'1','x-pintadisco-palette':palette.join(',')}}));
   await openGame(page);
   await page.getByRole('button', {name:/^Capturar Primer disco/}).click();
-  const variants = [['Surco',5],['Doble surco',15],['Microsurco',25]];
+  const variants = [['Surco',10],['Doble surco',20],['Microsurco',30]];
   for (const [name,density] of variants) {
     const choice=page.getByRole('button',{name:new RegExp(`^${name} `)});
-    await expect(choice).toContainText(`×${density} · ${density*palette.length} zonas`);
+    await expect(choice).toContainText(`×${density} zonas por color`);
     await choice.click();
     const canvas=page.getByRole('img',{name:'Lienzo para dibujar'});
     const guide=page.locator('svg[data-drawing-guide=numbers]');
@@ -175,28 +175,76 @@ test('Pintadisco offers the same numbered palette in all three Fácil variants',
     const filled=`1 de ${total} zonas correctas · ${Math.floor(100/total)}%`;
     await expect(color).toHaveAttribute('aria-description',filled);
     await expect(color.locator('path[pathLength="100"]')).toHaveCount(1);
-    if (density === 5) await color.dblclick();
-    else if (density === 15) await page.keyboard.press('Escape');
+    if (density === 10) await color.dblclick();
+    else if (density === 20) await page.keyboard.press('Escape');
     else await page.getByRole('button',{name:'Mostrando 2 Ver todos'}).click();
     await expect(guide.locator('text')).toHaveCount(density*palette.length);
     await page.getByRole('button',{name:`Color 1: ${palette[0]}`}).click();
     await page.mouse.click(target.x,target.y);
-    await expect(color).toHaveAttribute('aria-description',empty);
-    await page.getByRole('button',{name:'Deshacer'}).click();
     await expect(color).toHaveAttribute('aria-description',filled);
-    if (density===25) {
+    if (density===30) {
       const initial=(await label.boundingBox()).height;
       const more=page.getByRole('button',{name:'Acercar'});
-      for(let step=0;step<16;step++) await more.click();
-      await expect(page.getByRole('button',{name:/^Zoom 500%/})).toBeVisible();
+      for(let step=0;step<24;step++) await more.click();
+      await expect(page.getByRole('button',{name:/^Zoom 700%/})).toBeVisible();
       await expect(more).toBeDisabled();
       const enlarged=(await label.boundingBox()).height;
-      expect(enlarged/initial).toBeGreaterThan(4.8);
-      expect(enlarged/initial).toBeLessThan(5.2);
+      expect(enlarged/initial).toBeGreaterThan(6.8);
+      expect(enlarged/initial).toBeLessThan(7.2);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     }
     await page.getByRole('button',{name:'Cambiar dificultad'}).click();
   }
+});
+
+test('the chooser fits two rows on desktop and Pixel Art supports drag, undo, zoom and timed grading',async({page,isMobile})=>{
+  test.skip(isMobile,'Gameplay requires a desktop pointer.');
+  await page.setViewportSize({width:1024,height:600});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const art=await sharp({create:{width:128,height:128,channels:3,background:'#6433a5'}}).webp().toBuffer();
+  await page.route('**/api/pinta-el-disco?*',route=>route.fulfill({json:{releases:[{...first,level:1}]}}));
+  await page.route('**/api/pinta-el-disco/guias/*',route=>route.fulfill({status:404}));
+  await page.route('**/annual/2026/covers/angine.webp',route=>route.fulfill({
+    body:art,contentType:'image/webp',headers:{'x-pintadisco-palette':'#6433a5'},
+  }));
+  await openGame(page);
+  await page.getByRole('button',{name:/^Capturar Primer disco/}).click();
+  const easy=page.getByRole('region',{name:'Fácil, Pinta por números'});
+  const pixel=page.getByRole('region',{name:'Medio, Pixel art'});
+  const guided=page.getByRole('button',{name:/^Difícil /});
+  const extreme=page.getByRole('button',{name:/^Extremo /});
+  const [a,b,c,d]=await Promise.all([easy,pixel,guided,extreme].map(async item=>{await expect(item).toBeInViewport();return item.boundingBox();}));
+  expect(a.y).toBe(b.y);
+  expect(c.y).toBe(d.y);
+  expect(c.y).toBeGreaterThan(a.y);
+  expect(d.y+d.height).toBeLessThanOrEqual(600);
+  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+  await pixel.getByRole('button',{name:/^Bloques /}).click();
+  const guide=page.locator('svg[data-drawing-guide=numbers]');
+  await expect(guide.locator('text')).toHaveCount(1024);
+  await expect(page.locator('time')).toBeVisible();
+  const canvas=page.getByRole('img',{name:'Lienzo para dibujar'});
+  const {x,y,width,height}=await canvas.boundingBox();
+  const meter=page.getByRole('progressbar',{name:'Porcentaje del lienzo pintado'});
+  async function dragRow() {
+    await page.mouse.move(x+width*.15,y+height*.4);
+    await page.mouse.down();
+    await page.mouse.move(x+width*.8,y+height*.4,{steps:6});
+    await page.mouse.up();
+  }
+  await dragRow();
+  await expect(meter).not.toHaveAttribute('value','0');
+  await page.getByRole('button',{name:'Deshacer'}).click();
+  await expect(meter).toHaveAttribute('value','0');
+  await dragRow();
+  const zoom=page.getByRole('button',{name:'Acercar'});
+  for(let step=0;step<36;step++) await zoom.click();
+  await expect(page.getByRole('button',{name:/^Zoom 1000%/})).toBeVisible();
+  await expect(zoom).toBeDisabled();
+  await page.getByRole('button',{name:'Calificar mi portada'}).click();
+  const result=page.getByRole('region',{name:'Resultado'});
+  await expect(result).toContainText('por completado y ritmo');
+  await expect(result.getByRole('progressbar',{name:'Ritmo'})).toHaveAttribute('value','100');
 });
 
 test('Pintadisco resumes a private drawing from the profile and fills every remaining pixel',async({page,browser,isMobile,baseURL})=>{
@@ -213,7 +261,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   const firstGrade=Promise.withResolvers();
   const release={...first,artwork:first.cover,level:1,palette:[color]};
   const historical={id:'00000000-0000-4000-8000-000000000093', title:'Disco anterior',artist:'Música del club',
-    artwork:second.cover,preview:null,progress:null,mode:'easy',completed:true,updated_at:'2026-12-28T12:00:00Z',score:84,xp:1260};
+    artwork:second.cover,preview:null,progress:null,mode:'easy',completed:true,updated_at:'2026-12-28T12:00:00Z',score:84,xp:1185,ruleset:1};
   async function fixture(tab) {
     const {profile}=await communityAccount(tab);
     await tab.emulateMedia({reducedMotion:'reduce'});
@@ -234,7 +282,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
           return route.fulfill({status:503,json:{error:'Intenta de nuevo.'}});
         }
         expect(ink).toEqual(submittedInk);
-        return route.fulfill({json:{total:94,shape:93,color:95,composition:94,xp:705,level:1,totalXP:705}});
+        return route.fulfill({json:{total:100,completion:100,pace:100,elapsedSeconds:22,targetSeconds:90,xp:750,level:1,totalXP:750}});
       }
       return route.fulfill({json:{total:0}});
     });
@@ -260,7 +308,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
         }
         draft={id:body.id,album_id:body.albumId,mode:body.mode,title:first.title,artist:first.artist,artwork:first.cover,
           drawing:body.drawing,preview:body.preview,progress:body.progress,completed:body.completed,
-          scored:submissions>1,score:revised?.total || (submissions>1?94:null),xp:705,level:1,published_at:null,
+          scored:submissions>1,score:revised?.total || (submissions>1?100:null),xp:750,level:1,ruleset:3,published_at:null,
           round_id:body.roundId,revision:body.revision+1,updated_at:new Date().toISOString()};
         return route.fulfill({json:{revision:draft.revision,revision_grade:revised}});
       }
@@ -276,7 +324,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
   async function fillZones(tab,from,to) {
     const labels=tab.locator('svg[data-drawing-guide=numbers] text');
     const canvas=tab.getByRole('img',{name:'Lienzo para dibujar'});
-    await expect(labels).toHaveCount(5);
+    await expect(labels).toHaveCount(10);
     const bounds=await canvas.boundingBox();
     const original=await canvas.evaluate(node=>({width:node.width,height:node.height}));
     for(let index=from;index<to;index++){
@@ -301,7 +349,7 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await restored.goto('/profile?tab=pintadisco');
     const archived=restored.getByRole('article').filter({hasText:historical.title});
     await expect(archived.getByText('84/100')).toBeVisible();
-    await expect(archived.getByText(/1[,.]260 XP|1260 XP/)).toBeVisible();
+    await expect(archived.getByText(/1[,.]185 XP|1185 XP/)).toBeVisible();
     await expect(archived.getByRole('img',{name:`Portada original de ${historical.title}`})).toBeVisible();
     await expect(archived.getByRole('progressbar')).toHaveCount(0);
     const card=restored.getByRole('article').filter({hasText:first.title}).filter({hasText:'En curso'});
@@ -309,17 +357,17 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await expect(card.getByRole('img',{name:`Tu dibujo de ${first.title}`})).toBeVisible();
     await card.getByRole('link',{name:'Continuar'}).click();
     const swatch=restored.getByRole('button',{name:`Color 1: ${color}`});
-    await expect(swatch).toHaveAttribute('aria-description','1 de 5 zonas correctas · 20%');
-    await fillZones(restored,1,5);
+    await expect(swatch).toHaveAttribute('aria-description','1 de 10 zonas correctas · 10%');
+    await fillZones(restored,1,10);
     const meter=restored.getByRole('progressbar',{name:'Porcentaje del lienzo pintado'});
     await expect(meter).toHaveAttribute('value','100');
     await expect(swatch).toBeDisabled();
-    await expect(swatch).toHaveAttribute('aria-description','5 de 5 zonas correctas · 100% · Completado');
+    await expect(swatch).toHaveAttribute('aria-description','10 de 10 zonas correctas · 100% · Completado');
     await expect(swatch.locator('[data-ui-icon=check]')).toBeVisible();
     await restored.getByRole('button',{name:'Deshacer'}).click();
     await expect(swatch).toBeEnabled();
     await expect(swatch.locator('[data-ui-icon=check]')).toHaveCount(0);
-    await fillZones(restored,4,5);
+    await fillZones(restored,9,10);
     await expect(meter).toHaveAttribute('value','100');
     const opaque=await restored.getByRole('img',{name:'Lienzo para dibujar'}).evaluate(node=>
       node.getContext('2d').getImageData(0,0,node.width,node.height).data.every((value,index)=>index%4!==3||value===255));
@@ -337,9 +385,9 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     await expect(retry).toBeVisible();
     await expect(result).toHaveCount(0);
     await retry.click();
-    await expect(result).toContainText('94/100');
-    await expect(result.getByRole('progressbar',{name:'Formas'})).toHaveAttribute('value','93');
-    await expect(result.getByRole('status')).toContainText('+705 XP');
+    await expect(result).toContainText('100/100');
+    await expect(result.getByRole('progressbar',{name:'Lienzo completado'})).toHaveAttribute('value','100');
+    await expect(result.getByRole('status')).toContainText('+750 XP');
     await expect.poll(()=>draft.completed).toBe(true);
     expect(submissions).toBe(2);
     await restored.goto('/profile?tab=pintadisco');
@@ -357,22 +405,22 @@ test('Pintadisco resumes a private drawing from the profile and fills every rema
     const beforeEdit=openRounds;
     await restored.getByRole('button',{name:'Calificar mi portada'}).click();
     await expect(result).toContainText('96/100');
-    await expect(result.getByRole('status')).toContainText('705 XP de la partida original');
+    await expect(result.getByRole('status')).toContainText('750 XP de la partida original');
     expect([submissions,openRounds,editAssessments]).toEqual([2,beforeEdit,1]);
     await restored.goto('/profile?tab=pintadisco');
     await archived.getByRole('link',{name:'Empezar a pintar'}).click();
     await expect(restored.getByRole('img',{name:'Lienzo para dibujar'})).toBeVisible();
-    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Medio');
+    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Difícil');
     await expect(meter).toHaveAttribute('value','0');
     expect(openRounds).toBe(beforeEdit);
 
     const preserved = draft;
     await restored.getByRole('button',{name:'Cambiar dificultad',exact:true}).click();
     await expect(restored.getByRole('heading',{name:second.title,exact:true})).toBeVisible();
-    await expect(restored.getByText(/Nivel [1-3] · [\d,.]+ XP base/)).toBeVisible();
-    await restored.getByRole('button',{name:/^Difícil /}).click();
+    await expect(restored.getByRole('region',{name:'Disco capturado'}).getByText(/Nivel [1-3]/)).toBeVisible();
+    await restored.getByRole('button',{name:/^Extremo /}).click();
     await expect(restored.getByRole('img',{name:'Lienzo para dibujar'})).toBeVisible();
-    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Difícil');
+    await expect(restored.getByRole('region',{name:'Disco de la partida'})).toContainText('Extremo');
     await expect(meter).toHaveAttribute('value','0');
     expect(draft).toEqual(preserved);
     expect(submissions).toBe(2);
@@ -436,10 +484,12 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   expect((await focused.boundingBox()).width).toBeGreaterThan((await target.boundingBox()).width);
   await target.click();
   await expect(page.getByRole('heading', {name: first.title})).toBeVisible();
-  await expect(page.getByText('Nivel 2 · 1,000 XP base')).toBeVisible();
+  const captured = page.getByRole('region',{name:'Disco capturado'});
+  await expect(captured.getByText('Nivel 2',{exact:true})).toBeVisible();
+  await expect(captured.getByText('1,000 XP base',{exact:true})).toBeVisible();
   coverDownload = Promise.withResolvers();
   waitForGameDownload = true;
-  await page.getByRole('button', {name: /^Medio/}).click();
+  await page.getByRole('button', {name: /^Difícil/}).click();
   const progress = page.getByRole('progressbar', {name: 'Preparando Pintadisco'});
   await expect(progress).toHaveAttribute('aria-valuenow', '14');
   coverDownload.resolve();
@@ -575,7 +625,7 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   await expect(result.getByRole('img', {name: 'Portada original de Primer disco'})).toBeVisible();
   await result.getByRole('button', {name:'Compartir a stories'}).click();
   const dialog = page.getByRole('dialog', {name:'Compartir resultado a stories'});
-  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Medio.*de 100/})).toBeVisible();
+  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Difícil.*de 100/})).toBeVisible();
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', {name:'Descargar PNG'}).click();
   const artwork = await download;
@@ -592,10 +642,11 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   await page.getByRole('button', {name: 'Buscar más portadas'}).click();
   await expect(page.getByRole('button', {name: /Capturar Primer disco/})).toHaveCount(0);
   await page.getByRole('button', {name: 'Azar'}).click();
-  await expect(page.getByText('Nivel 3 · 2,000 XP base')).toBeVisible();
+  await expect(captured.getByText('Nivel 3',{exact:true})).toBeVisible();
+  await expect(captured.getByText('2,000 XP base',{exact:true})).toBeVisible();
   coverDownload = Promise.withResolvers();
   waitForGameDownload = true;
-  await page.getByRole('button', {name: /^Difícil/}).click();
+  await page.getByRole('button', {name: /^Extremo/}).click();
   await expect(progress).toHaveAttribute('aria-valuenow', '14');
   coverDownload.resolve();
   waitForGameDownload = false;
@@ -615,7 +666,7 @@ test('Pintadisco scores and exports trace and freehand on desktop', async ({page
   await expect(result.getByRole('img', {name:'Tu dibujo terminado'})).toHaveAttribute('src', hardDrawing);
   await expect(result.getByRole('img', {name: 'Portada original de Segundo disco'})).toBeVisible();
   await result.getByRole('button', {name:'Compartir a stories'}).click();
-  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Difícil.*de 100/})).toBeVisible();
+  await expect(dialog.getByRole('img', {name:/dibujo.*portada original.*modo Extremo.*de 100/})).toBeVisible();
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });

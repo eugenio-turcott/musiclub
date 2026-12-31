@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react';
 import {useAuth} from '../hooks/useAuth';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
-import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PIXEL_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 import {preparedDensity} from '../utils/pintadiscoGuides.mjs';
 import {PintadiscoAlgorithms} from './PintadiscoAlgorithms';
 import {PintadiscoLab} from './PintadiscoLab';
@@ -12,7 +12,7 @@ import {UiIcon} from './UiIcon';
 import styles from './PintadiscoAdmin.module.css';
 
 const previews={original:'Original',gray:'Blanco y negro',ink:'Máscaras y tinta',
-  ...Object.fromEntries(NUMBERED_OPTIONS.map(({id,title})=>[id,title]))};
+  ...Object.fromEntries([...NUMBERED_OPTIONS,...PIXEL_OPTIONS].map(({id,title})=>[id,title]))};
 const scoreTypes={total:'Similitud',shape:'Forma',color:'Color',composition:'Composición',zones:'Zonas',smallZones:'Zonas pequeñas',
   structure:'Estructura',layout:'Disposición general',localColor:'Color local',wideColor:'Color a gran escala',edges:'Coincidencia de bordes',palette:'Distribución del color'};
 const technicalLabels={seamLimit:'Límite de unión',meanLimit:'Distancia media máxima',minimumZonePixels:'Región pequeña (px)',speckFloor:'Fragmentos absorbidos por debajo de (px)',

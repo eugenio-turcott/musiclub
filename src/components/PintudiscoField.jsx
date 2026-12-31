@@ -50,7 +50,7 @@ async function thumbnail(card, signal, context) {
 
 export function VinylCapsule({className = '', size = 24}) {
   return <span className={`${styles.capsule} ${className}`} style={{'--glyph-size':`${size}px`}} aria-hidden="true">
-    <UiIcon name="disc" size={size} tone="inherit"/>
+    <img src="/musiclub_logo_corchea.png" width={size} height={size} alt=""/>
   </span>;
 }
 

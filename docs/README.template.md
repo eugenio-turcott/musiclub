@@ -8,7 +8,7 @@ Un club para descubrir discos, reseñar lo que escuchas y compartirlo con otras 
 
 <a href="https://www.musiclub.org/catalogo"><img src="public/readme/genres.png" alt="Los vinilos de Pop, Rock, R&B, Hip-Hop, Indie, Electrónica, Jazz y Latino" width="100%" /></a>
 
-**Pintadisco.** Atrapa una portada entre hasta 200 opciones, colorea por números o dibuja con la referencia y gana XP según el parecido. En Administración puedes probar los parámetros de las guías y guardar una revisión para el catálogo. [Cómo funciona](docs/pintudisco.md).
+**Pintadisco.** Atrapa una portada, pinta por números, prueba tres resoluciones de pixel art o recrea el original a mano. Gana XP por cobertura y ritmo en Fácil y Medio o por parecido visual en Difícil y Extremo. [Cómo funciona](docs/pintudisco.md).
 
 <a href="https://www.musiclub.org/grammys"><img src="public/readme/editions.png" alt="Grammy 2027 y Musiclub 2026 con los elementos gráficos del club" width="100%" /></a>
 

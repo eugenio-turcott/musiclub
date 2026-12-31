@@ -1,4 +1,4 @@
-import {NUMBERED_OPTIONS,PALETTE_SETTINGS as palette} from '../utils/pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PIXEL_OPTIONS,PALETTE_SETTINGS as palette} from '../utils/pintadiscoParameters.mjs';
 import {guideTuningSettings} from '../utils/pintadiscoTuning.mjs';
 import model from '../data/coverDrawingModel.json';
 import {useDialogFocus} from '../hooks/useDialogFocus';
@@ -54,6 +54,11 @@ export function PintadiscoAlgorithms({onClose,tuning}){
             ['Peso del borde y el tono',`${numbered.edgeWeight} y ${numbered.toneWeight}`],
             ['Peso en la propuesta detallada',`${numbered.detailEdgeWeight} y ${numbered.detailToneWeight}`],
             ['Zona pequeña',`Menos de ${percent(numbered.fineZoneShare)} del mapa, con mínimo de 4 px`]]}/>
+        </details>
+        <details><summary tabIndex={0}>Medio en pixel art</summary>
+          <p>Cada celda usa el tono de la paleta más cercano en Oklab. Bloques promedia toda la celda. Detalle y Precisión dan más peso al color del centro para conservar bordes y trazos finos.</p>
+          <Parameters items={PIXEL_OPTIONS.map(({title,side,centerWeight,targetSeconds})=>[title,
+            `${side} × ${side} celdas · ${percent(centerWeight)} de peso central · ${targetSeconds/60} min de meta`])}/>
         </details>
         <details><summary tabIndex={0}>Blanco y negro</summary>
           <p>Convierte el color a luminancia, realza el contraste local y levanta las sombras para dejar ver los detalles al pintar.</p>

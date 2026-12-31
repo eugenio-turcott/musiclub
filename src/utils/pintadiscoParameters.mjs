@@ -1,8 +1,16 @@
 export const NUMBERED_OPTIONS = Object.freeze([
-  {id:'easy-a', title:'Surco', multiplier:5},
-  {id:'easy-b', title:'Doble surco', multiplier:15},
-  {id:'easy-c', title:'Microsurco', multiplier:25},
+  {id:'easy-a', title:'Surco', multiplier:10},
+  {id:'easy-b', title:'Doble surco', multiplier:20},
+  {id:'easy-c', title:'Microsurco', multiplier:30},
 ]);
+
+export const LEGACY_DENSITIES = Object.freeze({'easy-a':5,'easy-b':15,'easy-c':25});
+export const PIXEL_OPTIONS = Object.freeze([
+  {id:'pixel-a',title:'Bloques',side:32,targetSeconds:720,centerWeight:0},
+  {id:'pixel-b',title:'Detalle',side:48,targetSeconds:1500,centerWeight:.18},
+  {id:'pixel-c',title:'Precisión',side:64,targetSeconds:2700,centerWeight:.32},
+]);
+export const PIXEL_MODES = Object.freeze(Object.fromEntries(PIXEL_OPTIONS.map(option=>[option.id,option])));
 
 export const PALETTE_SETTINGS = Object.freeze({sample:128, maximum:96, mergeDistance:.028, minimumShare:.0012, minimumPixels:3});
 export const NUMBERED_SETTINGS = Object.freeze({sample:176, fineZoneShare:.001, thinLabelMin:4.5,

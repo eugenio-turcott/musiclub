@@ -3,11 +3,11 @@ import {authenticatedFetch} from './authenticatedFetch';
 const endpoint = '/api/pinta-el-disco/partidas';
 const prefix = owner => `musiclub:pintadisco:${owner}:`;
 const storageKey = (owner,id) => prefix(owner)+id;
-const localRecord = ({snapshot,title,artist,artwork,release,time,scored,xp,level}) => ({
+const localRecord = ({snapshot,title,artist,artwork,release,time,scored,xp,level,ruleset,startedAt,targetSeconds}) => ({
   id:snapshot.id,album_id:snapshot.albumId,mode:snapshot.mode,
   revision:snapshot.revision,round_id:snapshot.roundId,completed:snapshot.completed,
   progress:snapshot.progress,preview:snapshot.preview,drawing:snapshot.drawing,title,artist,artwork,updated_at:time,
-  local:true,release,scored,xp,level,
+  local:true,release,scored,xp,level,ruleset,startedAt,targetSeconds,
 });
 
 export async function readCoverDrawings(params, signal) {
@@ -39,11 +39,14 @@ export function localCoverDrawings(owner) {
 export function preferSavedDrawing(remote, local) {
   if (!local) return remote || null;
   if (remote && remote.updated_at > local.updated_at && (remote.completed || remote.id !== local.id)) return remote;
+  const round = {scored:remote?.scored ?? local.scored,xp:remote?.xp ?? local.xp,level:remote?.level ?? local.level,
+    ruleset:remote?.ruleset ?? local.ruleset,startedAt:remote?.startedAt ?? local.startedAt,
+    targetSeconds:remote?.targetSeconds ?? local.targetSeconds,serverTime:remote?.serverTime};
   if (remote?.id === local.id && remote.revision > local.revision) {
     // A conflicting local edit can still be continued as its own drawing.
-    return {...local,scored:remote.scored,xp:remote.xp,level:remote.level,id:crypto.randomUUID(),revision:0,recovering:local.id};
+    return {...local,...round,id:crypto.randomUUID(),revision:0,recovering:local.id};
   }
-  return {...local,scored:remote?.scored ?? local.scored,xp:remote?.xp ?? local.xp,level:remote?.level ?? local.level};
+  return {...local,...round};
 }
 
 export async function syncLocalCoverDrawing(owner,id) {
@@ -58,11 +61,12 @@ export async function syncLocalCoverDrawing(owner,id) {
   if (localStorage.getItem(key)===original) localStorage.removeItem(key);
 }
 
-export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
+export function createDrawingWriter({owner,release,mode,ruleset,draft,round,onStatus}) {
   const id = draft?.id || crypto.randomUUID();
   const key = storageKey(owner,id);
   const metadata = {title:release.title,artist:release.artist,artwork:release.artwork || release.thumb || release.cover,release,
-    scored:draft?.scored,xp:draft?.xp,level:draft?.level};
+    scored:draft?.scored,xp:draft?.xp,level:draft?.level,ruleset,
+    startedAt:draft?.startedAt,targetSeconds:draft?.targetSeconds};
   let revision = draft?.revision || 0;
   let read = null;
   let pending = null;
@@ -76,6 +80,8 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   let roundResolved = false;
   Promise.resolve(round).then(session => {
     settledRound ||= session?.roundId;
+    metadata.startedAt ||= session?.startedAt;
+    metadata.targetSeconds ??= session?.targetSeconds;
   }).catch(()=>{}).finally(()=>{roundResolved=true;});
 
   function keep(record) {
@@ -160,10 +166,10 @@ export function createDrawingWriter({owner,release,mode,draft,round,onStatus}) {
   }
 
   return {
-    async edit(next, finished, completedRound, assessment) {
+    async edit(next, finished, completedRound, assessment, revisionSeconds) {
       if (completedRound) settledRound = completedRound;
       if (assessment && pending?.snapshot.assessment && !read) return flush();
-      read = assessment ? () => ({...next(),assessment}) : next;
+      read = assessment ? () => ({...next(),assessment,revisionSeconds}) : next;
       completed = finished;
       onStatus('Guardando partida…');
       if (finished) {

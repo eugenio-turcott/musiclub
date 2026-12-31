@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useRef,useState} from 'react';
 import {UiIcon} from './UiIcon';
-import {drawingModeLabels} from '../utils/pintadiscoDrawingDraft.mjs';
+import {drawingModeLabel} from '../utils/pintadiscoDrawingDraft.mjs';
 import styles from './PintadiscoMuseum.module.css';
 
 const numbers = new Intl.NumberFormat('es-MX');
@@ -63,7 +63,7 @@ export function PintadiscoMuseum({gallery,room}) {
           <h2>{exhibit.title}</h2><p>{exhibit.artist}</p>
           <span>Dibujo de {exhibit.member || 'un integrante de Musiclub'}</span>
           <div className={styles.drawingGrade}>
-            <strong>{exhibit.score}<small>/100</small></strong><span>{drawingModeLabels[exhibit.mode]}</span>
+            <strong>{exhibit.score}<small>/100</small></strong><span>{drawingModeLabel(exhibit.mode,exhibit.ruleset)}</span>
           </div>
         </div>
         <button type="button" aria-label="Siguiente dibujo" disabled={position===works.length-1} onClick={()=>move(1)}>→</button>

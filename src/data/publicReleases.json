@@ -2,9 +2,9 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.8.2",
+    "latestVersion": "V.13.9.0",
     "date": "2026-12-28",
-    "updatedAt": "2026-12-30",
+    "updatedAt": "2026-12-31",
     "title": "Prensa tu vinilo",
     "summary": "Prensa tu vinilo lleva una tornamesa a Órbita Sonora para descubrir releases y crear una edición propia.",
     "tag": "Musiclub 13",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Medio en pixel art",
+            "description": "Pinta cuadrículas de 32 × 32, 48 × 48 y 64 × 64. Arrastra para recorrer varias celdas del número seleccionado.",
+            "type": "feature"
+          },
+          {
+            "title": "Cronómetro y nuevas guías",
+            "description": "Fácil gana densidades ×10, ×20 y ×30. Fácil y Medio califican la cobertura y el ritmo. El zoom llega al 700% en Fácil y al 1000% en los demás modos.",
+            "type": "improvement"
+          },
+          {
+            "title": "Nuevo selector de dificultad",
+            "description": "La portada capturada aparece junto al nivel de colores y los modos se distribuyen en dos filas. La cápsula usa el logo del club.",
+            "type": "design"
+          },
+          {
             "title": "Cambiar dificultad desde una partida guardada",
             "description": "El selector muestra el nivel de la portada retomada y permite elegir otro modo. El progreso y la XP de la partida guardada se conservan.",
             "type": "fix"
@@ -22,21 +37,6 @@
             "title": "Dibujos hechos por integrantes",
             "description": "Cada integrante puede exhibir sus dibujos en el Museo 3D con su nombre, la nota y el modo.",
             "type": "feature"
-          },
-          {
-            "title": "Museo 3D",
-            "description": "Recorre una galería de los releases pintados y consulta cuántas partidas ha calificado el club.",
-            "type": "feature"
-          },
-          {
-            "title": "Busca tu próxima portada",
-            "description": "Añade al campo cualquier portada jugable del catálogo. La selección aleatoria se nutre de releases con reseñas publicadas.",
-            "type": "feature"
-          },
-          {
-            "title": "El historial detrás de tu XP",
-            "description": "Desde el total de XP, abre Mis partidas y recupera las calificaciones anteriores aunque el dibujo original no se haya guardado.",
-            "type": "fix"
           }
         ]
       },

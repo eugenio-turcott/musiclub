@@ -27,7 +27,7 @@ const server=http.createServer(async(request,response)=>{
             last_painted:`2026-12-30T10:00:0${index}Z`});
           const preview=await fs.readFile('public'+image_url);
           tables.pintadisco_museum_drawings.push({id,album_id:id,title:`Pinta: ${cover}`,artist:'Artista de Prueba',
-            member:index?'Abel':'Eugenio',mode:index?'medium':'easy-c',score:index?92:87,
+            member:index?'Abel':'Eugenio',mode:index?'medium':'easy-c',score:index?92:87,ruleset:2,
             preview:`data:image/webp;base64,${preview.toString('base64')}`,published_at:`2026-12-30T10:00:0${index}Z`});
         }
       }

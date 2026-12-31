@@ -7,15 +7,17 @@ import dynamic from 'next/dynamic';
 import {UiIcon} from './UiIcon';
 import {SpotifyLogo, AppleMusicLogo, YouTubeMusicLogo, DeezerLogo} from './common/PlatformLogos';
 import {CoverDrawingBoard} from './CoverDrawingBoard';
-import PintudiscoField, {VinylCapsule} from './PintudiscoField';
+import PintudiscoField from './PintudiscoField';
 import {PintudiscoProgress} from './PintudiscoProgress';
 import {drawingListeningLinks} from '../utils/coverDrawingSources.mjs';
 import {useAuth} from '../hooks/useAuth';
 import {authenticatedFetch} from '../services/authenticatedFetch';
 import {createDrawingWriter,localCoverDrawings,preferSavedDrawing,readCoverDrawings} from '../services/pintadiscoDrawings';
-import {paintingXP, PINTUDISCO_LEVEL_XP, PINTADISCO_MODE_XP} from '../utils/pintudiscoRules.mjs';
+import {paintingElapsed,paintingModeXP,paintingTarget,paintingXP,PINTUDISCO_LEVEL_XP,
+  PINTADISCO_CURRENT_RULESET,timedPaintingGrade} from '../utils/pintudiscoRules.mjs';
 import {isPlayableGuideVersion, numberedDensity} from '../utils/pintadiscoGuides.mjs';
-import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PIXEL_MODES,PIXEL_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {drawingModeLabel} from '../utils/pintadiscoDrawingDraft.mjs';
 import {usePintadiscoName} from './PintadiscoName';
 import {prepareCover} from '../utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult} from '../utils/coverDrawingScore.mjs';
@@ -26,12 +28,13 @@ const PintudiscoShare = dynamic(() => import('./PintudiscoShare'), {ssr: false})
 const CoverField = memo(PintudiscoField);
 const providerIcons = {spotify: SpotifyLogo, apple: AppleMusicLogo, youtube: YouTubeMusicLogo, deezer: DeezerLogo};
 const MODES = [
-  {id: 'medium', title: 'Medio', action: 'Calca y pinta', icon: 'pencil', description: 'Usa el lápiz, el pincel y las dos guías de la portada.'},
-  {id: 'hard', title: 'Difícil', action: 'Dibuja a la vista', icon: 'sparkles', description: 'Recrea la portada a partir de un lienzo en blanco con el original siempre a la vista.'},
+  {id:'medium',title:'Difícil',action:'Calca y pinta',icon:'pencil',description:'Lápiz, pincel y dos guías para recrear la portada.'},
+  {id:'hard',title:'Extremo',action:'Dibuja a la vista',icon:'sparkles',description:'Empieza en blanco con la portada original a la vista.'},
 ];
-const NUMBERED=NUMBERED_OPTIONS;
-const modeTitle=mode=>MODES.find(entry=>entry.id===mode)?.title||
-  `Fácil · ${NUMBERED.find(entry=>entry.id===mode)?.title||'Surco'}`;
+const MODE_XP = paintingModeXP(PINTADISCO_CURRENT_RULESET);
+const COVER_COLORS = {1:'Hasta 10 colores',2:'11–50 colores',3:'51 colores o más'};
+const xpNumber = value => value.toLocaleString('es-MX');
+const timestamp = seconds => [Math.floor(seconds/60),seconds%60].map(value=>String(value).padStart(2,'0')).join(':');
 
 async function loadPreparedGuide(release,mode,signal){
   if(mode==='hard')return null;
@@ -84,7 +87,8 @@ async function loadRound(release, mode, signal, progress, saved) {
     progress(62, 'Extrayendo los colores');
     const palette=artwork.headers.get('X-Pintadisco-Palette')?.split(',')||release.palette;
     const savedLayout=saved?.drawing?.regions ? saved.drawing : null;
-    const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded,savedLayout});
+    const reference=await prepareCover(image,mode,{signal,progress,palette,cached:await preloaded,savedLayout,
+      legacyLayout:saved?.ruleset===2});
     let savedImage;
     if (saved?.drawing?.image) {
       savedImage = new window.Image();
@@ -101,7 +105,7 @@ async function loadRound(release, mode, signal, progress, saved) {
 async function openXP(releaseId, mode, signal) {
   const response = await authenticatedFetch('/api/pinta-el-disco/xp', {
     method:'POST', signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),
-    headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode,ruleset:2}),
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({releaseId,mode,ruleset:PINTADISCO_CURRENT_RULESET}),
   });
   if (!response.ok) throw new Error('No se pudo iniciar el registro de XP.');
   return response.json();
@@ -133,21 +137,63 @@ function ListeningLinks({release}) {
   </div>;
 }
 
+function DrawingClock({startedAt,target}) {
+  const [elapsed,setElapsed]=useState(0);
+  useEffect(()=>{
+    const tick=()=>setElapsed(Math.max(0,Math.floor((Date.now()-startedAt)/1000)));
+    tick();
+    const interval=setInterval(tick,500);
+    return ()=>clearInterval(interval);
+  },[startedAt]);
+  return <div className={styles.clock} title={target? `Tiempo objetivo ${timestamp(target)}` : undefined}>
+    <span><UiIcon name="clock" size={14}/> Tiempo</span>
+    <time dateTime={`PT${elapsed}S`}>{timestamp(elapsed)}</time>
+    {target>0 && <small>Meta {timestamp(target)}</small>}
+  </div>;
+}
+
+function DrawingModes({start}) {
+  return <div className={styles.modes}>
+    {[{title:'Fácil',description:'Pinta por números',icon:'palette',options:NUMBERED_OPTIONS},
+      {title:'Medio',description:'Pixel art',icon:'grid',options:PIXEL_OPTIONS}].map(({title,description,icon,options})=>
+      <section className={styles.numberedModes} data-pixel={title==='Medio'} key={title} aria-label={`${title}, ${description}`}>
+        <div className={styles.numberedHeading}><UiIcon name={icon} size={26}/><h3>{title}</h3><p>{description}</p></div>
+        <div className={styles.modeOptions}>{options.map(option=><button type="button" key={option.id} onClick={()=>start(option.id)}>
+          <strong>{option.title}</strong>
+          <span>{option.side?`${option.side} × ${option.side} px`:`×${option.multiplier} zonas por color`}</span>
+          <small>+{xpNumber(MODE_XP[option.id])} XP</small>
+        </button>)}</div>
+      </section>)}
+    {MODES.map(entry=><button type="button" key={entry.id} className={`${styles.mode} ${styles[entry.id]}`} onClick={()=>start(entry.id)}>
+      <span className={styles.modeArt} aria-hidden="true"><UiIcon name={entry.icon} size={54} tone="inherit"/></span>
+      <span className={styles.modeInfo}><strong>{entry.title}</strong><b>{entry.action}</b><span>{entry.description}</span>
+        <small>+{xpNumber(MODE_XP[entry.id])} XP del modo</small></span>
+      <span className={styles.modeArrow} aria-hidden="true">↗</span>
+    </button>)}
+  </div>;
+}
+
 function RoundResult({release, frame, result, mode, xp, onNext, onShare}) {
+  const timed = result.completion != null;
+  const metrics = timed ? [['Lienzo completado',result.completion],['Ritmo',result.pace]]
+    : [['Formas',result.shape],['Color',result.color],['Composición',result.composition]];
   return <section className={styles.result} aria-label="Resultado">
     <div className={styles.resultScore}>
       <UiIcon name="sparkles" size={32}/>
       <h2>Así quedó tu portada</h2>
       <span className={styles.modeBadge}>Modo {mode}</span>
       <strong>{result.total}<small>/100</small></strong>
-      <span>de parecido visual</span>
+      <span>{timed?'por completado y ritmo':'de parecido visual'}</span>
+      {result.elapsedSeconds>0 && <span className={styles.resultTime}>
+        Tiempo {timestamp(result.elapsedSeconds)}{result.targetSeconds>0&&` · Meta ${timestamp(result.targetSeconds)}`}
+      </span>}
       <p className={styles.xpResult} role="status">
         {xp.revised ? `${xp.value.toLocaleString('es-MX')} XP de la partida original`
           : xp.saved ? `+${xp.value.toLocaleString('es-MX')} XP · Nivel ${xp.level} · ${mode}`
           : `${xp.value.toLocaleString('es-MX')} XP posibles · Inicia sesión para sumar XP en tu próxima partida`}
       </p>
-      <dl>{[['Formas', result.shape], ['Color', result.color], ['Composición', result.composition]].map(([label, value]) =>
-        <div key={label}><dt>{label}</dt><dd>{value}</dd><progress max="100" value={value} aria-label={label}/></div>)}</dl>
+      <dl>{metrics.map(([label,value]) =>
+        <div key={label}><dt>{label}</dt><dd>{value}{timed?'%':''}</dd><progress max="100" value={value} aria-label={label}/></div>)}</dl>
       <button type="button" className={styles.primary} onClick={onShare}><UiIcon name="share" size={20} tone="inherit"/> Compartir a stories</button>
       <button type="button" className={styles.secondary} onClick={onNext}>Volver al campo <span aria-hidden="true">↗</span></button>
       <Link href={release.path}>Ver el release en Musiclub</Link>
@@ -180,6 +226,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
   const [totalXP, setTotalXP] = useState(null);
   const [painted, setPainted] = useState(0);
   const [draftStatus,setDraftStatus] = useState('');
+  const [clock,setClock] = useState(null);
+  const game = useRef(null);
   const request = useRef(null);
   const stage = useRef(null);
   const roundId = useRef(0);
@@ -223,6 +271,15 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
   useEffect(() => {
     if (['choose','draw','grading','result','error'].includes(phase)) stage.current?.focus({preventScroll:true});
   }, [phase]);
+  useEffect(()=>{
+    if(phase!=='choose' || !window.matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)').matches) return;
+    const element=game.current;
+    window.scrollTo({top:0,behavior:'instant'});
+    const fit=()=>element.style.setProperty('--chooser-top',`${Math.max(0,element.getBoundingClientRect().top)}px`);
+    fit();
+    window.addEventListener('resize',fit);
+    return ()=>window.removeEventListener('resize',fit);
+  },[phase]);
 
   const startDrawing = useCallback(async (selected,nextMode,loadedDraft) => {
     if (!selected) return;
@@ -240,6 +297,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     setRound(null);
     setResult(null);
     setXP(null);
+    setClock(null);
     setDraftStatus('');
     setLoading({value: 0, label: 'Abriendo la cápsula'});
     const progress = (value, label) => {if (!controller.signal.aborted) setLoading({value, label});};
@@ -248,8 +306,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       if (draft === undefined && user?.id) {
         await finishingDraft.current;
         if (controller.signal.aborted) return;
-        const local=localCoverDrawings(user.id).find(item=>item.album_id===selected.id&&item.mode===nextMode&&!item.completed);
-        const response=await readCoverDrawings({album:selected.id,mode:nextMode},AbortSignal.any([controller.signal,AbortSignal.timeout(2500)]))
+        const local=localCoverDrawings(user.id).find(item=>item.album_id===selected.id&&item.mode===nextMode&&!item.completed&&item.ruleset===PINTADISCO_CURRENT_RULESET);
+        const response=await readCoverDrawings({album:selected.id,mode:nextMode,reglas:PINTADISCO_CURRENT_RULESET},AbortSignal.any([controller.signal,AbortSignal.timeout(2500)]))
           .catch(()=>null);
         draft=preferSavedDrawing(response?.draft,local);
       }
@@ -260,16 +318,27 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       if (controller.signal.aborted) return;
       setCaptured(next.release);
       roundId.current++;
+      const ruleset=draft?.ruleset ?? PINTADISCO_CURRENT_RULESET;
+      const target=ruleset===PINTADISCO_CURRENT_RULESET?paintingTarget(nextMode,next.reference.paletteSize):0;
+      const startedAt=Date.now();
+      setClock({startedAt,target});
+      const restoreClock=session=>{
+        if(!session?.startedAt || controller.signal.aborted || draft?.scored) return;
+        const offset=session.serverTime ? session.serverTime-Date.now() : 0;
+        setClock({startedAt:Date.parse(session.startedAt)-offset,target:session.targetSeconds||0});
+      };
       awardSession.current = user?.id ? draft?.round_id ? Promise.resolve({roundId:draft.round_id}) :
         openXP(selected.id,nextMode,controller.signal).catch(()=>null) : null;
+      if (draft?.round_id) restoreClock(draft);
+      else void awardSession.current?.then(restoreClock);
       if (user?.id) {
-        writer.current=createDrawingWriter({owner:user.id,release:next.release,mode:nextMode,draft,
+        writer.current=createDrawingWriter({owner:user.id,release:next.release,mode:nextMode,ruleset,draft,
           round:awardSession.current,onStatus:status=>{
             if (request.current===controller&&!controller.signal.aborted) setDraftStatus(status);
           }});
         if (draft) setDraftStatus(draft.local ? 'Copia recuperada de este dispositivo' : 'Guardado en Mi Perfil');
       }
-      setRound(next);
+      setRound({...next,ruleset});
       setPhase('draw');
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -326,13 +395,14 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
     setPhase('field');
   }
 
-  const editDrawing=useCallback((snapshot,finished,completedRound,assessment)=>
-    writer.current?.edit(snapshot,finished,completedRound,assessment),[]);
+  const editDrawing=useCallback((snapshot,finished,completedRound,assessment,revisionSeconds)=>
+    writer.current?.edit(snapshot,finished,completedRound,assessment,revisionSeconds),[]);
 
   async function grade(input) {
     const signal = request.current?.signal;
     if (grading.current || !input || !round || !signal || signal.aborted) return;
     grading.current = true;
+    const elapsed = paintingElapsed(clock?.startedAt);
     gradeInput.current = input;
     setMessage('');
     setPhase('grading');
@@ -352,7 +422,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       let completedRound;
       const revision = user?.id && round.draft?.scored && round.draft.round_id;
       if (revision) {
-        const saved = await input.complete(revision,btoa(String.fromCharCode(...ink)));
+        const saved = await input.complete(revision,btoa(String.fromCharCode(...ink)),elapsed);
         if (signal.aborted) return;
         if (!saved?.revision_grade) throw new Error('Falta la nueva calificación.');
         scores = saved.revision_grade;
@@ -365,15 +435,16 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
           session = await awardSession.current;
         }
         if (!session) throw new Error('Falta el registro de la partida.');
-        const {total, shape, color, composition, xp, level, totalXP} = await completeXP(session.roundId, ink, signal);
+        const {xp,level,totalXP,...grade} = await completeXP(session.roundId,ink,signal);
         if (signal.aborted) return;
         if (totalXP != null) setTotalXP(previous => Math.max(previous ?? 0, totalXP));
-        scores = {total, shape, color, composition};
+        scores = grade;
         credit = {saved:true, value:xp, level};
         completedRound = session.roundId;
       } else {
-        scores = coverDrawingResult(round.reference.original, pixels, coverage, model);
-        credit = {saved:false, value:paintingXP(round.release.level, mode, scores.total,2)};
+        scores = clock?.target ? timedPaintingGrade(coverage,elapsed,clock.target) :
+          {...coverDrawingResult(round.reference.original,pixels,coverage,model),elapsedSeconds:elapsed};
+        credit = {saved:false,value:paintingXP(round.release.level,mode,scores.total,round.ruleset)};
       }
       if (!revision) void input.complete(completedRound);
       gradeInput.current = null;
@@ -388,10 +459,12 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
   }
 
   const scoring = phase === 'grading' && !message;
-  const chosenMode = modeTitle(mode);
+  const chosenMode = drawingModeLabel(mode);
   const release = round?.release;
   const capturedBaseXP = PINTUDISCO_LEVEL_XP[captured?.level];
-  return <main className={styles.game} data-playing={['loading','draw','grading','result'].includes(phase) ? 'true' : undefined}
+  const choosing = phase==='choose' && captured;
+  return <main ref={game} className={styles.game} data-choosing={choosing?'true':undefined}
+    data-playing={['loading','draw','grading','result'].includes(phase) ? 'true' : undefined}
     data-workspace={phase === 'draw' ? 'true' : undefined} data-field={phase === 'field' ? 'true' : undefined}>
     <header className={styles.header} data-with-release={release ? 'true' : undefined}>
       <div>
@@ -400,6 +473,14 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
         {phase === 'field' && <p>Lanza tu cápsula a una portada.</p>}
         {genre && <Link href="/pintadisco" className={styles.genreReset}>Jugar con todos los géneros</Link>}
       </div>
+      {choosing && <section className={styles.capturedRelease} aria-label="Disco capturado">
+        <img src={captured.artwork || captured.thumb || captured.cover} alt="" width={108} height={108}/>
+        <div><h2 title={captured.title}>{captured.title}</h2><p title={captured.artist}>{captured.artist}</p></div>
+        {capturedBaseXP && <div className={styles.captureLevel}>
+          <strong>Nivel {captured.level}</strong><span>{COVER_COLORS[captured.level]}</span>
+          <small>{xpNumber(capturedBaseXP)} XP base</small>
+        </div>}
+      </section>}
       {release && <section className={`${styles.release} ${styles.desktopAction}`} aria-label="Disco de la partida">
         <div>
           <span className={styles.modeBadge}>{chosenMode}</span>
@@ -424,6 +505,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
             <strong>{painted}%</strong>
             <progress max="100" value={painted} aria-label="Porcentaje del lienzo pintado"/>
           </div>}
+          {phase === 'draw' && clock && <DrawingClock {...clock}/>}
           <button type="button" className={styles.secondary} onClick={choose} disabled={scoring}>Cambiar dificultad</button>
         </div>
         {draftStatus&&<div className={styles.draftStatus} role="status">
@@ -443,31 +525,7 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
 
     <div ref={stage} tabIndex={-1} className={styles.stage}>
       <CoverField genre={genre} active={phase === 'field'} onCapture={captureRelease}/>
-      {phase === 'choose' && captured && <>
-        <div className={styles.capturedRelease}>
-          <VinylCapsule size={36}/>
-          <div>{Number.isFinite(capturedBaseXP) && <span className={styles.modeBadge}>
-            Nivel {captured.level} · {capturedBaseXP.toLocaleString('es-MX')} XP base</span>}
-            <h2>{captured.title}</h2><p>{captured.artist}</p></div>
-          <img src={captured.artwork} alt="" width={72} height={72}/>
-        </div>
-        <div className={styles.modes}>
-          <section className={styles.numberedModes} aria-label="Fácil, pintura por números">
-            <div><UiIcon name="palette" size={29}/><h3>Fácil</h3><p>Pinta por números</p></div>
-            {NUMBERED.map(entry=><button type="button" key={entry.id} onClick={()=>start(entry.id)}>
-              <strong>{entry.title}</strong>
-              <span>×{entry.multiplier} {captured.palette&&`· ${captured.palette.length*numberedDensity(entry.id)} zonas`}</span>
-              <small>+{PINTADISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP base</small>
-            </button>)}
-          </section>
-        {MODES.map(entry => <button type="button" key={entry.id} className={`${styles.mode} ${styles[entry.id]}`} onClick={() => start(entry.id)}>
-          <span className={styles.modeArt} aria-hidden="true"><UiIcon name={entry.icon} size={54} tone="inherit"/></span>
-          <span className={styles.modeInfo}><strong>{entry.title}</strong><b>{entry.action}</b><span>{entry.description}</span>
-            <small>{PINTADISCO_MODE_XP[entry.id].toLocaleString('es-MX')} XP del modo</small></span>
-          <span className={styles.modeArrow} aria-hidden="true">↗</span>
-        </button>)}
-        </div>
-      </>}
+      {choosing && <DrawingModes start={start}/>}
       {phase === 'loading' && <PintudiscoProgress {...loading}/>}
       {scoring && <PintudiscoProgress label="Calificando tu portada…" name="Calificando tu portada"/>}
       {phase === 'grading' && message && <div className={styles.state}>
@@ -482,7 +540,8 @@ export default function CoverDrawingGame({genre = '',resume = ''}) {
       {release && <>
         {['draw','grading'].includes(phase) && <div hidden={phase === 'grading'}>
           <CoverDrawingBoard key={roundId.current} reference={round.reference} release={release}
-            medium={mode === 'medium'} draft={round.draft} onEdit={user?.id ? editDrawing : undefined}
+            medium={mode==='medium'} pixelMode={Boolean(PIXEL_MODES[mode])} draft={round.draft} onEdit={user?.id ? editDrawing : undefined}
+            maxZoom={numberedDensity(mode)?700:1000} requireMatchingNumber={round.ruleset===PINTADISCO_CURRENT_RULESET}
             onProgress={setPainted} onSubmit={grade}/>
         </div>}
         {phase === 'result' && <RoundResult release={release} frame={round.reference.frame} result={result} mode={chosenMode}

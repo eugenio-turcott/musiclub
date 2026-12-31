@@ -3,7 +3,7 @@
 import {useEffect,useState} from 'react';
 import {useDialogFocus} from '../hooks/useDialogFocus';
 import {authenticatedFetch} from '../services/authenticatedFetch';
-import {NUMBERED_OPTIONS} from '../utils/pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PIXEL_OPTIONS} from '../utils/pintadiscoParameters.mjs';
 import {isPreparedGuideVersion,numberedDensity,preparedDensity} from '../utils/pintadiscoGuides.mjs';
 import {DEFAULT_GUIDE_TUNING,GUIDE_CONTROLS,validateGuideTuning} from '../utils/pintadiscoTuning.mjs';
 import {UiIcon} from './UiIcon';
@@ -13,7 +13,7 @@ import styles from './PintadiscoLab.module.css';
 const endpoint='/api/pinta-el-disco/guias/admin/ajustes';
 const number=new Intl.NumberFormat('es-MX',{maximumFractionDigits:4});
 const percent=new Intl.NumberFormat('es-MX',{style:'percent',maximumFractionDigits:2});
-const guideViews=[{id:'ink',title:'Máscaras y tinta'},{id:'gray',title:'Blanco y negro'},...NUMBERED_OPTIONS];
+const guideViews=[{id:'ink',title:'Máscaras y tinta'},{id:'gray',title:'Blanco y negro'},...NUMBERED_OPTIONS,...PIXEL_OPTIONS];
 const viewGroup=view=>view.startsWith('easy-')?'numbered':view;
 const controlValue=(key,value)=>key.endsWith('Percentile')||key==='weakRatio'||key==='seamWidth'?percent.format(value):number.format(value);
 const runLink=runId=>`https://github.com/eugenio-turcott/musiclub/actions/runs/${runId}`;

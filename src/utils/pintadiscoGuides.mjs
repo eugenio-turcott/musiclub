@@ -1,16 +1,16 @@
 import {drawingColorChannels,extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {coverZoneBoundaries} from './coverZones.mjs';
-import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS} from './pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS, LEGACY_DENSITIES} from './pintadiscoParameters.mjs';
+import {coverPixels} from './pintudiscoRaster.mjs';
 
-export const GUIDE_VERSION='pintadisco-5';
+export const GUIDE_VERSION='pintadisco-6';
 export const guideVersion=revision=>revision?`${GUIDE_VERSION}-r${revision}`:GUIDE_VERSION;
 const versionThree=/^pintadisco-3(?:-r[1-9]\d*)?$/;
 const versionFour=/^pintadisco-4(?:-r[1-9]\d*)?$/;
 const versionFive=/^pintadisco-5(?:-r[1-9]\d*)?$/;
-export const isPreparedGuideVersion=version=>versionThree.test(version)||versionFour.test(version)||versionFive.test(version);
-export const isPlayableGuideVersion=(version,mode)=>versionFive.test(version)||
-  (mode==='medium'&&isPreparedGuideVersion(version))||
-  (mode==='easy-a'&&versionFour.test(version));
+const versionSix=/^pintadisco-6(?:-r[1-9]\d*)?$/;
+export const isPreparedGuideVersion=version=>versionThree.test(version)||versionFour.test(version)||versionFive.test(version)||versionSix.test(version);
+export const isPlayableGuideVersion=(version,mode)=>versionSix.test(version)||(mode==='medium'&&isPreparedGuideVersion(version));
 export const GUIDE_BUCKET='pintadisco-guides';
 export const GUIDE_SAMPLE=PALETTE_SETTINGS.sample;
 export const NUMBERED_MODES=Object.freeze(Object.fromEntries(NUMBERED_OPTIONS.map(({id,multiplier})=>[id,multiplier])));
@@ -18,7 +18,8 @@ export const numberedDensity=mode=>NUMBERED_MODES[mode]||0;
 export function preparedDensity(version,mode){
   const index=NUMBERED_OPTIONS.findIndex(option=>option.id===mode);
   if(index<0)return 0;
-  if(versionFive.test(version))return numberedDensity(mode);
+  if(versionSix.test(version))return numberedDensity(mode);
+  if(versionFive.test(version))return LEGACY_DENSITIES[mode];
   if(versionFour.test(version))return 5*(index+1);
   return versionThree.test(version)?3*(index+1):index+1;
 }
@@ -48,6 +49,28 @@ function assign(samples,colors){
     labels[i]=best;counts[best]++;
   }
   return {labels,counts};
+}
+
+export function pixelCover(image,palette,{side,centerWeight}){
+  const sample=coverPixels(image,side);
+  if(centerWeight){
+    for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+      const from=(Math.floor((y+.5)*image.height/side)*image.width+Math.floor((x+.5)*image.width/side))*4;
+      const to=(y*side+x)*4;
+      for(let channel=0;channel<3;channel++){
+        const alpha=image.data[from+3]/255;
+        const center=image.data[from+channel]*alpha+[255,253,247][channel]*(1-alpha);
+        sample.data[to+channel]+=(center-sample.data[to+channel])*centerWeight;
+      }
+    }
+  }
+  const {labels:colors}=assign(imageLabs(sample),labsFor(palette));
+  const labels=Uint32Array.from(colors,(_,index)=>index+1);
+  const anchors=Array.from(colors,(color,index)=>({
+    x:(index%side+.5)/side,y:(Math.floor(index/side)+.5)/side,number:color+1,radius:1,
+  }));
+  const zones={width:side,height:side,count:labels.length,labels,anchors};
+  return {...zones,borders:coverZoneBoundaries(zones)};
 }
 
 export function extractCoverPalette(image){

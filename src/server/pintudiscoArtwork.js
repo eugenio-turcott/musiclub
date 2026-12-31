@@ -114,5 +114,5 @@ export function readDrawingAnalysis(album, artwork, ruleset = 2) {
     if(ruleset===1)return {level:paintComplexity(sample),pixels:Array.from(sample.data)};
     const palette=extractCoverPalette(coverPixels(raster,GUIDE_SAMPLE));
     return {level:paletteLevel(palette.length),palette,pixels:Array.from(sample.data)};
-  }, ['pintadisco-analysis-v3', String(ruleset), album.id, album.artworkUrl], {revalidate:86400, tags:['catalog']})();
+  }, ['pintadisco-analysis-v3', ruleset===1?'1':'2', album.id, album.artworkUrl], {revalidate:86400, tags:['catalog']})();
 }

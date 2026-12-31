@@ -8,9 +8,10 @@ import {connectedDrawingArea, paintDrawingArea} from '../src/utils/drawingFloodF
 import {coverDrawingResult} from '../src/utils/coverDrawingScore.mjs';
 import {drawingArtwork, drawingListeningLinks, drawingRelease, drawingThumbnail, searchDrawingReleases} from '../src/utils/coverDrawingSources.mjs';
 import {extractDrawingPalette, sampleDrawingColor} from '../src/utils/coverDrawingPalette.mjs';
-import {paintComplexity, paintingXP, sampleDrawingField, scatterDrawingField} from '../src/utils/pintudiscoRules.mjs';
+import {paintComplexity,paintingXP,paintingTarget,sampleDrawingField,scatterDrawingField,timedPaintingGrade} from '../src/utils/pintudiscoRules.mjs';
 import {drawingOnPaper} from '../src/utils/pintudiscoRaster.mjs';
-import {extractCoverPalette, guideVersion, isPlayableGuideVersion, isPreparedGuideVersion, numberedCover, NUMBERED_MODES, packZones, paletteLevel, preparedDensity, unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {extractCoverPalette,guideVersion,isPlayableGuideVersion,isPreparedGuideVersion,numberedCover,NUMBERED_MODES,packZones,paletteLevel,pixelCover,preparedDensity,unpackZones} from '../src/utils/pintadiscoGuides.mjs';
+import {PIXEL_OPTIONS} from '../src/utils/pintadiscoParameters.mjs';
 import {createNumberedRaster,numberedPaintPercent,paintNumberedPixels} from '../src/utils/numberedDrawingRaster.mjs';
 import {drawingDraftInput} from '../src/utils/pintadiscoDrawingDraft.mjs';
 import {DEFAULT_GUIDE_TUNING, guideTuningSettings, validateGuideTuning} from '../src/utils/pintadiscoTuning.mjs';
@@ -33,15 +34,17 @@ test('a strict tuning snapshot changes the rendered guide and keeps all numbered
     assert.throws(()=>validateGuideTuning(invalid));
   }
   const version=guideVersion(19);
-  assert.equal(version,'pintadisco-5-r19');
+  assert.equal(version,'pintadisco-6-r19');
   assert.equal(isPlayableGuideVersion(version),true);
   assert.equal(isPlayableGuideVersion(`${version}/another`),false);
   assert.equal(isPreparedGuideVersion('pintadisco-3-r1'),true);
   assert.equal(isPlayableGuideVersion('pintadisco-3-r1','easy-c'),false);
   assert.equal(isPlayableGuideVersion('pintadisco-3-r1','medium'),true);
   assert.equal(preparedDensity('pintadisco-3-r1','easy-c'),9);
-  assert.equal(preparedDensity(version,'easy-c'),25);
-  assert.equal(isPlayableGuideVersion('pintadisco-4-r1','easy-a'),true);
+  assert.equal(preparedDensity(version,'easy-c'),30);
+  assert.equal(preparedDensity('pintadisco-5-r1','easy-c'),25);
+  assert.equal(isPlayableGuideVersion('pintadisco-5-r1','easy-c'),false);
+  assert.equal(isPlayableGuideVersion('pintadisco-4-r1','easy-a'),false);
   assert.equal(isPlayableGuideVersion('pintadisco-4-r1','easy-c'),false);
   assert.equal(preparedDensity('pintadisco-4','easy-c'),15);
   assert.equal(preparedDensity('pintadisco-2','easy-c'),3);
@@ -56,7 +59,34 @@ test('a strict tuning snapshot changes the rendered guide and keeps all numbered
   for(const [variant,density] of Object.entries(NUMBERED_MODES)){
     assert.equal(tuned.readings[variant].zones,tuned.palette.length*density);
   }
+  for (const {id,side} of PIXEL_OPTIONS) {
+    assert.equal(tuned.manifest.zones[id].count,side ** 2);
+    assert.ok(tuned.previews[id].length);
+    assert.ok(Number.isFinite(tuned.readings[id].reconstruction.total));
+  }
   assert.equal(guideTuningSettings(tuning).ink.minimumContrast,55);
+});
+
+test('pixel resolutions keep a complete grid and their own timing target',()=>{
+  const original=image(x=>x<32?[34,24,48]:[180,20,102]);
+  for (const option of PIXEL_OPTIONS) {
+    const zone=pixelCover(original,['#221830','#b41466'],option);
+    const map=createNumberedRaster(unpackZones(packZones(zone)),{width:241,height:163});
+    assert.equal(zone.count,option.side ** 2);
+    const occupied=new Set(map.owners);
+    assert.equal(occupied.size,zone.count);
+    assert.equal(occupied.has(0),false);
+    assert.equal(zone.anchors[0].number,1);
+    assert.equal(zone.anchors.at(-1).number,2);
+    assert.equal(paintingTarget(option.id,2),option.targetSeconds);
+    assert.equal(paintingXP(2,option.id,100,3),4000);
+  }
+  assert.equal(paintingXP(2,'medium',100,3),7000);
+  assert.equal(paintingXP(2,'hard',100,3),11000);
+  assert.equal(paintingTarget('easy-a',8),200);
+  assert.equal(timedPaintingGrade(1,400,200).total,85);
+  assert.equal(timedPaintingGrade(.6,150,200).total,60);
+  assert.equal(timedPaintingGrade(.6,400,200).total,51);
 });
 
 test('guide profiles are private and only one new profile can follow a given revision',async()=>{
@@ -180,7 +210,7 @@ test('numbered guides share colors and cover the full image with connected, clos
   const palette = extractCoverPalette(art);
   assert.equal(palette.length, 3);
   assert.deepEqual([1, 10, 11, 50, 51, 96].map(paletteLevel), [1, 1, 2, 2, 3, 3]);
-  assert.deepEqual(Object.values(NUMBERED_MODES),[5,15,25]);
+  assert.deepEqual(Object.values(NUMBERED_MODES),[10,20,30]);
   for (const density of Object.values(NUMBERED_MODES)) {
     const zones = numberedCover(art, palette, density);
     assert.equal(zones.count, density * palette.length);
@@ -426,8 +456,38 @@ test('the XP ledger hides pending rounds, restricts writes and credits a complet
     }
     const {rows:[entry]} = await db.query(`insert into public.pintudisco_rounds
       (user_id,album_id,artwork_url,mode,level,ruleset,score,shape,color,composition,completed_at)
-      values($1,$2,'/cover.webp','easy-a',1,2,85,85,85,85,now()) returning xp`, [first,album]);
+      values($1,$2,'/cover.webp','easy-a',1,2,85,85,85,85,now()) returning id,xp`, [first,album]);
     assert.equal(entry.xp, 638);
+    await db.exec(`reset role; alter table public.albums add column album_name text,add column artist_name text;
+      create table public.public_profiles(id uuid, name text);`);
+    for (const name of ['20261230142800_pintadisco_drawings','20261230175646_pintadisco_history_and_museum',
+      '20261230184934_pintadisco_member_exhibits']) {
+      await db.exec(readFileSync(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),'utf8'));
+    }
+    const originalDrawing = {regions:{count:10},fills:[0,1]};
+    await db.query(`insert into public.pintadisco_drawings
+      (id,user_id,album_id,round_id,title,artist,artwork,mode,progress,preview,drawing,write_id,completed)
+      values($1,$2,$3,$1,'Portada','Artista','/cover.webp','easy-a',80,'preview',$4,$1,true)`,
+    [entry.id,first,album,JSON.stringify(originalDrawing)]);
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261231151702_pintadisco_pixel_modes_and_xp.sql',import.meta.url),'utf8'));
+    const {rows:[saved]}=await db.query(`select d.drawing,h.score,h.xp,r.original_xp
+      from public.pintadisco_drawings d join public.pintadisco_account_history h on h.id=d.id
+      join public.pintudisco_rounds r on r.id=d.round_id where d.id=$1`,[entry.id]);
+    assert.deepEqual(saved,{drawing:originalDrawing,score:85,xp:563,original_xp:638});
+    const {rows:[historic]}=await db.query('select score,xp,original_xp,reward_score,elapsed_seconds from public.pintudisco_rounds where id=$1',[round.id]);
+    assert.deepEqual(historic,{score:85,xp:1200,original_xp:1275,reward_score:80,elapsed_seconds:750});
+    const {rows:[untouched]}=await db.query("select xp,original_xp from public.pintudisco_rounds where mode='hard' and ruleset=1");
+    assert.deepEqual(untouched,{xp:5100,original_xp:null});
+    const {rows:[pixel]}=await db.query(`insert into public.pintudisco_rounds
+      (user_id,album_id,artwork_url,mode,level,ruleset,score,elapsed_seconds,target_seconds,coverage_percent,completed_at)
+      values($1,$2,'/cover.webp','pixel-c',2,3,85,5400,2700,100,now()) returning xp`,[first,album]);
+    assert.equal(pixel.xp,3400);
+    for (const [mode,xp] of [['medium',7000],['hard',11000]]) {
+      const {rows:[played]}=await db.query(`insert into public.pintudisco_rounds
+        (user_id,album_id,artwork_url,mode,level,ruleset,score,shape,color,composition,completed_at)
+        values($1,$2,'/cover.webp',$3,2,3,100,100,100,100,now()) returning xp`,[first,album,mode]);
+      assert.equal(played.xp,xp);
+    }
   } finally {await db.close();}
 });
 

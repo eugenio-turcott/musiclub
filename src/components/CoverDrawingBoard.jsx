@@ -12,7 +12,6 @@ import styles from './CoverDrawingGame.module.css';
 
 const MAX_UNDO = 10;
 const ZOOM_MIN = 50;
-const ZOOM_MAX = 500;
 const SWATCH_BORDER = 'M20 2H30Q38 2 38 10V30Q38 38 30 38H10Q2 38 2 30V10Q2 2 10 2Z';
 
 const NumberedGuide = memo(function NumberedGuide({frame, geometry, isolatedNumber}) {
@@ -33,7 +32,7 @@ function Tool({icon, label, ...props}) {
   </button>;
 }
 
-export function CoverDrawingBoard({reference, release, medium, draft, onEdit, onProgress, onSubmit}) {
+export function CoverDrawingBoard({reference,release,medium,pixelMode,draft,maxZoom,requireMatchingNumber,onEdit,onProgress,onSubmit}) {
   const paint = useRef(null);
   const guide = useRef(null);
   const maskGuide = useRef(null);
@@ -57,7 +56,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   const numberedColors = useMemo(() => numbered ? [[0,0,0,0], ...reference.palette.map(hue => [...drawingColorChannels(hue),255])] : null,
     [numbered,reference.palette]);
   const [tool, setTool] = useState(numbered?'fill':'brush');
-  const [color, setColor] = useState(reference.palette[0]);
+  const [color, setColor] = useState(reference.palette[(regions?.anchors?.[0]?.number||1)-1]);
   const [sampled, setSampled] = useState([]);
   const [size, setSize] = useState(26);
   const [painted, setPainted] = useState(draft?.progress || 0);
@@ -85,11 +84,12 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   }, [numbered, regions]);
   const showBrushCursor = ['brush','pencil','erase'].includes(tool);
   const brushSize=tool==='pencil'?4:size;
-  const palette = [...new Set([...sampled, ...reference.palette])];
+  const palette = pixelMode ? reference.palette.filter((_,index)=>zoneTotals[index+1]) :
+    [...new Set([...sampled,...reference.palette])];
   const isFinished = number => zoneTotals[number] > 0 && completed[number] === zoneTotals[number];
   const chosenNumber = numbered ? reference.palette.indexOf(color)+1 : 0;
   const activeNumber = isFinished(chosenNumber)
-    ? reference.palette.findIndex((_,index) => !isFinished(index+1))+1
+    ? reference.palette.findIndex((_,index) => zoneTotals[index+1] && !isFinished(index+1))+1
     : chosenNumber;
   const chooseColor = hue => {
     setColor(hue);
@@ -208,7 +208,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
   }, []);
 
   function changeZoom(value) {
-    const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+    const next = Math.max(ZOOM_MIN, Math.min(maxZoom, value));
     if (next === zoom) return;
     const view = viewport.current;
     const rect = view.getBoundingClientRect();
@@ -249,7 +249,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     setUndoAvailable(true);
   }
 
-  function saveDrawing(completed = false, completedRound, assessment) {
+  function saveDrawing(completed = false, completedRound, assessment, revisionSeconds) {
     if (!onEdit) return;
     const source = paint.current;
     return onEdit(() => {
@@ -272,14 +272,15 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
       return {progress:measure(source),preview:preview.length>131072 ? thumbnail(144) : preview,
         drawing:numbered ? {palette:reference.palette,regions:packedLayout.current,
           fills:Array.from({length:regions.count+1},(_,id) => zoneColors.current[id] || 0)} : {image:source.toDataURL()}};
-    },completed,completedRound,assessment);
+    },completed,completedRound,assessment,revisionSeconds);
   }
 
   function undo() {
     const previous = history.current.pop();
     if (previous) {
       const ctx = context();
-      if (previous.id) updateZoneColor(ctx,previous.id,previous.number);
+      if (previous.zones) for (const [id,number] of previous.zones) updateZoneColor(ctx,id,number);
+      else if (previous.id) updateZoneColor(ctx,previous.id,previous.number);
       else ctx.putImageData(previous.pixels,0,0);
       updatePaintMeter();
       saveDrawing();
@@ -364,15 +365,17 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     return paths[id] && inside(paths[id]) ? id : paths.findIndex((path,index) => index > 0 && inside(path));
   }
 
-  function fill(ctx, position) {
+  function fill(ctx,position,gesture) {
     if(numbered){
       const id=numberedZone(position);
       const previous=zoneColors.current[id] || 0;
-      const number=tool==='erase-zone' ? 0 : activeNumber;
-      if(id<=0 || number===previous || (tool==='fill' && !number))return;
-      remember(ctx,{id,number:previous});
+      const number=gesture ? gesture.number : tool==='erase-zone' ? 0 : activeNumber;
+      if(id<=0 || number===previous || ((gesture?.tool ?? tool)==='fill' && !number))return;
+      if(number && requireMatchingNumber && regions.anchors[id-1].number!==number)return;
+      if (gesture) gesture.zones.set(id,previous);
+      else remember(ctx,{id,number:previous});
       updateZoneColor(ctx,id,number);
-      saveDrawing();
+      if (!gesture) saveDrawing();
       return;
     }
     const x = Math.floor(position.x);
@@ -424,7 +427,15 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
         position.y < frame.y || position.y >= frame.y + frame.height) return;
     if (tool === 'dropper') {pickColor(position.x / frame.width, position.y / frame.height); return;}
     const ctx = context();
-    if (tool === 'fill' || tool === 'erase-zone') {fill(ctx, position); updatePaintMeter(); return;}
+    if (tool === 'fill' || tool === 'erase-zone') {
+      if (pixelMode) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        stroke.current={pointer:event.pointerId,last:position,tool,number:tool==='erase-zone'?0:activeNumber,zones:new Map()};
+      }
+      fill(ctx,position,stroke.current);
+      updatePaintMeter();
+      return;
+    }
     remember(ctx);
     event.currentTarget.setPointerCapture(event.pointerId);
     stroke.current = {pointer: event.pointerId, last: position, tool, color, size:brushSize};
@@ -457,7 +468,14 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const samples = event.nativeEvent.getCoalescedEvents?.() || [];
     for (const sample of samples.length ? samples : [event]) {
       const position = point(sample, rect);
-      mark(ctx, current.last, position, current);
+      if (current.zones) {
+        const {x,y}=current.last,dx=position.x-x,dy=position.y-y;
+        const cell=Math.min(frame.width/regions.width,frame.height/regions.height);
+        const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(cell/2)));
+        for (let step=1;step<=steps;step++) {
+          fill(ctx,{x:x+dx*step/steps,y:y+dy*step/steps},current);
+        }
+      } else mark(ctx,current.last,position,current);
       current.last = position;
     }
     updatePaintMeter();
@@ -465,7 +483,12 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
 
   function finish(event) {
     if (stroke.current?.pointer !== event.pointerId) return;
+    const {zones}=stroke.current;
     stroke.current = null;
+    if (zones) {
+      if (!zones.size) return;
+      remember(context(),{zones});
+    }
     saveDrawing();
   }
 
@@ -473,7 +496,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
     const source = paint.current;
     onSubmit({
       snapshot: () => ({...readDrawing(source, frame), image: source.toDataURL()}),
-      complete: (roundId, assessment) => saveDrawing(true,roundId,assessment),
+      complete: (roundId,assessment,revisionSeconds) => saveDrawing(true,roundId,assessment,revisionSeconds),
     });
   }
 
@@ -509,7 +532,7 @@ export function CoverDrawingBoard({reference, release, medium, draft, onEdit, on
         <Tool icon="minus" label="Alejar" disabled={zoom <= ZOOM_MIN} onClick={() => changeZoom(zoom - 25)}/>
         <button type="button" aria-label={`Zoom ${zoom}%. Restablecer a 100%`} title="Restablecer zoom"
           className={styles.zoomValue} onClick={() => changeZoom(100)}>{zoom}%</button>
-        <Tool icon="plus" label="Acercar" disabled={zoom >= ZOOM_MAX} onClick={() => changeZoom(zoom + 25)}/>
+        <Tool icon="plus" label="Acercar" disabled={zoom >= maxZoom} onClick={() => changeZoom(zoom + 25)}/>
       </div>
     </div>
     <aside className={styles.drawingSidebar} aria-label="Panel de dibujo">

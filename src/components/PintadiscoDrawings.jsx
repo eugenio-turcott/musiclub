@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {localCoverDrawings,readCoverDrawings,setMuseumExhibit,syncLocalCoverDrawing} from '../services/pintadiscoDrawings';
-import {drawingModeLabels} from '../utils/pintadiscoDrawingDraft.mjs';
+import {drawingModeLabel} from '../utils/pintadiscoDrawingDraft.mjs';
 import {UiIcon} from './UiIcon';
 import styles from './PintadiscoDrawings.module.css';
 
@@ -102,7 +102,7 @@ export function PintadiscoDrawings({owner}) {
         <div className={styles.details}>
           <h3>{item.title || 'Portada de una partida anterior'}</h3>
           <p>{item.artist}</p>
-          <small>{drawingModeLabels[item.mode]}</small>
+          <small>{drawingModeLabel(item.mode,item.ruleset)}</small>
           {item.score != null && <div className={styles.grade}>
             <strong>{item.score}<small>/100</small></strong><span>+{percent.format(item.xp)} XP</span>
           </div>}
