@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import catalog from '../../src/utils/genreCatalog.cjs';
 import {DEFAULT_GUIDE_TUNING} from '../../src/utils/pintadiscoTuning.mjs';
+import {guideVersion} from '../../src/utils/pintadiscoGuides.mjs';
 
 async function account(page,admin=true) {
   const user={id:'00000000-0000-4000-8000-000000000081',email:admin?'eugenioturcott@gmail.com':'member@example.test',user_metadata:{full_name:'Prueba de vinilos'},app_metadata:{provider:'google'},aud:'authenticated',created_at:'2026-10-01T00:00:00Z'};
@@ -104,7 +105,9 @@ test('Pintadisco administration keeps the shared menu, guide filters and actual 
   const help=page.getByRole('dialog',{name:'Algoritmos y parámetros'});
   await expect(help.getByText('Umbral fuerte',{exact:true})).toBeVisible();
   await help.getByText('Fácil por números',{exact:true}).click();
-  await expect(help.getByText('×25 zonas por color')).toBeVisible();
+  await expect(help.getByText('×30 zonas por color')).toBeVisible();
+  await help.getByText('Medio en pixel art',{exact:true}).click();
+  await expect(help.getByText(/^64 × 64 celdas/)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -127,9 +130,9 @@ test('guide lab computes private previews and only queues a profile on Save',asy
         return route.fulfill({status:202,json:{dispatch:'github',runId:'12345'}});
       }
       saves.push(saved);
-      return route.fulfill({status:201,json:{profile:{id:1,version:'pintadisco-5-r1',settings:saved.settings,instantDispatch:true},dispatch:'scheduled'}});
+      return route.fulfill({status:201,json:{profile:{id:1,version:guideVersion(1),settings:saved.settings,instantDispatch:true},dispatch:'scheduled'}});
     }
-    return route.fulfill({json:{id:0,version:'pintadisco-5',settings:DEFAULT_GUIDE_TUNING,instantDispatch:true}});
+    return route.fulfill({json:{id:0,version:guideVersion(0),settings:DEFAULT_GUIDE_TUNING,instantDispatch:true}});
   });
   await page.goto('/admin/pintadisco');
   await page.getByRole('button',{name:`Probar con ${row.title}`}).click();
@@ -148,7 +151,7 @@ test('guide lab computes private previews and only queues a profile on Save',asy
   await slider.fill('0.005');
   await expect(preview).not.toHaveAttribute('src',first);
   await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toBeVisible();
-  for(const [title,multiplier] of [['Surco',5],['Doble surco',15],['Microsurco',25]]){
+  for(const [title,multiplier] of [['Surco',10],['Doble surco',20],['Microsurco',30]]){
     await lab.getByRole('button',{name:`${title} ×${multiplier}`,exact:true}).click();
     await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     const zones=Number(await lab.locator('dt').filter({hasText:/^Zonas$/}).evaluate(node=>node.nextElementSibling.textContent));
@@ -156,6 +159,11 @@ test('guide lab computes private previews and only queues a profile on Save',asy
     expect(colors).toBe(4);
     expect(zones).toBe(colors*multiplier);
   }
+  await lab.getByRole('button',{name:/^Precisión.*64 × 64/}).click();
+  await expect(lab.getByText('64 × 64 celdas',{exact:true})).toBeVisible();
+  await expect(lab.getByText('32%',{exact:true})).toBeVisible();
+  await expect(lab.getByText('45 min',{exact:true})).toBeVisible();
+  await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toHaveCount(0);
   await expect(save).toBeEnabled();
   expect(saves).toHaveLength(0);
   await lab.getByLabel(/Nota del cambio/).fill('Bordes más visibles');

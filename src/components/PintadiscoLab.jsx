@@ -88,6 +88,7 @@ function GuidePreview({row,view,preview,loading}) {
   const showSaved=comparison==='saved'&&storageImage;
   const score=preview?.reconstruction??preview?.score;
   const savedScore=row.guide?.readings?.[view]?.reconstruction?.total??row.guide?.readings?.[view]?.total;
+  const parameters=preview?.parameters;
   return <div className={styles.visuals}>
     {storageImage&&<div className={admin.zoom} role="group" aria-label="Comparar la prueba con">
       <button type="button" aria-pressed={!showSaved} onClick={()=>setComparison('original')}>Portada original</button>
@@ -110,9 +111,14 @@ function GuidePreview({row,view,preview,loading}) {
       {Number.isFinite(savedScore)&&<div><dt>Resultado guardado</dt><dd>{savedScore}%</dd></div>}
       {preview.zones&&<div><dt>Zonas</dt><dd>{preview.zones}</dd></div>}
       <div><dt>Paleta</dt><dd>{preview.colors} colores</dd></div>
-      {preview.parameters&&<>
-        <div><dt>Umbral de tinta fuerte</dt><dd>{number.format(preview.parameters.inkStrong)}</dd></div>
-        <div><dt>Umbral de tinta fina</dt><dd>{number.format(preview.parameters.inkFine)}</dd></div>
+      {Number.isFinite(parameters?.inkStrong)&&<>
+        <div><dt>Umbral de tinta fuerte</dt><dd>{number.format(parameters.inkStrong)}</dd></div>
+        <div><dt>Umbral de tinta fina</dt><dd>{number.format(parameters.inkFine)}</dd></div>
+      </>}
+      {parameters?.columns&&<>
+        <div><dt>Cuadrícula</dt><dd>{parameters.columns} × {parameters.rows} celdas</dd></div>
+        <div><dt>Peso del centro</dt><dd>{percent.format(parameters.centerWeight)}</dd></div>
+        <div><dt>Tiempo objetivo</dt><dd>{number.format(parameters.targetSeconds/60)} min</dd></div>
       </>}
     </dl>}
   </div>;
@@ -234,8 +240,9 @@ export function PintadiscoLab({row,onClose,onSaved}) {
       {profile&&!row&&<p>Busca una portada y pulsa Probar para ajustar su guía.</p>}
       {draft&&row&&<>
         <div className={styles.views} role="group" aria-label="Guía que quieres probar">
-          {guideViews.map(({id,title,multiplier})=><button type="button" key={id} aria-pressed={view===id} disabled={saving}
-            onClick={()=>{setError('');setView(id);}}>{title}{multiplier&&<small>×{multiplier}</small>}</button>)}
+          {guideViews.map(({id,title,multiplier,side})=><button type="button" key={id} aria-pressed={view===id} disabled={saving}
+            onClick={()=>{setError('');setView(id);}}>{title}{multiplier&&<small>×{multiplier}</small>}
+            {side&&<small>{side} × {side}</small>}</button>)}
         </div>
         <div className={styles.split}>
           <fieldset className={styles.controls} disabled={saving}>
