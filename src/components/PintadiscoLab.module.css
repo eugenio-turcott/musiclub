@@ -52,3 +52,4 @@
   .save{grid-template-columns:minmax(0,1fr)}
   .images{gap:7px}
 }
+.split>.preview:only-child{grid-column:1/-1}

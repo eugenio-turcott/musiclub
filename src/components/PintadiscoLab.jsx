@@ -228,6 +228,7 @@ export function PintadiscoLab({row,onClose,onSaved}) {
   }
 
   const group=viewGroup(view),busy=loadingArt||Boolean(progress);
+  const controls=GUIDE_CONTROLS[group];
   return <div className={admin.overlay} onClick={event=>{if(event.target===event.currentTarget&&!saving)onClose();}}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="pintadisco-lab-title" className={`${admin.dialog} ${styles.dialog}`}>
       <header><div><h2 id="pintadisco-lab-title">Laboratorio de guías</h2>
@@ -245,9 +246,9 @@ export function PintadiscoLab({row,onClose,onSaved}) {
             {side&&<small>{side} × {side}</small>}</button>)}
         </div>
         <div className={styles.split}>
-          <fieldset className={styles.controls} disabled={saving}>
+          {controls&&<fieldset className={styles.controls} disabled={saving}>
             <legend>Parámetros de la prueba</legend>
-            {Object.entries(GUIDE_CONTROLS[group]).map(([key,{label,min,max,step,help}])=><label key={key}>
+            {Object.entries(controls).map(([key,{label,min,max,step,help}])=><label key={key}>
               <span>{label}<b aria-hidden="true">{controlValue(key,draft[group][key])}</b></span>
               <input type="range" aria-label={label} aria-valuetext={controlValue(key,draft[group][key])}
                 aria-describedby={`guide-help-${key}`} min={min} max={max} step={step}
@@ -258,7 +259,7 @@ export function PintadiscoLab({row,onClose,onSaved}) {
               <button type="button" onClick={()=>{setError('');setDraft(profile.settings);}} disabled={!dirty}>Volver a lo guardado</button>
               <button type="button" onClick={()=>{setError('');setDraft(DEFAULT_GUIDE_TUNING);}}>Usar valores iniciales</button>
             </div>
-          </fieldset>
+          </fieldset>}
           <div className={styles.preview}>
             <GuidePreview row={row} view={view} preview={activePreview} loading={busy}/>
             {busy&&<div className={styles.progress} role="status">
