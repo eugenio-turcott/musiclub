@@ -47,7 +47,7 @@ self.onmessage=async({data:{artwork,savedPalette,view,tuning}})=>{
       const regions=pixel?pixelCover(coverPixels(pixels,GUIDE_SAMPLE),palette,pixel):
         numberedCover(coverPixels(pixels,settings.numbered.sample),palette,density,settings.numbered);
       if(pixel) parameters={columns:pixel.side,rows:pixel.side,centerWeight:pixel.centerWeight,targetSeconds:pixel.targetSeconds};
-      guide=renderNumberedGuide(frame,regions,settings.numbered);
+      guide=renderNumberedGuide(frame,regions,settings.numbered,Boolean(pixel));
       zones=regions.count;
       reconstruction=coverDrawingResult(original,coverPixels(recolorNumberedZones(regions,palette)),1,model);
     } else throw new Error('Guía de prueba inválida.');

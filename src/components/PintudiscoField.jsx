@@ -4,13 +4,14 @@ import {useEffect, useRef, useState} from 'react';
 import {UiIcon} from './UiIcon';
 import {PintudiscoProgress} from './PintudiscoProgress';
 import {PintadiscoSearch} from './PintadiscoSearch';
+import {PintadiscoRecord} from './PintadiscoRecord';
 import {scatterDrawingField} from '../utils/pintudiscoRules.mjs';
 import {extractCoverPalette,paletteLevel} from '../utils/pintadiscoGuides.mjs';
 import styles from './PintudiscoField.module.css';
 
 const desktopQuery = '(min-width: 760px) and (hover: hover) and (pointer: fine)';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CAPTURE_DURATION = 2400;
+const CAPTURE_DURATION = 3600;
 const MAX_SWIM = 88;
 
 function openThumbnail(source, signal, cors) {
@@ -60,9 +61,16 @@ function CaptureScene({flight}) {
       '--target-x':`${flight.x}px`, '--target-y':`${flight.y}px`, '--target-scale':flight.scale,
       '--launch-x':`${flight.launchX}px`, '--launch-y':`${flight.launchY}px`}}>
     <div className={styles.captureCenter}>
+      <span className={styles.captureHalo}/>
       <span className={styles.captureRing}/><span className={styles.captureRing}/>
       <img src={flight.artwork} alt="" className={styles.captureArt} referrerPolicy="no-referrer"/>
-      <span className={styles.capsulePath}><VinylCapsule size={62}/></span>
+      <span className={styles.capsulePath}>
+        <PintadiscoRecord className={styles.captureRecord} label="PINTADISCO · MUSICLUB · PINTADISCO · MUSICLUB · "/>
+      </span>
+      <span className={styles.captureSparks}>
+        {[-18,35,83,147,200,254,301].map(angle=><i key={angle} style={{'--spark-angle':`${angle}deg`}}/>)}
+      </span>
+      <span className={styles.captureCaption}><strong>{flight.title}</strong><small>{flight.artist}</small></span>
     </div>
   </div>;
 }
@@ -289,9 +297,9 @@ export default function PintudiscoField({genre, active, onCapture}) {
     if (motion) {
       const centerX = window.innerWidth / 2;
       const centerY = window.innerHeight / 2;
-      const size = Math.min(376, centerX * .84, centerY * .96);
+      const size = Math.min(450, centerX * .88, centerY * 1.13);
       setFlight({
-        id:card.id, size, artwork:card.artwork || card.thumb || card.cover,
+        id:card.id, title:card.title, artist:card.artist, size, artwork:card.artwork || card.thumb || card.cover,
         x:target.left + target.width / 2 - centerX,
         y:target.top + target.height / 2 - centerY,
         scale:Math.min(target.width, target.height) / size,

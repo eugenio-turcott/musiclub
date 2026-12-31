@@ -2,6 +2,8 @@
 
 El juego vive en `/pintadisco`. Las rutas anteriores redirigen y conservan el filtro de género. El campo toma una muestra de hasta 200 portadas jugables con al menos una reseña pública. El cursor o el teclado permiten enfocar cada portada antes de atraparla. Busca por título o artista para añadir al campo cualquier portada jugable del catálogo. El vinilo de carga muestra el progreso mientras se preparan las miniaturas y la partida. El juego se habilita desde 760 px con mouse o trackpad.
 
+La captura dura 3.6 segundos. La cápsula gira durante el lanzamiento y revela la portada antes de abrir el selector. El selector muestra el vinilo con la frase «Elige un modo» alrededor del sello del club. Las tarjetas son verdes para Fácil, azules para Medio, rosas para Difícil y rojas para Extremo. Fácil y Medio muestran sus tres variantes dentro de la misma tarjeta. Con movimiento reducido se abre directamente el selector y su vinilo se queda quieto.
+
 ## Paleta y modos
 
 La extracción muestrea la portada completa, agrupa tonos cercanos en Oklab y conserva hasta 96 colores representativos. Los niveles se calculan con los colores de la imagen: Nivel 1 hasta 10, Nivel 2 de 11 a 50 y Nivel 3 desde 51. Al capturar, el servidor verifica la paleta con la portada original.
@@ -10,9 +12,9 @@ Las zonas adicionales se concentran donde hay variaciones de color que la primer
 
 - **Fácil** propone pintura por números. Surco, Doble surco y Microsurco multiplican el tamaño de la paleta por 10, 20 y 30 para calcular el total de zonas. El mapa usa una muestra de 176 × 176 px. Las fronteras siguen las formas y las transiciones de la imagen. La paleta conserva los mismos números y colores en las tres variantes. La guía opcional es Blanco y negro.
 - **Medio** propone pixel art con tres cuadrículas. Se puede arrastrar el puntero para pintar celdas del número seleccionado y deshacer todo el trazo. Cada celda usa el tono de la paleta más cercano en Oklab.
-  - **Bloques**, 32 × 32 y 1 024 celdas. Usa el promedio del área de cada celda y conserva las masas de color.
-  - **Detalle**, 48 × 48 y 2 304 celdas. Mezcla el promedio con un 18 % del color central para definir mejor los bordes.
-  - **Precisión**, 64 × 64 y 4 096 celdas. Da un 32 % de peso al centro para conservar más transiciones finas.
+  - **Bloques**, 48 × 48 y 2 304 celdas. Usa el promedio del área de cada celda y conserva las masas de color.
+  - **Detalle**, 64 × 64 y 4 096 celdas. Mezcla el promedio con un 18 % del color central para definir mejor los bordes.
+  - **Precisión**, 96 × 96 y 9 216 celdas. Da un 32 % de peso al centro para conservar más transiciones finas.
 - **Difícil** ofrece pincel, relleno, gotero y lápiz de ancho fijo. Blanco y negro y Máscaras guiadas + zonas + tinta se pueden superponer y tienen controles de intensidad independientes.
 - **Extremo** abre el lienzo en blanco con la portada de referencia visible.
 
@@ -50,17 +52,19 @@ El mapa de relleno se analiza a 320, 352 o 384 px según el nivel. El límite de
 
 ## Recompensas
 
-| Nivel de portada | XP base | Surco | Doble surco | Microsurco | Medio | Difícil | Extremo |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 500 | 750 | 1 000 | 1 500 | 3 500 | 6 500 | 10 500 |
-| 2 | 1 000 | 1 250 | 1 500 | 2 000 | 4 000 | 7 000 | 11 000 |
-| 3 | 2 000 | 2 250 | 2 500 | 3 000 | 5 000 | 8 000 | 12 000 |
+| Nivel de portada | XP base | Surco | Doble surco | Microsurco | Bloques | Detalle | Precisión | Difícil | Extremo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 500 | 750 | 1 000 | 1 500 | 2 000 | 2 500 | 3 500 | 6 500 | 10 500 |
+| 2 | 1 000 | 1 250 | 1 500 | 2 000 | 2 500 | 3 000 | 4 000 | 7 000 | 11 000 |
+| 3 | 2 000 | 2 250 | 2 500 | 3 000 | 3 500 | 4 000 | 5 000 | 8 000 | 12 000 |
 
-Las columnas de los modos muestran la XP total con nota de 100. Los bonos de Fácil son 250, 500 y 1 000 XP. Medio da 3 000 XP en sus tres resoluciones, Difícil da 6 000 XP y Extremo da 10 000 XP. La partida acredita `(XP del nivel + XP del modo) × nota / 100`, redondeada al entero más cercano, una vez por partida. La XP se ve en Mi Perfil y suma al Leaderboard.
+Las columnas de los modos muestran la XP total con nota de 100. Los bonos de Fácil son 250, 500 y 1 000 XP. Los de Medio son 1 500, 2 000 y 3 000 XP. Difícil da 6 000 XP y Extremo da 10 000 XP. La partida acredita `(XP del nivel + XP del modo) × nota / 100`, redondeada al entero más cercano, una vez por partida. La XP se ve en Mi Perfil y suma al Leaderboard.
 
-El cronómetro de una partida nueva corre desde que el lienzo está disponible, incluso al salir y continuar. Fácil tiene un objetivo de 2.5 segundos por zona y un mínimo de 90 segundos. Los objetivos de Medio son 12, 25 y 45 minutos. Hasta el objetivo, la nota equivale a la cobertura. Al superarlo, la nota es `cobertura × (0.70 + 0.30 × tiempo objetivo / tiempo transcurrido)`. Difícil y Extremo califican forma, color y composición.
+El cronómetro de una partida nueva corre desde que el lienzo está disponible, incluso al salir y continuar. Fácil tiene un objetivo de 2.5 segundos por zona y un mínimo de 90 segundos. Los objetivos de Medio son 25, 45 y 100 minutos. Hasta el objetivo, la nota equivale a la cobertura. Al superarlo, la nota es `cobertura × (0.70 + 0.30 × tiempo objetivo / tiempo transcurrido)`. Difícil y Extremo califican forma, color y composición.
 
 Antes de publicar la V.13.9.0, aplica `supabase/migrations/20261231151702_pintadisco_pixel_modes_and_xp.sql`. La migración conserva la geometría, los dibujos y las notas históricas. Recalcula la XP de las partidas de Fácil ya acreditadas con un tiempo estimado del 125 % del objetivo anterior. Usa la cobertura guardada cuando corresponde a la partida original y la nota anterior como estimación cuando se desconoce la cobertura. Registra la XP previa para auditoría.
+
+Antes de publicar la V.13.9.1, aplica `supabase/migrations/20261231163816_pintadisco_larger_pixel_rounds.sql`. Las nuevas cuadrículas y recompensas se aplican a las nuevas partidas de Medio. Las anteriores se pueden retomar desde Mi Perfil con su cuadrícula, tiempo y fórmula de XP originales.
 
 ## Preparación diaria
 

@@ -1,7 +1,7 @@
 import {ANALYSIS_SIZE, PAPER, fullCoverFrame, measureCoverOutline} from './coverDrawing.mjs';
 import {createCoverZones, traceZoneLoops} from './coverZones.mjs';
 import {extractCoverPalette,GUIDE_SAMPLE,numberedCover,numberedDensity,paletteLevel,pixelCover,unpackZones} from './pintadiscoGuides.mjs';
-import {LEGACY_DENSITIES,MASK_SETTINGS,MONO_SETTINGS,NUMBERED_SETTINGS,PIXEL_MODES,maskResolution} from './pintadiscoParameters.mjs';
+import {LEGACY_DENSITIES,MASK_SETTINGS,MONO_SETTINGS,NUMBERED_SETTINGS,maskResolution,pixelModeForRuleset} from './pintadiscoParameters.mjs';
 import {createNumberedRaster, numberedPaintPercent} from './numberedDrawingRaster.mjs';
 
 function canvas(width, height = width) {
@@ -154,26 +154,32 @@ export function hybridInk(sample,settings=MASK_SETTINGS){
   return {data:ink, thresholds:{inkStrong:main.threshold,inkFine:fine.threshold}};
 }
 
-function numberedGuideGeometry(frame,regions,settings=NUMBERED_SETTINGS){
+export function numberedGuideGeometry(frame,regions,settings=NUMBERED_SETTINGS,pixelGrid=false){
   const project=projectBorderPoint(regions,frame),edges=[];
-  for(let i=0;i<regions.borders.length;i+=4){
-    if(!regions.borders[i+3])continue;
-    const from=project(regions.borders[i]).map(value=>value.toFixed(2));
-    const to=project(regions.borders[i+1]).map(value=>value.toFixed(2));
-    edges.push(`M${from.join(' ')}L${to.join(' ')}`);
+  if (pixelGrid) {
+    for(let x=1;x<regions.width;x++)edges.push(`M${(x*frame.width/regions.width).toFixed(3)} 0V${frame.height}`);
+    for(let y=1;y<regions.height;y++)edges.push(`M0 ${(y*frame.height/regions.height).toFixed(3)}H${frame.width}`);
+  } else {
+    for(let i=0;i<regions.borders.length;i+=4){
+      if(!regions.borders[i+3])continue;
+      const from=project(regions.borders[i]).map(value=>value.toFixed(2));
+      const to=project(regions.borders[i+1]).map(value=>value.toFixed(2));
+      edges.push(`M${from.join(' ')}L${to.join(' ')}`);
+    }
   }
   const cellSize=Math.min(frame.width/regions.width,frame.height/regions.height);
   const labels=regions.anchors.map(({x,y,number,radius})=>{
-    const size=Math.max(settings.thinLabelMin,Math.min(22,radius*cellSize*.85));
+    const size=pixelGrid ? Math.min(22,cellSize*(number>=10?.67:.83)) :
+      Math.max(settings.thinLabelMin,Math.min(22,radius*cellSize*.85));
     return {x:x*frame.width,y:y*frame.height,number,size,stroke:Math.min(2.7,size*.28)};
   });
   return {outline:edges.join(''),labels};
 }
 
-export function renderNumberedGuide(frame,regions,settings=NUMBERED_SETTINGS){
+export function renderNumberedGuide(frame,regions,settings=NUMBERED_SETTINGS,pixelGrid=false){
   const layer=canvas(frame.width,frame.height),context=layer.getContext('2d');
-  const {outline,labels}=numberedGuideGeometry(frame,regions,settings);
-  context.lineWidth=1.65;context.strokeStyle='#392e4c';context.stroke(new Path2D(outline));
+  const {outline,labels}=numberedGuideGeometry(frame,regions,settings,pixelGrid);
+  context.lineWidth=pixelGrid?1:1.65;context.strokeStyle='#392e4c';context.stroke(new Path2D(outline));
   context.textAlign='center';context.textBaseline='middle';context.lineJoin='round';
   for(const {x,y,number,size,stroke} of labels){
     context.font=`700 ${size}px system-ui`;
@@ -220,14 +226,15 @@ async function cachedImage(url,signal){
   finally{if(objectURL)URL.revokeObjectURL(objectURL);}
 }
 
-export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached,savedLayout,legacyLayout}) {
+export async function prepareCover(image, mode, {signal,progress,palette:confirmedPalette,cached,savedLayout,ruleset}) {
   signal.throwIfAborted();
   const frame = fullCoverFrame(image.naturalWidth, image.naturalHeight);
   const reference = canvas(frame.width, frame.height);
   reference.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
   const original = paperPixels(reference, frame).pixels;
+  const legacyLayout=ruleset===2;
   const density=(legacyLayout && LEGACY_DENSITIES[mode]) || numberedDensity(mode);
-  const pixel=PIXEL_MODES[mode], numbered=Boolean(density||pixel), medium=mode==='medium';
+  const pixel=pixelModeForRuleset(mode,ruleset), numbered=Boolean(density||pixel), medium=mode==='medium';
   const sample=coverSample(reference,{width:1,height:1},GUIDE_SAMPLE);
   const palette=savedLayout?.palette||confirmedPalette||cached?.palette||extractCoverPalette(sample);
   if(cached&&palette.join(',')!==cached.palette.join(','))cached=null;
@@ -237,7 +244,8 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
     paletteSize:palette.length,original,reference,level};
   if (!numbered&&!medium) return base;
   const detail = level - 1;
-  const packed=savedLayout?.regions||(!legacyLayout&&cached?.zones?.[mode]);
+  const prepared=cached?.zones?.[mode];
+  const packed=savedLayout?.regions||(!legacyLayout&&(!pixel||prepared?.width===pixel.side)&&prepared);
   const images=Promise.all([cachedImage(cached?.previews?.gray,signal),medium&&cachedImage(cached?.previews?.ink,signal)]);
   let regions;
   if(packed) regions=unpackZones(packed);
@@ -252,5 +260,5 @@ export async function prepareCover(image, mode, {signal,progress,palette:confirm
     settings:cached?.tuning?.ink?{...MASK_SETTINGS,...cached.tuning.ink}:undefined, hybridImage, regions,
     paths:medium?projectCoverZones(regions,frame):null,
     numberedRaster:numbered?createNumberedRaster(regions,frame):null,
-    numberedGuide:numbered?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined):null};
+    numberedGuide:numbered?numberedGuideGeometry(frame,regions,cached?.tuning?.numbered?{...NUMBERED_SETTINGS,...cached.tuning.numbered}:undefined,Boolean(pixel)):null};
 }

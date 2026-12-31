@@ -85,7 +85,47 @@ test('Pintadisco adds a found cover without replacing the random field and opens
   await expect(firstCover).toBeVisible();
   await pinned.getByRole('button',{name:'Capturar Segundo disco'}).click();
   await expect(page.getByRole('heading',{name:'Segundo disco'})).toBeVisible();
+  await expect(page.locator('[data-capture-scene]')).toHaveCount(0);
   await expect(page.getByRole('button',{name:/^Surco /})).toBeVisible();
+});
+
+test('Pintadisco plays the enlarged capsule animation before showing the spinning record and coordinated modes',async({page,isMobile})=>{
+  test.skip(isMobile,'The drawing field requires a desktop pointer.');
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('**/api/pinta-el-disco?*',route=>route.fulfill({json:{releases:[{...first,level:1}]}}));
+  await openGame(page);
+  await page.getByRole('button',{name:'Azar',exact:true}).click();
+  const scene=page.locator('[data-capture-scene]');
+  await expect(scene).toBeVisible();
+  const capsule=scene.locator('[data-pintadisco-record]');
+  expect(await capsule.evaluate(node=>node.offsetWidth)).toBeGreaterThan(200);
+  const duration=await scene.getByText(first.title,{exact:true}).locator('..')
+    .evaluate(node=>getComputedStyle(node).animationDuration);
+  expect(duration).toBe('3.6s');
+  await expect(scene).toHaveCount(0);
+
+  const record=page.getByRole('region',{name:'Disco capturado'}).locator('[data-pintadisco-record]');
+  await expect(record).toBeVisible();
+  const ring=record.locator('textPath');
+  await expect(ring).toHaveText(/ELIGE UN MODO.*MUSICLUB/);
+  expect(await ring.evaluate(node=>Boolean(document.getElementById(node.getAttribute('href').slice(1))))).toBe(true);
+  await expect(record.locator('svg')).toHaveCSS('animation-duration','14s');
+  const fixtures=[
+    ['easy','rgb(212, 245, 156)',null],['pixel','rgb(198, 232, 255)','grid'],
+    ['guided','rgb(246, 170, 202)','sparkles'],['freehand','rgb(255, 139, 145)','pencil'],
+  ];
+  for(const [theme,color,icon] of fixtures){
+    const card=page.locator(`[data-theme="${theme}"]`);
+    await expect(card).toHaveCSS('background-color',color);
+    if(icon)await expect(card.locator(`[data-ui-icon="${icon}"]`)).toBeVisible();
+    else for(const digit of ['1','2','3'])await expect(card.getByText(digit,{exact:true})).toBeVisible();
+  }
+  for(const [title,side,xp] of [['Bloques',48,'1,500'],['Detalle',64,'2,000'],['Precisión',96,'3,000']]){
+    const option=page.getByRole('button',{name:new RegExp(`^${title} `)});
+    await expect(option).toContainText(`${side} × ${side} px`);
+    await expect(option).toContainText(`+${xp} XP`);
+  }
 });
 
 test('the Museo 3D uses completed club totals and can browse releases on any screen', async ({page,request})=>{
@@ -218,10 +258,19 @@ test('the chooser fits two rows on desktop and Pixel Art supports drag, undo, zo
   expect(c.y).toBe(d.y);
   expect(c.y).toBeGreaterThan(a.y);
   expect(d.y+d.height).toBeLessThanOrEqual(600);
+  for(const card of [easy,pixel]){
+    await expect(card.getByRole('button')).toHaveCount(3);
+    const area=await card.boundingBox();
+    for(const option of await card.getByRole('button').all()){
+      const button=await option.boundingBox();
+      expect(button.y+button.height).toBeLessThan(area.y+area.height);
+    }
+  }
+  await expect(page.getByRole('region',{name:'Disco capturado'}).locator('[data-pintadisco-record] svg')).toHaveCSS('animation-name','none');
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow)).toBe('hidden');
   await pixel.getByRole('button',{name:/^Bloques /}).click();
   const guide=page.locator('svg[data-drawing-guide=numbers]');
-  await expect(guide.locator('text')).toHaveCount(1024);
+  await expect(guide.locator('text')).toHaveCount(2304);
   await expect(page.locator('time')).toBeVisible();
   const canvas=page.getByRole('img',{name:'Lienzo para dibujar'});
   const {x,y,width,height}=await canvas.boundingBox();

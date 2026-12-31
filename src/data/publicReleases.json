@@ -2,7 +2,7 @@
   {
     "version": "V.13.0.0",
     "major": 13,
-    "latestVersion": "V.13.9.0",
+    "latestVersion": "V.13.9.1",
     "date": "2026-12-28",
     "updatedAt": "2026-12-31",
     "title": "Prensa tu vinilo",
@@ -14,6 +14,21 @@
         "title": "Mejoras del club",
         "changes": [
           {
+            "title": "Lanzamiento de 3.6 segundos",
+            "description": "La cápsula de Musiclub gira al atrapar la portada y la revela al final de la animación.",
+            "type": "design"
+          },
+          {
+            "title": "Vinilo y selector de cuatro colores",
+            "description": "El vinilo gira junto a la portada elegida. Los modos comparten el mismo diseño y Fácil y Medio mantienen sus tres variantes.",
+            "type": "design"
+          },
+          {
+            "title": "Cuadrículas y recompensas de Medio",
+            "description": "Bloques sube a 48 × 48 con 1,500 XP de modo, Detalle a 64 × 64 con 2,000 XP y Precisión a 96 × 96 con 3,000 XP. Las partidas anteriores conservan su cuadrícula y su recompensa.",
+            "type": "improvement"
+          },
+          {
             "title": "Medio en pixel art",
             "description": "Pinta cuadrículas de 32 × 32, 48 × 48 y 64 × 64. Arrastra para recorrer varias celdas del número seleccionado.",
             "type": "feature"
@@ -22,21 +37,6 @@
             "title": "Cronómetro y nuevas guías",
             "description": "Fácil gana densidades ×10, ×20 y ×30. Fácil y Medio califican la cobertura y el ritmo. El zoom llega al 700% en Fácil y al 1000% en los demás modos.",
             "type": "improvement"
-          },
-          {
-            "title": "Nuevo selector de dificultad",
-            "description": "La portada capturada aparece junto al nivel de colores y los modos se distribuyen en dos filas. La cápsula usa el logo del club.",
-            "type": "design"
-          },
-          {
-            "title": "Cambiar dificultad desde una partida guardada",
-            "description": "El selector muestra el nivel de la portada retomada y permite elegir otro modo. El progreso y la XP de la partida guardada se conservan.",
-            "type": "fix"
-          },
-          {
-            "title": "Dibujos hechos por integrantes",
-            "description": "Cada integrante puede exhibir sus dibujos en el Museo 3D con su nombre, la nota y el modo.",
-            "type": "feature"
           }
         ]
       },

@@ -1,4 +1,4 @@
-import {LEGACY_DENSITIES,NUMBERED_OPTIONS,NUMBERED_SETTINGS,PIXEL_OPTIONS,PIXEL_MODES} from './pintadiscoParameters.mjs';
+import {LEGACY_DENSITIES,LEGACY_PIXEL_MODES,NUMBERED_OPTIONS,NUMBERED_SETTINGS,PIXEL_OPTIONS,PIXEL_MODES} from './pintadiscoParameters.mjs';
 import {numberedDensity} from './pintadiscoGuides.mjs';
 import {PINTADISCO_CURRENT_RULESET,paintingModeXP} from './pintudiscoRules.mjs';
 
@@ -22,8 +22,9 @@ function imageData(value, mime, maxBytes) {
 
 function validLayout({palette, regions, fills}, mode) {
   const pixel = PIXEL_MODES[mode];
-  const sample = pixel?.side || NUMBERED_SETTINGS.sample;
+  const sample = pixel ? regions?.width : NUMBERED_SETTINGS.sample;
   if (!Array.isArray(palette) || palette.length < 1 || palette.length > 96 || !palette.every(color => shade.test(color))) return false;
+  if (pixel && sample!==pixel.side && sample!==LEGACY_PIXEL_MODES[mode].side) return false;
   const count = regions?.count;
   const validCount = pixel ? count === sample ** 2 :
     count === palette.length * numberedDensity(mode) || count === palette.length * LEGACY_DENSITIES[mode];

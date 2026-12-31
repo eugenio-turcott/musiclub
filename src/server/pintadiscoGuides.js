@@ -15,7 +15,8 @@ export function guideAssets(row,{includeHistory=false}={}){
   if(!row?.asset_prefix||!row.asset_prefix.startsWith(`${row.algorithm}/`))return null;
   if(!isPreparedGuideVersion(row.algorithm)&&!(includeHistory&&['pintadisco-1','pintadisco-2'].includes(row.algorithm)))return null;
   const root=`${database()}/storage/v1/object/public/${GUIDE_BUCKET}/${row.asset_prefix}`;
-  const previews=Object.keys(GUIDE_PREVIEWS).filter(key=>!key.startsWith('pixel-')||isPlayableGuideVersion(row.algorithm,key));
+  const previews=Object.keys(GUIDE_PREVIEWS).filter(key=>!key.startsWith('pixel-')||
+    isPlayableGuideVersion(row.algorithm,key)||/^pintadisco-6(?:-r[1-9]\d*)?$/.test(row.algorithm));
   return {manifest:`${root}/manifest.json`,previews:Object.fromEntries(previews.map(key=>[key,`${root}/${key}.webp`]))};
 }
 

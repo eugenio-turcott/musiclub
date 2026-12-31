@@ -1,16 +1,20 @@
 import {coverOutline, visualChannels} from './coverDrawing.mjs';
-import {NUMBERED_OPTIONS,PIXEL_MODES} from './pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS,PIXEL_MODES,PIXEL_OPTIONS,pixelModeForRuleset} from './pintadiscoParameters.mjs';
 import {numberedPaintPercent} from './numberedDrawingRaster.mjs';
 
 export const PINTUDISCO_LEVEL_XP = Object.freeze({1: 500, 2: 1000, 3: 2000});
 export const PINTUDISCO_MODE_XP = Object.freeze({easy: 1000, hard: 5000});
 export const PINTADISCO_MODE_XP = Object.freeze({'easy-a':250,'easy-b':500,'easy-c':1000,medium:3000,hard:6000});
-export const PINTADISCO_CURRENT_RULESET = 3;
+export const PINTADISCO_CURRENT_RULESET = 4;
 const MODE_XP = Object.freeze({...PINTADISCO_MODE_XP,'pixel-a':3000,'pixel-b':3000,'pixel-c':3000,medium:6000,hard:10000});
-export const paintingModeXP = ruleset => ({1:PINTUDISCO_MODE_XP,2:PINTADISCO_MODE_XP,3:MODE_XP})[ruleset];
+const CURRENT_MODE_XP = Object.freeze({...MODE_XP,...Object.fromEntries(PIXEL_OPTIONS.map(({id,xp})=>[id,xp]))});
+export const paintingModeXP = ruleset => ({1:PINTUDISCO_MODE_XP,2:PINTADISCO_MODE_XP,3:MODE_XP,4:CURRENT_MODE_XP})[ruleset];
+export const usesTimedPaintingRules = ruleset => ruleset===3 || ruleset===PINTADISCO_CURRENT_RULESET;
+export const newPaintingRuleset = mode => PIXEL_MODES[mode] ? PINTADISCO_CURRENT_RULESET : 3;
 
-export function paintingTarget(mode,paletteSize){
-  if (PIXEL_MODES[mode]) return PIXEL_MODES[mode].targetSeconds;
+export function paintingTarget(mode,paletteSize,ruleset=PINTADISCO_CURRENT_RULESET){
+  const pixel=pixelModeForRuleset(mode,ruleset);
+  if (pixel) return pixel.targetSeconds;
   const option = NUMBERED_OPTIONS.find(entry=>entry.id===mode);
   return option ? Math.max(90,Math.round(paletteSize * option.multiplier * 2.5)) : 0;
 }

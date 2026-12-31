@@ -4,7 +4,7 @@ import {getCoverDrawingRelease} from '../../../../server/catalog';
 import {readDrawingAnalysis} from '../../../../server/pintudiscoArtwork';
 import {drawingOnPaper} from '../../../../utils/pintudiscoRaster.mjs';
 import {coverDrawingResult} from '../../../../utils/coverDrawingScore.mjs';
-import {PINTADISCO_CURRENT_RULESET,paintingElapsed,paintingModeXP,paintingTarget,timedPaintingGrade} from '../../../../utils/pintudiscoRules.mjs';
+import {paintingElapsed,paintingModeXP,paintingTarget,timedPaintingGrade,usesTimedPaintingRules} from '../../../../utils/pintudiscoRules.mjs';
 import model from '../../../../data/coverDrawingModel.json';
 
 const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -42,7 +42,7 @@ export async function POST(request) {
     const album = await getCoverDrawingRelease(releaseId);
     if (!album) return response({error:'El release no está disponible.'}, 404);
     const {level,palette} = await readDrawingAnalysis(album,undefined,ruleset);
-    const target = ruleset===PINTADISCO_CURRENT_RULESET ? paintingTarget(mode,palette?.length) : 0;
+    const target = usesTimedPaintingRules(ruleset) ? paintingTarget(mode,palette?.length,ruleset) : 0;
     const {data,error} = await serviceDb().from('pintudisco_rounds')
       .insert({user_id:auth.user.id, album_id:album.id, artwork_url:album.artworkUrl, mode, level, ruleset,
         target_seconds:target||null}).select('id,level,started_at,target_seconds').single();
@@ -74,7 +74,7 @@ async function drawingInk(request) {
 
 async function roundResult(auth, round) {
   const totalXP = await accountXP(auth);
-  const timer = round.ruleset===PINTADISCO_CURRENT_RULESET && round.target_seconds ?
+  const timer = usesTimedPaintingRules(round.ruleset) && round.target_seconds ?
     {completion:Number(round.coverage_percent),targetSeconds:round.target_seconds,elapsedSeconds:round.elapsed_seconds,
       pace:Math.min(100,Math.round(100*round.target_seconds/round.elapsed_seconds))} : {elapsedSeconds:round.elapsed_seconds};
   return response({total:Number(round.score), shape:round.shape, color:round.color, composition:round.composition,
@@ -102,7 +102,7 @@ export async function PUT(request) {
     if (album.artworkUrl !== round.artwork_url) return response({error:'La portada cambió. Vuelve al campo para iniciar otra partida.'}, 409);
     const elapsed = paintingElapsed(Date.parse(round.started_at),receivedAt);
     let grade;
-    if (round.ruleset===PINTADISCO_CURRENT_RULESET && round.target_seconds) {
+    if (usesTimedPaintingRules(round.ruleset) && round.target_seconds) {
       const {total,completion} = timedPaintingGrade(coverage,elapsed,round.target_seconds);
       grade = {score:total,coverage_percent:completion};
     } else {

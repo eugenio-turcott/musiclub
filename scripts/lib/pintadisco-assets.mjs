@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import {coverPixels} from '../../src/utils/pintudiscoRaster.mjs';
 import {createCoverZones} from '../../src/utils/coverZones.mjs';
-import {hybridInk,monochromeGuide} from '../../src/utils/coverDrawingCanvas.mjs';
+import {hybridInk,monochromeGuide,numberedGuideGeometry} from '../../src/utils/coverDrawingCanvas.mjs';
 import {coverDrawingResult,coverSimilarityFeatures} from '../../src/utils/coverDrawingScore.mjs';
 import {extractCoverPalette,GUIDE_SAMPLE,GUIDE_VERSION,numberedCover,NUMBERED_MODES,packZones,paletteLevel,pixelCover,recolorNumberedZones} from '../../src/utils/pintadiscoGuides.mjs';
 import {maskResolution,PIXEL_MODES} from '../../src/utils/pintadiscoParameters.mjs';
@@ -10,6 +10,14 @@ import model from '../../src/data/coverDrawingModel.json' with {type:'json'};
 
 const raw=image=>sharp(Buffer.from(image.data),{raw:{width:image.width,height:image.height,channels:4}});
 const svg=(width,height,content)=>Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${content}</svg>`);
+
+function pixelSVG(zones,width,height,settings){
+  const {outline,labels}=numberedGuideGeometry({width,height},zones,settings,true);
+  const grid=`<path d="${outline}" fill="none" stroke="#302441" stroke-width=".8"/>`;
+  const numbers=labels.map(({x,y,number,size,stroke})=>
+    `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" dy=".35em" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="${size}" paint-order="stroke" stroke="#fffdf7" stroke-width="${stroke}" fill="#302441">${number}</text>`).join('');
+  return svg(width,height,grid+numbers);
+}
 
 function borderSVG(zones,width,height,{mask,numbered,erase=false}){
   const stride=zones.width*2+1,scaleX=width/(2*zones.width),scaleY=height/(2*zones.height);
@@ -77,7 +85,8 @@ export async function prepareGuideAssets(bytes,{version=GUIDE_VERSION,tuning={}}
     const pixel=PIXEL_MODES[mode];
     const board=pixel?pixelCover(sample,palette,pixel):numberedCover(numberedSample,palette,NUMBERED_MODES[mode],settings.numbered);
     zones[mode]=packZones(board);
-    const image=await sharp(borderSVG(board,width,height,{numbered:settings.numbered})).webp({quality:94}).toBuffer();
+    const template=pixel?pixelSVG(board,width,height,settings.numbered):borderSVG(board,width,height,{numbered:settings.numbered});
+    const image=await sharp(template).webp({quality:94}).toBuffer();
     previews[mode]=image;
     readings[mode]={...await measure(image),zones:board.count,
       ...(pixel?{parameters:{columns:pixel.side,rows:pixel.side,centerWeight:pixel.centerWeight,targetSeconds:pixel.targetSeconds}}:

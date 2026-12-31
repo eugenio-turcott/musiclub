@@ -6,7 +6,8 @@ import {drawingArtwork,drawingThumbnail} from '../../../../utils/coverDrawingSou
 import {drawingOnPaper} from '../../../../utils/pintudiscoRaster.mjs';
 import {coverDrawingResult} from '../../../../utils/coverDrawingScore.mjs';
 import {DRAWING_BODY_LIMIT,DRAWING_ID,drawingDraftInput,editableDrawingMode,isDrawingMode} from '../../../../utils/pintadiscoDrawingDraft.mjs';
-import {PINTADISCO_CURRENT_RULESET,timedPaintingGrade} from '../../../../utils/pintudiscoRules.mjs';
+import {timedPaintingGrade,usesTimedPaintingRules} from '../../../../utils/pintudiscoRules.mjs';
+import {pixelModeForRuleset} from '../../../../utils/pintadiscoParameters.mjs';
 import model from '../../../../data/coverDrawingModel.json';
 
 const summary = 'id,album_id,mode,title,artist,artwork,preview,progress,completed,updated_at';
@@ -29,7 +30,8 @@ export async function GET(request) {
   const id = query.get('id');
   const album = query.get('album');
   const mode = query.get('mode');
-  const current = query.get('reglas') === String(PINTADISCO_CURRENT_RULESET);
+  const ruleset = Number(query.get('reglas'));
+  const current = usesTimedPaintingRules(ruleset);
   try {
     const drawings = auth.db.from('pintadisco_drawings');
     if (id != null || album != null) {
@@ -37,7 +39,7 @@ export async function GET(request) {
         return reply({error:'La partida no es válida.'},400);
       }
       const own = drawings.select(id==null && current ? `${fields},pintudisco_rounds!inner(ruleset)` : fields).eq('user_id',auth.user.id);
-      if (id==null && current) own.eq('pintudisco_rounds.ruleset',PINTADISCO_CURRENT_RULESET);
+      if (id==null && current) own.eq('pintudisco_rounds.ruleset',ruleset);
       const match = id != null ? own.eq('id',id) :
         own.eq('album_id',album).eq('mode',mode).eq('completed',false).order('updated_at',{ascending:false}).limit(1);
       const {data,error} = await match.maybeSingle();
@@ -117,6 +119,8 @@ export async function PUT(request) {
       if (!data || editableDrawingMode(data.mode)!==mode || (!gradedRound && data.ruleset<2)) {
         return reply({error:'La partida de XP no corresponde a este dibujo.'},400);
       }
+      const pixel=pixelModeForRuleset(mode,data.ruleset);
+      if (pixel && drawing.regions.width!==pixel.side) return reply({error:'La cuadrícula no corresponde a esta partida.'},400);
     }
     if (assessment && !gradedRound) return reply({error:'Esta partida no tiene una nota anterior.'},400);
     const saved = revision ? await auth.db.from('pintadisco_drawings').select('revision,write_id,completed,revising')
@@ -135,7 +139,7 @@ export async function PUT(request) {
       if (ink.length!==64*64*4) return reply({error:'El dibujo no tiene el formato esperado.'},400);
       const {pixels,coverage} = drawingOnPaper(ink);
       if (!coverage) return reply({error:'Pinta en el lienzo antes de enviarlo.'},400);
-      if (round.ruleset===PINTADISCO_CURRENT_RULESET && round.target_seconds) {
+      if (usesTimedPaintingRules(round.ruleset) && round.target_seconds) {
         grade = timedPaintingGrade(coverage,revisionSeconds ?? round.target_seconds,round.target_seconds);
       } else {
         release = await getCoverDrawingRelease(albumId);

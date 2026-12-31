@@ -1,16 +1,17 @@
 import {drawingColorChannels,extractDrawingPalette} from './coverDrawingPalette.mjs';
 import {coverZoneBoundaries} from './coverZones.mjs';
-import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS, LEGACY_DENSITIES} from './pintadiscoParameters.mjs';
+import {NUMBERED_OPTIONS, NUMBERED_SETTINGS, PALETTE_SETTINGS, LEGACY_DENSITIES, PIXEL_MODES} from './pintadiscoParameters.mjs';
 import {coverPixels} from './pintudiscoRaster.mjs';
 
-export const GUIDE_VERSION='pintadisco-6';
+export const GUIDE_VERSION='pintadisco-7';
 export const guideVersion=revision=>revision?`${GUIDE_VERSION}-r${revision}`:GUIDE_VERSION;
 const versionThree=/^pintadisco-3(?:-r[1-9]\d*)?$/;
 const versionFour=/^pintadisco-4(?:-r[1-9]\d*)?$/;
 const versionFive=/^pintadisco-5(?:-r[1-9]\d*)?$/;
 const versionSix=/^pintadisco-6(?:-r[1-9]\d*)?$/;
-export const isPreparedGuideVersion=version=>versionThree.test(version)||versionFour.test(version)||versionFive.test(version)||versionSix.test(version);
-export const isPlayableGuideVersion=(version,mode)=>versionSix.test(version)||(mode==='medium'&&isPreparedGuideVersion(version));
+const versionSeven=/^pintadisco-7(?:-r[1-9]\d*)?$/;
+export const isPreparedGuideVersion=version=>versionThree.test(version)||versionFour.test(version)||versionFive.test(version)||versionSix.test(version)||versionSeven.test(version);
+export const isPlayableGuideVersion=(version,mode)=>versionSeven.test(version)||(versionSix.test(version)&&!PIXEL_MODES[mode])||(mode==='medium'&&isPreparedGuideVersion(version));
 export const GUIDE_BUCKET='pintadisco-guides';
 export const GUIDE_SAMPLE=PALETTE_SETTINGS.sample;
 export const NUMBERED_MODES=Object.freeze(Object.fromEntries(NUMBERED_OPTIONS.map(({id,multiplier})=>[id,multiplier])));
@@ -18,7 +19,7 @@ export const numberedDensity=mode=>NUMBERED_MODES[mode]||0;
 export function preparedDensity(version,mode){
   const index=NUMBERED_OPTIONS.findIndex(option=>option.id===mode);
   if(index<0)return 0;
-  if(versionSix.test(version))return numberedDensity(mode);
+  if(versionSeven.test(version)||versionSix.test(version))return numberedDensity(mode);
   if(versionFive.test(version))return LEGACY_DENSITIES[mode];
   if(versionFour.test(version))return 5*(index+1);
   return versionThree.test(version)?3*(index+1):index+1;

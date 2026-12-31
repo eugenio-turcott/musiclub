@@ -137,7 +137,9 @@
 }
 .captureScene::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(circle at center, #61346a45 0%, #20162bda 48%, #0d0b19ed 100%);
+  background:
+    linear-gradient(145deg, transparent 41%, #c291f618 51%, transparent 63%),
+    radial-gradient(ellipse at 50% 42%, #6535799e, #1d152fe8 51%, #100c1bf5 85%);
   animation: capture-dim var(--capture-time) ease-out both;
 }
 .captureCenter {
@@ -145,24 +147,52 @@
   aspect-ratio: 1; transform: translate(-50%, -50%);
 }
 .captureArt {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  border: 2px solid #ffe0f2; border-radius: 7%;
-  box-shadow: 0 0 0 6px #ffe0f221, 0 0 45px #ff82cb8c, 0 14px 60px #100920c9;
+  display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover;
+  border: 2px solid #ffe0f2; border-radius: 6%;
+  box-shadow: 0 0 0 6px #ffe0f224, 0 7px 0 4px #201334, 0 14px 56px #120a22b8;
   animation: capture-art var(--capture-time) both;
 }
 .capsulePath {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
   animation: capsule-throw var(--capture-time) both;
 }
-.capsulePath .capsule {
-  border: 2px solid #ffe0f2; box-shadow: inset 0 0 0 4px #2e203969, 0 0 14px #ffa8dc, 0 0 48px #fa6ce498;
+.capsulePath .captureRecord {
+  width: 59%;
+  box-shadow: inset 0 0 0 4px #3b235d, inset 0 0 0 6px #ffd3f299,
+    0 5px 0 #190f32, 0 13px 30px #160d34c7, 0 0 42px #e7a4ff69;
+  animation: record-turn var(--capture-time) both;
+}
+.captureHalo {
+  position: absolute; inset: -34%;
+  background: radial-gradient(ellipse at center, #ffe2ff80 0%, #c189f385 19%, #8d58ef32 42%, transparent 65%);
+  animation: capture-halo var(--capture-time) both;
 }
 .captureRing {
-  position: absolute; inset: 5%; border-radius: 50%; border: 1px solid #ffd9f4;
-  box-shadow: 0 0 0 12px #e699fe32, inset 0 0 42px #a384f96b, 0 0 48px #ff72c7;
+  position: absolute; inset: 2%; border-radius: 50%; border: 1px solid #ffd9f498;
+  box-shadow: 0 0 28px #e699fe42, inset 0 0 25px #c6a4ff29;
   animation: capture-wave var(--capture-time) ease-out both;
 }
-.captureRing:nth-child(2) { inset: 17%; border-style: dashed; animation-name: capture-orbit; }
+.captureRing + .captureRing { inset: 13%; border-style: dashed; border-color: #d1c5ff; animation-name: capture-orbit; }
+.captureSparks {
+  position: absolute; inset: 0; z-index: 3;
+  animation: capture-sparks var(--capture-time) both;
+}
+.captureSparks i {
+  position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+  background: #ffe1ff;
+  box-shadow: 0 0 12px #fca1ed;
+  transform: rotate(var(--spark-angle)) translateX(calc(var(--capture-size) * .53)) rotate(45deg) scale(.65);
+}
+.captureSparks i:nth-child(3n) { background: #c1c8ff; transform: rotate(var(--spark-angle)) translateX(calc(var(--capture-size) * .62)) rotate(45deg); }
+.captureSparks i:nth-child(2n) { background: #f8a9da; }
+.captureCaption {
+  position: absolute; z-index: 3; top: 86%; left: -8%; width: 116%;
+  display: grid; gap: 3px; text-align: center; color: #fff4ff;
+  animation: capture-caption var(--capture-time) both;
+}
+.captureCaption strong { font-size: clamp(1.1rem, 4dvh, 2rem); line-height: 1.12; }
+.captureCaption small { font-size: clamp(.8rem, 2.2dvh, 1.02rem); color: #ead2f5; }
+.captureCaption :is(strong,small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .message {
   position: absolute; z-index: 7; top: 12px; left: 50%; transform: translateX(-50%);
   max-width: calc(100% - 24px); padding: 9px 15px; margin: 0;
@@ -171,36 +201,62 @@
 }
 @keyframes capture-dim {
   0% { opacity: 0; }
-  25% { opacity: .58; }
-  54%, 100% { opacity: 1; }
+  22% { opacity: .7; }
+  47%, 100% { opacity: 1; }
 }
 @keyframes capsule-throw {
-  0% { opacity: 0; transform: translate(var(--launch-x), var(--launch-y)) rotate(-138deg) scale(.32); }
-  8% { opacity: 1; }
-  21% { transform: translate(calc((var(--launch-x) + var(--target-x)) / 2), calc((var(--launch-y) + var(--target-y)) / 2 - 72px)) rotate(80deg) scale(.82); }
-  36% { transform: translate(var(--target-x), var(--target-y)) rotate(185deg) scale(.96); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
-  60% { transform: translateY(25px) rotate(345deg) scale(.94); }
-  74% { transform: translateY(8px) rotate(382deg) scale(1.14); animation-timing-function: ease-out; }
-  84% { transform: rotate(398deg) scale(1.74); }
-  91% { transform: rotate(405deg) scale(1.49); }
-  100% { transform: rotate(410deg) scale(1.58); }
+  0% { opacity: 0; transform: translate(var(--launch-x),var(--launch-y)) scale(.14); }
+  7% { opacity: 1; }
+  19% {
+    transform: translate(calc((var(--launch-x) + var(--target-x)) / 2),calc((var(--launch-y) + var(--target-y)) / 2 - 54px)) scale(.39);
+    animation-timing-function: cubic-bezier(.38,.06,.76,.49);
+  }
+  32% { transform: translate(var(--target-x),var(--target-y)) scale(.48); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+  52% { transform: translate(-16%,18%) scale(.95); }
+  65% { transform: translate(-11%,0) scale(1.18); animation-timing-function: cubic-bezier(.18,.8,.32,1); }
+  80% { transform: translate(-20%,-3%) scale(1.03); }
+  95%,100% { transform: translate(-23%,-4%) scale(1.02); }
+}
+@keyframes record-turn {
+  0% { transform: perspective(650px) rotateY(-64deg) rotate(-78deg); }
+  32% { transform: perspective(650px) rotateY(51deg) rotate(130deg); }
+  52% { transform: perspective(650px) rotateY(-27deg) rotate(286deg); }
+  66% { transform: perspective(650px) rotateY(9deg) rotate(370deg); }
+  91%,100% { transform: perspective(650px) rotateY(-8deg) rotate(352deg); }
 }
 @keyframes capture-art {
-  0%, 36% { transform: translate(var(--target-x),var(--target-y)) scale(var(--target-scale)); }
-  36% { animation-timing-function: cubic-bezier(.2,.8,.2,1); }
-  62% { transform: translateY(-30px) rotate(-7deg) scale(1); }
-  72% { opacity: 1; transform: translateY(-26px) rotate(-4deg) scale(1.015); animation-timing-function: cubic-bezier(.67,0,.94,.52); }
-  86%, 100% { opacity: 0; transform: rotate(90deg) scale(.035); }
+  0%,31% { transform: translate(var(--target-x),var(--target-y)) scale(var(--target-scale)); }
+  31% { animation-timing-function: cubic-bezier(.17,.73,.25,1); }
+  52% { opacity: 1; transform: translate(8%,-12%) rotate(-9deg) scale(.92); }
+  64% { opacity: 1; transform: translate(4%,-8%) rotate(2deg) scale(.8); animation-timing-function: ease-in; }
+  71% { opacity: 0; transform: translate(-8%,2%) rotate(27deg) scale(.22,.06); }
+  75% { opacity: 0; transform: translate(4%,-8%) rotate(-10deg) scale(.28,.55); }
+  89%,100% { opacity: 1; transform: translate(24%,-11%) rotate(8deg) scale(.63); }
+}
+@keyframes capture-halo {
+  0%,29% { opacity: 0; transform: scale(.52); }
+  46% { opacity: .5; }
+  66% { opacity: .9; transform: scale(1.1); }
+  90%,100% { opacity: .6; transform: scale(1); }
 }
 @keyframes capture-wave {
-  0%, 57% { opacity: 0; transform: scale(.7); }
-  72% { opacity: .85; transform: scale(1.07); }
-  100% { opacity: 0; transform: scale(2.2); }
+  0%,54% { opacity: 0; transform: scale(.55); }
+  65% { opacity: .95; transform: scale(.88); }
+  96%,100% { opacity: 0; transform: scale(1.7); }
 }
 @keyframes capture-orbit {
-  0%, 50% { opacity: 0; transform: rotate(0) scale(.56); }
-  66% { opacity: .85; }
-  86%, 100% { opacity: 0; transform: rotate(160deg) scale(1.6); }
+  0%,27% { opacity: 0; transform: rotate(-36deg) scale(.56); }
+  56% { opacity: .8; }
+  81%,100% { opacity: 0; transform: rotate(70deg) scale(1.53); }
+}
+@keyframes capture-sparks {
+  0%,57% { opacity: 0; transform: scale(.22) rotate(-26deg); }
+  70% { opacity: 1; transform: scale(.83) rotate(7deg); }
+  94%,100% { opacity: 0; transform: scale(1.48) rotate(29deg); }
+}
+@keyframes capture-caption {
+  0%,80% { opacity: 0; transform: translateY(8px); }
+  94%,100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes swim {
   0%, 100% { transform: translate(-50%, calc(-50% + var(--return-y))) rotate(-3deg); }

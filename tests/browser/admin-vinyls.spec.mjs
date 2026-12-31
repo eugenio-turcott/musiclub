@@ -107,7 +107,7 @@ test('Pintadisco administration keeps the shared menu, guide filters and actual 
   await help.getByText('Fácil por números',{exact:true}).click();
   await expect(help.getByText('×30 zonas por color')).toBeVisible();
   await help.getByText('Medio en pixel art',{exact:true}).click();
-  await expect(help.getByText(/^64 × 64 celdas/)).toBeVisible();
+  await expect(help.getByText(/^96 × 96 celdas/)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -159,10 +159,10 @@ test('guide lab computes private previews and only queues a profile on Save',asy
     expect(colors).toBe(4);
     expect(zones).toBe(colors*multiplier);
   }
-  await lab.getByRole('button',{name:/^Precisión.*64 × 64/}).click();
-  await expect(lab.getByText('64 × 64 celdas',{exact:true})).toBeVisible();
+  await lab.getByRole('button',{name:/^Precisión.*96 × 96/}).click();
+  await expect(lab.getByText('96 × 96 celdas',{exact:true})).toBeVisible();
   await expect(lab.getByText('32%',{exact:true})).toBeVisible();
-  await expect(lab.getByText('45 min',{exact:true})).toBeVisible();
+  await expect(lab.getByText('100 min',{exact:true})).toBeVisible();
   await expect(lab.getByText('Umbral de tinta fuerte',{exact:true})).toHaveCount(0);
   await expect(save).toBeEnabled();
   expect(saves).toHaveLength(0);

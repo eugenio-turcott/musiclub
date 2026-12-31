@@ -6,11 +6,17 @@ export const NUMBERED_OPTIONS = Object.freeze([
 
 export const LEGACY_DENSITIES = Object.freeze({'easy-a':5,'easy-b':15,'easy-c':25});
 export const PIXEL_OPTIONS = Object.freeze([
-  {id:'pixel-a',title:'Bloques',side:32,targetSeconds:720,centerWeight:0},
-  {id:'pixel-b',title:'Detalle',side:48,targetSeconds:1500,centerWeight:.18},
-  {id:'pixel-c',title:'Precisión',side:64,targetSeconds:2700,centerWeight:.32},
+  {id:'pixel-a',title:'Bloques',side:48,targetSeconds:1500,centerWeight:0,xp:1500},
+  {id:'pixel-b',title:'Detalle',side:64,targetSeconds:2700,centerWeight:.18,xp:2000},
+  {id:'pixel-c',title:'Precisión',side:96,targetSeconds:6000,centerWeight:.32,xp:3000},
 ]);
 export const PIXEL_MODES = Object.freeze(Object.fromEntries(PIXEL_OPTIONS.map(option=>[option.id,option])));
+export const LEGACY_PIXEL_MODES = Object.freeze({
+  'pixel-a':{...PIXEL_MODES['pixel-a'],side:32,targetSeconds:720,xp:3000},
+  'pixel-b':{...PIXEL_MODES['pixel-b'],side:48,targetSeconds:1500,xp:3000},
+  'pixel-c':{...PIXEL_MODES['pixel-c'],side:64,targetSeconds:2700,xp:3000},
+});
+export const pixelModeForRuleset = (mode,ruleset) => (ruleset===3?LEGACY_PIXEL_MODES:PIXEL_MODES)[mode];
 
 export const PALETTE_SETTINGS = Object.freeze({sample:128, maximum:96, mergeDistance:.028, minimumShare:.0012, minimumPixels:3});
 export const NUMBERED_SETTINGS = Object.freeze({sample:176, fineZoneShare:.001, thinLabelMin:4.5,
